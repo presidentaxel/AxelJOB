@@ -159,11 +159,11 @@ const ARTICLES = {
                 <tr><th scope="col">Critère</th><th scope="col">Chronologique inversé</th><th scope="col">Fonctionnel</th><th scope="col">Combiné</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Organisation</th><td>Postes du plus récent au plus ancien, avec dates</td><td>Blocs de compétences, sans historique détaillé</td><td>Résumé des compétences, puis postes datés</td></tr>
-                <tr><th scope="row">Pour qui</th><td>Parcours continu dans un même domaine</td><td>Reconversion, longues interruptions</td><td>Profils expérimentés aux compétences transversales</td></tr>
-                <tr><th scope="row">Lecture par un ATS</th><td>La plus simple&nbsp;: postes et dates bien identifiés</td><td>Difficile&nbsp;: postes et dates peu visibles</td><td>Bonne si chaque poste garde ses dates</td></tr>
-                <tr><th scope="row">Perception du recruteur</th><td>Format attendu par défaut</td><td>Peut faire douter de la trajectoire</td><td>Bien accueilli si l&apos;historique reste complet</td></tr>
-                <tr><th scope="row">Point de vigilance</th><td>Rend visibles les interruptions de parcours</td><td>Masque l&apos;historique et soulève des questions</td><td>Plus long à lire, risque de répétitions</td></tr>
+                <tr><th scope="row">Organisation</th><td data-label="Chronologique inversé">Postes du plus récent au plus ancien, avec dates</td><td data-label="Fonctionnel">Blocs de compétences, sans historique détaillé</td><td data-label="Combiné">Résumé des compétences, puis postes datés</td></tr>
+                <tr><th scope="row">Pour qui</th><td data-label="Chronologique inversé">Parcours continu dans un même domaine</td><td data-label="Fonctionnel">Reconversion, longues interruptions</td><td data-label="Combiné">Profils expérimentés aux compétences transversales</td></tr>
+                <tr><th scope="row">Lecture par un ATS</th><td data-label="Chronologique inversé">La plus simple&nbsp;: postes et dates bien identifiés</td><td data-label="Fonctionnel">Difficile&nbsp;: postes et dates peu visibles</td><td data-label="Combiné">Bonne si chaque poste garde ses dates</td></tr>
+                <tr><th scope="row">Perception du recruteur</th><td data-label="Chronologique inversé">Format attendu par défaut</td><td data-label="Fonctionnel">Peut faire douter de la trajectoire</td><td data-label="Combiné">Bien accueilli si l&apos;historique reste complet</td></tr>
+                <tr><th scope="row">Point de vigilance</th><td data-label="Chronologique inversé">Rend visibles les interruptions de parcours</td><td data-label="Fonctionnel">Masque l&apos;historique et soulève des questions</td><td data-label="Combiné">Plus long à lire, risque de répétitions</td></tr>
               </tbody>
             </table>
             <p className="content-card">
@@ -729,8 +729,8 @@ const ARTICLES = {
                 <tr><th scope="col">Score</th><th scope="col">Question posée</th><th scope="col">Où tu le vois</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Adéquation à l&apos;offre</th><td>Ton CV parle-t-il le langage de l&apos;annonce&nbsp;?</td><td>Après chaque adaptation, avec le score avant et après</td></tr>
-                <tr><th scope="row">Lisibilité machine</th><td>Un logiciel de recrutement peut-il lire ton CV dans le bon ordre&nbsp;?</td><td>Dans l&apos;éditeur de mise en page (mode Bêta), avec des conseils pour corriger</td></tr>
+                <tr><th scope="row">Adéquation à l&apos;offre</th><td data-label="Question posée">Ton CV parle-t-il le langage de l&apos;annonce&nbsp;?</td><td data-label="Où tu le vois">Après chaque adaptation, avec le score avant et après</td></tr>
+                <tr><th scope="row">Lisibilité machine</th><td data-label="Question posée">Un logiciel de recrutement peut-il lire ton CV dans le bon ordre&nbsp;?</td><td data-label="Où tu le vois">Dans l&apos;éditeur de mise en page (mode Bêta), avec des conseils pour corriger</td></tr>
               </tbody>
             </table>
             <p>Les deux scores sont <strong>déterministes</strong>&nbsp;: ils appliquent des règles écrites à l&apos;avance, sans modèle d&apos;IA. L&apos;IA sert à adapter ton CV, pas à le noter. Une note peut donc s&apos;expliquer ligne par ligne.</p>
@@ -752,11 +752,11 @@ const ARTICLES = {
                 <tr><th scope="col">Critère</th><th scope="col">Ce qui est vérifié</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Mots-clés</th><td>Part des mots-clés de l&apos;annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
-                <tr><th scope="row">Section ATS</th><td>Présence des mots-clés de l&apos;offre dans la section de mots-clés destinée aux ATS qu&apos;AxeL Job ajoute au CV.</td></tr>
-                <tr><th scope="row">Structure</th><td>Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d&apos;action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
-                <tr><th scope="row">Titre</th><td>Les mots de l&apos;intitulé du poste présents dans ton titre professionnel.</td></tr>
-                <tr><th scope="row">Compétences</th><td>Les mots-clés de l&apos;offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
+                <tr><th scope="row">Mots-clés</th><td data-label="Ce qui est vérifié">Part des mots-clés de l&apos;annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
+                <tr><th scope="row">Section ATS</th><td data-label="Ce qui est vérifié">Présence des mots-clés de l&apos;offre dans la section de mots-clés destinée aux ATS qu&apos;AxeL Job ajoute au CV.</td></tr>
+                <tr><th scope="row">Structure</th><td data-label="Ce qui est vérifié">Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d&apos;action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
+                <tr><th scope="row">Titre</th><td data-label="Ce qui est vérifié">Les mots de l&apos;intitulé du poste présents dans ton titre professionnel.</td></tr>
+                <tr><th scope="row">Compétences</th><td data-label="Ce qui est vérifié">Les mots-clés de l&apos;offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
               </tbody>
             </table>
             <p>Les mots-clés de l&apos;annonce sont extraits automatiquement de son texte&nbsp;: intitulé du poste, termes et expressions qui reviennent. Si tu renseignes l&apos;intitulé exact du poste au moment de l&apos;adaptation, le critère «&nbsp;Titre&nbsp;» est plus fiable.</p>
@@ -778,15 +778,15 @@ const ARTICLES = {
                 <tr><th scope="col">Ce qui est vérifié</th><th scope="col">Effet</th><th scope="col">Pourquoi</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Mise en page en tableau</th><td>Baisse forte</td><td>Un tableau est souvent lu ligne par ligne&nbsp;: les colonnes se mélangent.</td></tr>
-                <tr><th scope="row">Deux colonnes ou plus</th><td>Baisse moyenne (forte à partir de trois)</td><td>L&apos;ordre de lecture devient ambigu.</td></tr>
-                <tr><th scope="row">Barre latérale</th><td>Baisse moyenne</td><td>Elle peut être lue avant ou après le contenu principal.</td></tr>
-                <tr><th scope="row">Police non standard</th><td>Baisse moyenne</td><td>Les polices courantes (Arial, Calibri, Helvetica, Georgia, Roboto…) sont les plus sûres.</td></tr>
-                <tr><th scope="row">Texte hors 9 à 12&nbsp;pt</th><td>Baisse légère</td><td>Trop petit, il se lit mal&nbsp;; trop grand, il signale un CV creux.</td></tr>
-                <tr><th scope="row">Identité, contact, expériences, formation ou compétences absents</th><td>Baisse forte à moyenne</td><td>Ce sont les champs que l&apos;ATS cherche à remplir.</td></tr>
-                <tr><th scope="row">Photo</th><td>Baisse légère, pour information</td><td>Un ATS ne lit pas la photo. Le choix de la garder t&apos;appartient.</td></tr>
-                <tr><th scope="row">Dates dans un format inhabituel</th><td>Baisse légère</td><td>Un même format partout («&nbsp;09/2024&nbsp;», «&nbsp;2024&nbsp;», «&nbsp;en cours&nbsp;») se lit sans ambiguïté.</td></tr>
-                <tr><th scope="row">Une seule colonne, titres de section standards, contact en haut, dates cohérentes</th><td>Bonus</td><td>La lecture suit l&apos;ordre du CV et chaque section est reconnue.</td></tr>
+                <tr><th scope="row">Mise en page en tableau</th><td data-label="Effet">Baisse forte</td><td data-label="Pourquoi">Un tableau est souvent lu ligne par ligne&nbsp;: les colonnes se mélangent.</td></tr>
+                <tr><th scope="row">Deux colonnes ou plus</th><td data-label="Effet">Baisse moyenne (forte à partir de trois)</td><td data-label="Pourquoi">L&apos;ordre de lecture devient ambigu.</td></tr>
+                <tr><th scope="row">Barre latérale</th><td data-label="Effet">Baisse moyenne</td><td data-label="Pourquoi">Elle peut être lue avant ou après le contenu principal.</td></tr>
+                <tr><th scope="row">Police non standard</th><td data-label="Effet">Baisse moyenne</td><td data-label="Pourquoi">Les polices courantes (Arial, Calibri, Helvetica, Georgia, Roboto…) sont les plus sûres.</td></tr>
+                <tr><th scope="row">Texte hors 9 à 12&nbsp;pt</th><td data-label="Effet">Baisse légère</td><td data-label="Pourquoi">Trop petit, il se lit mal&nbsp;; trop grand, il signale un CV creux.</td></tr>
+                <tr><th scope="row">Identité, contact, expériences, formation ou compétences absents</th><td data-label="Effet">Baisse forte à moyenne</td><td data-label="Pourquoi">Ce sont les champs que l&apos;ATS cherche à remplir.</td></tr>
+                <tr><th scope="row">Photo</th><td data-label="Effet">Baisse légère, pour information</td><td data-label="Pourquoi">Un ATS ne lit pas la photo. Le choix de la garder t&apos;appartient.</td></tr>
+                <tr><th scope="row">Dates dans un format inhabituel</th><td data-label="Effet">Baisse légère</td><td data-label="Pourquoi">Un même format partout («&nbsp;09/2024&nbsp;», «&nbsp;2024&nbsp;», «&nbsp;en cours&nbsp;») se lit sans ambiguïté.</td></tr>
+                <tr><th scope="row">Une seule colonne, titres de section standards, contact en haut, dates cohérentes</th><td data-label="Effet">Bonus</td><td data-label="Pourquoi">La lecture suit l&apos;ordre du CV et chaque section est reconnue.</td></tr>
               </tbody>
             </table>
             <p>En mise en page libre, des règles vérifient en plus l&apos;ordre de lecture&nbsp;: ton nom doit être lu en premier, le résumé avant les expériences, le contact près du haut de la page, et aucun bloc ne doit dépasser de la page.</p>
@@ -809,12 +809,12 @@ const ARTICLES = {
                 <tr><th scope="col">Critère</th><th scope="col">CV générique</th><th scope="col">CV adapté</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Mots-clés</th><td>2</td><td>100</td></tr>
-                <tr><th scope="row">Section ATS</th><td>0</td><td>100</td></tr>
-                <tr><th scope="row">Structure</th><td>70</td><td>82</td></tr>
-                <tr><th scope="row">Titre</th><td>0</td><td>67</td></tr>
-                <tr><th scope="row">Compétences</th><td>2</td><td>100</td></tr>
-                <tr><th scope="row">Score d&apos;adéquation</th><td>15/100</td><td>91/100</td></tr>
+                <tr><th scope="row">Mots-clés</th><td data-label="CV générique">2</td><td data-label="CV adapté">100</td></tr>
+                <tr><th scope="row">Section ATS</th><td data-label="CV générique">0</td><td data-label="CV adapté">100</td></tr>
+                <tr><th scope="row">Structure</th><td data-label="CV générique">70</td><td data-label="CV adapté">82</td></tr>
+                <tr><th scope="row">Titre</th><td data-label="CV générique">0</td><td data-label="CV adapté">67</td></tr>
+                <tr><th scope="row">Compétences</th><td data-label="CV générique">2</td><td data-label="CV adapté">100</td></tr>
+                <tr><th scope="row">Score d&apos;adéquation</th><td data-label="CV générique">15/100</td><td data-label="CV adapté">91/100</td></tr>
               </tbody>
             </table>
             <p>Ce qui a changé entre les deux versions&nbsp;:</p>
@@ -927,14 +927,14 @@ const ARTICLES = {
                 <tr><th scope="col">ATS</th><th scope="col">Éditeur</th><th scope="col">Présence en France (sources)</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Workday</th><td>Workday, suite RH complète dont un module de recrutement</td><td>Bureau à Paris depuis 2013&nbsp;; l&apos;éditeur cite des clients français de sa suite RH comme Club Med, Doctolib ou Pernod Ricard (<Out href="https://fr-fr.newsroom.workday.com/2024-04-04-Workday-Sees-Continued-Momentum-in-France-As-Customers-Seek-to-Unlock-the-Power-of-Responsible-AI">Workday</Out>, 2024).</td></tr>
-                <tr><th scope="row">Oracle Taleo / Oracle Recruiting</th><td>Oracle</td><td>Page officielle en français, qui invite les clients de Taleo à passer à Oracle Recruiting (<Out href="https://www.oracle.com/fr/human-capital-management/taleo/taleo-to-oracle-recruiting/">Oracle</Out>).</td></tr>
-                <tr><th scope="row">SmartRecruiters</th><td>SmartRecruiters (siège à San Francisco)</td><td>Bureau à Paris (<Out href="https://www.smartrecruiters.com/fr/about-us/">SmartRecruiters</Out>)&nbsp;; clients français présentés par l&apos;éditeur, comme ALTEN (<Out href="https://www.smartrecruiters.com/success/customer/alten-ameliore-performance-recrutement-et-experience-candidat/">témoignage</Out>) ou SMCP.</td></tr>
-                <tr><th scope="row">Teamtailor</th><td>Teamtailor (Suède)</td><td>Site en français et témoignages de clients français, dont KparK et Five Guys (<Out href="https://teamtailor.com/fr/content-hub/hero-story">Teamtailor</Out>).</td></tr>
-                <tr><th scope="row">Greenhouse</th><td>Greenhouse</td><td>Plus de 7&nbsp;500 entreprises clientes selon l&apos;éditeur (<Out href="https://www.greenhouse.com/">Greenhouse</Out>). Sa présence en France est peu documentée.</td></tr>
-                <tr><th scope="row">Welcome to the Jungle (Welcome ATS)</th><td>Welcome to the Jungle (Paris, créé en 2015)</td><td>ATS intégré à son offre recruteurs, avec des témoignages de Carrefour, L&apos;Oréal ou Sopra Steria (<Out href="https://solutions.welcometothejungle.com/fr">Welcome to the Jungle</Out>, <Out href="https://about.welcometothejungle.com/">à propos</Out>).</td></tr>
-                <tr><th scope="row">Cegid HR Talent Acquisition (ex-DigitalRecruiters)</th><td>Cegid</td><td>DigitalRecruiters, fondé en 2015 et basé à Paris, a été racheté par Cegid en 2022 (<Out href="https://www.cegid.com/fr/presse/cegid-annonce-lacquisition-de-digitalrecruiters-une-pepite-francaise-de-la-hr-tech-qui-transforme-la-gestion-du-recrutement/">Cegid</Out>).</td></tr>
-                <tr><th scope="row">Flatchr</th><td>Flatchr</td><td>Plus de 3&nbsp;000 recruteurs selon l&apos;éditeur (<Out href="https://www.flatchr.io/">Flatchr</Out>).</td></tr>
+                <tr><th scope="row">Workday</th><td data-label="Éditeur">Workday, suite RH complète dont un module de recrutement</td><td data-label="Présence en France (sources)">Bureau à Paris depuis 2013&nbsp;; l&apos;éditeur cite des clients français de sa suite RH comme Club Med, Doctolib ou Pernod Ricard (<Out href="https://fr-fr.newsroom.workday.com/2024-04-04-Workday-Sees-Continued-Momentum-in-France-As-Customers-Seek-to-Unlock-the-Power-of-Responsible-AI">Workday</Out>, 2024).</td></tr>
+                <tr><th scope="row">Oracle Taleo / Oracle Recruiting</th><td data-label="Éditeur">Oracle</td><td data-label="Présence en France (sources)">Page officielle en français, qui invite les clients de Taleo à passer à Oracle Recruiting (<Out href="https://www.oracle.com/fr/human-capital-management/taleo/taleo-to-oracle-recruiting/">Oracle</Out>).</td></tr>
+                <tr><th scope="row">SmartRecruiters</th><td data-label="Éditeur">SmartRecruiters (siège à San Francisco)</td><td data-label="Présence en France (sources)">Bureau à Paris (<Out href="https://www.smartrecruiters.com/fr/about-us/">SmartRecruiters</Out>)&nbsp;; clients français présentés par l&apos;éditeur, comme ALTEN (<Out href="https://www.smartrecruiters.com/success/customer/alten-ameliore-performance-recrutement-et-experience-candidat/">témoignage</Out>) ou SMCP.</td></tr>
+                <tr><th scope="row">Teamtailor</th><td data-label="Éditeur">Teamtailor (Suède)</td><td data-label="Présence en France (sources)">Site en français et témoignages de clients français, dont KparK et Five Guys (<Out href="https://teamtailor.com/fr/content-hub/hero-story">Teamtailor</Out>).</td></tr>
+                <tr><th scope="row">Greenhouse</th><td data-label="Éditeur">Greenhouse</td><td data-label="Présence en France (sources)">Plus de 7&nbsp;500 entreprises clientes selon l&apos;éditeur (<Out href="https://www.greenhouse.com/">Greenhouse</Out>). Sa présence en France est peu documentée.</td></tr>
+                <tr><th scope="row">Welcome to the Jungle (Welcome ATS)</th><td data-label="Éditeur">Welcome to the Jungle (Paris, créé en 2015)</td><td data-label="Présence en France (sources)">ATS intégré à son offre recruteurs, avec des témoignages de Carrefour, L&apos;Oréal ou Sopra Steria (<Out href="https://solutions.welcometothejungle.com/fr">Welcome to the Jungle</Out>, <Out href="https://about.welcometothejungle.com/">à propos</Out>).</td></tr>
+                <tr><th scope="row">Cegid HR Talent Acquisition (ex-DigitalRecruiters)</th><td data-label="Éditeur">Cegid</td><td data-label="Présence en France (sources)">DigitalRecruiters, fondé en 2015 et basé à Paris, a été racheté par Cegid en 2022 (<Out href="https://www.cegid.com/fr/presse/cegid-annonce-lacquisition-de-digitalrecruiters-une-pepite-francaise-de-la-hr-tech-qui-transforme-la-gestion-du-recrutement/">Cegid</Out>).</td></tr>
+                <tr><th scope="row">Flatchr</th><td data-label="Éditeur">Flatchr</td><td data-label="Présence en France (sources)">Plus de 3&nbsp;000 recruteurs selon l&apos;éditeur (<Out href="https://www.flatchr.io/">Flatchr</Out>).</td></tr>
               </tbody>
             </table>
             <p>Les clients et les volumes cités sont ceux que les éditeurs publient eux-mêmes. Un logo sur un site ne dit pas toujours quel module l&apos;entreprise utilise.</p>
@@ -971,11 +971,11 @@ const ARTICLES = {
                 <tr><th scope="col">ATS</th><th scope="col">Ce que dit la documentation officielle</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Greenhouse</th><td>«&nbsp;Upload a PDF for best results&nbsp;» (<Out href="https://support.greenhouse.io/hc/en-us/articles/43418495049499-MyGreenhouse-FAQ-for-Candidates">FAQ candidats</Out>). Échecs de lecture&nbsp;: fichier de plus de 2,5&nbsp;Mo, CV en image, tableaux, en-têtes et pieds de page, colonnes (<Out href="https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse">support Greenhouse</Out>).</td></tr>
-                <tr><th scope="row">Workday</th><td>Pour de meilleurs résultats, utiliser des CV sans images ni styles à base d&apos;images (<Out href="https://doc.workday.com/admin-guide/en-us/human-capital-management/recruiting/candidates/set-up-prospects-and-candidates/hdc1552497830785.html">documentation Workday</Out>).</td></tr>
-                <tr><th scope="row">SmartRecruiters</th><td>Fichiers acceptés&nbsp;: PDF, DOC(X), RTF, JPG et PNG, 2&nbsp;Mo maximum par fichier (<Out href="https://developers.smartrecruiters.com/docs/post-an-application">documentation développeurs</Out>).</td></tr>
-                <tr><th scope="row">Oracle Taleo</th><td>Les formats acceptés (Word, PDF, RTF, texte…) sont choisis par l&apos;entreprise qui configure l&apos;outil (<Out href="https://docs.oracle.com/en/cloud/saas/taleo-enterprise/22d/otrcg/c-attachment.html">documentation Oracle</Out>).</td></tr>
-                <tr><th scope="row">Teamtailor</th><td>L&apos;analyse du CV remplit automatiquement le nom, l&apos;e-mail, le téléphone et le profil LinkedIn du candidat (<Out href="https://www.teamtailor.com/en/productnews/auto-add-candidate-information-with-resume-parser/">Teamtailor</Out>).</td></tr>
+                <tr><th scope="row">Greenhouse</th><td data-label="Ce que dit la documentation officielle">«&nbsp;Upload a PDF for best results&nbsp;» (<Out href="https://support.greenhouse.io/hc/en-us/articles/43418495049499-MyGreenhouse-FAQ-for-Candidates">FAQ candidats</Out>). Échecs de lecture&nbsp;: fichier de plus de 2,5&nbsp;Mo, CV en image, tableaux, en-têtes et pieds de page, colonnes (<Out href="https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse">support Greenhouse</Out>).</td></tr>
+                <tr><th scope="row">Workday</th><td data-label="Ce que dit la documentation officielle">Pour de meilleurs résultats, utiliser des CV sans images ni styles à base d&apos;images (<Out href="https://doc.workday.com/admin-guide/en-us/human-capital-management/recruiting/candidates/set-up-prospects-and-candidates/hdc1552497830785.html">documentation Workday</Out>).</td></tr>
+                <tr><th scope="row">SmartRecruiters</th><td data-label="Ce que dit la documentation officielle">Fichiers acceptés&nbsp;: PDF, DOC(X), RTF, JPG et PNG, 2&nbsp;Mo maximum par fichier (<Out href="https://developers.smartrecruiters.com/docs/post-an-application">documentation développeurs</Out>).</td></tr>
+                <tr><th scope="row">Oracle Taleo</th><td data-label="Ce que dit la documentation officielle">Les formats acceptés (Word, PDF, RTF, texte…) sont choisis par l&apos;entreprise qui configure l&apos;outil (<Out href="https://docs.oracle.com/en/cloud/saas/taleo-enterprise/22d/otrcg/c-attachment.html">documentation Oracle</Out>).</td></tr>
+                <tr><th scope="row">Teamtailor</th><td data-label="Ce que dit la documentation officielle">L&apos;analyse du CV remplit automatiquement le nom, l&apos;e-mail, le téléphone et le profil LinkedIn du candidat (<Out href="https://www.teamtailor.com/en/productnews/auto-add-candidate-information-with-resume-parser/">Teamtailor</Out>).</td></tr>
               </tbody>
             </table>
             <p>En pratique, quand un formulaire se pré-remplit à partir de ton CV, relis chaque champ avant de valider&nbsp;: c&apos;est là que se voient les erreurs de lecture.</p>
@@ -1064,10 +1064,10 @@ const ARTICLES = {
                 <tr><th scope="col">Constat</th><th scope="col">Chiffre</th><th scope="col">Source</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Entreprises qui ont demandé au moins une fois une lettre pour un poste de cadre en 2025</th><td>La moitié (près de 70&nbsp;% jusqu&apos;en 2021)</td><td><Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out>, 2026, 1&nbsp;150 entreprises, France</td></tr>
-                <tr><th scope="row">Entreprises qui ont utilisé un entretien téléphonique de présélection</th><td>71&nbsp;%</td><td><Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out>, 2026</td></tr>
-                <tr><th scope="row">Rappels pour entretien avec une lettre adaptée au poste, par rapport à une candidature sans lettre</th><td>+53&nbsp;%</td><td><Out href="https://resumego.net/research/cover-letters">ResumeGo</Out>, 7&nbsp;287 candidatures tests, 2019-2020</td></tr>
-                <tr><th scope="row">Recruteurs qui lisent la plupart des lettres reçues</th><td>83&nbsp;%</td><td><Out href="https://resumegenius.com/blog/cover-letter-help/cover-letter-statistics">Resume Genius</Out>, 625 recruteurs américains, 2022-2023</td></tr>
+                <tr><th scope="row">Entreprises qui ont demandé au moins une fois une lettre pour un poste de cadre en 2025</th><td data-label="Chiffre">La moitié (près de 70&nbsp;% jusqu&apos;en 2021)</td><td data-label="Source"><Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out>, 2026, 1&nbsp;150 entreprises, France</td></tr>
+                <tr><th scope="row">Entreprises qui ont utilisé un entretien téléphonique de présélection</th><td data-label="Chiffre">71&nbsp;%</td><td data-label="Source"><Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out>, 2026</td></tr>
+                <tr><th scope="row">Rappels pour entretien avec une lettre adaptée au poste, par rapport à une candidature sans lettre</th><td data-label="Chiffre">+53&nbsp;%</td><td data-label="Source"><Out href="https://resumego.net/research/cover-letters">ResumeGo</Out>, 7&nbsp;287 candidatures tests, 2019-2020</td></tr>
+                <tr><th scope="row">Recruteurs qui lisent la plupart des lettres reçues</th><td data-label="Chiffre">83&nbsp;%</td><td data-label="Source"><Out href="https://resumegenius.com/blog/cover-letter-help/cover-letter-statistics">Resume Genius</Out>, 625 recruteurs américains, 2022-2023</td></tr>
               </tbody>
             </table>
             <p>Les chiffres de l&apos;Apec portent sur le recrutement de cadres dans les entreprises de 10 salariés et plus. Les deux études américaines ne valent pas directement pour la France, mais elles vont dans le même sens&nbsp;: une lettre <strong>adaptée</strong> aide, une lettre générique beaucoup moins.</p>
@@ -1089,12 +1089,12 @@ const ARTICLES = {
                 <tr><th scope="col">Situation</th><th scope="col">Lettre&nbsp;?</th><th scope="col">Ce qu&apos;elle doit faire</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">L&apos;annonce la demande</th><td>Oui, obligatoire</td><td>Sans elle, ta candidature peut être jugée incomplète.</td></tr>
-                <tr><th scope="row">Le formulaire propose un champ facultatif</th><td>Oui, courte</td><td>Montrer en quelques lignes pourquoi ce poste et cette entreprise.</td></tr>
-                <tr><th scope="row">Candidature spontanée</th><td>Oui</td><td>Relier ta candidature à l&apos;entreprise et dire quel poste tu vises (<Out href="https://www.cidj.com/travailler/decrocher-un-emploi/comment-rediger-une-lettre-de-motivation">CIDJ</Out>, <Out href="https://www.afpa.fr/actualites/alternance-redigez-une-lettre-de-motivation-qui-vous-fera-decrocher-le-job-%C2%A0">Afpa</Out>).</td></tr>
-                <tr><th scope="row">Alternance</th><td>Oui</td><td>Indiquer vite le type de contrat, la date de début et le rythme école-entreprise (<Out href="https://www.afpa.fr/actualites/alternance-redigez-une-lettre-de-motivation-qui-vous-fera-decrocher-le-job-%C2%A0">Afpa</Out>). Pour les alternances du supérieur, la majorité des recruteurs demandent une lettre et la lisent (77&nbsp;%, <Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Etude%20Apec%20-%20Rechercher%20son%20alternance%20dans%20le%20superieur.pdf">Apec</Out>, 2025).</td></tr>
-                <tr><th scope="row">Reconversion</th><td>Oui, conseillé</td><td>Expliquer le changement de cap, que le CV seul ne raconte pas. Voir notre guide <a href="/cv-reconversion-sans-experience">CV de reconversion</a>.</td></tr>
-                <tr><th scope="row">Candidature «&nbsp;en un clic&nbsp;» sans champ lettre</th><td>Non</td><td>Soigne plutôt le résumé en haut de ton CV.</td></tr>
+                <tr><th scope="row">L&apos;annonce la demande</th><td data-label="Lettre&nbsp;?">Oui, obligatoire</td><td data-label="Ce qu&apos;elle doit faire">Sans elle, ta candidature peut être jugée incomplète.</td></tr>
+                <tr><th scope="row">Le formulaire propose un champ facultatif</th><td data-label="Lettre&nbsp;?">Oui, courte</td><td data-label="Ce qu&apos;elle doit faire">Montrer en quelques lignes pourquoi ce poste et cette entreprise.</td></tr>
+                <tr><th scope="row">Candidature spontanée</th><td data-label="Lettre&nbsp;?">Oui</td><td data-label="Ce qu&apos;elle doit faire">Relier ta candidature à l&apos;entreprise et dire quel poste tu vises (<Out href="https://www.cidj.com/travailler/decrocher-un-emploi/comment-rediger-une-lettre-de-motivation">CIDJ</Out>, <Out href="https://www.afpa.fr/actualites/alternance-redigez-une-lettre-de-motivation-qui-vous-fera-decrocher-le-job-%C2%A0">Afpa</Out>).</td></tr>
+                <tr><th scope="row">Alternance</th><td data-label="Lettre&nbsp;?">Oui</td><td data-label="Ce qu&apos;elle doit faire">Indiquer vite le type de contrat, la date de début et le rythme école-entreprise (<Out href="https://www.afpa.fr/actualites/alternance-redigez-une-lettre-de-motivation-qui-vous-fera-decrocher-le-job-%C2%A0">Afpa</Out>). Pour les alternances du supérieur, la majorité des recruteurs demandent une lettre et la lisent (77&nbsp;%, <Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Etude%20Apec%20-%20Rechercher%20son%20alternance%20dans%20le%20superieur.pdf">Apec</Out>, 2025).</td></tr>
+                <tr><th scope="row">Reconversion</th><td data-label="Lettre&nbsp;?">Oui, conseillé</td><td data-label="Ce qu&apos;elle doit faire">Expliquer le changement de cap, que le CV seul ne raconte pas. Voir notre guide <a href="/cv-reconversion-sans-experience">CV de reconversion</a>.</td></tr>
+                <tr><th scope="row">Candidature «&nbsp;en un clic&nbsp;» sans champ lettre</th><td data-label="Lettre&nbsp;?">Non</td><td data-label="Ce qu&apos;elle doit faire">Soigne plutôt le résumé en haut de ton CV.</td></tr>
               </tbody>
             </table>
           </>
@@ -1186,9 +1186,9 @@ const ARTICLES = {
                 <tr><th scope="col"></th><th scope="col">Reconversion</th><th scope="col">Sans expérience (étudiant, alternance)</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Ce que tu as</th><td>Des années d&apos;expérience dans un autre domaine</td><td>Une formation, des stages, des jobs, des projets</td></tr>
-                <tr><th scope="row">Ce qui manque</th><td>Le lien avec le nouveau métier</td><td>Une expérience longue dans le métier</td></tr>
-                <tr><th scope="row">Ce que le CV doit montrer</th><td>Les compétences qui se transfèrent et la formation qui fait le pont</td><td>Les compétences acquises en formation et en dehors, et ta motivation</td></tr>
+                <tr><th scope="row">Ce que tu as</th><td data-label="Reconversion">Des années d&apos;expérience dans un autre domaine</td><td data-label="Sans expérience (étudiant, alternance)">Une formation, des stages, des jobs, des projets</td></tr>
+                <tr><th scope="row">Ce qui manque</th><td data-label="Reconversion">Le lien avec le nouveau métier</td><td data-label="Sans expérience (étudiant, alternance)">Une expérience longue dans le métier</td></tr>
+                <tr><th scope="row">Ce que le CV doit montrer</th><td data-label="Reconversion">Les compétences qui se transfèrent et la formation qui fait le pont</td><td data-label="Sans expérience (étudiant, alternance)">Les compétences acquises en formation et en dehors, et ta motivation</td></tr>
               </tbody>
             </table>
           </>
@@ -1289,11 +1289,11 @@ const ARTICLES = {
                 <tr><th scope="col">Dispositif</th><th scope="col">À quoi il sert</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Bilan de compétences</th><td>Analyser tes compétences professionnelles et personnelles pour définir ton projet, en 24 heures maximum (<Out href="https://www.moncompteformation.gouv.fr/espace-public/tout-savoir-sur-le-bilan-de-competences">Mon Compte Formation</Out>).</td></tr>
-                <tr><th scope="row">CPF</th><td>Financer une formation&nbsp;: le compte est utilisable tout au long de ta vie active (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10705">Service-Public.fr</Out>).</td></tr>
-                <tr><th scope="row">VAE</th><td>Faire reconnaître ton expérience, professionnelle ou non, par une certification (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2401">Service-Public.fr</Out>).</td></tr>
-                <tr><th scope="row">Projet de transition professionnelle (PTP)</th><td>T&apos;absenter de ton poste de salarié pour suivre une formation certifiante (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F14018">Service-Public.fr</Out>).</td></tr>
-                <tr><th scope="row">Certification RNCP</th><td>Un titre ou diplôme enregistré par France Compétences, qui atteste des compétences nécessaires à un métier (<Out href="https://www.francecompetences.fr/fiche/certifications-le-role-de-france-competences/">France Compétences</Out>).</td></tr>
+                <tr><th scope="row">Bilan de compétences</th><td data-label="À quoi il sert">Analyser tes compétences professionnelles et personnelles pour définir ton projet, en 24 heures maximum (<Out href="https://www.moncompteformation.gouv.fr/espace-public/tout-savoir-sur-le-bilan-de-competences">Mon Compte Formation</Out>).</td></tr>
+                <tr><th scope="row">CPF</th><td data-label="À quoi il sert">Financer une formation&nbsp;: le compte est utilisable tout au long de ta vie active (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10705">Service-Public.fr</Out>).</td></tr>
+                <tr><th scope="row">VAE</th><td data-label="À quoi il sert">Faire reconnaître ton expérience, professionnelle ou non, par une certification (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2401">Service-Public.fr</Out>).</td></tr>
+                <tr><th scope="row">Projet de transition professionnelle (PTP)</th><td data-label="À quoi il sert">T&apos;absenter de ton poste de salarié pour suivre une formation certifiante (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F14018">Service-Public.fr</Out>).</td></tr>
+                <tr><th scope="row">Certification RNCP</th><td data-label="À quoi il sert">Un titre ou diplôme enregistré par France Compétences, qui atteste des compétences nécessaires à un métier (<Out href="https://www.francecompetences.fr/fiche/certifications-le-role-de-france-competences/">France Compétences</Out>).</td></tr>
               </tbody>
             </table>
             <p>Sur le CV, écris l&apos;intitulé exact de la certification, l&apos;organisme et l&apos;année, ou «&nbsp;en cours&nbsp;» avec la date de fin prévue. AxeL Job adapte ensuite ton CV à chaque annonce&nbsp;: titre, accroche et compétences reprennent le vocabulaire du métier visé, à partir de ce que tu as vraiment fait.</p>

@@ -188,11 +188,11 @@ export default function AtsPage() {
                 <tr><th scope="col">Critère</th><th scope="col">PDF</th><th scope="col">DOCX (Word)</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Quand l&apos;utiliser</th><td>Par défaut&nbsp;: c&apos;est le format que la plupart des recruteurs demandent</td><td>Quand l&apos;annonce ou le formulaire demande un fichier Word</td></tr>
-                <tr><th scope="row">Lecture par les ATS</th><td>Bonne si le texte est sélectionnable, sur une colonne, avec des titres standards</td><td>Le format le mieux lu par certains ATS</td></tr>
-                <tr><th scope="row">Mise en page</th><td>Figée&nbsp;: le recruteur voit exactement ce que tu as envoyé</td><td>Peut bouger selon le logiciel et les polices installées</td></tr>
-                <tr><th scope="row">Risque principal</th><td>Un PDF «&nbsp;image&nbsp;» (scan, export en image)&nbsp;: l&apos;ATS n&apos;y trouve aucun texte</td><td>Tableaux et zones de texte mal convertis</td></tr>
-                <tr><th scope="row">Avec AxeL Job</th><td>Export PDF lisible par les ATS&nbsp;: texte sélectionnable, une colonne, titres standards</td><td>Export Word disponible quand l&apos;annonce le demande</td></tr>
+                <tr><th scope="row">Quand l&apos;utiliser</th><td data-label="PDF">Par défaut&nbsp;: c&apos;est le format que la plupart des recruteurs demandent</td><td data-label="DOCX (Word)">Quand l&apos;annonce ou le formulaire demande un fichier Word</td></tr>
+                <tr><th scope="row">Lecture par les ATS</th><td data-label="PDF">Bonne si le texte est sélectionnable, sur une colonne, avec des titres standards</td><td data-label="DOCX (Word)">Le format le mieux lu par certains ATS</td></tr>
+                <tr><th scope="row">Mise en page</th><td data-label="PDF">Figée&nbsp;: le recruteur voit exactement ce que tu as envoyé</td><td data-label="DOCX (Word)">Peut bouger selon le logiciel et les polices installées</td></tr>
+                <tr><th scope="row">Risque principal</th><td data-label="PDF">Un PDF «&nbsp;image&nbsp;» (scan, export en image)&nbsp;: l&apos;ATS n&apos;y trouve aucun texte</td><td data-label="DOCX (Word)">Tableaux et zones de texte mal convertis</td></tr>
+                <tr><th scope="row">Avec AxeL Job</th><td data-label="PDF">Export PDF lisible par les ATS&nbsp;: texte sélectionnable, une colonne, titres standards</td><td data-label="DOCX (Word)">Export Word disponible quand l&apos;annonce le demande</td></tr>
               </tbody>
             </table>
             <p>

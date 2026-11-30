@@ -195,8 +195,8 @@
                   <tr><th scope="col">Score</th><th scope="col">Question posée</th><th scope="col">Où tu le vois</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Adéquation à l'offre</th><td>Ton CV parle-t-il le langage de l'annonce&nbsp;?</td><td>Après chaque adaptation, avec le score avant et après</td></tr>
-                  <tr><th scope="row">Lisibilité machine</th><td>Un logiciel de recrutement peut-il lire ton CV dans le bon ordre&nbsp;?</td><td>Dans l'éditeur de mise en page (mode Bêta), avec des conseils pour corriger</td></tr>
+                  <tr><th scope="row">Adéquation à l'offre</th><td data-label="Question posée">Ton CV parle-t-il le langage de l'annonce&nbsp;?</td><td data-label="Où tu le vois">Après chaque adaptation, avec le score avant et après</td></tr>
+                  <tr><th scope="row">Lisibilité machine</th><td data-label="Question posée">Un logiciel de recrutement peut-il lire ton CV dans le bon ordre&nbsp;?</td><td data-label="Où tu le vois">Dans l'éditeur de mise en page (mode Bêta), avec des conseils pour corriger</td></tr>
                 </tbody>
               </table>
               <p>Les deux scores sont <strong>déterministes</strong>&nbsp;: ils appliquent des règles écrites à l'avance, sans modèle d'IA. L'IA sert à adapter ton CV, pas à le noter. Une note peut donc s'expliquer ligne par ligne.</p>
@@ -214,11 +214,11 @@
                   <tr><th scope="col">Critère</th><th scope="col">Ce qui est vérifié</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Mots-clés</th><td>Part des mots-clés de l'annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
-                  <tr><th scope="row">Section ATS</th><td>Présence des mots-clés de l'offre dans la section de mots-clés destinée aux ATS qu'AxeL Job ajoute au CV.</td></tr>
-                  <tr><th scope="row">Structure</th><td>Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d'action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
-                  <tr><th scope="row">Titre</th><td>Les mots de l'intitulé du poste présents dans ton titre professionnel.</td></tr>
-                  <tr><th scope="row">Compétences</th><td>Les mots-clés de l'offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
+                  <tr><th scope="row">Mots-clés</th><td data-label="Ce qui est vérifié">Part des mots-clés de l'annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
+                  <tr><th scope="row">Section ATS</th><td data-label="Ce qui est vérifié">Présence des mots-clés de l'offre dans la section de mots-clés destinée aux ATS qu'AxeL Job ajoute au CV.</td></tr>
+                  <tr><th scope="row">Structure</th><td data-label="Ce qui est vérifié">Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d'action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
+                  <tr><th scope="row">Titre</th><td data-label="Ce qui est vérifié">Les mots de l'intitulé du poste présents dans ton titre professionnel.</td></tr>
+                  <tr><th scope="row">Compétences</th><td data-label="Ce qui est vérifié">Les mots-clés de l'offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
                 </tbody>
               </table>
               <p>Les mots-clés de l'annonce sont extraits automatiquement de son texte&nbsp;: intitulé du poste, termes et expressions qui reviennent. Si tu renseignes l'intitulé exact du poste au moment de l'adaptation, le critère «&nbsp;Titre&nbsp;» est plus fiable.</p>
@@ -236,15 +236,15 @@
                   <tr><th scope="col">Ce qui est vérifié</th><th scope="col">Effet</th><th scope="col">Pourquoi</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Mise en page en tableau</th><td>Baisse forte</td><td>Un tableau est souvent lu ligne par ligne&nbsp;: les colonnes se mélangent.</td></tr>
-                  <tr><th scope="row">Deux colonnes ou plus</th><td>Baisse moyenne (forte à partir de trois)</td><td>L'ordre de lecture devient ambigu.</td></tr>
-                  <tr><th scope="row">Barre latérale</th><td>Baisse moyenne</td><td>Elle peut être lue avant ou après le contenu principal.</td></tr>
-                  <tr><th scope="row">Police non standard</th><td>Baisse moyenne</td><td>Les polices courantes (Arial, Calibri, Helvetica, Georgia, Roboto…) sont les plus sûres.</td></tr>
-                  <tr><th scope="row">Texte hors 9 à 12&nbsp;pt</th><td>Baisse légère</td><td>Trop petit, il se lit mal&nbsp;; trop grand, il signale un CV creux.</td></tr>
-                  <tr><th scope="row">Identité, contact, expériences, formation ou compétences absents</th><td>Baisse forte à moyenne</td><td>Ce sont les champs que l'ATS cherche à remplir.</td></tr>
-                  <tr><th scope="row">Photo</th><td>Baisse légère, pour information</td><td>Un ATS ne lit pas la photo. Le choix de la garder t'appartient.</td></tr>
-                  <tr><th scope="row">Dates dans un format inhabituel</th><td>Baisse légère</td><td>Un même format partout («&nbsp;09/2024&nbsp;», «&nbsp;2024&nbsp;», «&nbsp;en cours&nbsp;») se lit sans ambiguïté.</td></tr>
-                  <tr><th scope="row">Une seule colonne, titres de section standards, contact en haut, dates cohérentes</th><td>Bonus</td><td>La lecture suit l'ordre du CV et chaque section est reconnue.</td></tr>
+                  <tr><th scope="row">Mise en page en tableau</th><td data-label="Effet">Baisse forte</td><td data-label="Pourquoi">Un tableau est souvent lu ligne par ligne&nbsp;: les colonnes se mélangent.</td></tr>
+                  <tr><th scope="row">Deux colonnes ou plus</th><td data-label="Effet">Baisse moyenne (forte à partir de trois)</td><td data-label="Pourquoi">L'ordre de lecture devient ambigu.</td></tr>
+                  <tr><th scope="row">Barre latérale</th><td data-label="Effet">Baisse moyenne</td><td data-label="Pourquoi">Elle peut être lue avant ou après le contenu principal.</td></tr>
+                  <tr><th scope="row">Police non standard</th><td data-label="Effet">Baisse moyenne</td><td data-label="Pourquoi">Les polices courantes (Arial, Calibri, Helvetica, Georgia, Roboto…) sont les plus sûres.</td></tr>
+                  <tr><th scope="row">Texte hors 9 à 12&nbsp;pt</th><td data-label="Effet">Baisse légère</td><td data-label="Pourquoi">Trop petit, il se lit mal&nbsp;; trop grand, il signale un CV creux.</td></tr>
+                  <tr><th scope="row">Identité, contact, expériences, formation ou compétences absents</th><td data-label="Effet">Baisse forte à moyenne</td><td data-label="Pourquoi">Ce sont les champs que l'ATS cherche à remplir.</td></tr>
+                  <tr><th scope="row">Photo</th><td data-label="Effet">Baisse légère, pour information</td><td data-label="Pourquoi">Un ATS ne lit pas la photo. Le choix de la garder t'appartient.</td></tr>
+                  <tr><th scope="row">Dates dans un format inhabituel</th><td data-label="Effet">Baisse légère</td><td data-label="Pourquoi">Un même format partout («&nbsp;09/2024&nbsp;», «&nbsp;2024&nbsp;», «&nbsp;en cours&nbsp;») se lit sans ambiguïté.</td></tr>
+                  <tr><th scope="row">Une seule colonne, titres de section standards, contact en haut, dates cohérentes</th><td data-label="Effet">Bonus</td><td data-label="Pourquoi">La lecture suit l'ordre du CV et chaque section est reconnue.</td></tr>
                 </tbody>
               </table>
               <p>En mise en page libre, des règles vérifient en plus l'ordre de lecture&nbsp;: ton nom doit être lu en premier, le résumé avant les expériences, le contact près du haut de la page, et aucun bloc ne doit dépasser de la page.</p>
@@ -263,12 +263,12 @@
                   <tr><th scope="col">Critère</th><th scope="col">CV générique</th><th scope="col">CV adapté</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Mots-clés</th><td>2</td><td>100</td></tr>
-                  <tr><th scope="row">Section ATS</th><td>0</td><td>100</td></tr>
-                  <tr><th scope="row">Structure</th><td>70</td><td>82</td></tr>
-                  <tr><th scope="row">Titre</th><td>0</td><td>67</td></tr>
-                  <tr><th scope="row">Compétences</th><td>2</td><td>100</td></tr>
-                  <tr><th scope="row">Score d'adéquation</th><td>15/100</td><td>91/100</td></tr>
+                  <tr><th scope="row">Mots-clés</th><td data-label="CV générique">2</td><td data-label="CV adapté">100</td></tr>
+                  <tr><th scope="row">Section ATS</th><td data-label="CV générique">0</td><td data-label="CV adapté">100</td></tr>
+                  <tr><th scope="row">Structure</th><td data-label="CV générique">70</td><td data-label="CV adapté">82</td></tr>
+                  <tr><th scope="row">Titre</th><td data-label="CV générique">0</td><td data-label="CV adapté">67</td></tr>
+                  <tr><th scope="row">Compétences</th><td data-label="CV générique">2</td><td data-label="CV adapté">100</td></tr>
+                  <tr><th scope="row">Score d'adéquation</th><td data-label="CV générique">15/100</td><td data-label="CV adapté">91/100</td></tr>
                 </tbody>
               </table>
               <p>Ce qui a changé entre les deux versions&nbsp;:</p>
