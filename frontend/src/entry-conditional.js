@@ -45,6 +45,7 @@ const STATIC_PAGES = new Set([
   '/mentions-legales',
   '/confidentialite',
   '/cgu',
+  '/a-propos',
 ])
 
 const raw = typeof window !== 'undefined' ? window.location.pathname : ''

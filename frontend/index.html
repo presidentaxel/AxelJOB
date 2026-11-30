@@ -35,14 +35,28 @@
       "@context": "https://schema.org",
       "@graph": [
     {
+      "@type": "Organization",
+      "@id": "https://axelproject.fr/#organization",
+      "name": "AXEL PROJECT",
+      "legalName": "AXEL PROJECT",
+      "url": "https://axelproject.fr",
+      "logo": { "@type": "ImageObject", "url": "https://job.axelproject.fr/apple-touch-icon.png", "width": 180, "height": 180 },
+      "email": "contact@axelproject.fr",
+      "vatID": "FR46989841911",
+      "taxID": "989841911",
+      "foundingDate": "2025-08-08",
+      "address": { "@type": "PostalAddress", "streetAddress": "5 rue des Iris", "postalCode": "92160", "addressLocality": "Antony", "addressCountry": "FR" },
+      "brand": { "@id": "https://job.axelproject.fr/#software" },
+      "sameAs": ["https://axelproject.fr", "https://www.linkedin.com/company/axelproject"]
+    },
+    {
       "@type": "WebSite",
       "@id": "https://job.axelproject.fr/#website",
       "name": "AxeL Job",
       "url": "https://job.axelproject.fr/",
       "inLanguage": "fr-FR",
-      "dateModified": "2026-11-30",
       "description": "Outil web pour adapter son CV à chaque offre avec l'IA, optimiser le score ATS et suivre ses candidatures.",
-      "publisher": { "@id": "https://job.axelproject.fr/#organization" },
+      "publisher": { "@id": "https://axelproject.fr/#organization" },
       "hasPart": [
         { "@type": "WebPage", "name": "CV et logiciel ATS", "url": "https://job.axelproject.fr/ats", "description": "Comprendre l'ATS : définition, fonctionnement et bonnes pratiques pour faire passer son CV dans les filtres recruteurs." },
         { "@type": "WebPage", "name": "Calcul du score ATS AxeL Job", "url": "https://job.axelproject.fr/score-ats", "description": "Méthode du score ATS AxeL Job : adéquation à l'offre, lisibilité machine, exemple avant/après et limites du score." },
@@ -55,37 +69,34 @@
       ]
     },
     {
-      "@type": "Organization",
-      "@id": "https://job.axelproject.fr/#organization",
-      "name": "AxeL Job",
+      "@type": "WebPage",
+      "@id": "https://job.axelproject.fr/#webpage",
       "url": "https://job.axelproject.fr/",
-      "logo": { "@type": "ImageObject", "url": "https://job.axelproject.fr/favicon-48.png" },
-      "sameAs": ["https://axelproject.fr"]
+      "name": "AxeL Job - CV adapté à chaque offre en 1 clic | IA & score ATS",
+      "dateModified": "2026-11-30",
+      "isPartOf": { "@id": "https://job.axelproject.fr/#website" },
+      "about": { "@id": "https://job.axelproject.fr/#software" },
+      "primaryImageOfPage": { "@type": "ImageObject", "url": "https://job.axelproject.fr/axel_og_image_v2.jpg", "width": 1200, "height": 630 },
+      "inLanguage": "fr-FR"
     },
     {
       "@type": "SoftwareApplication",
+      "@id": "https://job.axelproject.fr/#software",
       "name": "AxeL Job",
       "url": "https://job.axelproject.fr/",
-      "description": "Outil pour créer et optimiser son CV pour l'ATS. CV adapté à chaque offre d'emploi en un clic avec l'IA. Score ATS, personnalisation par annonce, suivi des candidatures, export PDF. Générateur de CV IA compatible ATS. Essai gratuit.",
+      "image": "https://job.axelproject.fr/axel_og_image_v2.jpg",
+      "description": "Adapte ton CV à chaque annonce avec l'IA. Améliore ton score ATS, suis tes candidatures et décroche plus d'entretiens.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-      "featureList": "Adaptation du CV à chaque offre avec IA; Score ATS; Mots-clés et format compatible ATS; Suivi des candidatures; Export PDF",
-      "publisher": { "@id": "https://job.axelproject.fr/#organization" }
-    }
+      "inLanguage": "fr-FR",
+      "featureList": ["Adaptation du CV à chaque offre avec IA", "Score ATS", "Mots-clés et format compatible ATS", "Suivi des candidatures", "Export PDF"],
+      "publisher": { "@id": "https://axelproject.fr/#organization" },
+      "offers": [
+        { "@type": "Offer", "name": "Gratuit", "price": "0", "priceCurrency": "EUR", "description": "3 adaptations de CV, sans carte bancaire" },
+        { "@type": "Offer", "name": "Pro", "price": "10", "priceCurrency": "EUR",
+          "priceSpecification": { "@type": "UnitPriceSpecification", "price": "10", "priceCurrency": "EUR", "referenceQuantity": { "@type": "QuantitativeValue", "value": 1, "unitCode": "MON" } } }
       ]
     }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "HowTo",
-      "name": "Adapter son CV à une offre avec AxeL Job",
-      "description": "Importe ton profil, colle l'annonce et obtiens un CV adapté pour l'ATS en quelques secondes.",
-      "step": [
-        { "@type": "HowToStep", "name": "Importe ton profil", "text": "LinkedIn, import de CV ou saisie manuelle : ton profil en quelques clics." },
-        { "@type": "HowToStep", "name": "Colle l'annonce visée", "text": "Copie le texte de l'offre d'emploi dans l'outil." },
-        { "@type": "HowToStep", "name": "Laisse l'IA faire la magie", "text": "Adaptation instantanée du CV, score ATS et suivi de tes candidatures." }
       ]
     }
     </script>

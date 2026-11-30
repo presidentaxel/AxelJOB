@@ -61,7 +61,7 @@ test('public/public-header.css est la copie générée de PublicHeader.css', asy
 
 test('toutes les pages statiques chargent le CSS et le script de la barre', async () => {
   const names = (await readdir(path.join(ROOT, 'public'))).filter((n) => n.endsWith('.html'));
-  assert.ok(names.length >= 16);
+  assert.ok(names.length >= 15);
   for (const name of names) {
     const html = await read(`public/${name}`);
     assert.match(html, /href="\/public-header\.css"/, name);

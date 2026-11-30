@@ -74,11 +74,21 @@ export function ContentHeroTitle({ kicker, title, highlight }) {
   );
 }
 
-/** « Mis à jour le … » sous le chapeau, même balisage que public/<page>.html (AXE-1140). */
+/**
+ * « Par l'équipe AxeL Job · Mis à jour le … » sous le chapeau, même balisage que public/<page>.html
+ * (AXE-1140, signature AXE-1142). La page À propos n'a que la date : elle ne se signe pas elle-même.
+ */
 export function ContentUpdated({ page }) {
   const iso = PAGE_UPDATED[page];
   if (!iso) return null;
-  return <p className="content-updated">Mis à jour le <time dateTime={iso}>{formatUpdated(iso)}</time></p>;
+  return (
+    <p className="content-updated">
+      {page !== 'a-propos' && (
+        <>Par <Link to="/a-propos" {...analyticsAttrs('content-link-about', 'content', 'tertiary', 'nav')}>l&apos;équipe AxeL Job</Link> · </>
+      )}
+      Mis à jour le <time dateTime={iso}>{formatUpdated(iso)}</time>
+    </p>
+  );
 }
 
 /** Sommaire d'ancres (pages de 4 sections ou plus). items : [{ id, label }]. */
