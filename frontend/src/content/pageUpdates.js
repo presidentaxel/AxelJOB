@@ -1,0 +1,19 @@
+/**
+ * AXE-1140 : date « Mis à jour le … » des pages éditoriales, côté React.
+ * La source de vérité est le <time datetime> de public/<page>.html (lu au build pour le sitemap) ;
+ * tests/unit/pageUpdates.test.js vérifie que ces dates restent identiques.
+ */
+export const PAGE_UPDATED = {
+  ats: '2026-11-30',
+  faq: '2026-11-30',
+  'modeles-cv': '2026-11-30',
+  'guide-cv': '2026-11-30',
+  'erreurs-cv': '2026-11-30',
+  'cv-par-metier': '2026-11-30',
+  'cv-adapte-chaque-offre': '2026-11-30',
+};
+
+/** '2026-11-16' -> '16 novembre 2026' */
+export function formatUpdated(iso) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}

@@ -4,7 +4,7 @@ import { landingText } from '../content/landingCopy.js';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import ContentScrollToTop from './ContentScrollToTop';
 import FaqAnswer from './FaqAnswer.jsx';
-import { ContentHeader, ContentHeroTitle, ContentCta, ContentFooter } from './ContentChrome.jsx';
+import { ContentHeader, ContentHeroTitle, ContentUpdated, ContentCta, ContentFooter } from './ContentChrome.jsx';
 
 /** Ouvre la question ciblée par #ancre (les réponses sont repliées par défaut). */
 function useOpenFaqFromHash() {
@@ -37,6 +37,7 @@ export default function FaqPage() {
           <p className="content-lead">
             Les réponses aux questions que tout le monde se pose - avec ce que disent les études et les enquêtes recruteurs.
           </p>
+          <ContentUpdated page="faq" />
         </div>
       </section>
 

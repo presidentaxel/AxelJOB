@@ -22,7 +22,7 @@ JSON.parse(localStorage.getItem('axel_job_consent_v1') || 'null')
 ```
 
 - `__AXEL_GTM_ID__` vide → le conteneur ne charge pas. Variable Docker `VITE_AXEL_GTM_ID` au **build** (`docker compose build`), pas seulement au runtime.
-- ID de mesure déjà documenté : `G-7524WTRGSY` (`frontend/public/analytics-config.js`).
+- ID de mesure : `G-7524WTRGSY` (balise Google tag dans GTM ; l’ID GTM est injecté inline dans les pages au build).
 
 Consentement : **Mesure d’audience** ON, sinon le tracker n’émet rien.
 
