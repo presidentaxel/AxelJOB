@@ -14,6 +14,7 @@
 /mentions-legales  /mentions-legales.html  200
 /confidentialite  /confidentialite.html  200
 /cgu  /cgu.html  200
+/a-propos  /a-propos.html  200
 # SPA fallback limité à l'espace connecté ; le reste → 404.html (AXE-1138)
 /app  /index.html  200
 /app/*  /index.html  200
