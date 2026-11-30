@@ -174,7 +174,7 @@ export default function CvEditablePreview({
   templateId = 'minimal',
   templateOptions,
   showPhoto = true,
-  showMotsClesAts = true,
+  showMotsClesAts = false,
   onPhotoSessionExpired,
   previewHtmlWithInlineCss,
   layoutRefreshKey = '',

@@ -259,7 +259,7 @@ def generate_template_with_ai(
             "competences": {"techniques": [], "logiciels": [], "informatiques": [], "autres": []},
             "langues_for_display": [{"langue": "Français", "niveau": "Natif"}],
             "loisirs": [],
-            "show_mots_cles_ats": True,
+            "show_mots_cles_ats": False,
             "mots_cles_cache": "",
         }
         out = tpl.render(**ctx)
@@ -423,7 +423,12 @@ def main():
 
     options = [
         {"key": "show_photo", "type": "boolean", "default": True, "label": "Afficher la photo"},
-        {"key": "show_mots_cles_ats", "type": "boolean", "default": True, "label": "Mots-clés ATS"},
+        {
+            "key": "show_mots_cles_ats",
+            "type": "boolean",
+            "default": False,
+            "label": "Mots-clés ATS",
+        },
     ]
 
     update_id = (args.update_id or "").strip()

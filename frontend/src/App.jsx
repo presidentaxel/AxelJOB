@@ -855,7 +855,7 @@ export default function App() {
   const [pendingPdfAction, setPendingPdfAction] = useState(null);
   const [exportAtsBlockModalOpen, setExportAtsBlockModalOpen] = useState(false);
   const [exportAtsBlockPendingAction, setExportAtsBlockPendingAction] = useState(null);
-  const [exportAtsBlockModalShowMotsCles, setExportAtsBlockModalShowMotsCles] = useState(true);
+  const [exportAtsBlockModalShowMotsCles, setExportAtsBlockModalShowMotsCles] = useState(false);
   const [exportAtsBlockReminderMode, setExportAtsBlockReminderMode] = useState('every');
   const pendingExportTemplateOptionsRef = useRef(null);
   const preExportPendingActionRef = useRef(null);
@@ -2972,7 +2972,7 @@ export default function App() {
     const preopenedWindow = prepareAppleDownloadWindow();
     const opts = templateOptsOverride ?? templateOptions;
     try {
-      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats !== false };
+      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats === true };
       const titre = (titreForPdf || '').trim();
       const ent = (entrepriseForPdf || '').trim();
       const pdfFilename = adaptedExportFilename(titre, ent);
@@ -3038,7 +3038,7 @@ export default function App() {
       return;
     }
     try {
-      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats !== false };
+      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats === true };
       const { blob, filename } = await postPdfBlob({
         cv: base,
         template_id: templateId,
@@ -3184,7 +3184,7 @@ export default function App() {
     const opts = templateOptions;
     if (pending === 'pdf' || pending === 'docx') {
       if (shouldShowExportAtsBlockModal()) {
-        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats !== false);
+        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats === true);
         setExportAtsBlockReminderMode('every');
         setExportAtsBlockPendingAction(pending);
         setExportAtsBlockModalOpen(true);
@@ -3199,7 +3199,7 @@ export default function App() {
       }
     } else if (pending === 'dossier') {
       if (shouldShowExportAtsBlockModal()) {
-        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats !== false);
+        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats === true);
         setExportAtsBlockReminderMode('every');
         setExportAtsBlockPendingAction('dossier');
         setExportAtsBlockModalOpen(true);
@@ -3249,7 +3249,7 @@ export default function App() {
       return;
     }
     if (shouldShowExportAtsBlockModal()) {
-      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats !== false);
+      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats === true);
       setExportAtsBlockReminderMode('every');
       setExportAtsBlockPendingAction(format);
       setExportAtsBlockModalOpen(true);
@@ -3323,7 +3323,7 @@ export default function App() {
       return;
     }
     if (shouldShowExportAtsBlockModal()) {
-      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats !== false);
+      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats === true);
       setExportAtsBlockReminderMode('every');
       setExportAtsBlockPendingAction('dossier');
       setExportAtsBlockModalOpen(true);
@@ -4281,7 +4281,7 @@ export default function App() {
                     layoutRefreshKey={templateKey}
                     templateOptions={templateOptions}
                     showPhoto={(templateId || '').trim() !== 'minimal' && templateOptions?.show_photo !== false}
-                    showMotsClesAts={templateOptions?.show_mots_cles_ats !== false}
+                    showMotsClesAts={templateOptions?.show_mots_cles_ats === true}
                     onPhotoSessionExpired={handlePhotoSessionExpired}
                     previewHtmlWithInlineCss={modifiedPreviewHtml}
                     onChange={(updatedCv) => {

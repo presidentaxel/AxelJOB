@@ -203,3 +203,40 @@ class TestAutresSectionTitle(unittest.TestCase):
     def test_title_is_escaped(self):
         html = render_cv_html(self._cv(autres_titre="<b>x</b>"), template_id="minimal")
         self.assertNotIn("<b>x</b>", html)
+
+
+class TestMotsClesAtsOption(unittest.TestCase):
+    """Bloc mots-clés ATS : désactivé par défaut, affiché seulement si l'option vaut ``True``."""
+
+    CV = {
+        "prenom": "Ada",
+        "nom": "Lovelace",
+        "resume": "Analyste.",
+        "mots_cles_cache": "Zyxkwatsmarker Kubernetes",
+    }
+
+    def _render(self, template_id, template_options=None, for_pdf=False):
+        return render_cv_html(
+            dict(self.CV),
+            for_preview=True,
+            for_pdf=for_pdf,
+            template_id=template_id,
+            template_options=template_options,
+        )
+
+    def test_absent_option_hides_block_in_preview_and_pdf(self):
+        for tid in ("classic", "minimal", "modern"):
+            for for_pdf in (False, True):
+                html = self._render(tid, for_pdf=for_pdf)
+                self.assertNotIn("Zyxkwatsmarker", html, (tid, for_pdf))
+                self.assertNotIn('class="mots-cles-ats-invisible"', html, (tid, for_pdf))
+
+    def test_explicit_true_keeps_block(self):
+        for for_pdf in (False, True):
+            html = self._render("classic", {"show_mots_cles_ats": True}, for_pdf=for_pdf)
+            self.assertIn("Zyxkwatsmarker", html)
+            self.assertIn('class="mots-cles-ats-invisible"', html)
+
+    def test_explicit_false_hides_block(self):
+        html = self._render("classic", {"show_mots_cles_ats": False})
+        self.assertNotIn("Zyxkwatsmarker", html)

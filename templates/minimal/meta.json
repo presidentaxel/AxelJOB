@@ -7,6 +7,6 @@
     {"key": "header_color", "type": "color", "default": "#ffffff", "label": "Couleur en-tête"},
     {"key": "accent_color", "type": "color", "default": "#111827", "label": "Couleur accent"},
     {"key": "font", "type": "select", "choices": ["Georgia", "Inter", "Plus Jakarta Sans"], "default": "Georgia", "label": "Police titres"},
-    {"key": "show_mots_cles_ats", "type": "boolean", "default": true, "label": "Mots-clés ATS"}
+    {"key": "show_mots_cles_ats", "type": "boolean", "default": false, "label": "Mots-clés ATS"}
   ]
 }
