@@ -2,7 +2,7 @@ import { ARTICLE_SOURCE_URLS as U } from '../content/articleSources.js';
 import { contentSlug } from '../lib/contentSlug.js';
 import ContentScrollToTop from './ContentScrollToTop';
 import { landingText } from '../content/landingCopy.js';
-import { ContentHeader, ContentHeroTitle, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
+import { ContentHeader, ContentHeroTitle, ContentUpdated, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
 
 function Out({ href, children }) {
   return (
@@ -65,7 +65,7 @@ const ICONS = {
   chart: IconChart,
 };
 
-function ArticleLayout({ kicker, title, highlight, lead, sections, prose, signupId }) {
+function ArticleLayout({ page, kicker, title, highlight, lead, sections, prose, signupId }) {
   const proseClass = prose ? ' content-prose' : '';
   const tocItems = sections.map((sec) => ({ id: contentSlug(sec.heading), label: sec.heading }));
   return (
@@ -78,6 +78,7 @@ function ArticleLayout({ kicker, title, highlight, lead, sections, prose, signup
         <div className="content-hero-inner">
           <ContentHeroTitle kicker={kicker} title={title} highlight={highlight} />
           <p className="content-lead">{lead}</p>
+          <ContentUpdated page={page} />
         </div>
       </section>
 
@@ -547,6 +548,7 @@ export default function ArticlesPages({ slug }) {
 
   return (
     <ArticleLayout
+      page={slug}
       kicker={article.kicker}
       title={article.title}
       highlight={article.highlight}
