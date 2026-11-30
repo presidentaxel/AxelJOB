@@ -742,7 +742,7 @@ const ARTICLES = {
         heading: "Le score d'adéquation à l'offre",
         answer: (
           <>
-            Le score d&apos;adéquation compare ton CV aux mots-clés repérés dans l&apos;annonce. Il combine cinq critères, chacun noté sur 100&nbsp;; les mots-clés de l&apos;offre pèsent le plus. Le détail par critère et son poids s&apos;affichent quand tu cliques sur le score dans l&apos;application.
+            Le score d&apos;adéquation compare ton CV aux mots-clés repérés dans l&apos;annonce. Il combine quatre critères, chacun noté sur 100&nbsp;; les mots-clés de l&apos;offre pèsent le plus. Le détail par critère et son poids s&apos;affichent quand tu cliques sur le score dans l&apos;application.
           </>
         ),
         body: (
@@ -753,7 +753,6 @@ const ARTICLES = {
               </thead>
               <tbody>
                 <tr><th scope="row">Mots-clés</th><td data-label="Ce qui est vérifié">Part des mots-clés de l&apos;annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
-                <tr><th scope="row">Section ATS</th><td data-label="Ce qui est vérifié">Présence des mots-clés de l&apos;offre dans la section de mots-clés destinée aux ATS qu&apos;AxeL Job ajoute au CV.</td></tr>
                 <tr><th scope="row">Structure</th><td data-label="Ce qui est vérifié">Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d&apos;action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
                 <tr><th scope="row">Titre</th><td data-label="Ce qui est vérifié">Les mots de l&apos;intitulé du poste présents dans ton titre professionnel.</td></tr>
                 <tr><th scope="row">Compétences</th><td data-label="Ce qui est vérifié">Les mots-clés de l&apos;offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
@@ -809,12 +808,11 @@ const ARTICLES = {
                 <tr><th scope="col">Critère</th><th scope="col">CV générique</th><th scope="col">CV adapté</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Mots-clés</th><td data-label="CV générique">2</td><td data-label="CV adapté">100</td></tr>
-                <tr><th scope="row">Section ATS</th><td data-label="CV générique">0</td><td data-label="CV adapté">100</td></tr>
+                <tr><th scope="row">Mots-clés</th><td data-label="CV générique">2</td><td data-label="CV adapté">38</td></tr>
                 <tr><th scope="row">Structure</th><td data-label="CV générique">70</td><td data-label="CV adapté">82</td></tr>
                 <tr><th scope="row">Titre</th><td data-label="CV générique">0</td><td data-label="CV adapté">67</td></tr>
-                <tr><th scope="row">Compétences</th><td data-label="CV générique">2</td><td data-label="CV adapté">100</td></tr>
-                <tr><th scope="row">Score d&apos;adéquation</th><td data-label="CV générique">15/100</td><td data-label="CV adapté">91/100</td></tr>
+                <tr><th scope="row">Compétences</th><td data-label="CV générique">2</td><td data-label="CV adapté">38</td></tr>
+                <tr><th scope="row">Score d&apos;adéquation</th><td data-label="CV générique">15/100</td><td data-label="CV adapté">45/100</td></tr>
               </tbody>
             </table>
             <p>Ce qui a changé entre les deux versions&nbsp;:</p>
