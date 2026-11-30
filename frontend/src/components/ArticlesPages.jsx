@@ -94,6 +94,7 @@ function ArticleLayout({ page, kicker, title, highlight, lead, sections, prose, 
               </div>
               <div className="content-section-body">
                 <h2 id={contentSlug(sec.heading)}>{sec.heading}</h2>
+                {sec.answer && <p>{sec.answer}</p>}
                 {sec.body}
               </div>
             </div>
@@ -117,11 +118,20 @@ const ARTICLES = {
     kicker: landingText.footerModeles,
     title: 'Modèles de CV : comment choisir le bon',
     highlight: 'bon',
-    lead: "Il existe des milliers de modèles de CV gratuits en ligne. Certains sont beaux. Certains passent l'ATS. Peu font les deux. Voici comment choisir.",
+    lead: (
+      <>
+        Un bon modèle de CV tient sur une colonne, utilise des titres standards (Expérience, Formation, Compétences) et une police sobre de 10 à 11 pt. La forme compte&nbsp;: dans le Hiring Trends Survey 2024 de <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out>, 46&nbsp;% des recruteurs disent qu&apos;une mise en page négligée les rend moins enclins à recruter.
+      </>
+    ),
     sections: [
       {
         icon: 'document',
         heading: 'Le piège du CV trop design',
+        answer: (
+          <>
+            Un CV très graphique plaît à l&apos;œil mais se lit mal&nbsp;: colonnes, icônes, jauges et tableaux brouillent l&apos;extraction du texte. Le recruteur va vite, lui aussi&nbsp;: la première lecture dure 7,4 secondes en moyenne selon l&apos;<Out href={U.LADDERS_EYE_TRACKING}>étude par eye-tracking de TheLadders</Out> (2018), qui classe les mises en page chargées et multicolonnes parmi les moins efficaces.
+          </>
+        ),
         body: (
           <>
             <p>
@@ -136,8 +146,25 @@ const ARTICLES = {
       {
         icon: 'checklist',
         heading: 'Les 3 formats qui existent',
+        answer: (
+          <>
+            Il existe trois formats&nbsp;: chronologique inversé, fonctionnel et combiné. Le chronologique est le choix par défaut, car il montre ton parcours poste par poste, avec des dates. C&apos;est aussi ce que cherchent les filtres&nbsp;: selon <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), plus de 44&nbsp;% des recruteurs filtrent les candidats par années d&apos;expérience.
+          </>
+        ),
         body: (
           <>
+            <table>
+              <thead>
+                <tr><th scope="col">Critère</th><th scope="col">Chronologique inversé</th><th scope="col">Fonctionnel</th><th scope="col">Combiné</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Organisation</th><td>Postes du plus récent au plus ancien, avec dates</td><td>Blocs de compétences, sans historique détaillé</td><td>Résumé des compétences, puis postes datés</td></tr>
+                <tr><th scope="row">Pour qui</th><td>Parcours continu dans un même domaine</td><td>Reconversion, longues interruptions</td><td>Profils expérimentés aux compétences transversales</td></tr>
+                <tr><th scope="row">Lecture par un ATS</th><td>La plus simple&nbsp;: postes et dates bien identifiés</td><td>Difficile&nbsp;: postes et dates peu visibles</td><td>Bonne si chaque poste garde ses dates</td></tr>
+                <tr><th scope="row">Perception du recruteur</th><td>Format attendu par défaut</td><td>Peut faire douter de la trajectoire</td><td>Bien accueilli si l&apos;historique reste complet</td></tr>
+                <tr><th scope="row">Point de vigilance</th><td>Rend visibles les interruptions de parcours</td><td>Masque l&apos;historique et soulève des questions</td><td>Plus long à lire, risque de répétitions</td></tr>
+              </tbody>
+            </table>
             <p className="content-card">
               <strong>Le chronologique inversé</strong> (le plus courant)&nbsp;: les expériences sont listées de la plus récente à la plus ancienne. C&apos;est le format le plus reconnu par les recruteurs, notamment pour les postes qui valorisent un historique professionnel clair. À utiliser par défaut si tu as un parcours cohérent.
             </p>
@@ -151,8 +178,33 @@ const ARTICLES = {
         ),
       },
       {
+        icon: 'checklist',
+        heading: "Quel format choisir selon ton profil\u00a0?",
+        answer: (
+          <>
+            Choisis selon ton parcours&nbsp;: chronologique si ton expérience suit une ligne claire, combiné si tu changes de métier avec des compétences transférables, fonctionnel seulement en dernier recours. Le recruteur cherche d&apos;abord l&apos;adéquation au poste&nbsp;: en France, 75&nbsp;% des entreprises citent le décalage entre candidatures et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li><strong>Jeune diplômé&nbsp;:</strong> chronologique, avec la formation en tête, puis les stages, l&apos;alternance et les jobs étudiants utiles au poste.</li>
+              <li><strong>Reconversion&nbsp;:</strong> combiné. Ouvre sur les compétences transférables, puis garde tous les postes datés pour montrer ton parcours.</li>
+              <li><strong>Profil expérimenté&nbsp;:</strong> chronologique ou combiné. Détaille les postes récents et résume les plus anciens en une ligne chacun.</li>
+              <li><strong>Parcours avec interruptions&nbsp;:</strong> chronologique, en nommant la période (formation, projet personnel, congé parental) plutôt qu&apos;en la cachant.</li>
+              <li><strong>Indépendant ou consultant&nbsp;:</strong> chronologique, avec tes missions regroupées sous un même intitulé daté.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
         icon: 'sparkles',
         heading: "Ce qu'un bon modèle doit permettre",
+        answer: (
+          <>
+            Un bon modèle laisse passer le contenu avant le décor&nbsp;: une colonne, des titres de sections standards, une police lisible et aucune information cachée dans l&apos;en-tête. Le choix de la police n&apos;est pas un détail&nbsp;: 35&nbsp;% des recruteurs interrogés par <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (2024) disent qu&apos;une police inadaptée les rend moins enclins à recruter.
+          </>
+        ),
         body: (
           <>
             <ul>
@@ -173,20 +225,77 @@ const ARTICLES = {
       },
       {
         icon: 'document',
-        heading: 'Longueur\u00a0: une ou deux pages\u00a0?',
+        heading: "Photo, couleurs, icônes\u00a0: ce qui compte vraiment",
+        answer: (
+          <>
+            En France, la photo n&apos;est pas obligatoire et n&apos;apporte rien à l&apos;ATS&nbsp;; les couleurs passent si elles restent sobres. Ce qui pénalise vraiment, c&apos;est le fond&nbsp;: 44&nbsp;% des recruteurs interrogés par <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (2024) disent qu&apos;un CV sans réalisations mesurables les rend moins enclins à recruter.
+          </>
+        ),
         body: (
-          <p>
-            Selon le Hiring Trends Survey 2024 de <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (625 recruteurs interrogés aux États-Unis), 54&nbsp;% des recruteurs s&apos;attendent à recevoir un CV de deux pages. En pratique&nbsp;: une page pour un profil junior, deux pages au-delà de 5 ans d&apos;expérience.
-          </p>
+          <>
+            <ul>
+              <li><strong>Photo&nbsp;:</strong> si tu en mets une, choisis une photo professionnelle, petite, placée dans le corps du CV. Jamais en image de fond.</li>
+              <li><strong>Couleurs&nbsp;:</strong> une couleur d&apos;accent pour les titres suffit. Le texte reste noir ou gris foncé, pour la lecture et l&apos;impression.</li>
+              <li><strong>Icônes&nbsp;:</strong> écris «&nbsp;Tél.&nbsp;» et «&nbsp;E-mail&nbsp;» plutôt que des pictogrammes, que l&apos;ATS ne lit pas.</li>
+              <li><strong>Jauges de compétences&nbsp;:</strong> remplace-les par un niveau écrit, par exemple «&nbsp;Anglais&nbsp;: C1&nbsp;» ou «&nbsp;Excel&nbsp;: avancé&nbsp;».</li>
+              <li><strong>Informations personnelles&nbsp;:</strong> nom, téléphone, e-mail, ville et lien LinkedIn suffisent. L&apos;âge, la situation familiale et la nationalité ne sont pas nécessaires.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'document',
+        heading: 'Longueur\u00a0: une ou deux pages\u00a0?',
+        answer: (
+          <>
+            Une page suffit pour un profil junior, deux pages quand ton expérience le justifie. Les recruteurs acceptent la deuxième page&nbsp;: selon le Hiring Trends Survey 2024 de <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (625 recruteurs interrogés aux États-Unis), 54&nbsp;% des recruteurs s&apos;attendent à recevoir un CV de deux pages. En France, la page unique reste courante chez les juniors.
+          </>
+        ),
+        body: (
+          <>
+            <p>
+              Ce qui compte, c&apos;est la densité&nbsp;: chaque ligne doit servir le poste visé. L&apos;<Out href={U.LADDERS_EYE_TRACKING}>étude de TheLadders</Out> montre qu&apos;un recruteur intéressé passe autant de temps sur la deuxième page que sur la première, mais que ce temps dépend de l&apos;intérêt de la première page. Mets donc l&apos;essentiel en page 1.
+            </p>
+            <p>
+              En pratique&nbsp;: une page pour un profil junior, deux pages au-delà de 5 ans d&apos;expérience.
+            </p>
+          </>
         ),
       },
       {
         icon: 'checklist',
         heading: "La règle d'or",
+        answer: (
+          <>
+            Un bon modèle de CV disparaît derrière ton contenu&nbsp;: une colonne, des titres standards (Expérience, Formation, Compétences), une police de 10 à 11 pt et aucune information dans l&apos;en-tête. Le reste se joue sur le fond&nbsp;: selon <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), 76,4&nbsp;% des recruteurs filtrent d&apos;abord les candidats par compétences.
+          </>
+        ),
         body: (
           <p className="content-callout">
             Un bon modèle de CV est celui qui disparaît&nbsp;: le recruteur ne voit pas le template, il voit tes expériences. La mise en page doit guider l&apos;œil, pas le distraire.
           </p>
+        ),
+      },
+      {
+        icon: 'checklist',
+        heading: "Checklist avant d'envoyer ton CV",
+        answer: (
+          <>
+            Avant d&apos;envoyer, relis ton CV comme un recruteur pressé&nbsp;: ton titre, ta dernière expérience et tes compétences clés doivent se voir tout de suite. Les détails comptent aussi&nbsp;: 42&nbsp;% des recruteurs interrogés par <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (2024) disent que les fautes de frappe les rendent moins enclins à recruter.
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li>Le titre du CV reprend l&apos;intitulé du poste visé.</li>
+              <li>Une seule colonne, des titres de sections standards, aucune information dans l&apos;en-tête ou le pied de page.</li>
+              <li>Chaque expérience a des dates complètes et au moins un résultat chiffré.</li>
+              <li>Les compétences de l&apos;offre apparaissent avec les mêmes mots que dans l&apos;annonce.</li>
+              <li>Le texte se sélectionne et se copie dans le bon ordre.</li>
+              <li>Le CV a été relu, idéalement par quelqu&apos;un d&apos;autre.</li>
+              <li>Le fichier est au format demandé, avec un nom clair&nbsp;: Prenom-Nom-CV.pdf.</li>
+            </ul>
+          </>
         ),
       },
     ],
@@ -196,19 +305,24 @@ const ARTICLES = {
     kicker: landingText.footerGuide,
     title: 'Comment faire un bon CV',
     highlight: 'bon',
-    lead: "Ton CV a environ 7 secondes pour convaincre. Pas pour être lu en entier - pour survivre au premier scan. Voici ce que les recruteurs regardent vraiment.",
+    lead: (
+      <>
+        Un bon CV se comprend en quelques secondes&nbsp;: un titre aligné sur le poste, un résumé court, des expériences chiffrées et les compétences de l&apos;offre. Le premier tri est rapide&nbsp;: selon l&apos;<Out href={U.LADDERS_EYE_TRACKING}>étude par eye-tracking de TheLadders</Out> (2018), un recruteur consacre en moyenne 7,4 secondes à la première lecture d&apos;un CV.
+      </>
+    ),
     sections: [
       {
         icon: 'clock',
         heading: 'La réalité des premières secondes',
+        answer: (
+          <>
+            Le premier tri dure quelques secondes, la lecture complète vient ensuite. Une <Out href={U.KICKRESUME_SCREENING}>enquête Kickresume</Out> (décembre 2025) le confirme&nbsp;: 76&nbsp;% des recruteurs disent consacrer au moins 30 secondes à un CV, et 18&nbsp;% plus de 3 minutes. Encore faut-il passer le premier coup d&apos;œil&nbsp;: titre et dernière expérience doivent se voir.
+          </>
+        ),
         body: (
           <>
             <p>
-              Selon l&apos;
-              <Out href={U.LADDERS_EYE_TRACKING}>étude par eye-tracking de TheLadders</Out>
-              {' '}(2018), la première lecture d&apos;un CV par un recruteur dure en moyenne 7,4 secondes. Une{' '}
-              <Out href={U.KICKRESUME_SCREENING}>enquête Kickresume</Out>
-              {' '}(décembre 2025) nuance ce chiffre&nbsp;: 76&nbsp;% des recruteurs interrogés disent consacrer au moins 30 secondes à un CV.
+              Selon l&apos;<Out href={U.LADDERS_EYE_TRACKING}>étude par eye-tracking de TheLadders</Out> (2018), la première lecture d&apos;un CV dure 7,4 secondes en moyenne, et les recruteurs passent plus de temps sur les intitulés de poste que sur tout autre élément. Mets donc tes titres de poste en évidence.
             </p>
             <p>
               Ce n&apos;est pas du temps pour lire. C&apos;est du temps pour scanner. Ton CV doit donc être structuré pour que, en quelques secondes, le recruteur identifie&nbsp;: ton titre, ton expérience la plus récente, tes compétences clés.
@@ -219,11 +333,16 @@ const ARTICLES = {
       {
         icon: 'document',
         heading: "Les éléments d'un bon CV",
+        answer: (
+          <>
+            Un bon CV contient cinq éléments&nbsp;: un titre aligné sur le poste visé, un résumé de 3 à 4 lignes, des expériences chiffrées, les compétences de l&apos;offre et une structure aérée. Le titre est le plus rentable&nbsp;: selon <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), les CV qui reprennent l&apos;intitulé du poste de l&apos;offre ont un taux d&apos;entretien 10,6 fois plus élevé.
+          </>
+        ),
         body: (
           <>
             <h3>1. Un titre clair et ancré dans le poste visé</h3>
             <p>
-              Pas «&nbsp;Professionnel dynamique et motivé&nbsp;» - mais «&nbsp;Analyste marketing junior | SEO &amp; Data&nbsp;». Selon le rapport <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> «&nbsp;State of the Job Search&nbsp;» (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l&apos;intitulé du poste de l&apos;offre ont un taux d&apos;entretien 10,6 fois plus élevé.
+              Pas «&nbsp;Professionnel dynamique et motivé&nbsp;» - mais «&nbsp;Analyste marketing junior | SEO &amp; Data&nbsp;». Reprends l&apos;intitulé de l&apos;offre quand il correspond à ton expérience&nbsp;: c&apos;est l&apos;élément que le recruteur cherche en premier.
             </p>
             <h3>2. Un résumé de 3-4 lignes en haut</h3>
             <p>Pas obligatoire, mais très efficace. Il doit répondre à trois questions&nbsp;: qui tu es professionnellement, quel impact tu as eu, et pourquoi tu corresponds à ce poste précis.</p>
@@ -249,6 +368,11 @@ const ARTICLES = {
       {
         icon: 'alert',
         heading: "Ce qu'il faut éviter",
+        answer: (
+          <>
+            Évite les adjectifs vides, les fautes et les expériences sans résultat. Ce sont des signaux négatifs mesurés&nbsp;: dans le Hiring Trends Survey 2024 de <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out>, 44&nbsp;% des recruteurs disent qu&apos;un CV sans réalisations mesurables les rend moins enclins à recruter, et 42&nbsp;% en disent autant des fautes de frappe.
+          </>
+        ),
         body: (
           <>
             <p>
@@ -267,11 +391,20 @@ const ARTICLES = {
     kicker: landingText.footerErreurs,
     title: 'Erreurs fréquentes dans un CV',
     highlight: 'fréquentes',
-    lead: "Les 7 erreurs les plus courantes - et comment les corriger pour passer le filtre recruteur et ATS.",
+    lead: (
+      <>
+        Les sept erreurs les plus courantes dans un CV sont les fautes, le CV identique pour toutes les offres, l&apos;adresse e-mail peu sérieuse, le format illisible, les compétences sans contexte, la mauvaise longueur et le résumé vague. Elles pèsent&nbsp;: 46&nbsp;% des recruteurs interrogés par <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (2024) disent qu&apos;une mise en page négligée les rend moins enclins à recruter.
+      </>
+    ),
     sections: [
       {
         icon: 'alert',
         heading: 'Les 7 erreurs à corriger',
+        answer: (
+          <>
+            Corrige d&apos;abord ce qui se voit en premier&nbsp;: l&apos;orthographe, le format et l&apos;absence de résultats. Ce dernier point est souvent sous-estimé&nbsp;: dans le Hiring Trends Survey 2024 de <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (625 recruteurs interrogés aux États-Unis), 44&nbsp;% des recruteurs disent qu&apos;un CV sans réalisations mesurables les rend moins enclins à recruter.
+          </>
+        ),
         body: (
           <>
             <div className="content-error-block content-card">
@@ -327,6 +460,11 @@ const ARTICLES = {
       {
         icon: 'checklist',
         heading: "Comment AxeL Job t'aide",
+        answer: (
+          <>
+            AxeL Job traite deux erreurs d&apos;un coup&nbsp;: le CV générique et le format illisible. Il adapte ton CV au texte de chaque offre, dans une mise en page lisible par les ATS. L&apos;effet est mesuré&nbsp;: selon <Out href={U.HUNTR_TAILOR}>Huntr</Out>, qui a analysé 1,7 million de candidatures, un CV personnalisé multiplie par 2,21 le taux de conversion candidature → entretien.
+          </>
+        ),
         body: (
           <p>
             L&apos;outil génère des CV adaptés à chaque offre, avec une structure claire et des formulations alignées sur l&apos;annonce. Tu gardes le contrôle du contenu tout en limitant les erreurs de format et de ciblage.
@@ -340,12 +478,21 @@ const ARTICLES = {
     kicker: landingText.footerMetier,
     title: 'CV par secteur : tech, marketing, finance',
     highlight: 'secteur',
-    lead: "Un bon CV ne se rédige pas de la même façon selon le secteur. Ce ne sont pas seulement des mots différents - c'est une logique différente de ce que les recruteurs cherchent en premier.",
+    lead: (
+      <>
+        Un CV par métier reprend le vocabulaire du secteur&nbsp;: outils, diplômes, certifications et indicateurs que le recruteur va chercher. C&apos;est ainsi qu&apos;il te trouve dans un ATS&nbsp;: selon <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), 76,4&nbsp;% des recruteurs filtrent d&apos;abord les candidats par compétences. En France, ajoute les repères locaux&nbsp;: diplômes, logiciels et régulateurs.
+      </>
+    ),
     sections: [
       {
         icon: 'briefcase',
         card: true,
         heading: 'Tech & développement',
+        answer: (
+          <>
+            En tech, le recruteur cherche une stack précise et la preuve que tu l&apos;as utilisée. Écris l&apos;intitulé exact du poste, puis les langages, outils et méthodes de l&apos;offre. L&apos;intitulé compte&nbsp;: selon <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), 55,3&nbsp;% des recruteurs l&apos;utilisent comme mot-clé. Écris «&nbsp;Développeur back-end Python&nbsp;», pas seulement «&nbsp;Développeur&nbsp;».
+          </>
+        ),
         body: (
           <>
             <p>
@@ -361,6 +508,7 @@ const ARTICLES = {
               <li><strong>Développeur</strong>&nbsp;: stack technique complète + niveau (junior/senior), méthodes Agile/Scrum</li>
               <li><strong>Data analyst</strong>&nbsp;: Python/R, SQL, Tableau/Power BI, machine learning, ETL</li>
               <li><strong>Product Manager</strong>&nbsp;: roadmap, OKR, KPI, user story, A/B testing, go-to-market</li>
+              <li><strong>En France&nbsp;:</strong> cite ton diplôme (école d&apos;ingénieurs, master, titre RNCP) et ton alternance, et la conformité RGPD si le poste touche aux données personnelles.</li>
             </ul>
           </>
         ),
@@ -369,6 +517,11 @@ const ARTICLES = {
         icon: 'briefcase',
         card: true,
         heading: 'Marketing',
+        answer: (
+          <>
+            En marketing, le recruteur veut des résultats chiffrés et les outils que tu maîtrises. Chaque campagne citée doit avoir un indicateur&nbsp;: trafic, conversion, coût d&apos;acquisition. Un CV sans chiffres pèse&nbsp;: 44&nbsp;% des recruteurs interrogés par <Out href={U.RESUME_GENIUS_HIRING_2024}>Resume Genius</Out> (2024) sont moins enclins à recruter un candidat sans réalisations mesurables.
+          </>
+        ),
         body: (
           <>
             <p>
@@ -383,7 +536,12 @@ const ARTICLES = {
               <li>La maîtrise des canaux (SEO, SEA, social, email, contenu)</li>
               <li>La capacité à lier les actions marketing aux revenus (ROAS, CPL, LTV)</li>
             </ul>
-            <p>À éviter&nbsp;: les descriptions de poste sans résultats («&nbsp;j&apos;ai géré les réseaux sociaux&nbsp;»). Remplace par des faits.</p>
+            <p>
+              À éviter&nbsp;: les descriptions de poste sans résultats («&nbsp;j&apos;ai géré les réseaux sociaux&nbsp;»). Remplace par des faits.
+            </p>
+            <p>
+              En France, ajoute la conformité RGPD et les règles de la CNIL pour l&apos;e-mailing et les cookies, et les outils courants sur le marché français, comme Brevo pour l&apos;e-mailing ou Matomo pour la mesure d&apos;audience.
+            </p>
           </>
         ),
       },
@@ -391,14 +549,22 @@ const ARTICLES = {
         icon: 'briefcase',
         card: true,
         heading: 'Finance & gestion',
+        answer: (
+          <>
+            En finance, le recruteur cherche des diplômes, des logiciels et une connaissance de la réglementation française. Cite le DSCG ou le DEC, Sage ou Cegid, et l&apos;AMF ou l&apos;ACPR selon ton secteur. Ces éléments sont contrôlés&nbsp;: selon l&apos;<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out> (2026), 82&nbsp;% des entreprises vérifient les diplômes, les références ou la présence en ligne des candidats cadres.
+          </>
+        ),
         body: (
           <>
             <p>
-              En finance, les CV doivent mettre l&apos;accent sur l&apos;impact quantifiable et la maîtrise des obligations réglementaires.
+              En finance, les CV doivent mettre l&apos;accent sur l&apos;impact quantifiable et la maîtrise des obligations réglementaires. Les repères que les recruteurs cherchent en France&nbsp;:
             </p>
-            <p>
-              Les recruteurs cherchent&nbsp;: «&nbsp;modélisation financière&nbsp;», «&nbsp;gestion du risque&nbsp;», «&nbsp;regulatory compliance&nbsp;», et des certifications comme CFA ou CPA. Les outils pertinents&nbsp;: SAP, QuickBooks, NetSuite, Excel avancé, Bloomberg.
-            </p>
+            <ul>
+              <li><strong>Diplômes&nbsp;:</strong> DCG, DSCG, puis DEC (diplôme d&apos;expertise comptable) pour la filière comptable&nbsp;; master CCA, finance ou école de commerce pour le contrôle de gestion et la finance d&apos;entreprise.</li>
+              <li><strong>Logiciels&nbsp;:</strong> Sage ou Cegid dans les PME et les cabinets, SAP ou Oracle dans les grands groupes, Excel avancé partout&nbsp;; Bloomberg pour les marchés.</li>
+              <li><strong>Normes et obligations&nbsp;:</strong> plan comptable général (PCG), normes IFRS, liasse fiscale, clôtures mensuelles et annuelles.</li>
+              <li><strong>Régulateurs&nbsp;:</strong> l&apos;AMF et sa certification professionnelle pour les métiers de l&apos;investissement, l&apos;ACPR pour la banque et l&apos;assurance (conformité, contrôle interne, risques).</li>
+            </ul>
             <p>
               Formulation efficace&nbsp;: «&nbsp;Créé des modèles financiers ayant amélioré la précision des prévisions budgétaires de 25&nbsp;%.&nbsp;»
             </p>
@@ -408,6 +574,11 @@ const ARTICLES = {
       {
         icon: 'checklist',
         heading: 'Le principe commun aux trois secteurs',
+        answer: (
+          <>
+            Dans tous les secteurs, chaque compétence doit être prouvée par un fait. Les savoir-être comptent autant&nbsp;: selon le baromètre <Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out> 2026, 96&nbsp;% des entreprises jugent les compétences comportementales au moins aussi importantes que les compétences techniques, et 41&nbsp;% les évaluent par des tests ou des mises en situation.
+          </>
+        ),
         body: (
           <>
             <p>
@@ -426,18 +597,24 @@ const ARTICLES = {
     kicker: landingText.footerAdapte,
     title: 'CV adapté à chaque offre',
     highlight: 'adapté',
-    lead: "Envoyer le même CV partout, c'est la stratégie la plus répandue. C'est aussi l'une des moins efficaces.",
+    lead: (
+      <>
+        Oui, il faut adapter son CV à chaque offre&nbsp;: reprendre l&apos;intitulé du poste, les compétences demandées et le vocabulaire de l&apos;annonce. C&apos;est ce qui rapporte le plus d&apos;entretiens&nbsp;: selon le rapport <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> «&nbsp;State of the Job Search&nbsp;» (2025), les CV qui reprennent l&apos;intitulé du poste de l&apos;offre ont un taux d&apos;entretien 10,6 fois plus élevé.
+      </>
+    ),
     sections: [
       {
         icon: 'chart',
         heading: 'Ce que disent les données',
+        answer: (
+          <>
+            Les données vont toutes dans le même sens&nbsp;: un CV adapté obtient plus d&apos;entretiens. <Out href={U.HUNTR_TAILOR}>Huntr</Out>, sur 1,7 million de candidatures, mesure un taux de conversion candidature → entretien multiplié par 2,21. Et en France, 75&nbsp;% des entreprises citent le décalage entre candidatures reçues et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
+          </>
+        ),
         body: (
           <>
             <p>
               Selon le rapport <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> «&nbsp;State of the Job Search&nbsp;» (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l&apos;intitulé du poste de l&apos;offre ont un taux d&apos;entretien 10,6 fois plus élevé. Dans le même rapport, 55,3&nbsp;% des 384 recruteurs interrogés disent apprécier les CV adaptés à l&apos;offre.
-            </p>
-            <p>
-              L&apos;impact se mesure aussi chez les candidats. <Out href={U.HUNTR_TAILOR}>Huntr</Out>, après analyse de ses propres données, constate une multiplication par 2,21 du taux de conversion candidature → entretien pour les utilisateurs qui personnalisent leur CV.
             </p>
           </>
         ),
@@ -445,6 +622,11 @@ const ARTICLES = {
       {
         icon: 'sparkles',
         heading: 'Pourquoi ça fonctionne',
+        answer: (
+          <>
+            Un CV adapté fonctionne pour deux raisons&nbsp;: il contient les mots que le recruteur tape dans l&apos;ATS, et il montre que tu as lu l&apos;offre. Les recherches se font par mots-clés&nbsp;: selon <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), 76,4&nbsp;% des recruteurs filtrent d&apos;abord les candidats par compétences et 55,3&nbsp;% par intitulé de poste.
+          </>
+        ),
         body: (
           <>
             <p>Il y a deux raisons&nbsp;:</p>
@@ -464,6 +646,11 @@ const ARTICLES = {
       {
         icon: 'checklist',
         heading: "Ce qu'adapter un CV veut vraiment dire",
+        answer: (
+          <>
+            Adapter son CV, ce n&apos;est pas le réécrire&nbsp;: c&apos;est changer le titre, réordonner les compétences, reprendre le vocabulaire de l&apos;offre et ajuster le résumé. Ces retouches se remarquent&nbsp;: selon le rapport <Out href={U.JOBSCAN_STATE_2025}>Jobscan</Out> (2025), 55,3&nbsp;% des 384 recruteurs interrogés disent apprécier les CV adaptés à l&apos;offre.
+          </>
+        ),
         body: (
           <>
             <p>Adapter son CV ne signifie pas tout réécrire. Dans la pratique, c&apos;est&nbsp;:</p>
@@ -483,6 +670,11 @@ const ARTICLES = {
       {
         icon: 'clock',
         heading: 'Le coût de la personnalisation',
+        answer: (
+          <>
+            Adapter un CV demande du temps à chaque candidature&nbsp;: relire l&apos;annonce, repérer ses mots-clés, retoucher le titre et plusieurs sections. Ce temps n&apos;est pas perdu&nbsp;: en France, une entreprise reçoit en moyenne 15 candidatures pour un poste de cadre, selon l&apos;<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out> (2026). Un CV ciblé se distingue vite dans ce lot.
+          </>
+        ),
         body: (
           <p>
             Le frein principal, c&apos;est le temps&nbsp;: à chaque offre, il faut relire l&apos;annonce, repérer ses mots-clés et réécrire plusieurs sections du CV. C&apos;est là que les outils d&apos;IA entrent en jeu&nbsp;: en analysant l&apos;offre et en adaptant automatiquement le CV, ils réduisent ce temps à quelques minutes - sans changer le fond, en optimisant la forme et les mots-clés.
@@ -492,6 +684,11 @@ const ARTICLES = {
       {
         icon: 'sparkles',
         heading: 'Comment ça marche avec AxeL Job\u00a0?',
+        answer: (
+          <>
+            Avec AxeL Job, tu remplis ton profil une fois, puis tu colles chaque annonce&nbsp;: l&apos;IA adapte le titre, le résumé, l&apos;ordre des expériences et le vocabulaire. Tu relis, tu modifies, tu exportes. L&apos;objectif est de passer les filtres des grandes entreprises&nbsp;: 97,4&nbsp;% du Fortune 500 utilise un ATS (<Out href={U.JOBSCAN_FORTUNE_500}>Jobscan</Out>, 2026).
+          </>
+        ),
         body: (
           <>
             <p>
