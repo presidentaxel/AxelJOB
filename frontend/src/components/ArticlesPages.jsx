@@ -316,7 +316,7 @@ const ARTICLES = {
         heading: 'La réalité des premières secondes',
         answer: (
           <>
-            Le premier tri dure quelques secondes, la lecture complète vient ensuite. Une <Out href={U.KICKRESUME_SCREENING}>enquête Kickresume</Out> (décembre 2025) le confirme&nbsp;: 76&nbsp;% des recruteurs disent consacrer au moins 30 secondes à un CV, et 18&nbsp;% plus de 3 minutes. Encore faut-il passer le premier coup d&apos;œil&nbsp;: titre et dernière expérience doivent se voir.
+            Le premier tri dure quelques secondes, la lecture complète vient ensuite. Encore faut-il passer le premier coup d&apos;œil&nbsp;: titre et dernière expérience doivent se voir.
           </>
         ),
         body: (
@@ -462,7 +462,7 @@ const ARTICLES = {
         heading: "Comment AxeL Job t'aide",
         answer: (
           <>
-            AxeL Job traite deux erreurs d&apos;un coup&nbsp;: le CV générique et le format illisible. Il adapte ton CV au texte de chaque offre, dans une mise en page lisible par les ATS. L&apos;effet est mesuré&nbsp;: selon <Out href={U.HUNTR_TAILOR}>Huntr</Out>, qui a analysé 1,7 million de candidatures, un CV personnalisé multiplie par 2,21 le taux de conversion candidature → entretien.
+            AxeL Job traite deux erreurs d&apos;un coup&nbsp;: le CV générique et le format illisible. Il adapte ton CV au texte de chaque offre, dans une mise en page lisible par les ATS.
           </>
         ),
         body: (
@@ -608,7 +608,7 @@ const ARTICLES = {
         heading: 'Ce que disent les données',
         answer: (
           <>
-            Les données vont toutes dans le même sens&nbsp;: un CV adapté obtient plus d&apos;entretiens. <Out href={U.HUNTR_TAILOR}>Huntr</Out>, sur 1,7 million de candidatures, mesure un taux de conversion candidature → entretien multiplié par 2,21. Et en France, 75&nbsp;% des entreprises citent le décalage entre candidatures reçues et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
+            Côté recruteurs, le besoin est clair&nbsp;: en France, 75&nbsp;% des entreprises citent le décalage entre candidatures reçues et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
           </>
         ),
         body: (
