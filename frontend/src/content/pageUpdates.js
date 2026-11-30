@@ -14,6 +14,19 @@ export const PAGE_UPDATED = {
   'a-propos': '2026-11-30',
 };
 
+/**
+ * AXE-1144 : date de première mise en ligne de chaque guide (datePublished du JSON-LD),
+ * relevée dans l'historique git (premier commit qui crée la page). La FAQ n'a pas d'Article.
+ */
+export const PAGE_PUBLISHED = {
+  ats: '2026-03-13',
+  'modeles-cv': '2026-03-13',
+  'guide-cv': '2026-03-13',
+  'erreurs-cv': '2026-03-13',
+  'cv-par-metier': '2026-03-13',
+  'cv-adapte-chaque-offre': '2026-03-14',
+};
+
 /** '2026-11-16' -> '16 novembre 2026' */
 export function formatUpdated(iso) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
