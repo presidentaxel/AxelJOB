@@ -22,6 +22,9 @@ Format recommandé : PDF, demandé par la plupart des recruteurs. Un PDF passe l
 - [CV par métier](https://job.axelproject.fr/cv-par-metier): mots-clés et logique de CV pour la tech, le marketing et la finance
 - [FAQ CV, ATS et IA](https://job.axelproject.fr/faq): réponses sourcées sur l'ATS, le format, l'adaptation du CV et l'IA
 - [CV adapté à chaque offre](https://job.axelproject.fr/cv-adapte-chaque-offre): pourquoi et comment adapter son CV à chaque annonce
+- [Les ATS utilisés en France](https://job.axelproject.fr/ats-en-france): Workday, Taleo, SmartRecruiters, Teamtailor, Greenhouse, Welcome to the Jungle, Cegid ; ce que disent les éditeurs sur la lecture des CV, questions éliminatoires, PDF ou Word
+- [Lettre de motivation en 2026 : utile ou non ?](https://job.axelproject.fr/lettre-de-motivation): chiffres Apec 2026, quand en écrire une (annonce, candidature spontanée, alternance), structure en une page, usage de l'IA
+- [CV de reconversion et CV sans expérience](https://job.axelproject.fr/cv-reconversion-sans-experience): format mixte, compétences transférables, CV étudiant et alternance, dispositifs VAE, CPF, PTP, RNCP
 - [À propos](https://job.axelproject.fr/a-propos): AxeL Job, la société éditrice AXEL PROJECT et l'équipe qui écrit les guides
 
 ## Réponses courtes (citables)

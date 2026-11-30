@@ -21,10 +21,10 @@ import { buildHeaderCss, pagePath, syncPage, targets } from '../../scripts/sync-
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (rel) => readFile(path.join(ROOT, rel), 'utf8');
 
-test('les 7 liens Ressources et les libellés viennent de landingCopy.js', () => {
+test('les liens Ressources et les libellés viennent de landingCopy.js', () => {
   assert.deepEqual(
     PUBLIC_RESOURCE_LINKS.map((l) => l.to),
-    ['/ats', '/score-ats', '/faq', '/modeles-cv', '/guide-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre'],
+    ['/ats', '/score-ats', '/faq', '/modeles-cv', '/guide-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre', '/ats-en-france', '/lettre-de-motivation', '/cv-reconversion-sans-experience'],
   );
   assert.deepEqual(
     PUBLIC_RESOURCE_LINKS.map((l) => l.label),
@@ -37,6 +37,9 @@ test('les 7 liens Ressources et les libellés viennent de landingCopy.js', () =>
       landingText.footerErreurs,
       landingText.footerMetier,
       landingText.footerAdapte,
+      landingText.footerAtsFrance,
+      landingText.footerLettre,
+      landingText.footerReconversion,
     ],
   );
   assert.equal(PUBLIC_HEADER.pricing.label, landingText.navPricing);

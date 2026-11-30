@@ -220,14 +220,14 @@ FAQ, ATS, guides, login : mêmes CTA « Essayer gratuitement » vers `/login`, p
 
 - `AuthForm.jsx` : Google / LinkedIn / submit / forgot / toggle — aucun tracking
 - `login-screen-back` : retour accueil, pas de `data-attr`
-- Pages : `FaqPage.jsx`, `AtsPage.jsx`, `ArticlesPages.jsx` + `frontend/public/{faq,ats,score-ats,modeles-cv,guide-cv,erreurs-cv,cv-par-metier,cv-adapte-chaque-offre,login,404}.html`
+- Pages : `FaqPage.jsx`, `AtsPage.jsx`, `ArticlesPages.jsx` + `frontend/public/{faq,ats,score-ats,modeles-cv,guide-cv,erreurs-cv,cv-par-metier,cv-adapte-chaque-offre,ats-en-france,lettre-de-motivation,cv-reconversion-sans-experience,login,404}.html`
 - Footer / `content-back` : composants répétés, **un seul ID global** (pas de préfixe de page)
 
 ## Critères d’acceptation
 
 - [ ] IDs globaux `nav-link-back`, `footer-link-*` posés (un ID, toutes les pages)
 - [ ] Login : `login-cta-google`, `login-cta-linkedin`, `login-cta-submit`, `login-link-forgot`, `login-link-toggle`, `login-input-email` (jamais la valeur du champ) ; retour accueil = `nav-link-back`
-- [ ] CTA signup de chaque page contenu : `faq-cta-signup`, `ats-cta-signup`, `scoreats-cta-signup`, `modeles-cta-signup`, `guide-cta-signup`, `erreurs-cta-signup`, `metier-cta-signup`, `adapte-cta-signup`
+- [ ] CTA signup de chaque page contenu : `faq-cta-signup`, `ats-cta-signup`, `scoreats-cta-signup`, `modeles-cta-signup`, `guide-cta-signup`, `erreurs-cta-signup`, `metier-cta-signup`, `adapte-cta-signup`, `atsfrance-cta-signup`, `lettre-cta-signup`, `reconversion-cta-signup`
 - [ ] FAQ : `faq-question-*` sur les 6 `<h2>` (même si pas d’accordéon en v1)
 - [ ] 404 : `error-cta-home`, `error-cta-login`. Aligner `NotFoundPage` (SPA) sur `public/404.html` : Accueil + Connexion. Ne **pas** poser `error-cta-login` sur « Page précédente » / `history.back`.
 - [ ] Miroir HTML statique `public/*.html` **et** JSX
@@ -482,6 +482,9 @@ Attributs HTML types :
 | `nav-link-faq` | link | tertiary | `/faq` | FAQ |
 | `nav-link-modeles` | link | tertiary | `/modeles-cv` | Modèles |
 | `nav-link-guide` | link | tertiary | `/guide-cv` | Guide |
+| `nav-link-atsfrance` | link | tertiary | `/ats-en-france` | ATS en France |
+| `nav-link-lettre` | link | tertiary | `/lettre-de-motivation` | Lettre de motivation |
+| `nav-link-reconversion` | link | tertiary | `/cv-reconversion-sans-experience` | CV reconversion et débutant |
 | `nav-cta-signup` | cta | primary | header desktop | Essayer gratuitement |
 | `nav-cta-start` | cta | primary | header mobile « Commencer » | Même destination, **ID distinct** (les deux se concurrencent) |
 | `nav-cta-drawer` | cta | primary | CTA du menu burger | Distinct des deux ci-dessus |
@@ -501,6 +504,9 @@ Attributs HTML types :
 | `footer-link-erreurs` | link | tertiary | `/erreurs-cv` |
 | `footer-link-metier` | link | tertiary | `/cv-par-metier` |
 | `footer-link-adapte` | link | tertiary | `/cv-adapte-chaque-offre` |
+| `footer-link-atsfrance` | link | tertiary | `/ats-en-france` |
+| `footer-link-lettre` | link | tertiary | `/lettre-de-motivation` |
+| `footer-link-reconversion` | link | tertiary | `/cv-reconversion-sans-experience` |
 | `footer-link-mentions` | link | tertiary | `/mentions-legales` |
 | `footer-link-confidentialite` | link | tertiary | `/confidentialite` |
 | `footer-link-cgu` | link | tertiary | `/cgu` |
@@ -560,6 +566,9 @@ Pas d’event `faq_open` tant qu’il n’y a pas d’accordéon (v2).
 | `erreurs-cta-signup` | cta | primary | `/erreurs-cv` |
 | `metier-cta-signup` | cta | primary | `/cv-par-metier` |
 | `adapte-cta-signup` | cta | primary | `/cv-adapte-chaque-offre` |
+| `atsfrance-cta-signup` | cta | primary | `/ats-en-france` |
+| `lettre-cta-signup` | cta | primary | `/lettre-de-motivation` |
+| `reconversion-cta-signup` | cta | primary | `/cv-reconversion-sans-experience` |
 | `about-cta-signup` | cta | primary | `/a-propos` |
 | `content-link-about` | link | tertiary | signature « Par l'équipe AxeL Job » des 7 pages éditoriales → `/a-propos` |
 | `error-cta-home` | cta | primary | 404 → `/` |

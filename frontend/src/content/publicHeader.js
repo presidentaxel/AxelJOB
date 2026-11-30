@@ -31,6 +31,9 @@ export const PUBLIC_RESOURCE_LINKS = [
   { to: '/erreurs-cv', label: landingText.footerErreurs, id: 'nav-link-erreurs', drawerId: 'nav-drawer-erreurs', subnavId: 'nav-subnav-erreurs' },
   { to: '/cv-par-metier', label: landingText.footerMetier, id: 'nav-link-metier', drawerId: 'nav-drawer-metier', subnavId: 'nav-subnav-metier' },
   { to: '/cv-adapte-chaque-offre', label: landingText.footerAdapte, id: 'nav-link-adapte', drawerId: 'nav-drawer-adapte', subnavId: 'nav-subnav-adapte' },
+  { to: '/ats-en-france', label: landingText.footerAtsFrance, id: 'nav-link-atsfrance', drawerId: 'nav-drawer-atsfrance', subnavId: 'nav-subnav-atsfrance' },
+  { to: '/lettre-de-motivation', label: landingText.footerLettre, id: 'nav-link-lettre', drawerId: 'nav-drawer-lettre', subnavId: 'nav-subnav-lettre' },
+  { to: '/cv-reconversion-sans-experience', label: landingText.footerReconversion, id: 'nav-link-reconversion', drawerId: 'nav-drawer-reconversion', subnavId: 'nav-subnav-reconversion' },
 ];
 
 /** Barre secondaire (onglets) des 7 pages de ressources : libellé accessible. */

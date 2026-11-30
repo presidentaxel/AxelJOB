@@ -57,6 +57,9 @@ const ARTICLE_PAIRS = [
   ['cv-par-metier.html', 'src/components/ArticlesPages.jsx', 'metier-cta-signup'],
   ['cv-adapte-chaque-offre.html', 'src/components/ArticlesPages.jsx', 'adapte-cta-signup'],
   ['score-ats.html', 'src/components/ArticlesPages.jsx', 'scoreats-cta-signup'],
+  ['ats-en-france.html', 'src/components/ArticlesPages.jsx', 'atsfrance-cta-signup'],
+  ['lettre-de-motivation.html', 'src/components/ArticlesPages.jsx', 'lettre-cta-signup'],
+  ['cv-reconversion-sans-experience.html', 'src/components/ArticlesPages.jsx', 'reconversion-cta-signup'],
 ];
 
 test('AXE-360 : FAQ, login, 404 et CTA contenu en miroir, sans doublon par fichier', async () => {

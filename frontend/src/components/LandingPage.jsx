@@ -342,6 +342,9 @@ export default function LandingPage({ onCtaClick, onSignupClick, onProClick }) {
                 <li><Link to="/erreurs-cv" {...analyticsAttrs('footer-link-erreurs', 'footer', 'tertiary', 'nav')}>{landingText.footerErreurs}</Link></li>
                 <li><Link to="/cv-par-metier" {...analyticsAttrs('footer-link-metier', 'footer', 'tertiary', 'nav')}>{landingText.footerMetier}</Link></li>
                 <li><Link to="/cv-adapte-chaque-offre" {...analyticsAttrs('footer-link-adapte', 'footer', 'tertiary', 'nav')}>{landingText.footerAdapte}</Link></li>
+                <li><Link to="/ats-en-france" {...analyticsAttrs('footer-link-atsfrance', 'footer', 'tertiary', 'nav')}>{landingText.footerAtsFrance}</Link></li>
+                <li><Link to="/lettre-de-motivation" {...analyticsAttrs('footer-link-lettre', 'footer', 'tertiary', 'nav')}>{landingText.footerLettre}</Link></li>
+                <li><Link to="/cv-reconversion-sans-experience" {...analyticsAttrs('footer-link-reconversion', 'footer', 'tertiary', 'nav')}>{landingText.footerReconversion}</Link></li>
               </ul>
             </nav>
             <nav aria-label={landingText.footerColHelp}>

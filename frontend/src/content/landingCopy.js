@@ -142,6 +142,9 @@ export const landingText = {
   footerErreurs: 'Erreurs à éviter',
   footerMetier: 'CV par métier',
   footerAdapte: 'CV adapté à chaque offre',
+  footerAtsFrance: 'ATS en France',
+  footerLettre: 'Lettre de motivation',
+  footerReconversion: 'CV reconversion et débutant',
   navModelesShort: 'Modèles CV',
   navGuide: 'Guide CV',
   ctaHow: 'Voir comment ça marche',
@@ -163,6 +166,9 @@ export const ARTICLE_NAV_LINKS = [
   { to: '/erreurs-cv', label: landingText.footerErreurs },
   { to: '/cv-par-metier', label: landingText.footerMetier },
   { to: '/cv-adapte-chaque-offre', label: landingText.footerAdapte },
+  { to: '/ats-en-france', label: landingText.footerAtsFrance },
+  { to: '/lettre-de-motivation', label: landingText.footerLettre },
+  { to: '/cv-reconversion-sans-experience', label: landingText.footerReconversion },
 ];
 
 export function landingCopyright(year) {

@@ -901,6 +901,407 @@ const ARTICLES = {
       },
     ],
   },
+  'ats-en-france': {
+    prose: true,
+    kicker: landingText.footerAtsFrance,
+    title: "Les ATS utilisés en France",
+    highlight: 'France',
+    lead: (
+      <>
+        En France, tes candidatures passent souvent par un ATS, le logiciel qui reçoit et trie les CV&nbsp;: des éditeurs internationaux comme Workday, Oracle Taleo, SmartRecruiters, Teamtailor ou Greenhouse, et des solutions françaises comme Welcome to the Jungle ou Cegid. Les guides d&apos;aide des éditeurs le confirment, Greenhouse en tête&nbsp;: un CV en image, en colonnes ou avec ses coordonnées dans l&apos;en-tête se lit mal. Un CV simple, en PDF à texte sélectionnable, reste le choix le plus sûr, sauf si l&apos;annonce demande un fichier Word.
+      </>
+    ),
+    sections: [
+      {
+        icon: 'briefcase',
+        heading: "Les principaux ATS présents en France",
+        answer: (
+          <>
+            Tu ne choisis pas l&apos;ATS&nbsp;: c&apos;est l&apos;entreprise qui l&apos;a installé. Tu peux souvent le reconnaître à l&apos;adresse de la page de candidature (myworkdayjobs.com, taleo.net, smartrecruiters.com, teamtailor.com…). Voici les plus visibles en France, avec ce que l&apos;on peut vérifier de leur présence.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">ATS</th><th scope="col">Éditeur</th><th scope="col">Présence en France (sources)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Workday</th><td>Workday, suite RH complète dont un module de recrutement</td><td>Bureau à Paris depuis 2013&nbsp;; l&apos;éditeur cite des clients français de sa suite RH comme Club Med, Doctolib ou Pernod Ricard (<Out href="https://fr-fr.newsroom.workday.com/2024-04-04-Workday-Sees-Continued-Momentum-in-France-As-Customers-Seek-to-Unlock-the-Power-of-Responsible-AI">Workday</Out>, 2024).</td></tr>
+                <tr><th scope="row">Oracle Taleo / Oracle Recruiting</th><td>Oracle</td><td>Page officielle en français, qui invite les clients de Taleo à passer à Oracle Recruiting (<Out href="https://www.oracle.com/fr/human-capital-management/taleo/taleo-to-oracle-recruiting/">Oracle</Out>).</td></tr>
+                <tr><th scope="row">SmartRecruiters</th><td>SmartRecruiters (siège à San Francisco)</td><td>Bureau à Paris (<Out href="https://www.smartrecruiters.com/fr/about-us/">SmartRecruiters</Out>)&nbsp;; clients français présentés par l&apos;éditeur, comme ALTEN (<Out href="https://www.smartrecruiters.com/success/customer/alten-ameliore-performance-recrutement-et-experience-candidat/">témoignage</Out>) ou SMCP.</td></tr>
+                <tr><th scope="row">Teamtailor</th><td>Teamtailor (Suède)</td><td>Site en français et témoignages de clients français, dont KparK et Five Guys (<Out href="https://teamtailor.com/fr/content-hub/hero-story">Teamtailor</Out>).</td></tr>
+                <tr><th scope="row">Greenhouse</th><td>Greenhouse</td><td>Plus de 7&nbsp;500 entreprises clientes selon l&apos;éditeur (<Out href="https://www.greenhouse.com/">Greenhouse</Out>). Sa présence en France est peu documentée.</td></tr>
+                <tr><th scope="row">Welcome to the Jungle (Welcome ATS)</th><td>Welcome to the Jungle (Paris, créé en 2015)</td><td>ATS intégré à son offre recruteurs, avec des témoignages de Carrefour, L&apos;Oréal ou Sopra Steria (<Out href="https://solutions.welcometothejungle.com/fr">Welcome to the Jungle</Out>, <Out href="https://about.welcometothejungle.com/">à propos</Out>).</td></tr>
+                <tr><th scope="row">Cegid HR Talent Acquisition (ex-DigitalRecruiters)</th><td>Cegid</td><td>DigitalRecruiters, fondé en 2015 et basé à Paris, a été racheté par Cegid en 2022 (<Out href="https://www.cegid.com/fr/presse/cegid-annonce-lacquisition-de-digitalrecruiters-une-pepite-francaise-de-la-hr-tech-qui-transforme-la-gestion-du-recrutement/">Cegid</Out>).</td></tr>
+                <tr><th scope="row">Flatchr</th><td>Flatchr</td><td>Plus de 3&nbsp;000 recruteurs selon l&apos;éditeur (<Out href="https://www.flatchr.io/">Flatchr</Out>).</td></tr>
+              </tbody>
+            </table>
+            <p>Les clients et les volumes cités sont ceux que les éditeurs publient eux-mêmes. Un logo sur un site ne dit pas toujours quel module l&apos;entreprise utilise.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'chart',
+        heading: "Combien d’entreprises utilisent un ATS en France\u00a0?",
+        answer: (
+          <>
+            Le dernier chiffre public fiable date de 2017&nbsp;: selon l&apos;<Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20%C3%A9tudes/pdf/Les%20progiciels%20de%20recrutement%20en%202016%20-%20quel%20equipement%20-%20quels%20usages.pdf">Apec</Out>, 27&nbsp;% des 1&nbsp;400 entreprises interrogées étaient équipées d&apos;un logiciel de recrutement. L&apos;écart selon la taille est fort&nbsp;: 68&nbsp;% des entreprises de plus de 5&nbsp;000 salariés, contre 13&nbsp;% de celles de moins de 100 salariés.
+          </>
+        ),
+        body: (
+          <>
+            <p>Ce chiffre porte sur le recrutement de cadres en 2016 et il a sûrement augmenté depuis. Nous n&apos;avons pas trouvé d&apos;étude française plus récente et vérifiable&nbsp;: méfie-toi des pourcentages qui circulent sans source.</p>
+            <p>Ce qu&apos;il faut retenir&nbsp;: plus l&apos;entreprise est grande, plus il est probable que ton CV soit d&apos;abord lu par un logiciel. Dans une petite entreprise, il arrive souvent dans une boîte mail. Dans les deux cas, un CV clair sert aussi le recruteur. Pour comprendre le fonctionnement d&apos;un ATS, lis notre guide <a href="/ats">CV et ATS</a>.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'document',
+        heading: "Ce que disent les éditeurs sur la lecture des CV",
+        answer: (
+          <>
+            Les éditeurs le reconnaissent dans leur documentation&nbsp;: la lecture automatique des CV fait des erreurs. Greenhouse conseille aux candidats d&apos;envoyer un PDF «&nbsp;pour de meilleurs résultats&nbsp;» et liste les causes d&apos;échec&nbsp;: CV en image, tableaux, en-têtes et pieds de page, coordonnées dans une zone de texte, mise en page en colonnes.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">ATS</th><th scope="col">Ce que dit la documentation officielle</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Greenhouse</th><td>«&nbsp;Upload a PDF for best results&nbsp;» (<Out href="https://support.greenhouse.io/hc/en-us/articles/43418495049499-MyGreenhouse-FAQ-for-Candidates">FAQ candidats</Out>). Échecs de lecture&nbsp;: fichier de plus de 2,5&nbsp;Mo, CV en image, tableaux, en-têtes et pieds de page, colonnes (<Out href="https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse">support Greenhouse</Out>).</td></tr>
+                <tr><th scope="row">Workday</th><td>Pour de meilleurs résultats, utiliser des CV sans images ni styles à base d&apos;images (<Out href="https://doc.workday.com/admin-guide/en-us/human-capital-management/recruiting/candidates/set-up-prospects-and-candidates/hdc1552497830785.html">documentation Workday</Out>).</td></tr>
+                <tr><th scope="row">SmartRecruiters</th><td>Fichiers acceptés&nbsp;: PDF, DOC(X), RTF, JPG et PNG, 2&nbsp;Mo maximum par fichier (<Out href="https://developers.smartrecruiters.com/docs/post-an-application">documentation développeurs</Out>).</td></tr>
+                <tr><th scope="row">Oracle Taleo</th><td>Les formats acceptés (Word, PDF, RTF, texte…) sont choisis par l&apos;entreprise qui configure l&apos;outil (<Out href="https://docs.oracle.com/en/cloud/saas/taleo-enterprise/22d/otrcg/c-attachment.html">documentation Oracle</Out>).</td></tr>
+                <tr><th scope="row">Teamtailor</th><td>L&apos;analyse du CV remplit automatiquement le nom, l&apos;e-mail, le téléphone et le profil LinkedIn du candidat (<Out href="https://www.teamtailor.com/en/productnews/auto-add-candidate-information-with-resume-parser/">Teamtailor</Out>).</td></tr>
+              </tbody>
+            </table>
+            <p>En pratique, quand un formulaire se pré-remplit à partir de ton CV, relis chaque champ avant de valider&nbsp;: c&apos;est là que se voient les erreurs de lecture.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'alert',
+        heading: "Les questions éliminatoires",
+        answer: (
+          <>
+            Beaucoup d&apos;ATS permettent au recruteur d&apos;écarter automatiquement une candidature selon la réponse à une question du formulaire. Greenhouse parle de rejet automatique, Oracle Taleo de «&nbsp;questions de disqualification&nbsp;», et Teamtailor peut bloquer le formulaire si tu réponds «&nbsp;non&nbsp;» à une condition obligatoire.
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li><strong>Greenhouse</strong>&nbsp;: un candidat peut être rejeté automatiquement selon sa réponse à une question oui/non ou à choix (<Out href="https://support.greenhouse.io/hc/en-us/articles/360000653472-Auto-reject">support Greenhouse</Out>).</li>
+              <li><strong>Oracle Taleo</strong>&nbsp;: une question de disqualification contient les conditions minimales du poste&nbsp;; selon la réponse, le candidat continue ou il est disqualifié automatiquement (<Out href="https://docs.oracle.com/en/cloud/saas/taleo-enterprise/20d/otfru/prescreening-candidates.html">documentation Oracle</Out>).</li>
+              <li><strong>Teamtailor</strong>&nbsp;: le recruteur peut exiger la réponse «&nbsp;oui&nbsp;» pour postuler (<Out href="https://support.teamtailor.com/en/articles/5187396-create-a-smooth-application-experience">support Teamtailor</Out>).</li>
+            </ul>
+            <p>Ces questions portent souvent sur un permis, une autorisation de travail, une disponibilité ou un diplôme. Lis-les lentement et réponds honnêtement&nbsp;: une erreur de clic peut écarter un bon CV avant toute lecture humaine.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'checklist',
+        heading: "PDF ou Word\u00a0: quel format envoyer\u00a0?",
+        answer: (
+          <>
+            Envoie un PDF, sauf si l&apos;annonce demande autre chose. La plupart des recruteurs demandent un PDF, et Greenhouse le recommande à ses candidats. Ce qui compte, c&apos;est que le texte soit sélectionnable&nbsp;: un PDF exporté depuis un outil de traitement de texte se lit bien, un scan ou une image ne se lit pas.
+          </>
+        ),
+        body: (
+          <>
+            <p>Certains ATS lisent encore un peu mieux le format Word (.docx). Si l&apos;annonce ou le formulaire demande un fichier Word, envoie un DOCX. AxeL Job produit un PDF lisible par les ATS et exporte aussi ton CV en DOCX quand l&apos;annonce le demande.</p>
+            <p>Avant d&apos;envoyer, fais le test simple&nbsp;: ouvre ton PDF, sélectionne tout le texte et colle-le dans un bloc-notes. Si l&apos;ordre est logique et que rien ne manque, un ATS a de bonnes chances de le lire correctement.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'sparkles',
+        heading: "Préparer un CV qui passe dans tous ces ATS",
+        answer: (
+          <>
+            Quel que soit l&apos;ATS, les mêmes règles s&apos;appliquent&nbsp;: une colonne, des titres de section standards (Expérience, Formation, Compétences), tes coordonnées dans le corps du document et pas dans l&apos;en-tête, des dates au même format, et les mots-clés de l&apos;annonce repris là où ils sont vrais.
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li>Garde la mise en page simple&nbsp;: pas de tableau, pas de zone de texte, pas de titre en image.</li>
+              <li>Mets ton nom, ton e-mail et ton téléphone en haut, dans le texte du CV.</li>
+              <li>Reprends l&apos;intitulé du poste et les compétences demandées dans l&apos;annonce, sans inventer.</li>
+              <li>Relis les champs pré-remplis du formulaire et les questions éliminatoires avant de valider.</li>
+            </ul>
+            <p>AxeL Job adapte ton CV à chaque annonce et te montre un <a href="/score-ats">score ATS</a> qui vérifie ces points. Pour le détail des erreurs de forme, vois aussi <a href="/erreurs-cv">les erreurs à éviter</a>.</p>
+          </>
+        ),
+      },
+    ],
+  },
+  'lettre-de-motivation': {
+    prose: true,
+    kicker: landingText.footerLettre,
+    title: "Lettre de motivation en 2026 : utile ou non ?",
+    highlight: 'utile',
+    lead: (
+      <>
+        Oui, souvent&nbsp;: en 2025, la moitié des entreprises qui ont recruté un cadre ont demandé au moins une fois une lettre de motivation, contre près de 70&nbsp;% jusqu&apos;en 2021, selon l&apos;<Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out> (2026). Elle n&apos;est plus systématique, mais quand l&apos;annonce la demande, quand tu postules sans annonce ou en alternance, elle compte. Fais-la courte (une page), écrite pour cette entreprise, et sans recopier ton CV.
+      </>
+    ),
+    sections: [
+      {
+        icon: 'chart',
+        heading: "Ce que disent les chiffres",
+        answer: (
+          <>
+            La lettre recule mais ne disparaît pas. L&apos;enquête de l&apos;<Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out> auprès de 1&nbsp;150 entreprises montre que la demande, après une forte baisse entre 2021 et 2023, «&nbsp;ne varie plus depuis trois ans&nbsp;». Elle reste plus fréquente dans les services (62&nbsp;% des entreprises) que dans le commerce (40&nbsp;%).
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Constat</th><th scope="col">Chiffre</th><th scope="col">Source</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Entreprises qui ont demandé au moins une fois une lettre pour un poste de cadre en 2025</th><td>La moitié (près de 70&nbsp;% jusqu&apos;en 2021)</td><td><Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out>, 2026, 1&nbsp;150 entreprises, France</td></tr>
+                <tr><th scope="row">Entreprises qui ont utilisé un entretien téléphonique de présélection</th><td>71&nbsp;%</td><td><Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Pratiques%20de%20recrutement%202026.pdf">Apec</Out>, 2026</td></tr>
+                <tr><th scope="row">Rappels pour entretien avec une lettre adaptée au poste, par rapport à une candidature sans lettre</th><td>+53&nbsp;%</td><td><Out href="https://resumego.net/research/cover-letters">ResumeGo</Out>, 7&nbsp;287 candidatures tests, 2019-2020</td></tr>
+                <tr><th scope="row">Recruteurs qui lisent la plupart des lettres reçues</th><td>83&nbsp;%</td><td><Out href="https://resumegenius.com/blog/cover-letter-help/cover-letter-statistics">Resume Genius</Out>, 625 recruteurs américains, 2022-2023</td></tr>
+              </tbody>
+            </table>
+            <p>Les chiffres de l&apos;Apec portent sur le recrutement de cadres dans les entreprises de 10 salariés et plus. Les deux études américaines ne valent pas directement pour la France, mais elles vont dans le même sens&nbsp;: une lettre <strong>adaptée</strong> aide, une lettre générique beaucoup moins.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'checklist',
+        heading: "Quand écrire une lettre de motivation",
+        answer: (
+          <>
+            Écris une lettre quand l&apos;annonce ou le formulaire la demande, quand tu postules sans annonce et quand tu cherches une alternance. Dans les autres cas, elle reste un plus si elle apporte quelque chose que ton CV ne dit pas.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Situation</th><th scope="col">Lettre&nbsp;?</th><th scope="col">Ce qu&apos;elle doit faire</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">L&apos;annonce la demande</th><td>Oui, obligatoire</td><td>Sans elle, ta candidature peut être jugée incomplète.</td></tr>
+                <tr><th scope="row">Le formulaire propose un champ facultatif</th><td>Oui, courte</td><td>Montrer en quelques lignes pourquoi ce poste et cette entreprise.</td></tr>
+                <tr><th scope="row">Candidature spontanée</th><td>Oui</td><td>Relier ta candidature à l&apos;entreprise et dire quel poste tu vises (<Out href="https://www.cidj.com/travailler/decrocher-un-emploi/comment-rediger-une-lettre-de-motivation">CIDJ</Out>, <Out href="https://www.afpa.fr/actualites/alternance-redigez-une-lettre-de-motivation-qui-vous-fera-decrocher-le-job-%C2%A0">Afpa</Out>).</td></tr>
+                <tr><th scope="row">Alternance</th><td>Oui</td><td>Indiquer vite le type de contrat, la date de début et le rythme école-entreprise (<Out href="https://www.afpa.fr/actualites/alternance-redigez-une-lettre-de-motivation-qui-vous-fera-decrocher-le-job-%C2%A0">Afpa</Out>). Pour les alternances du supérieur, la majorité des recruteurs demandent une lettre et la lisent (77&nbsp;%, <Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Etude%20Apec%20-%20Rechercher%20son%20alternance%20dans%20le%20superieur.pdf">Apec</Out>, 2025).</td></tr>
+                <tr><th scope="row">Reconversion</th><td>Oui, conseillé</td><td>Expliquer le changement de cap, que le CV seul ne raconte pas. Voir notre guide <a href="/cv-reconversion-sans-experience">CV de reconversion</a>.</td></tr>
+                <tr><th scope="row">Candidature «&nbsp;en un clic&nbsp;» sans champ lettre</th><td>Non</td><td>Soigne plutôt le résumé en haut de ton CV.</td></tr>
+              </tbody>
+            </table>
+          </>
+        ),
+      },
+      {
+        icon: 'document',
+        heading: "Comment l'écrire en 2026",
+        answer: (
+          <>
+            Une bonne lettre tient sur une page, en trois ou quatre paragraphes (<Out href="https://www.onisep.fr/cap-vers-l-emploi/Recherche-d-emploi/la-lettre-de-motivation-les-regles-de-base">Onisep</Out>), et ne paraphrase pas ton CV (<Out href="https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/10-astuces-pour-ecrire-votre-let.html">France Travail</Out>). Elle répond à une question&nbsp;: pourquoi toi, pour ce poste, dans cette entreprise.
+          </>
+        ),
+        body: (
+          <>
+            <ol>
+              <li><strong>L&apos;entreprise</strong>&nbsp;: ce que tu as compris de son besoin, à partir de l&apos;annonce ou de son actualité.</li>
+              <li><strong>Toi</strong>&nbsp;: deux ou trois réalisations qui répondent à ce besoin, avec un résultat concret.</li>
+              <li><strong>La suite</strong>&nbsp;: ce que tu apporterais et ta demande d&apos;entretien.</li>
+            </ol>
+            <ul>
+              <li>Pars d&apos;une page blanche pour chaque candidature, comme le recommande <Out href="https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/10-astuces-pour-ecrire-votre-let.html">France Travail</Out>.</li>
+              <li>Écris au présent et au futur&nbsp;: France Travail conseille de bannir le conditionnel.</li>
+              <li>Reprends deux ou trois mots-clés de l&apos;annonce, là où ils sont vrais.</li>
+              <li>Fais relire ta lettre par quelqu&apos;un d&apos;autre (<Out href="https://www.onisep.fr/cap-vers-l-emploi/Recherche-d-emploi/la-lettre-de-motivation-les-regles-de-base">Onisep</Out>).</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'sparkles',
+        heading: "Et l'IA dans tout ça\u00a0?",
+        answer: (
+          <>
+            L&apos;IA est déjà très utilisée pour écrire des lettres&nbsp;: selon l&apos;<Out href="https://www.banquedesterritoires.fr/sites/default/files/2026-05/210526%20-%20Etude%20Apec%20-%20Cadres%20et%20IA.pdf">Apec</Out> (2026), 31&nbsp;% des cadres en recherche récente ont utilisé une IA générative, contre 15&nbsp;% fin 2024, notamment pour rédiger leur lettre. Les recruteurs le remarquent&nbsp;: 81&nbsp;% des managers interrogés par <Out href="https://resumegenius.com/blog/job-hunting/hiring-trends-report-2026">Resume Genius</Out> aux États-Unis (2026) ont déjà vu des candidatures écrites avec l&apos;IA.
+          </>
+        ),
+        body: (
+          <>
+            <p>Le risque n&apos;est pas l&apos;IA en elle-même, c&apos;est la lettre générique. Le <Out href="https://www.cidj.com/travailler/decrocher-un-emploi/comment-rediger-une-lettre-de-motivation">CIDJ</Out> et l&apos;<Out href="https://www.onisep.fr/cap-vers-l-emploi/Recherche-d-emploi/la-lettre-de-motivation-les-regles-de-base">Onisep</Out> mettent en garde contre le copier-coller d&apos;un modèle ou d&apos;une IA. Une méthode simple&nbsp;:</p>
+            <ul>
+              <li>Laisse l&apos;IA proposer une structure et un premier jet à partir de l&apos;annonce et de ton CV.</li>
+              <li>Remplace chaque phrase vague par un fait à toi&nbsp;: un projet, un chiffre, une raison précise de viser cette entreprise.</li>
+              <li>Supprime ce que tu ne dirais pas à l&apos;oral en entretien.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'clock',
+        heading: "La lettre de motivation avec AxeL Job",
+        answer: (
+          <>
+            Avec l&apos;offre Pro d&apos;AxeL Job (10&nbsp;€ par mois), tu génères une lettre de motivation à partir de ton CV et de l&apos;annonce, dans la même candidature que ton CV adapté. Tu la relis et tu la personnalises avant de l&apos;envoyer.
+          </>
+        ),
+        body: (
+          <>
+            <p>L&apos;offre gratuite comprend 3 adaptations de CV, sans carte bancaire&nbsp;; la lettre de motivation est réservée à l&apos;offre Pro. Dans les deux cas, garde la même règle&nbsp;: une lettre par entreprise, une page, des faits vérifiables. Pour le CV qui l&apos;accompagne, lis aussi <a href="/cv-adapte-chaque-offre">CV adapté à chaque offre</a>.</p>
+          </>
+        ),
+      },
+    ],
+  },
+  'cv-reconversion-sans-experience': {
+    prose: true,
+    kicker: landingText.footerReconversion,
+    title: "CV de reconversion et CV sans expérience",
+    highlight: 'reconversion',
+    lead: (
+      <>
+        Quand ton expérience ne correspond pas au poste visé, ton CV doit montrer ce que tu sais faire plutôt que ce que tu as été&nbsp;: un titre tourné vers le métier visé, une accroche qui explique ton projet, puis tes compétences prouvées par des exemples (stages, jobs, projets, bénévolat, formation). France Travail recommande un CV thématique, centré sur les compétences transférables, pour la reconversion et les jeunes diplômés. Garde quand même tes expériences datées&nbsp;: recruteurs et ATS les cherchent.
+      </>
+    ),
+    sections: [
+      {
+        icon: 'chart',
+        heading: "Deux situations, un même problème",
+        answer: (
+          <>
+            Que tu changes de métier ou que tu débutes, le recruteur cherche la même chose&nbsp;: la preuve que tu peux tenir le poste. Le manque d&apos;expérience est le premier obstacle cité par les jeunes diplômés d&apos;un bac+5 (79&nbsp;%) dans l&apos;étude de l&apos;<Out href="https://corporate.apec.fr/home/nos-etudes/toutes-nos-etudes/jeunes-diplome-es-d&apos;un-bac-5-une-insertion-plus-difficile-et-au-prix-de-concessions-importantes.html">Apec</Out> publiée en novembre 2025.
+          </>
+        ),
+        body: (
+          <>
+            <p>La reconversion n&apos;a rien d&apos;exceptionnel&nbsp;: 6,2&nbsp;% des actifs ont changé de métier en 2025, selon l&apos;Insee cité par <Out href="https://www.francetravail.fr/actualites/a-laffiche/2026/se-reconvertir-professionnelleme.html">France Travail</Out>. Côté débutants, la même étude de l&apos;Apec indique que 84&nbsp;% des jeunes diplômés d&apos;un bac+5 de 2024 ont jugé leur recherche d&apos;emploi difficile.</p>
+            <table>
+              <thead>
+                <tr><th scope="col"></th><th scope="col">Reconversion</th><th scope="col">Sans expérience (étudiant, alternance)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Ce que tu as</th><td>Des années d&apos;expérience dans un autre domaine</td><td>Une formation, des stages, des jobs, des projets</td></tr>
+                <tr><th scope="row">Ce qui manque</th><td>Le lien avec le nouveau métier</td><td>Une expérience longue dans le métier</td></tr>
+                <tr><th scope="row">Ce que le CV doit montrer</th><td>Les compétences qui se transfèrent et la formation qui fait le pont</td><td>Les compétences acquises en formation et en dehors, et ta motivation</td></tr>
+              </tbody>
+            </table>
+          </>
+        ),
+      },
+      {
+        icon: 'document',
+        heading: "Quel format de CV choisir",
+        answer: (
+          <>
+            France Travail réserve le CV chronologique aux profils expérimentés et recommande le CV thématique, fondé sur les compétences transférables, pour la reconversion, le retour à l&apos;emploi et les jeunes diplômés (<Out href="https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/comment-rediger-un-cv-efficace-e.html">France Travail</Out>). Pour rester lisible par un ATS, garde ensuite une partie expériences avec des dates.
+          </>
+        ),
+        body: (
+          <>
+            <p>Le bon compromis est un CV <strong>mixte</strong>&nbsp;: un bloc de compétences en haut, puis tes expériences et ta formation datées, de la plus récente à la plus ancienne. Un CV uniquement par compétences, sans dates, se lit mal par les logiciels et fait douter le recruteur. Notre guide <a href="/modeles-cv">Modèles de CV</a> compare les trois formats.</p>
+            <ul>
+              <li><strong>Titre</strong>&nbsp;: le métier visé, pas ton ancien poste («&nbsp;Développeuse web junior&nbsp;», pas «&nbsp;Ancienne comptable&nbsp;»).</li>
+              <li><strong>Accroche</strong>&nbsp;: deux ou trois lignes sur ton projet et ce qui le rend crédible.</li>
+              <li><strong>Compétences</strong>&nbsp;: trois à cinq blocs liés à l&apos;annonce, chacun prouvé par un exemple.</li>
+              <li><strong>Expériences et formation</strong>&nbsp;: datées, avec des intitulés précis.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'briefcase',
+        heading: "CV de reconversion\u00a0: faire le lien",
+        answer: (
+          <>
+            Un CV de reconversion réussi traduit ton ancien métier dans le vocabulaire du nouveau. France Travail appelle compétences transversales les savoir-faire «&nbsp;qui permettent à un salarié de muter d&apos;une profession vers une autre&nbsp;», comme le travail en équipe, le contact avec le public ou la gestion du stress (<Out href="https://www.francetravail.fr/candidat/vos-recherches/bien-vous-organiser/decouvrez-vos-competences-transv.html">France Travail</Out>).
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li>Reformule tes réalisations passées avec les mots de l&apos;annonce&nbsp;: «&nbsp;gestion des réclamations clients&nbsp;» devient une preuve de relation client pour un poste de support.</li>
+              <li>Mets ta formation de reconversion en avant, avec son intitulé exact et, si elle est inscrite au <a href="#se-former-et-faire-reconnaitre-ses-competences">RNCP</a>, son niveau.</li>
+              <li>Ajoute les projets réalisés pendant la formation (stage, projet tutoré, portfolio) comme de vraies expériences.</li>
+              <li>Garde tes anciens postes, mais résume-les à ce qui sert le nouveau métier.</li>
+            </ul>
+            <p>Ta lettre de motivation est l&apos;endroit pour raconter le changement de cap&nbsp;: voir notre guide <a href="/lettre-de-motivation">Lettre de motivation en 2026</a>.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'checklist',
+        heading: "CV sans expérience\u00a0: ce qui compte vraiment",
+        answer: (
+          <>
+            Sans expérience, tout ce que tu as fait compte. Le CIDJ conseille de lister tes activités scolaires et extrascolaires, et rappelle que «&nbsp;tous vos petits boulots ou services rendus ont leur place dans votre CV&nbsp;» (<Out href="https://www.cidj.com/travailler/denicher-un-stage/comment-faire-son-cv-quand-on-n-a-pas-d-experience">CIDJ</Out>, 2025).
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li><strong>Formation en premier</strong>&nbsp;: diplôme préparé, établissement, matières ou projets en lien avec le poste.</li>
+              <li><strong>Stages, jobs étudiants, missions</strong>&nbsp;: avec ce que tu as fait et un résultat, même modeste.</li>
+              <li><strong>Projets et bénévolat</strong>&nbsp;: une association, un projet de groupe, un site, une compétition. Ils montrent ton implication.</li>
+              <li><strong>Compétences</strong>&nbsp;: techniques (logiciels, langues) et comportementales, chacune reliée à un exemple.</li>
+              <li><strong>Certifications</strong>&nbsp;: BAFA, premiers secours, permis, certifications en langues, avec leur date.</li>
+              <li><strong>Une page</strong>, un titre lié au poste visé, une adresse e-mail sérieuse, et une relecture (<Out href="https://www.cidj.com/travailler/denicher-un-stage/comment-faire-son-cv-quand-on-n-a-pas-d-experience">CIDJ</Out>).</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'clock',
+        heading: "CV d'alternance\u00a0: les points à ne pas oublier",
+        answer: (
+          <>
+            En alternance, les entreprises regardent surtout ta motivation et ton savoir-être&nbsp;: dans l&apos;étude de l&apos;<Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Etude%20Apec%20-%20Rechercher%20son%20alternance%20dans%20le%20superieur.pdf">Apec</Out> (2025) sur l&apos;alternance dans le supérieur, 99&nbsp;% jugent importants la motivation et l&apos;intérêt pour le poste, 97&nbsp;% les compétences comportementales et 86&nbsp;% les compétences techniques.
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li>Indique dans le titre ou l&apos;accroche le contrat recherché, le diplôme préparé, la date de début et le rythme école-entreprise.</li>
+              <li>Vérifie que tu es dans les conditions d&apos;âge&nbsp;: de 16 à 29 ans révolus pour un contrat d&apos;apprentissage, avec des exceptions (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2918">Service-Public.fr</Out>)&nbsp;; le contrat de professionnalisation est aussi ouvert aux demandeurs d&apos;emploi d&apos;au moins 26 ans (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F15478">Service-Public.fr</Out>).</li>
+              <li>Prépare une lettre de motivation&nbsp;: selon la même étude de l&apos;Apec, la majorité des recruteurs d&apos;alternants la demandent et la lisent (77&nbsp;%).</li>
+              <li>Adapte ton CV à chaque entreprise&nbsp;: l&apos;Apec note qu&apos;un CV et une lettre sur mesure «&nbsp;font la différence lors de la présélection&nbsp;».</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'sparkles',
+        heading: "Se former et faire reconnaître ses compétences",
+        answer: (
+          <>
+            En reconversion, une certification reconnue rassure le recruteur. Plusieurs dispositifs publics existent, et ils ont leur place sur ton CV une fois obtenus ou en cours.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Dispositif</th><th scope="col">À quoi il sert</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Bilan de compétences</th><td>Analyser tes compétences professionnelles et personnelles pour définir ton projet, en 24 heures maximum (<Out href="https://www.moncompteformation.gouv.fr/espace-public/tout-savoir-sur-le-bilan-de-competences">Mon Compte Formation</Out>).</td></tr>
+                <tr><th scope="row">CPF</th><td>Financer une formation&nbsp;: le compte est utilisable tout au long de ta vie active (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10705">Service-Public.fr</Out>).</td></tr>
+                <tr><th scope="row">VAE</th><td>Faire reconnaître ton expérience, professionnelle ou non, par une certification (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2401">Service-Public.fr</Out>).</td></tr>
+                <tr><th scope="row">Projet de transition professionnelle (PTP)</th><td>T&apos;absenter de ton poste de salarié pour suivre une formation certifiante (<Out href="https://www.service-public.gouv.fr/particuliers/vosdroits/F14018">Service-Public.fr</Out>).</td></tr>
+                <tr><th scope="row">Certification RNCP</th><td>Un titre ou diplôme enregistré par France Compétences, qui atteste des compétences nécessaires à un métier (<Out href="https://www.francecompetences.fr/fiche/certifications-le-role-de-france-competences/">France Compétences</Out>).</td></tr>
+              </tbody>
+            </table>
+            <p>Sur le CV, écris l&apos;intitulé exact de la certification, l&apos;organisme et l&apos;année, ou «&nbsp;en cours&nbsp;» avec la date de fin prévue. AxeL Job adapte ensuite ton CV à chaque annonce&nbsp;: titre, accroche et compétences reprennent le vocabulaire du métier visé, à partir de ce que tu as vraiment fait.</p>
+          </>
+        ),
+      },
+    ],
+  },
 };
 
 const ARTICLE_SIGNUP_IDS = {
@@ -911,6 +1312,9 @@ const ARTICLE_SIGNUP_IDS = {
   'cv-adapte-chaque-offre': 'adapte-cta-signup',
   'score-ats': 'scoreats-cta-signup',
   'a-propos': 'about-cta-signup',
+  'ats-en-france': 'atsfrance-cta-signup',
+  'lettre-de-motivation': 'lettre-cta-signup',
+  'cv-reconversion-sans-experience': 'reconversion-cta-signup',
 };
 
 export default function ArticlesPages({ slug }) {
