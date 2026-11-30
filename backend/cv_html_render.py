@@ -276,7 +276,7 @@ def render_cv_html(
         or (lg.get("niveau") if isinstance(lg, dict) else None)
     ]
 
-    ctx["show_mots_cles_ats"] = resolved_opts.get("show_mots_cles_ats", True)
+    ctx["show_mots_cles_ats"] = resolved_opts.get("show_mots_cles_ats", False)
     _raw_mots = (cv.get("mots_cles_cache") or "").strip()
     ctx["mots_cles_cache"] = (
         cv_render_helpers.mots_cles_cache_for_pdf_export(_raw_mots) if for_pdf else _raw_mots

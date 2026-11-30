@@ -145,7 +145,12 @@ def get_default_layout_options_for_custom() -> list:
             "label": "Police titres",
         },
         {"key": "show_photo", "type": "boolean", "default": True, "label": "Afficher la photo"},
-        {"key": "show_mots_cles_ats", "type": "boolean", "default": True, "label": "Mots-clés ATS"},
+        {
+            "key": "show_mots_cles_ats",
+            "type": "boolean",
+            "default": False,
+            "label": "Mots-clés ATS",
+        },
     ]
 
 
@@ -156,7 +161,7 @@ def resolve_options(template_id: str | None, user_options: dict | None) -> dict:
     for opt in meta.get("options") or []:
         defaults[opt["key"]] = opt.get("default")
     defaults.setdefault("show_photo", True)
-    defaults.setdefault("show_mots_cles_ats", True)
+    defaults.setdefault("show_mots_cles_ats", False)
     final = {**defaults}
     if user_options:
         for k, v in user_options.items():
