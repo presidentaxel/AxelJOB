@@ -59,7 +59,7 @@ export default function AtsPage() {
         <div className="content-hero-inner">
           <ContentHeroTitle kicker={landingText.footerAts} title="Qu'est-ce qu'un ATS ?" highlight="ATS" />
           <p className="content-lead">
-            Un ATS (Applicant Tracking System) est le logiciel qui reçoit, range et filtre les candidatures pour le recruteur. Il rejette rarement un CV à sa place&nbsp;: dans une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée en 2025, seuls 8&nbsp;% des recruteurs avaient configuré un rejet automatique fondé sur le contenu du CV. Le tri reste humain.
+            Un ATS (Applicant Tracking System) est le logiciel qui reçoit, range et filtre les candidatures pour le recruteur. Il aide le recruteur à trier, mais il écarte rarement un CV de lui-même&nbsp;: le tri reste humain.
           </p>
           <ContentUpdated page="ats" />
         </div>
@@ -98,16 +98,16 @@ export default function AtsPage() {
           <div className="content-section-body">
             <h2 id="ats-role">Ce que l&apos;ATS fait vraiment (et ce qu&apos;il ne fait pas)</h2>
             <p>
-              L&apos;ATS classe et filtre, mais c&apos;est le recruteur qui écarte. Dans l&apos;enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs, 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design. Le rejet automatique vient surtout des questions d&apos;élimination du formulaire.
+              L&apos;ATS classe et filtre, mais c&apos;est le recruteur qui écarte. Le rejet automatique vient surtout des questions d&apos;élimination du formulaire.
             </p>
             <p>
-              La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Dès 2014, <Out href={U.FORTUNE_PREPTEL_2014}>Fortune</Out> attribuait ce chiffre à une étude de Preptel, une société de services aux chercheurs d&apos;emploi. <Out href={U.ENHANCV_ATS}>Enhancv</Out> note qu&apos;il circule généralement sans source ni donnée.
+              La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Dès 2014, <Out href={U.FORTUNE_PREPTEL_2014}>Fortune</Out> attribuait ce chiffre à une étude de Preptel, une société de services aux chercheurs d&apos;emploi.
             </p>
             <p>
-              La réalité, documentée par une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs (septembre-octobre 2025)&nbsp;: les recruteurs s&apos;appuient sur des questions d&apos;élimination binaires (autorisation de travail, licence requise, localisation), mais seulement 8&nbsp;% ont configuré un rejet automatique basé sur le contenu. 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design.
+              En pratique, ces questions d&apos;élimination sont binaires (autorisation de travail, licence requise, localisation). Elles portent sur ta situation, pas sur la mise en forme ou le design de ton CV.
             </p>
             <p>
-              En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume. Selon les recruteurs interrogés par <Out href={U.ENHANCV_ATS}>Enhancv</Out>, un poste débutant ou administratif attire en moyenne 400 à 600 candidatures, et les postes de service client ou de support à distance dépassent souvent 1&nbsp;000 candidatures la première semaine.
+              En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume de candidatures que le recruteur doit lire.
             </p>
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function AtsPage() {
           <div className="content-section-body">
             <h2 id="ats-format">PDF ou DOCX&nbsp;: quel format pour l&apos;ATS&nbsp;?</h2>
             <p>
-              Envoie un PDF, sauf si l&apos;annonce demande un fichier Word. La plupart des recruteurs demandent un PDF, et un ATS le lit bien si son texte est sélectionnable, sur une colonne, avec des titres standards. Le format fait rarement échouer&nbsp;: 92&nbsp;% des recruteurs interrogés par <Out href={U.ENHANCV_ATS}>Enhancv</Out> disent que leur système ne rejette pas un CV pour sa forme.
+              Envoie un PDF, sauf si l&apos;annonce demande un fichier Word. La plupart des recruteurs demandent un PDF, et un ATS le lit bien si son texte est sélectionnable, sur une colonne, avec des titres standards.
             </p>
             <table>
               <thead>
