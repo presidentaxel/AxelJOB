@@ -135,6 +135,7 @@ export const landingText = {
   footerBrand: 'Axel Project',
   footerSupport: 'Support',
   footerAts: 'CV et ATS',
+  footerScoreAts: 'Calcul du score ATS',
   footerFaq: 'FAQ',
   footerModeles: 'Modèles de CV',
   footerGuide: 'Guide CV',
@@ -155,6 +156,7 @@ export const HERO_REASSURE = [landingText.heroHint, 'Sans carte bancaire', 'Expo
 
 export const ARTICLE_NAV_LINKS = [
   { to: '/ats', label: landingText.footerAts },
+  { to: '/score-ats', label: landingText.footerScoreAts },
   { to: '/faq', label: landingText.footerFaq },
   { to: '/modeles-cv', label: landingText.navModelesShort },
   { to: '/guide-cv', label: landingText.navGuide },

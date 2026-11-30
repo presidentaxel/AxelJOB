@@ -21,7 +21,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const html = (name) => read(path.join(PUBLIC, `${name}.html`));
 
-const SEO_PAGES = ['ats', 'faq', 'modeles-cv', 'guide-cv', 'erreurs-cv', 'cv-par-metier', 'cv-adapte-chaque-offre'];
+const SEO_PAGES = ['ats', 'score-ats', 'faq', 'modeles-cv', 'guide-cv', 'erreurs-cv', 'cv-par-metier', 'cv-adapte-chaque-offre'];
 const LEGAL_PAGES = ['mentions-legales', 'confidentialite', 'cgu'];
 const ERROR_PAGES = ['404', '500'];
 const CHROME_PAGES = [...SEO_PAGES, ...LEGAL_PAGES, ...ERROR_PAGES];
@@ -30,6 +30,7 @@ const ALL_HTML = readdirSync(PUBLIC).filter((f) => f.endsWith('.html')).map((f) 
 /** title / description / canonical / H1 / nombre de H2 / JSON-LD relevés avant AXE-470 (b89efdf). Mis à jour par AXE-1140 (année du guide CV, URL d'accueil du JSON-LD). */
 const SEO_SNAPSHOT = {
   ats: { title: "ATS : qu'est-ce que c'est et comment ça fonctionne vraiment ? | AxeL Job", description: 'ATS : définition, statistiques recruteurs, rejet automatique vs humain, parsing PDF/DOCX, volume de candidatures. Comment faire passer ton CV.', canonical: 'https://job.axelproject.fr/ats', h1: "Qu'est-ce qu'un ATS ?", ld: [] },
+  'score-ats': { title: "Score ATS AxeL Job : comment il est calculé, ce qu'il mesure et ses limites | AxeL Job", description: "Méthode du score ATS AxeL Job : adéquation à l'offre (mots-clés, titre, compétences, structure) et lisibilité machine du CV. Critères, exemple et limites.", canonical: 'https://job.axelproject.fr/score-ats', h1: 'Comment est calculé le score ATS AxeL Job', ld: [] },
   faq: { title: "CV, ATS et IA : les réponses aux questions que tout le monde se pose | AxeL Job", description: 'ATS, PDF, adaptation du CV, IA, longueur, orthographe : réponses sourcées (Enhancv, HBS, EDLIGO, Jobscan, Teal, MIT Sloan, Resume Genius, Canva).', canonical: 'https://job.axelproject.fr/faq', h1: 'FAQ : CV, ATS et IA', ld: ['84be98102348677b'] },
   'modeles-cv': { title: "Modèles de CV : comment choisir un template qui passe l'ATS et convainc un recruteur | AxeL Job", description: "CV design vs ATS : parsing, colonnes, formats chronologique, fonctionnel, combiné. Checklist d'un bon modèle (titres, typo, en-têtes).", canonical: 'https://job.axelproject.fr/modeles-cv', h1: 'Modèles de CV : comment choisir le bon', ld: [] },
   'guide-cv': { title: 'Comment faire un bon CV : les règles qui font vraiment la différence | AxeL Job', description: "Durée de lecture d'un CV par un recruteur, titre, résumé, chiffres, mots-clés, structure. Ce que les recruteurs cherchent et ce qu'il faut éviter.", canonical: 'https://job.axelproject.fr/guide-cv', h1: 'Comment faire un bon CV', ld: [] },
@@ -134,6 +135,7 @@ test('en-tête et pied de page statiques reprennent les libellés et URLs de lan
   const footer = block(src, 'footer');
   for (const [href, label] of [
     ['/ats', landingText.footerAts],
+    ['/score-ats', landingText.footerScoreAts],
     ['/faq', landingText.footerFaq],
     ['/modeles-cv', landingText.navModelesShort],
     ['/guide-cv', landingText.navGuide],
@@ -150,6 +152,7 @@ test('en-tête et pied de page statiques reprennent les libellés et URLs de lan
   assert.ok(header.includes('class="public-header-cta"') && header.includes('href="/inscription?plan=free"'));
   for (const [href, label] of [
     ['/ats', landingText.footerAts],
+    ['/score-ats', landingText.footerScoreAts],
     ['/faq', landingText.footerFaq],
     ['/modeles-cv', landingText.footerModeles],
     ['/guide-cv', landingText.footerGuide],
@@ -174,7 +177,7 @@ test('chaque page SEO mène vers /inscription?plan=free (CTA de fin de page) ave
 });
 
 test('sommaire : ancres = slug des H2, présent à partir de 4 sections', () => {
-  for (const page of ['ats', 'modeles-cv', 'cv-par-metier', 'cv-adapte-chaque-offre']) {
+  for (const page of ['ats', 'score-ats', 'modeles-cv', 'cv-par-metier', 'cv-adapte-chaque-offre']) {
     const src = html(page);
     const toc = src.match(/<nav class="content-toc"[\s\S]*?<\/nav>/);
     assert.ok(toc, `${page}: sommaire`);

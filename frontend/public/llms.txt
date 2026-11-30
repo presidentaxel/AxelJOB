@@ -15,6 +15,7 @@ Format recommandé : PDF, demandé par la plupart des recruteurs. Un PDF passe l
 
 - [Accueil AxeL Job](https://job.axelproject.fr/): créer un CV optimisé ATS, adapté à chaque offre par l'IA ; tarifs Gratuit et Pro
 - [Qu'est-ce qu'un ATS ?](https://job.axelproject.fr/ats): définition, fonctionnement, statistiques recruteurs, parsing des CV
+- [Comment est calculé le score ATS AxeL Job](https://job.axelproject.fr/score-ats): critères du score d'adéquation à l'offre et du score de lisibilité machine, exemple avant/après, limites
 - [Modèles de CV compatibles ATS](https://job.axelproject.fr/modeles-cv): choisir un modèle lisible par l'ATS (colonnes, polices, en-têtes, longueur)
 - [Comment faire un bon CV](https://job.axelproject.fr/guide-cv): titre, résumé, chiffres, mots-clés et structure attendus par les recruteurs
 - [Erreurs CV qui bloquent l'ATS](https://job.axelproject.fr/erreurs-cv): les 7 erreurs les plus courantes et comment les corriger

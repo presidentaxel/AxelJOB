@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr" class="static-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <title>Score ATS AxeL Job : comment il est calculé, ce qu'il mesure et ses limites | AxeL Job</title>
+  <meta name="description" content="Méthode du score ATS AxeL Job : adéquation à l'offre (mots-clés, titre, compétences, structure) et lisibilité machine du CV. Critères, exemple et limites." />
+  <link rel="canonical" href="https://job.axelproject.fr/score-ats" />
+  <meta name="theme-color" content="#faf6ef" />
+  <link rel="sitemap" type="application/xml" title="Plan du site AxeL Job" href="/sitemap.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AxeL Job" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:url" content="https://job.axelproject.fr/score-ats" />
+  <meta property="og:title" content="Score ATS AxeL Job : comment il est calculé, ce qu'il mesure et ses limites | AxeL Job" />
+  <meta property="og:description" content="Les critères du score ATS AxeL Job, un exemple avant/après et ce que le score ne mesure pas." />
+  <meta property="og:image" content="https://job.axelproject.fr/axel_og_image_v2.jpg" />
+  <meta property="og:image:alt" content="AxeL Job - Calcul du score ATS" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Score ATS AxeL Job : comment il est calculé, ce qu'il mesure et ses limites | AxeL Job" />
+  <meta name="twitter:description" content="Les critères du score ATS AxeL Job, un exemple avant/après et ce que le score ne mesure pas." />
+  <meta name="twitter:image" content="https://job.axelproject.fr/axel_og_image_v2.jpg" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="stylesheet" href="/ds-tokens.css" />
+  <link rel="stylesheet" href="/fonts/axel-fonts.css" />
+  <link rel="stylesheet" href="/static-pages.css" />
+  <link rel="stylesheet" href="/public-header.css" />
+  <link rel="stylesheet" href="/consent-banner.css" />
+  <script>window.__AXEL_GTM_ID__ = "%AXEL_GTM_ID%";</script>
+  <script src="/consent-gtm.js" defer></script>
+  <script type="module" src="/track.js"></script>
+</head>
+<body>
+  <div id="root">
+    <div class="static-crawlable">
+      <div class="content-page">
+        <!-- PUBLIC-HEADER:START (généré par scripts/sync-public-header.mjs, source : src/content/publicHeader.js) -->
+        <header class="public-header" data-public-header="static">
+          <div class="public-header-inner">
+            <a href="/" class="public-header-brand" data-attr="nav-link-back" data-track="nav" data-zone="header" data-level="tertiary">
+              <img src="/favicon.svg" alt="" class="public-header-logo" width="36" height="36" />
+              <span class="public-header-brand-name">AxeL Job</span>
+            </a>
+            <nav class="public-header-nav" aria-label="Navigation principale">
+              <a href="/#tarifs" class="public-header-link" data-attr="nav-link-pricing" data-track="nav" data-zone="header" data-level="tertiary">Tarifs</a>
+              <div class="public-header-menu">
+                <button type="button" class="public-header-menu-toggle is-current" aria-expanded="false" aria-controls="public-header-resources" data-attr="nav-menu-resources" data-track="nav" data-zone="header" data-level="tertiary"><span class="public-header-label" data-label="Ressources">Ressources</span><svg class="public-header-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                <ul id="public-header-resources" class="public-header-menu-list">
+                  <li><a href="/ats" data-attr="nav-link-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+                  <li><a href="/score-ats" aria-current="page" data-attr="nav-link-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
+                  <li><a href="/faq" data-attr="nav-link-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
+                  <li><a href="/modeles-cv" data-attr="nav-link-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
+                  <li><a href="/guide-cv" data-attr="nav-link-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
+                  <li><a href="/erreurs-cv" data-attr="nav-link-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
+                  <li><a href="/cv-par-metier" data-attr="nav-link-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
+                  <li><a href="/cv-adapte-chaque-offre" data-attr="nav-link-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+                </ul>
+              </div>
+              <a href="/login" class="public-header-login" data-attr="nav-link-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
+              <a href="/inscription?plan=free" class="public-header-cta" data-attr="nav-cta-signup" data-track="cta" data-zone="header" data-level="primary">Essayer gratuitement</a>
+            </nav>
+            <button type="button" class="public-header-burger" aria-expanded="false" aria-controls="public-header-panel" aria-label="Ouvrir le menu" data-attr="nav-burger" data-track="nav" data-zone="header" data-level="tertiary"><svg class="public-header-burger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="public-header-burger-open" d="M4 7h16M4 12h16M4 17h16"/><path class="public-header-burger-close" d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <nav id="public-header-panel" class="public-header-panel" aria-label="Navigation mobile" hidden>
+            <a href="/#tarifs" data-attr="nav-drawer-pricing" data-track="nav" data-zone="header" data-level="tertiary">Tarifs</a>
+            <p class="public-header-panel-title">Ressources</p>
+            <ul>
+              <li><a href="/ats" data-attr="nav-drawer-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+              <li><a href="/score-ats" aria-current="page" data-attr="nav-drawer-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
+              <li><a href="/faq" data-attr="nav-drawer-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
+              <li><a href="/modeles-cv" data-attr="nav-drawer-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
+              <li><a href="/guide-cv" data-attr="nav-drawer-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
+              <li><a href="/erreurs-cv" data-attr="nav-drawer-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
+              <li><a href="/cv-par-metier" data-attr="nav-drawer-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
+              <li><a href="/cv-adapte-chaque-offre" data-attr="nav-drawer-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+            </ul>
+            <a href="/login" data-attr="nav-drawer-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
+            <a href="/inscription?plan=free" class="public-header-panel-cta" data-attr="nav-cta-drawer" data-track="cta" data-zone="drawer" data-level="primary">Essayer gratuitement</a>
+          </nav>
+        </header>
+        <nav class="resources-subnav" aria-label="Pages de ressources" data-resources-subnav="static">
+          <ul class="resources-subnav-list">
+            <li><a href="/ats" data-attr="nav-subnav-ats" data-track="nav" data-zone="subnav" data-level="tertiary">CV et ATS</a></li>
+            <li><a href="/score-ats" aria-current="page" data-attr="nav-subnav-scoreats" data-track="nav" data-zone="subnav" data-level="tertiary">Calcul du score ATS</a></li>
+            <li><a href="/faq" data-attr="nav-subnav-faq" data-track="nav" data-zone="subnav" data-level="tertiary">FAQ</a></li>
+            <li><a href="/modeles-cv" data-attr="nav-subnav-modeles" data-track="nav" data-zone="subnav" data-level="tertiary">Modèles CV</a></li>
+            <li><a href="/guide-cv" data-attr="nav-subnav-guide" data-track="nav" data-zone="subnav" data-level="tertiary">Guide CV</a></li>
+            <li><a href="/erreurs-cv" data-attr="nav-subnav-erreurs" data-track="nav" data-zone="subnav" data-level="tertiary">Erreurs à éviter</a></li>
+            <li><a href="/cv-par-metier" data-attr="nav-subnav-metier" data-track="nav" data-zone="subnav" data-level="tertiary">CV par métier</a></li>
+            <li><a href="/cv-adapte-chaque-offre" data-attr="nav-subnav-adapte" data-track="nav" data-zone="subnav" data-level="tertiary">CV adapté à chaque offre</a></li>
+          </ul>
+        </nav>
+        <!-- PUBLIC-HEADER:END -->
+        <main>
+        <section class="content-hero">
+          <div class="content-hero-inner">
+            <p class="content-kicker">Calcul du score ATS</p>
+            <h1>Comment est <em class="ds-highlight">calculé</em> le score ATS AxeL Job</h1>
+            <p class="content-lead">Le score ATS d'AxeL Job est une note sur 100 calculée par des règles fixes, sans IA&nbsp;: le même CV face à la même annonce obtient toujours le même score. Il y a deux scores. L'<strong>adéquation à l'offre</strong> mesure si ton CV reprend les mots-clés, l'intitulé et les compétences de l'annonce. La <strong>lisibilité machine</strong> vérifie qu'un logiciel de recrutement peut lire ton CV sans se tromper. Ce n'est pas la note d'un vrai ATS d'éditeur&nbsp;: c'est un indicateur pour savoir quoi corriger.</p>
+            <p class="content-updated">Mis à jour le <time datetime="2026-11-30">30 novembre 2026</time></p>
+          </div>
+        </section>
+        <div class="content-toc-wrap">
+          <nav class="content-toc" aria-label="Sommaire">
+            <p class="content-toc-title">Sommaire</p>
+            <ol>
+              <li><a href="#deux-scores-deux-questions">Deux scores, deux questions</a></li>
+              <li><a href="#le-score-d-adequation-a-l-offre">Le score d'adéquation à l'offre</a></li>
+              <li><a href="#le-score-de-lisibilite-machine">Le score de lisibilité machine</a></li>
+              <li><a href="#exemple-le-meme-cv-avant-et-apres-adaptation">Exemple&nbsp;: le même CV avant et après adaptation</a></li>
+              <li><a href="#ce-que-le-score-ne-mesure-pas">Ce que le score ne mesure pas</a></li>
+              <li><a href="#comment-t-en-servir">Comment t'en servir</a></li>
+            </ol>
+          </nav>
+        </div>
+        <section class="content-section">
+          <div class="content-section-inner content-prose">
+            <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+            <div class="content-section-body">
+              <h2 id="deux-scores-deux-questions">Deux scores, deux questions</h2>
+              <p>AxeL Job calcule deux scores distincts, parce qu'un CV peut échouer de deux façons&nbsp;: ne pas correspondre à l'annonce, ou être mal lu par le logiciel. Un <a href="/ats">ATS</a> doit d'abord extraire ton texte, puis le recruteur y cherche des mots-clés.</p>
+              <table>
+                <thead>
+                  <tr><th scope="col">Score</th><th scope="col">Question posée</th><th scope="col">Où tu le vois</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Adéquation à l'offre</th><td>Ton CV parle-t-il le langage de l'annonce&nbsp;?</td><td>Après chaque adaptation, avec le score avant et après</td></tr>
+                  <tr><th scope="row">Lisibilité machine</th><td>Un logiciel de recrutement peut-il lire ton CV dans le bon ordre&nbsp;?</td><td>Dans l'éditeur de mise en page (mode Bêta), avec des conseils pour corriger</td></tr>
+                </tbody>
+              </table>
+              <p>Les deux scores sont <strong>déterministes</strong>&nbsp;: ils appliquent des règles écrites à l'avance, sans modèle d'IA. L'IA sert à adapter ton CV, pas à le noter. Une note peut donc s'expliquer ligne par ligne.</p>
+            </div>
+          </div>
+        </section>
+        <section class="content-section">
+          <div class="content-section-inner content-prose">
+            <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div class="content-section-body">
+              <h2 id="le-score-d-adequation-a-l-offre">Le score d'adéquation à l'offre</h2>
+              <p>Le score d'adéquation compare ton CV aux mots-clés repérés dans l'annonce. Il combine cinq critères, chacun noté sur 100&nbsp;; les mots-clés de l'offre pèsent le plus. Le détail par critère et son poids s'affichent quand tu cliques sur le score dans l'application.</p>
+              <table>
+                <thead>
+                  <tr><th scope="col">Critère</th><th scope="col">Ce qui est vérifié</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Mots-clés</th><td>Part des mots-clés de l'annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
+                  <tr><th scope="row">Section ATS</th><td>Présence des mots-clés de l'offre dans la section de mots-clés destinée aux ATS qu'AxeL Job ajoute au CV.</td></tr>
+                  <tr><th scope="row">Structure</th><td>Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d'action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
+                  <tr><th scope="row">Titre</th><td>Les mots de l'intitulé du poste présents dans ton titre professionnel.</td></tr>
+                  <tr><th scope="row">Compétences</th><td>Les mots-clés de l'offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
+                </tbody>
+              </table>
+              <p>Les mots-clés de l'annonce sont extraits automatiquement de son texte&nbsp;: intitulé du poste, termes et expressions qui reviennent. Si tu renseignes l'intitulé exact du poste au moment de l'adaptation, le critère «&nbsp;Titre&nbsp;» est plus fiable.</p>
+            </div>
+          </div>
+        </section>
+        <section class="content-section">
+          <div class="content-section-inner content-prose">
+            <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+            <div class="content-section-body">
+              <h2 id="le-score-de-lisibilite-machine">Le score de lisibilité machine</h2>
+              <p>Le score de lisibilité part de 100. Chaque choix de mise en page qui gêne la lecture automatique retire des points, et quelques bonnes pratiques en redonnent, sans dépasser 100. Le coach de l'éditeur liste chaque règle appliquée et propose une correction.</p>
+              <table>
+                <thead>
+                  <tr><th scope="col">Ce qui est vérifié</th><th scope="col">Effet</th><th scope="col">Pourquoi</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Mise en page en tableau</th><td>Baisse forte</td><td>Un tableau est souvent lu ligne par ligne&nbsp;: les colonnes se mélangent.</td></tr>
+                  <tr><th scope="row">Deux colonnes ou plus</th><td>Baisse moyenne (forte à partir de trois)</td><td>L'ordre de lecture devient ambigu.</td></tr>
+                  <tr><th scope="row">Barre latérale</th><td>Baisse moyenne</td><td>Elle peut être lue avant ou après le contenu principal.</td></tr>
+                  <tr><th scope="row">Police non standard</th><td>Baisse moyenne</td><td>Les polices courantes (Arial, Calibri, Helvetica, Georgia, Roboto…) sont les plus sûres.</td></tr>
+                  <tr><th scope="row">Texte hors 9 à 12&nbsp;pt</th><td>Baisse légère</td><td>Trop petit, il se lit mal&nbsp;; trop grand, il signale un CV creux.</td></tr>
+                  <tr><th scope="row">Identité, contact, expériences, formation ou compétences absents</th><td>Baisse forte à moyenne</td><td>Ce sont les champs que l'ATS cherche à remplir.</td></tr>
+                  <tr><th scope="row">Photo</th><td>Baisse légère, pour information</td><td>Un ATS ne lit pas la photo. Le choix de la garder t'appartient.</td></tr>
+                  <tr><th scope="row">Dates dans un format inhabituel</th><td>Baisse légère</td><td>Un même format partout («&nbsp;09/2024&nbsp;», «&nbsp;2024&nbsp;», «&nbsp;en cours&nbsp;») se lit sans ambiguïté.</td></tr>
+                  <tr><th scope="row">Une seule colonne, titres de section standards, contact en haut, dates cohérentes</th><td>Bonus</td><td>La lecture suit l'ordre du CV et chaque section est reconnue.</td></tr>
+                </tbody>
+              </table>
+              <p>En mise en page libre, des règles vérifient en plus l'ordre de lecture&nbsp;: ton nom doit être lu en premier, le résumé avant les expériences, le contact près du haut de la page, et aucun bloc ne doit dépasser de la page.</p>
+              <p>Le détail des points par règle n'est pas publié ici&nbsp;: le coach te les montre sur ton propre CV, ce qui est plus utile qu'un barème théorique.</p>
+            </div>
+          </div>
+        </section>
+        <section class="content-section">
+          <div class="content-section-inner content-prose">
+            <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></div>
+            <div class="content-section-body">
+              <h2 id="exemple-le-meme-cv-avant-et-apres-adaptation">Exemple&nbsp;: le même CV avant et après adaptation</h2>
+              <p>Exemple fictif, à titre d'illustration&nbsp;: Camille, chargée de communication, postule à une offre de «&nbsp;chargé de marketing digital&nbsp;». Les scores ci-dessous ont été calculés avec les règles actuelles du score d'adéquation, sur un CV et une annonce inventés pour l'exemple.</p>
+              <table>
+                <thead>
+                  <tr><th scope="col">Critère</th><th scope="col">CV générique</th><th scope="col">CV adapté</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Mots-clés</th><td>2</td><td>100</td></tr>
+                  <tr><th scope="row">Section ATS</th><td>0</td><td>100</td></tr>
+                  <tr><th scope="row">Structure</th><td>70</td><td>82</td></tr>
+                  <tr><th scope="row">Titre</th><td>0</td><td>67</td></tr>
+                  <tr><th scope="row">Compétences</th><td>2</td><td>100</td></tr>
+                  <tr><th scope="row">Score d'adéquation</th><td>15/100</td><td>91/100</td></tr>
+                </tbody>
+              </table>
+              <p>Ce qui a changé entre les deux versions&nbsp;:</p>
+              <ul>
+                <li>Le titre «&nbsp;Chargée de communication&nbsp;» devient «&nbsp;Chargée de marketing digital&nbsp;».</li>
+                <li>Le résumé cite les missions de l'offre que Camille a réellement faites&nbsp;: réseaux sociaux, emailing, suivi dans Google Analytics.</li>
+                <li>Les puces commencent par un verbe d'action et deux d'entre elles sont chiffrées (budget, nombre de contacts).</li>
+                <li>Les compétences reprennent les outils de l'annonce que Camille maîtrise (Google Analytics, Meta Ads, SEO).</li>
+              </ul>
+              <p>Le titre ne monte qu'à 67&nbsp;: Camille n'a pas recopié l'intitulé exact, et c'est un choix défendable. Le score n'est pas un objectif en soi&nbsp;: il ne faut jamais ajouter une compétence que tu n'as pas pour gagner des points.</p>
+            </div>
+          </div>
+        </section>
+        <section class="content-section">
+          <div class="content-section-inner content-prose">
+            <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></div>
+            <div class="content-section-body">
+              <h2 id="ce-que-le-score-ne-mesure-pas">Ce que le score ne mesure pas</h2>
+              <p>Le score AxeL Job n'est pas la note d'un vrai ATS. Workday, Taleo ou Teamtailor ont chacun leur propre lecture des CV, et le recruteur choisit lui-même ses filtres. Un score élevé augmente tes chances d'être bien lu et bien trouvé&nbsp;; il ne garantit pas un entretien.</p>
+              <ul>
+                <li><strong>Pas de jugement humain.</strong> Le score ne voit pas si tes réalisations sont convaincantes, si ton parcours est cohérent ou si ta candidature arrive au bon moment.</li>
+                <li><strong>Pas de synonymes.</strong> Il reconnaît les formes proches d'un mot (pluriel, terminaison), pas les synonymes&nbsp;: «&nbsp;gestion de projet&nbsp;» et «&nbsp;pilotage de projet&nbsp;» sont deux expressions différentes.</li>
+                <li><strong>Des mots-clés extraits automatiquement.</strong> L'extraction peut retenir des mots peu utiles ou en rater un important. Relis toujours l'annonce toi-même.</li>
+                <li><strong>Un barème qui évolue.</strong> Les règles sont versionnées&nbsp;: un même CV peut changer de score après une mise à jour du barème.</li>
+                <li><strong>Pas de lecture de ton fichier final.</strong> Le score de lisibilité note la mise en page dans l'éditeur. Exporte un PDF à texte sélectionnable (c'est ce que fait AxeL Job) et vérifie la consigne de l'annonce&nbsp;: si elle demande un fichier Word, exporte en DOCX.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <section class="content-section">
+          <div class="content-section-inner content-prose">
+            <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <div class="content-section-body">
+              <h2 id="comment-t-en-servir">Comment t'en servir</h2>
+              <p>Sers-toi du score comme d'une liste de contrôle, pas comme d'une note à maximiser. Corrige d'abord ce qui bloque la lecture (tableau, colonnes, informations absentes), puis rapproche ton vocabulaire de celui de l'annonce, sans rien inventer.</p>
+              <ol>
+                <li>Adapte ton CV à l'annonce et regarde le score avant et après.</li>
+                <li>Ouvre le détail&nbsp;: un critère faible t'indique où agir (titre, compétences, résumé).</li>
+                <li>Vérifie que chaque mot-clé ajouté correspond à quelque chose que tu sais faire et que tu peux raconter en entretien.</li>
+                <li>Relis le CV comme un recruteur&nbsp;: il doit rester clair et honnête. Pour la méthode complète, lis aussi le guide <a href="/cv-adapte-chaque-offre">CV adapté à chaque offre</a>.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+        </main>
+        <section class="content-cta" data-section="content-cta">
+          <div class="content-cta-inner">
+            <h2>Un CV adapté à chaque offre, en un clic</h2>
+            <p>Essaie AxeL Job gratuitement. 3 adaptations offertes, sans carte bancaire.</p>
+            <a href="/inscription?plan=free" class="button button-primary" data-attr="scoreats-cta-signup" data-track="cta" data-zone="content" data-level="primary">Essayer gratuitement</a>
+          </div>
+        </section>
+        <footer class="content-footer">
+          <div class="content-footer-inner">
+            <div class="content-footer-brand">
+              <a href="/" class="content-brand" data-attr="footer-link-home" data-track="nav" data-zone="footer" data-level="tertiary"><img src="/favicon.svg" alt="" class="content-logo" width="36" height="36" /><span>AxeL Job</span></a>
+            </div>
+            <nav class="content-footer-col" aria-label="Guides">
+              <p class="content-footer-title">Guides</p>
+              <ul>
+                <li><a href="/ats" data-attr="footer-link-ats" data-track="nav" data-zone="footer" data-level="tertiary">CV et ATS</a></li>
+                <li><a href="/score-ats" data-attr="footer-link-scoreats" data-track="nav" data-zone="footer" data-level="tertiary">Calcul du score ATS</a></li>
+                <li><a href="/faq" data-attr="footer-link-faq" data-track="nav" data-zone="footer" data-level="tertiary">FAQ</a></li>
+                <li><a href="/modeles-cv" data-attr="footer-link-modeles" data-track="nav" data-zone="footer" data-level="tertiary">Modèles de CV</a></li>
+                <li><a href="/guide-cv" data-attr="footer-link-guide" data-track="nav" data-zone="footer" data-level="tertiary">Guide CV</a></li>
+              </ul>
+            </nav>
+            <nav class="content-footer-col" aria-label="Ressources">
+              <p class="content-footer-title">Ressources</p>
+              <ul>
+                <li><a href="/erreurs-cv" data-attr="footer-link-erreurs" data-track="nav" data-zone="footer" data-level="tertiary">Erreurs à éviter</a></li>
+                <li><a href="/cv-par-metier" data-attr="footer-link-metier" data-track="nav" data-zone="footer" data-level="tertiary">CV par métier</a></li>
+                <li><a href="/cv-adapte-chaque-offre" data-attr="footer-link-adapte" data-track="nav" data-zone="footer" data-level="tertiary">CV adapté à chaque offre</a></li>
+              </ul>
+            </nav>
+            <nav class="content-footer-col" aria-label="Aide">
+              <p class="content-footer-title">Aide</p>
+              <ul>
+                <li><a href="mailto:contact@axelproject.fr?subject=Support%20AxeL%20Job" data-attr="footer-link-support" data-track="nav" data-zone="footer" data-level="tertiary">Support</a></li>
+                <li><a href="/login" data-attr="footer-link-login" data-track="nav" data-zone="footer" data-level="tertiary">Se connecter</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="content-footer-bar">
+            <p class="content-footer-copy">© <span data-year>2026</span> AxeL Job - Ton CV sur-mesure pour chaque annonce. Une réalisation <a href="https://axelproject.fr" rel="noopener noreferrer" data-attr="footer-link-axelproject" data-track="nav" data-zone="footer" data-level="tertiary">Axel Project</a>.</p>
+            <nav class="content-footer-legal" aria-label="Pages légales">
+              <a href="/mentions-legales" data-attr="footer-link-mentions" data-track="nav" data-zone="footer" data-level="tertiary">Mentions légales</a>
+              <a href="/confidentialite" data-attr="footer-link-confidentialite" data-track="nav" data-zone="footer" data-level="tertiary">Confidentialité</a>
+              <a href="/cgu" data-attr="footer-link-cgu" data-track="nav" data-zone="footer" data-level="tertiary">CGU</a>
+            </nav>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+  <script src="/content-scroll-top.js" defer></script>
+<script src="/public-header.js" defer></script>
+<script src="/footer-year.js" defer></script>
+</body>
+</html>

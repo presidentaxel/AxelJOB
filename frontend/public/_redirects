@@ -2,6 +2,7 @@
 /  /index.html  200
 # Pages static + React (crawlers = static, users = React)
 /ats  /ats.html  200
+/score-ats  /score-ats.html  200
 /faq  /faq.html  200
 /guide-cv  /guide-cv.html  200
 /modeles-cv  /modeles-cv.html  200
