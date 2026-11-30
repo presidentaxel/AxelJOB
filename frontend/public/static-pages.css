@@ -224,6 +224,13 @@ html.static-page {
   color: var(--ds-color-text-muted);
 }
 
+/* « Mis à jour le … » sous le chapeau (AXE-1140). */
+.content-hero .content-updated {
+  margin: var(--ds-space-md) 0 0;
+  font-size: 13px;
+  color: var(--ds-color-text-muted);
+}
+
 /* Mot mis en valeur dans un titre : italique + surlignage chaud (même rendu que ds-typography.css côté React). */
 .ds-highlight {
   font-style: italic;

@@ -29,13 +29,13 @@
   <link rel="stylesheet" href="/static-pages.css" />
   <link rel="stylesheet" href="/public-header.css" />
   <link rel="stylesheet" href="/consent-banner.css" />
-  <script src="/analytics-config.js"></script>
-  <script src="/consent-gtm.js"></script>
+  <script>window.__AXEL_GTM_ID__ = "%AXEL_GTM_ID%";</script>
+  <script src="/consent-gtm.js" defer></script>
   <script type="module" src="/track.js"></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
     {"@type":"Question","name":"Pourquoi mon CV ne passe pas si j'ai les bonnes compétences ?","acceptedAnswer":{"@type":"Answer","text":"Selon l'étude « Hidden Workers: Untapped Talent » (Harvard Business School et Accenture, 2021), 88 % des employeurs interrogés reconnaissent que leur système de recrutement écarte des candidats hautement qualifiés, capables de faire le travail, parce qu'ils ne correspondent pas exactement aux critères de l'offre d'emploi. L'étude met en cause le filtrage automatique des candidatures. Pour limiter ce risque, reprends dans ton CV les termes exacts de l'offre."}},
-    {"@type":"Question","name":"Est-ce que le format PDF est problématique ?","acceptedAnswer":{"@type":"Answer","text":"Oui, dans certains cas. L'analyse EDLIGO de 1000 CV rejetés sur Workday, Taleo et Greenhouse montre qu'un PDF a un taux d'échec de parsing de 18 % contre 4 % pour un fichier DOCX simple. Si l'offre ne précise pas de format, le DOCX est plus sûr."}},
+    {"@type":"Question","name":"Est-ce que le format PDF est problématique ?","acceptedAnswer":{"@type":"Answer","text":"Non, si le PDF est bien construit. La plupart des recruteurs demandent un PDF, et un ATS le lit sans problème quand son texte est sélectionnable, sur une seule colonne, avec des titres standards (Expérience, Formation, Compétences). C'est le PDF que génère AxeL Job. Pour vérifier un PDF, EDLIGO conseille d'en sélectionner et copier le texte : il doit ressortir dans le bon ordre. Certains ATS lisent encore mieux le DOCX : si l'annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX."}},
     {"@type":"Question","name":"Est-ce que je dois adapter mon CV à chaque offre ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Selon le rapport Jobscan « State of the Job Search » (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l'intitulé du poste de l'offre ont un taux d'entretien 10,6 fois plus élevé. Dans le même rapport, 55,3 % des 384 recruteurs interrogés disent apprécier les CV adaptés à l'offre."}},
     {"@type":"Question","name":"Puis-je utiliser l'IA pour rédiger mon CV ?","acceptedAnswer":{"@type":"Answer","text":"Oui, si le contenu reste exact. Une étude MIT Sloan montre que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8 % plus susceptibles d'être embauchés et reçoivent 7,8 % d'offres supplémentaires. L'étude porte sur une plateforme de travail en ligne, avec une majorité de candidats non-anglophones ; l'assistance portait sur l'orthographe et la grammaire, pas sur la personnalisation à une offre."}},
     {"@type":"Question","name":"Mon CV doit faire combien de pages ?","acceptedAnswer":{"@type":"Answer","text":"Selon le Hiring Trends Survey 2024 de Resume Genius (625 recruteurs interrogés aux États-Unis), 54 % des recruteurs s'attendent à recevoir un CV de deux pages. En France, une page reste souvent la norme pour les profils juniors."}},
@@ -107,6 +107,7 @@
             <p class="content-kicker">FAQ</p>
             <h1>FAQ : CV, ATS et <em class="ds-highlight">IA</em></h1>
             <p class="content-lead">Les réponses aux questions que tout le monde se pose - avec ce que disent les études et les enquêtes recruteurs.</p>
+            <p class="content-updated">Mis à jour le <time datetime="2026-11-30">30 novembre 2026</time></p>
           </div>
         </section>
         <section class="content-section" data-section="faq">
@@ -120,7 +121,7 @@
             <details class="faq-item" id="format-pdf-problematique">
               <summary><h2 class="faq-question" data-attr="faq-question-format-pdf-problematique" data-zone="faq" data-level="tertiary">Est-ce que le format PDF est problématique&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Oui, dans certains cas. L'analyse <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> de 1&nbsp;000 CV rejetés sur Workday, Taleo et Greenhouse montre qu'un PDF a un taux d'échec de parsing de 18&nbsp;% contre 4&nbsp;% pour un fichier DOCX simple. Si l'offre ne précise pas de format, le DOCX est plus sûr.</p>
+                <p>Non, si le PDF est bien construit. La plupart des recruteurs demandent un PDF, et un ATS le lit sans problème quand son texte est sélectionnable, sur une seule colonne, avec des titres standards (Expérience, Formation, Compétences). C'est le PDF que génère AxeL Job. Pour vérifier un PDF, <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> conseille d'en sélectionner et copier le texte&nbsp;: il doit ressortir dans le bon ordre. Certains ATS lisent encore mieux le DOCX&nbsp;: si l'annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX.</p>
               </div>
             </details>
             <details class="faq-item" id="adapter-cv-chaque-offre">

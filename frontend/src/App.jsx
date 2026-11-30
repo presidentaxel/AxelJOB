@@ -70,6 +70,8 @@ import {
   withBetaCanvasTemplate,
 } from './lib/betaCanvasTemplate.js';
 import BetaCvLivePreview from './components/editor/BetaCvLivePreview.jsx';
+import DocxExportNoticeModal from './components/editor/DocxExportNoticeModal.jsx';
+import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from './lib/canvasExportFormats.js';
 
 const ProfileView = lazyWithChunkReload(() => import('./components/editor/ProfileViewSwitcher'));
 const SettingsView = lazyWithChunkReload(() => import('./components/SettingsView'));
@@ -781,6 +783,8 @@ export default function App() {
   const [exportBlockVisible, setExportBlockVisible] = useState(false);
   const [adapting, setAdapting] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [docxExporting, setDocxExporting] = useState(false);
+  const [docxNoticeOpen, setDocxNoticeOpen] = useState(false);
   const [entrepriseNom, setEntrepriseNom] = useState('');
   const [posteNom, setPosteNom] = useState('');
   const [applications, setApplications] = useState([]);
@@ -1044,7 +1048,7 @@ export default function App() {
       '/inscription': "Inscription | AxeL Job",
       '/mot-de-passe-oublie': "Mot de passe oublié | AxeL Job",
       '/modeles-cv': "Modèles de CV : comment choisir un template qui passe l'ATS et convainc un recruteur | AxeL Job",
-      '/guide-cv': "Comment faire un bon CV en 2025 : les règles qui font vraiment la différence | AxeL Job",
+      '/guide-cv': "Comment faire un bon CV : les règles qui font vraiment la différence | AxeL Job",
       '/erreurs-cv': "Les 7 erreurs les plus courantes dans un CV (et comment les corriger) | AxeL Job",
       '/cv-par-metier': "CV par secteur : les mots-clés qui font la différence en tech, marketing et finance | AxeL Job",
       '/cv-adapte-chaque-offre': "Pourquoi adapter son CV à chaque offre d'emploi (et comment le faire efficacement) | AxeL Job",
@@ -2921,6 +2925,63 @@ export default function App() {
     setPreviewVariant(v);
   };
 
+  const adaptedExportFilename = (titre, ent) => {
+    let pattern = '';
+    try {
+      pattern = localStorage.getItem(STORAGE_PDF_EXPORT_FILENAME_PATTERN) || '';
+    } catch (_) { /* ignore */ }
+    return buildAdaptedPdfFilename(pattern, {
+      prenom: lastAdaptedCv?.prenom,
+      nom: lastAdaptedCv?.nom,
+      poste: titre,
+      entreprise: ent,
+    });
+  };
+
+  // Export Word (AXE-1137) : même CV adapté et même nom que le PDF, via /api/cv-export (AXE-330).
+  const executeDocxDownload = async () => {
+    if (!lastAdaptedCv || docxExporting) return;
+    setDocxExporting(true);
+    const preopenedWindow = prepareAppleDownloadWindow();
+    try {
+      const h = exportHintsRef.current;
+      const hintsOk = !!(h && lastAdaptationId && h.adaptation_id === lastAdaptationId);
+      const titre = (posteNom || '').trim() || (hintsOk ? (h.poste || '').trim() : '');
+      const ent = (entrepriseNom || '').trim() || (hintsOk ? (h.entreprise || '').trim() : '');
+      const { blob } = await apiPostBlob('/api/cv-export', {
+        cv: lastAdaptedCv,
+        titre: titre || undefined,
+        entreprise: ent || undefined,
+        template_id: templateId,
+        template_options: templateOptions,
+        format: 'docx',
+        ...betaCanvasRenderFieldsForCv(templateId, profileLayoutRef.current, lastBaseCvRef.current, lastAdaptedCv),
+      });
+      const filename = adaptedExportFilename(titre, ent).replace(/\.pdf$/i, '.docx');
+      await saveBlobWithPreferredMethod(blob, filename, { preopenedWindow });
+    } catch (e) {
+      if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
+      showError(`Téléchargement Word : ${e.message || e}${getDownloadPermissionHint()}`);
+    } finally {
+      setDocxExporting(false);
+    }
+  };
+
+  const handleDocx = () => {
+    if (!lastAdaptedCv) return;
+    if (isDocxFidelityNoticeDismissed()) {
+      void executeDocxDownload();
+    } else {
+      setDocxNoticeOpen(true);
+    }
+  };
+
+  const confirmDocxNotice = ({ dontShowAgain = false } = {}) => {
+    if (dontShowAgain) dismissDocxFidelityNotice();
+    setDocxNoticeOpen(false);
+    void executeDocxDownload();
+  };
+
   const executePdfDownload = async (templateOptsOverride, titreForPdf, entrepriseForPdf) => {
     if (!lastAdaptedCv) return;
     const preopenedWindow = prepareAppleDownloadWindow();
@@ -2929,16 +2990,7 @@ export default function App() {
       const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats !== false };
       const titre = (titreForPdf || '').trim();
       const ent = (entrepriseForPdf || '').trim();
-      let pattern = '';
-      try {
-        pattern = localStorage.getItem(STORAGE_PDF_EXPORT_FILENAME_PATTERN) || '';
-      } catch (_) { /* ignore */ }
-      const suggestedFilename = buildAdaptedPdfFilename(pattern, {
-        prenom: lastAdaptedCv?.prenom,
-        nom: lastAdaptedCv?.nom,
-        poste: titre,
-        entreprise: ent,
-      });
+      const suggestedFilename = adaptedExportFilename(titre, ent);
       let startIn = null;
       try {
         startIn = await getPdfSaveStartInDirectoryHandle();
@@ -4387,6 +4439,8 @@ export default function App() {
                   )}
                   <div className="cv-chat-export-btns">
                     <Button type="button" variant="success" onClick={handlePdf} disabled={exporting} {...analyticsAttrs('cv-export-cta-pdf', 'export', 'primary', 'cta')}>Télécharger le PDF</Button>
+                    <Button type="button" variant="secondary" onClick={handleDocx} disabled={exporting || docxExporting} loading={docxExporting} title="Mise en page approchée : le PDF reste le rendu fidèle" {...analyticsAttrs('cv-export-cta-docx', 'export', 'secondary', 'cta')}>Télécharger en Word (.docx)</Button>
+                    <span className="cv-chat-export-hint">Word&nbsp;: mise en page approchée</span>
                     <Button type="button" variant="secondary" onClick={handleExportDossier} disabled={exporting} loading={exporting} {...analyticsAttrs('cv-export-cta-dossier', 'export', 'secondary', 'cta')}>
                       {exporting ? (
                         <>
@@ -4405,6 +4459,11 @@ export default function App() {
               )}
             </div>
           </div>
+          {docxNoticeOpen && (
+            <div className="cv-docx-notice-layer">
+              <DocxExportNoticeModal open onConfirm={confirmDocxNotice} onCancel={() => setDocxNoticeOpen(false)} />
+            </div>
+          )}
           {exporting && (
             <div className="application-detail-overlay linkedin-sync-overlay export-overlay" role="dialog" aria-modal="true" aria-live="polite" aria-busy="true">
               <div className="linkedin-sync-modal export-modal" onClick={(e) => e.stopPropagation()}>

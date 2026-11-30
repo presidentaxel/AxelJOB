@@ -1,7 +1,7 @@
 import { ARTICLE_SOURCE_URLS as U } from '../content/articleSources.js';
 import ContentScrollToTop from './ContentScrollToTop';
 import { landingText } from '../content/landingCopy.js';
-import { ContentHeader, ContentHeroTitle, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
+import { ContentHeader, ContentHeroTitle, ContentUpdated, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
 
 function Out({ href, children }) {
   return (
@@ -76,6 +76,7 @@ export default function AtsPage() {
           <p className="content-lead">
             Tu envoies ta candidature. Quelques minutes plus tard, tu reçois un refus automatique. Pas de retour, pas d&apos;explication. La faute à l&apos;ATS&nbsp;? Pas forcément. Voici ce que les données disent vraiment.
           </p>
+          <ContentUpdated page="ats" />
         </div>
       </section>
 
@@ -136,9 +137,9 @@ export default function AtsPage() {
                 <strong>Les questions d&apos;élimination.</strong> Si l&apos;offre exige 5 ans d&apos;expérience et que tu en as 2, tu es éliminé automatiquement - pas par un algorithme qui lit ton CV, mais parce que tu ne réponds pas au critère binaire posé.
               </li>
               <li>
-                <strong>Le mauvais parsing.</strong> Selon une analyse{' '}
+                <strong>Le mauvais parsing.</strong> Les tableaux, zones de texte et mises en page multi-colonnes augmentent considérablement les risques d&apos;erreur de lecture. Un PDF passe bien s&apos;il est sur une colonne, avec des titres standards et un texte sélectionnable.{' '}
                 <Out href={U.EDLIGO_1000_CV}>EDLIGO</Out>
-                {' '}de 1&nbsp;000 CV rejetés, un fichier DOCX simple a un taux d&apos;échec de parsing de seulement 4&nbsp;%, contre 18&nbsp;% pour un PDF. Les tableaux, zones de texte et mises en page multi-colonnes augmentent considérablement les risques d&apos;erreur de lecture.
+                {' '}conseille d&apos;en copier le texte pour vérifier qu&apos;il ressort dans le bon ordre. C&apos;est le PDF que génère AxeL Job. Certains ATS lisent encore mieux le DOCX&nbsp;: si l&apos;annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX.
               </li>
             </ol>
           </div>
