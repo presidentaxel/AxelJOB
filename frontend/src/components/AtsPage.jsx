@@ -46,21 +46,6 @@ function IconSparkles() {
   );
 }
 
-function VisualAtsFlow() {
-  return (
-    <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="20" width="70" height="44" rx="8" fill="var(--ds-color-accent-brand)" fillOpacity="0.15" stroke="var(--ds-color-accent-brand)" strokeWidth="2" />
-      <text x="55" y="47" textAnchor="middle" fill="var(--ds-color-text-link)" fontSize="11" fontWeight="600">CV envoyé</text>
-      <path d="M90 42 L120 42 L120 80 L150 80" stroke="var(--ds-color-accent-brand)" strokeWidth="2" strokeDasharray="4 3" fill="none" />
-      <rect x="130" y="58" width="80" height="44" rx="8" fill="var(--ds-color-accent-brand)" fillOpacity="0.2" stroke="var(--ds-color-accent-brand)" strokeWidth="2" />
-      <text x="170" y="85" textAnchor="middle" fill="var(--ds-color-text-link)" fontSize="11" fontWeight="600">ATS trie</text>
-      <path d="M210 80 L240 80 L240 118 L260 118" stroke="var(--ds-color-accent-brand)" strokeWidth="2" strokeDasharray="4 3" fill="none" />
-      <rect x="200" y="104" width="70" height="44" rx="8" fill="var(--ds-color-feedback-success)" fillOpacity="0.2" stroke="var(--ds-color-feedback-success)" strokeWidth="2" />
-      <text x="235" y="131" textAnchor="middle" fill="var(--ds-color-feedback-success)" fontSize="10" fontWeight="600">Entretien</text>
-    </svg>
-  );
-}
-
 const TOC_ITEMS = [{ id: 'ats-definition', label: "L'ATS, c'est quoi\u00a0?" }, { id: 'ats-role', label: "Ce que l'ATS fait vraiment (et ce qu'il ne fait pas)" }, { id: 'ats-lecture', label: "Comment un ATS lit ton CV" }, { id: 'ats-parsing', label: "Pourquoi certains CV passent mieux que d'autres" }, { id: 'ats-format', label: "PDF ou DOCX\u00a0: quel format pour l'ATS\u00a0?" }, { id: 'ats-filtres', label: "Les filtres que les recruteurs utilisent vraiment" }, { id: 'ats-france', label: "Et en France\u00a0?" }, { id: 'ats-pour-toi', label: "Ce que ça change pour toi" }, { id: 'ats-checklist', label: "Checklist\u00a0: un CV prêt pour l'ATS" }, { id: 'ats-axel', label: "Comment AxeL Job t'aide\u00a0?" }];
 
 export default function AtsPage() {
@@ -95,9 +80,12 @@ export default function AtsPage() {
             <p>
               Concrètement, l&apos;ATS sert à trois choses&nbsp;: diffuser l&apos;offre sur plusieurs sites, stocker les candidatures dans une base unique et aider le recruteur à les trier. Workday, SAP SuccessFactors, Oracle Taleo ou Greenhouse en sont des exemples, tout comme Flatchr ou Taleez, deux outils français.
             </p>
-            <div className="content-visual">
-              <VisualAtsFlow />
-            </div>
+            <ol className="content-flow" aria-label="Le parcours d'une candidature">
+              <li>Tu postules</li>
+              <li>L&apos;ATS extrait ton CV et le classe</li>
+              <li>Le recruteur filtre et lit</li>
+              <li>Entretien</li>
+            </ol>
           </div>
         </div>
       </section>
