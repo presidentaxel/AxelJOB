@@ -2,6 +2,7 @@ import { ARTICLE_SOURCE_URLS as U } from '../content/articleSources.js';
 import { contentSlug } from '../lib/contentSlug.js';
 import ContentScrollToTop from './ContentScrollToTop';
 import { landingText } from '../content/landingCopy.js';
+import { CONTACT_EMAIL } from '../constants';
 import { ContentHeader, ContentHeroTitle, ContentUpdated, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
 
 function Out({ href, children }) {
@@ -702,6 +703,38 @@ const ARTICLES = {
       },
     ],
   },
+  'a-propos': {
+    prose: true,
+    kicker: 'À propos',
+    title: "À propos d'AxeL Job",
+    highlight: 'AxeL Job',
+    lead: "AxeL Job est un outil web qui adapte ton CV à chaque offre d'emploi avec l'IA. Il est édité par AXEL PROJECT, une société française. Les guides du site sont écrits par l'équipe AxeL Job.",
+    sections: [
+      {
+        icon: 'document',
+        heading: 'Ce que fait AxeL Job',
+        answer: "AxeL Job part de ton CV et du texte d'une annonce. L'IA adapte le titre, le résumé, les mots-clés et la mise en avant de tes expériences pour coller à l'offre, puis calcule un score ATS.",
+        body: <p>Tu peux aussi suivre tes candidatures et exporter ton CV en PDF, ou en Word si l&apos;annonce le demande. L&apos;offre Gratuit comprend 3 adaptations de CV, sans carte bancaire. L&apos;offre Pro coûte 10&nbsp;€ par mois.</p>,
+      },
+      {
+        icon: 'briefcase',
+        heading: 'La société AXEL PROJECT',
+        answer: 'AxeL Job est édité par AXEL PROJECT, société par actions simplifiée (SAS) immatriculée au RCS de Nanterre sous le numéro 989\u00a0841\u00a0911. Son siège est au 5 rue des Iris, 92160 Antony.',
+        body: <p>Le détail figure dans les <a href="/mentions-legales">mentions légales</a>. Le site de la société est <a href="https://axelproject.fr" rel="noopener noreferrer">axelproject.fr</a>.</p>,
+      },
+      {
+        icon: 'checklist',
+        heading: 'Qui écrit les guides',
+        answer: "Les guides du site (ATS, modèles de CV, guide CV, erreurs à éviter, CV par métier, CV adapté à chaque offre et FAQ) sont écrits et relus par l'équipe AxeL Job, celle qui conçoit l'outil. Ils sont signés «\u00a0l'équipe AxeL Job\u00a0».",
+        body: (
+          <>
+            <p>Chaque chiffre renvoie à sa source (étude, enquête ou rapport), avec un lien vers le document d&apos;origine. Quand une étude porte sur un autre pays que la France ou sur un public particulier, le guide le précise. La date «&nbsp;Mis à jour le&nbsp;», en haut de chaque guide, indique sa dernière révision.</p>
+            <p>Une question, ou une erreur repérée dans un guide&nbsp;? Écris à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+          </>
+        ),
+      },
+    ],
+  },
 };
 
 const ARTICLE_SIGNUP_IDS = {
@@ -710,6 +743,7 @@ const ARTICLE_SIGNUP_IDS = {
   'erreurs-cv': 'erreurs-cta-signup',
   'cv-par-metier': 'metier-cta-signup',
   'cv-adapte-chaque-offre': 'adapte-cta-signup',
+  'a-propos': 'about-cta-signup',
 };
 
 export default function ArticlesPages({ slug }) {

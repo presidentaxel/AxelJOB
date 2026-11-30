@@ -557,6 +557,8 @@ Pas d’event `faq_open` tant qu’il n’y a pas d’accordéon (v2).
 | `erreurs-cta-signup` | cta | primary | `/erreurs-cv` |
 | `metier-cta-signup` | cta | primary | `/cv-par-metier` |
 | `adapte-cta-signup` | cta | primary | `/cv-adapte-chaque-offre` |
+| `about-cta-signup` | cta | primary | `/a-propos` |
+| `content-link-about` | link | tertiary | signature « Par l'équipe AxeL Job » des 7 pages éditoriales → `/a-propos` |
 | `error-cta-home` | cta | primary | 404 → `/` |
 | `error-cta-login` | cta | secondary | 404 → `/login` |
 

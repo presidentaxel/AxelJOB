@@ -732,7 +732,8 @@ function renderPublicMarketingPage(pathname, navigate) {
     pathname === '/guide-cv' ||
     pathname === '/erreurs-cv' ||
     pathname === '/cv-par-metier' ||
-    pathname === '/cv-adapte-chaque-offre'
+    pathname === '/cv-adapte-chaque-offre' ||
+    pathname === '/a-propos'
   ) {
     return (
       <Suspense fallback={marketingSuspenseFallback}>
@@ -1055,6 +1056,7 @@ export default function App() {
       '/mentions-legales': "Mentions légales | AxeL Job",
       '/confidentialite': "Confidentialité | AxeL Job",
       '/cgu': "CGU | AxeL Job",
+      '/a-propos': "À propos d'AxeL Job : qui édite le site et qui écrit les guides | AxeL Job",
     };
     const exact = titles[pathname];
     if (exact) {

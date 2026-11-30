@@ -214,6 +214,7 @@ test('track.js chargé après la CMP sur index + pages publiques', async () => {
     'mentions-legales.html',
     'confidentialite.html',
     'cgu.html',
+    'a-propos.html',
   ];
   for (const file of htmlFiles) {
     const html = await readFile(path.join(FRONTEND_ROOT, 'public', file), 'utf8');

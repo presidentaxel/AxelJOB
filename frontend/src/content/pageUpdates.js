@@ -11,6 +11,7 @@ export const PAGE_UPDATED = {
   'erreurs-cv': '2026-11-30',
   'cv-par-metier': '2026-11-30',
   'cv-adapte-chaque-offre': '2026-11-30',
+  'a-propos': '2026-11-30',
 };
 
 /** '2026-11-16' -> '16 novembre 2026' */

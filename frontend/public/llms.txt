@@ -21,6 +21,7 @@ Format recommandé : PDF, demandé par la plupart des recruteurs. Un PDF passe l
 - [CV par métier](https://job.axelproject.fr/cv-par-metier): mots-clés et logique de CV pour la tech, le marketing et la finance
 - [FAQ CV, ATS et IA](https://job.axelproject.fr/faq): réponses sourcées sur l'ATS, le format, l'adaptation du CV et l'IA
 - [CV adapté à chaque offre](https://job.axelproject.fr/cv-adapte-chaque-offre): pourquoi et comment adapter son CV à chaque annonce
+- [À propos](https://job.axelproject.fr/a-propos): AxeL Job, la société éditrice AXEL PROJECT et l'équipe qui écrit les guides
 
 ## Réponses courtes (citables)
 

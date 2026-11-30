@@ -57,6 +57,13 @@ test('title, meta description, canonical, H1 et JSON-LD des 7 pages SEO sont inc
   }
 });
 
+test('AXE-1142 : chaque page SEO est signée « l’équipe AxeL Job » avec un lien vers /a-propos', () => {
+  for (const page of SEO_PAGES) {
+    assert.match(html(page), /<p class="content-updated">Par <a href="\/a-propos" data-attr="content-link-about"[^>]*>l'équipe AxeL Job<\/a> · Mis à jour le <time /, page);
+  }
+  assert.doesNotMatch(html('a-propos'), /content-link-about/, 'la page À propos ne se signe pas');
+});
+
 test('une seule H1 par page SEO et au moins une H2', () => {
   for (const page of SEO_PAGES) {
     const src = html(page);
