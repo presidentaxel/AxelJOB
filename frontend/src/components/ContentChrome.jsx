@@ -23,6 +23,9 @@ const GUIDE_LINKS = [
   { to: '/erreurs-cv', id: 'footer-link-erreurs', label: landingText.footerErreurs },
   { to: '/cv-par-metier', id: 'footer-link-metier', label: landingText.footerMetier },
   { to: '/cv-adapte-chaque-offre', id: 'footer-link-adapte', label: landingText.footerAdapte },
+  { to: '/ats-en-france', id: 'footer-link-atsfrance', label: landingText.footerAtsFrance },
+  { to: '/lettre-de-motivation', id: 'footer-link-lettre', label: landingText.footerLettre },
+  { to: '/cv-reconversion-sans-experience', id: 'footer-link-reconversion', label: landingText.footerReconversion },
 ];
 
 const LEGAL_LINKS = [

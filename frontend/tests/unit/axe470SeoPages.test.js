@@ -21,7 +21,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const html = (name) => read(path.join(PUBLIC, `${name}.html`));
 
-const SEO_PAGES = ['ats', 'faq', 'modeles-cv', 'guide-cv', 'erreurs-cv', 'cv-par-metier', 'cv-adapte-chaque-offre'];
+const SEO_PAGES = ['ats', 'faq', 'modeles-cv', 'guide-cv', 'erreurs-cv', 'cv-par-metier', 'cv-adapte-chaque-offre', 'ats-en-france', 'lettre-de-motivation', 'cv-reconversion-sans-experience'];
 const LEGAL_PAGES = ['mentions-legales', 'confidentialite', 'cgu'];
 const ERROR_PAGES = ['404', '500'];
 const CHROME_PAGES = [...SEO_PAGES, ...LEGAL_PAGES, ...ERROR_PAGES];
@@ -36,6 +36,9 @@ const SEO_SNAPSHOT = {
   'erreurs-cv': { title: 'Les 7 erreurs les plus courantes dans un CV (et comment les corriger) | AxeL Job', description: 'Orthographe, CV générique, email non pro, format ATS, chiffres manquants, longueur, résumé vague : les 7 erreurs à corriger tout de suite.', canonical: 'https://job.axelproject.fr/erreurs-cv', h1: 'Erreurs fréquentes dans un CV', ld: ['df965a139658e135'] },
   'cv-par-metier': { title: 'CV par secteur : les mots-clés qui font la différence en tech, marketing et finance | AxeL Job', description: 'Tech, marketing, finance : quels mots-clés et quelle logique de CV pour les ATS et les recruteurs. Contextualiser les compétences, éviter le générique.', canonical: 'https://job.axelproject.fr/cv-par-metier', h1: 'CV par secteur : tech, marketing, finance', ld: ['a8b88c8ac042d4ee'] },
   'cv-adapte-chaque-offre': { title: "Pourquoi adapter son CV à chaque offre d'emploi (et comment le faire efficacement) | AxeL Job", description: "Données recruteurs sur la personnalisation du CV, mots-clés ATS, signal d'intention, temps gagné avec l'IA. Guide + outil AxeL Job.", canonical: 'https://job.axelproject.fr/cv-adapte-chaque-offre', h1: 'CV adapté à chaque offre', ld: ['fbdb3f9c5dcc9920'] },
+  'ats-en-france': { title: 'Les ATS utilisés en France : Workday, Taleo, Teamtailor, Welcome to the Jungle… | AxeL Job', description: 'Workday, Oracle Taleo, SmartRecruiters, Teamtailor, Greenhouse, Welcome to the Jungle, Cegid : les ATS présents en France, comment ils lisent ton CV et quel format choisir.', canonical: 'https://job.axelproject.fr/ats-en-france', h1: 'Les ATS utilisés en France', ld: ['7d2a1cdf6dec420f'] },
+  'lettre-de-motivation': { title: 'Lettre de motivation en 2026 : est-elle encore utile ? | AxeL Job', description: "Les recruteurs lisent-ils encore la lettre de motivation ? Chiffres Apec 2026, quand en écrire une, comment la rédiger en une page et comment utiliser l'IA sans lettre générique.", canonical: 'https://job.axelproject.fr/lettre-de-motivation', h1: 'Lettre de motivation en 2026 : utile ou non ?', ld: ['09268d03aa0aef04'] },
+  'cv-reconversion-sans-experience': { title: 'CV de reconversion et CV sans expérience (étudiant, alternance) : comment le construire | AxeL Job', description: 'Reconversion, premier emploi, stage ou alternance : quel format de CV choisir, comment valoriser compétences transférables, projets, jobs étudiants et formations (VAE, CPF, RNCP).', canonical: 'https://job.axelproject.fr/cv-reconversion-sans-experience', h1: 'CV de reconversion et CV sans expérience', ld: ['0cbd6ee9c37c0632'] },
 };
 
 function seoOf(src) {
@@ -147,6 +150,9 @@ test('en-tête et pied de page statiques reprennent les libellés et URLs de lan
     ['/erreurs-cv', landingText.footerErreurs],
     ['/cv-par-metier', landingText.footerMetier],
     ['/cv-adapte-chaque-offre', landingText.footerAdapte],
+    ['/ats-en-france', landingText.footerAtsFrance],
+    ['/lettre-de-motivation', landingText.footerLettre],
+    ['/cv-reconversion-sans-experience', landingText.footerReconversion],
     ['/login', landingText.ctaLogin],
     ['/inscription?plan=free', landingText.ctaTry],
     ['/#tarifs', landingText.navPricing],
@@ -163,6 +169,9 @@ test('en-tête et pied de page statiques reprennent les libellés et URLs de lan
     ['/erreurs-cv', landingText.footerErreurs],
     ['/cv-par-metier', landingText.footerMetier],
     ['/cv-adapte-chaque-offre', landingText.footerAdapte],
+    ['/ats-en-france', landingText.footerAtsFrance],
+    ['/lettre-de-motivation', landingText.footerLettre],
+    ['/cv-reconversion-sans-experience', landingText.footerReconversion],
     ['/mentions-legales', landingText.legalMentions],
     ['/confidentialite', landingText.legalPrivacy],
     ['/cgu', landingText.legalTerms],
@@ -181,7 +190,7 @@ test('chaque page SEO mène vers /inscription?plan=free (CTA de fin de page) ave
 });
 
 test('sommaire : ancres = slug des H2, présent à partir de 4 sections', () => {
-  for (const page of ['ats', 'modeles-cv', 'cv-par-metier', 'cv-adapte-chaque-offre']) {
+  for (const page of ['ats', 'modeles-cv', 'cv-par-metier', 'cv-adapte-chaque-offre', 'ats-en-france', 'lettre-de-motivation', 'cv-reconversion-sans-experience']) {
     const src = html(page);
     const toc = src.match(/<nav class="content-toc"[\s\S]*?<\/nav>/);
     assert.ok(toc, `${page}: sommaire`);

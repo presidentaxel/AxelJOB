@@ -25,6 +25,9 @@ const SEO_PAGES = {
   'erreurs-cv': landingText.footerErreurs,
   'cv-par-metier': landingText.footerMetier,
   'cv-adapte-chaque-offre': landingText.footerAdapte,
+  'ats-en-france': landingText.footerAtsFrance,
+  'lettre-de-motivation': landingText.footerLettre,
+  'cv-reconversion-sans-experience': landingText.footerReconversion,
 };
 
 const SPACE_BEFORE = /[^\s] [?!:;»]/;
@@ -76,6 +79,9 @@ test('composants React des pages de contenu : même kicker et même mot surlign�
     ['erreurs-cv', 'footerErreurs', 'fréquentes'],
     ['cv-par-metier', 'footerMetier', 'secteur'],
     ['cv-adapte-chaque-offre', 'footerAdapte', 'adapté'],
+    ['ats-en-france', 'footerAtsFrance', 'France'],
+    ['lettre-de-motivation', 'footerLettre', 'utile'],
+    ['cv-reconversion-sans-experience', 'footerReconversion', 'reconversion'],
   ]) {
     assert.ok(articles.includes(`kicker: landingText.${key},`), `${slug}: kicker React`);
     assert.ok(articles.includes(`highlight: '${word}',`), `${slug}: mot surligné React`);

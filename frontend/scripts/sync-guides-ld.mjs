@@ -19,7 +19,7 @@ const SITE = 'https://job.axelproject.fr';
 /** @id de l'Organization et du WebSite définis dans le graphe de l'accueil (index.html, AXE-1143). */
 export const ORG_ID = 'https://axelproject.fr/#organization';
 export const WEBSITE_ID = `${SITE}/#website`;
-export const PAGES = ['ats', 'faq', 'modeles-cv', 'guide-cv', 'erreurs-cv', 'cv-par-metier', 'cv-adapte-chaque-offre'];
+export const PAGES = ['ats', 'faq', 'modeles-cv', 'guide-cv', 'erreurs-cv', 'cv-par-metier', 'cv-adapte-chaque-offre', 'ats-en-france', 'lettre-de-motivation', 'cv-reconversion-sans-experience'];
 
 const START = '<!-- GUIDE-LD:START (généré par scripts/sync-guides-ld.mjs) -->';
 const END = '<!-- GUIDE-LD:END -->';

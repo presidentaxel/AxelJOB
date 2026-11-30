@@ -732,6 +732,9 @@ function renderPublicMarketingPage(pathname, navigate) {
     pathname === '/guide-cv' ||
     pathname === '/erreurs-cv' ||
     pathname === '/cv-par-metier' ||
+    pathname === '/ats-en-france' ||
+    pathname === '/lettre-de-motivation' ||
+    pathname === '/cv-reconversion-sans-experience' ||
     pathname === '/cv-adapte-chaque-offre' ||
     pathname === '/a-propos'
   ) {
@@ -1054,6 +1057,9 @@ export default function App() {
       '/erreurs-cv': "Les 7 erreurs les plus courantes dans un CV (et comment les corriger) | AxeL Job",
       '/cv-par-metier': "CV par secteur : les mots-clés qui font la différence en tech, marketing et finance | AxeL Job",
       '/cv-adapte-chaque-offre': "Pourquoi adapter son CV à chaque offre d'emploi (et comment le faire efficacement) | AxeL Job",
+      '/ats-en-france': "Les ATS utilisés en France : Workday, Taleo, Teamtailor, Welcome to the Jungle… | AxeL Job",
+      '/lettre-de-motivation': "Lettre de motivation en 2026 : est-elle encore utile ? | AxeL Job",
+      '/cv-reconversion-sans-experience': "CV de reconversion et CV sans expérience (étudiant, alternance) : comment le construire | AxeL Job",
       '/mentions-legales': "Mentions légales | AxeL Job",
       '/confidentialite': "Confidentialité | AxeL Job",
       '/cgu': "CGU | AxeL Job",
