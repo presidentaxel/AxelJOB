@@ -531,9 +531,21 @@ html.static-page {
 
 .content-section-body th,
 .legal-table th {
-  background: var(--ds-color-bg-subtle);
   color: var(--ds-color-text-default);
   font-weight: var(--ds-font-weight-semibold);
+}
+
+/* En-têtes de colonnes foncés, en-têtes de ligne beige soutenu : distincts des sections crème comme blanches. */
+.content-section-body thead th,
+.legal-table thead th {
+  background: var(--ds-color-bg-inverse);
+  border-color: var(--ds-color-bg-inverse);
+  color: var(--ds-color-text-inverse);
+}
+
+.content-section-body tbody th,
+.legal-table tbody th {
+  background: var(--ds-color-bg-subtle-deep);
 }
 
 /* Visuel décoratif (schéma ATS) : fenêtre, trois points beiges */
