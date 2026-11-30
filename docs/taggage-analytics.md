@@ -684,7 +684,7 @@ Logo topbar = `<img>` non cliquable : ne pas inventer de clic.
 | `onboarding-done-cta-profil` | cta | secondary | step 2 | Aller au profil |
 | `onboarding-cta-skip` | cta | tertiary | overlay | Passer pour l’instant |
 
-#### C.12 Adapter un CV `/app/cv` (11)
+#### C.12 Adapter un CV `/app/cv` (12)
 
 | data-attr | type | level | Où | Intention |
 |---|---|---|---|---|
@@ -695,6 +695,7 @@ Logo topbar = `<img>` non cliquable : ne pas inventer de clic.
 | `cv-todo-cta-run` | cta | primary | carte plan | Valider et lancer |
 | `cv-preview-cta-base-pdf` | cta | secondary | barre template | Exporter le CV de base |
 | `cv-export-cta-pdf` | cta | primary | zone export | Télécharger le PDF adapté |
+| `cv-export-cta-docx` | cta | secondary | zone export | Télécharger le CV adapté en Word (.docx) |
 | `cv-export-cta-dossier` | cta | secondary | zone export | Dossier complet |
 | `cv-export-cta-ats` | cta | tertiary | zone export | Ouvrir le score ATS |
 | `cv-nudge-cta-go` | cta | primary | modal 1ʳᵉ offre | Coller une offre → `/app/cv` |

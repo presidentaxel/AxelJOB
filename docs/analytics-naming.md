@@ -152,7 +152,7 @@ SPA bundle (`entry-conditional.js`) seulement sur `/`, `/login`, `/app/*`. Le re
 | Event | Quand |
 |---|---|
 | `adaptation_started` / `adaptation_completed` / `adaptation_failed` | pipeline adapt |
-| `pdf_generated` | export PDF adapté |
+| `pdf_generated` | export du CV adapté ; `export_format` = `pdf` ou `docx` (Word, via `/api/cv-export`) |
 | `export_dossier` | export dossier |
 | `statut_changed` | kanban |
 | `refus_reason_submitted` | motif refus |
