@@ -1,7 +1,7 @@
 import { ARTICLE_SOURCE_URLS as U } from '../content/articleSources.js';
 import ContentScrollToTop from './ContentScrollToTop';
 import { landingText } from '../content/landingCopy.js';
-import { ContentHeader, ContentHeroTitle, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
+import { ContentHeader, ContentHeroTitle, ContentUpdated, ContentToc, ContentCta, ContentFooter } from './ContentChrome.jsx';
 
 function Out({ href, children }) {
   return (
@@ -76,6 +76,7 @@ export default function AtsPage() {
           <p className="content-lead">
             Tu envoies ta candidature. Quelques minutes plus tard, tu reçois un refus automatique. Pas de retour, pas d&apos;explication. La faute à l&apos;ATS&nbsp;? Pas forcément. Voici ce que les données disent vraiment.
           </p>
+          <ContentUpdated page="ats" />
         </div>
       </section>
 

@@ -1048,7 +1048,7 @@ export default function App() {
       '/inscription': "Inscription | AxeL Job",
       '/mot-de-passe-oublie': "Mot de passe oublié | AxeL Job",
       '/modeles-cv': "Modèles de CV : comment choisir un template qui passe l'ATS et convainc un recruteur | AxeL Job",
-      '/guide-cv': "Comment faire un bon CV en 2025 : les règles qui font vraiment la différence | AxeL Job",
+      '/guide-cv': "Comment faire un bon CV : les règles qui font vraiment la différence | AxeL Job",
       '/erreurs-cv': "Les 7 erreurs les plus courantes dans un CV (et comment les corriger) | AxeL Job",
       '/cv-par-metier': "CV par secteur : les mots-clés qui font la différence en tech, marketing et finance | AxeL Job",
       '/cv-adapte-chaque-offre': "Pourquoi adapter son CV à chaque offre d'emploi (et comment le faire efficacement) | AxeL Job",

@@ -6,6 +6,7 @@
 import { Link } from 'react-router-dom';
 import { CONTACT_EMAIL } from '../constants';
 import { landingCopyright, landingText } from '../content/landingCopy.js';
+import { PAGE_UPDATED, formatUpdated } from '../content/pageUpdates.js';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { persistLoginCta } from '../../public/signupAttribution.js';
 import { loginNavOptions } from '../lib/publicEntry.js';
@@ -70,6 +71,13 @@ export function ContentHeroTitle({ kicker, title, highlight }) {
       </h1>
     </>
   );
+}
+
+/** « Mis à jour le … » sous le chapeau, même balisage que public/<page>.html (AXE-1140). */
+export function ContentUpdated({ page }) {
+  const iso = PAGE_UPDATED[page];
+  if (!iso) return null;
+  return <p className="content-updated">Mis à jour le <time dateTime={iso}>{formatUpdated(iso)}</time></p>;
 }
 
 /** Sommaire d'ancres (pages de 4 sections ou plus). items : [{ id, label }]. */
