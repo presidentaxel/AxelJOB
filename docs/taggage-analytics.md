@@ -491,10 +491,11 @@ Attributs HTML types :
 | `nav-burger` | link | tertiary | bouton menu | Ouverture drawer |
 | `nav-link-back` | link | tertiary | `content-back` / `login-screen-back` | Retour accueil (toutes pages contenu + login) |
 
-### C.2 Globaux — footer (12)
+### C.2 Globaux — footer (17)
 
 | data-attr | type | level | Destination |
 |---|---|---|---|
+| `footer-link-about` | link | tertiary | `/a-propos` (colonne Aide, en premier) |
 | `footer-link-support` | link | tertiary | `mailto:contact@…` → event `contact_click` aussi |
 | `footer-link-ats` | link | tertiary | `/ats` |
 | `footer-link-scoreats` | link | tertiary | `/score-ats` |

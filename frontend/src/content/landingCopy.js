@@ -133,6 +133,7 @@ export const landingText = {
   footerBefore:
     'AxeL Job - Ton CV sur-mesure pour chaque annonce. Une réalisation',
   footerBrand: 'Axel Project',
+  footerAbout: 'À propos',
   footerSupport: 'Support',
   footerAts: 'CV et ATS',
   footerScoreAts: 'Calcul du score ATS',
