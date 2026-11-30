@@ -40,3 +40,6 @@ Format recommandé : PDF, demandé par la plupart des recruteurs. Un PDF passe l
 - [Plan du site (XML)](https://job.axelproject.fr/sitemap.xml): liste des URLs indexables (accueil, guides, FAQ)
 - [robots.txt](https://job.axelproject.fr/robots.txt): règles d'exploration, dont les robots IA
 - [Axel Project](https://axelproject.fr): site de l'éditeur d'AxeL Job
+- [Mentions légales](https://job.axelproject.fr/mentions-legales): éditeur AXEL PROJECT, hébergement, propriété intellectuelle
+- [Conditions générales d'utilisation](https://job.axelproject.fr/cgu): inscription, offres gratuite et payante, IA, responsabilité
+- [Politique de confidentialité](https://job.axelproject.fr/confidentialite): RGPD, données collectées, finalités, sous-traitants, droits

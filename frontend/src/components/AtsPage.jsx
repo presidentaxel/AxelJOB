@@ -116,7 +116,7 @@ export default function AtsPage() {
               La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Dès 2014, <Out href={U.FORTUNE_PREPTEL_2014}>Fortune</Out> attribuait ce chiffre à une étude de Preptel, une société de services aux chercheurs d&apos;emploi. <Out href={U.ENHANCV_ATS}>Enhancv</Out> note qu&apos;il circule généralement sans source ni donnée.
             </p>
             <p>
-              La réalité, documentée par une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs (septembre-octobre 2025)&nbsp;: 100&nbsp;% utilisent des questions d&apos;élimination binaires (autorisation de travail, licence requise, localisation), mais seulement 8&nbsp;% ont configuré un rejet automatique basé sur le contenu. 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design.
+              La réalité, documentée par une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs (septembre-octobre 2025)&nbsp;: les recruteurs s&apos;appuient sur des questions d&apos;élimination binaires (autorisation de travail, licence requise, localisation), mais seulement 8&nbsp;% ont configuré un rejet automatique basé sur le contenu. 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design.
             </p>
             <p>
               En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume. Selon les recruteurs interrogés par <Out href={U.ENHANCV_ATS}>Enhancv</Out>, un poste débutant ou administratif attire en moyenne 400 à 600 candidatures, et les postes de service client ou de support à distance dépassent souvent 1&nbsp;000 candidatures la première semaine.
@@ -219,7 +219,7 @@ export default function AtsPage() {
               <li><strong>Diplômes et certifications&nbsp;:</strong> écris le nom complet et l&apos;organisme, par exemple «&nbsp;DSCG&nbsp;» ou «&nbsp;certification professionnelle AMF&nbsp;».</li>
             </ul>
             <p>
-              Le formulaire en ligne ajoute souvent des questions fermées&nbsp;: autorisation de travail, licence requise, localisation. Dans l&apos;enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out>, tous les recruteurs les utilisent quand elles existent. Réponds-y avec exactitude&nbsp;: une mauvaise réponse écarte la candidature avant toute lecture du CV.
+              Le formulaire en ligne ajoute souvent des questions fermées&nbsp;: autorisation de travail, licence requise, localisation. Réponds-y avec exactitude&nbsp;: une mauvaise réponse écarte la candidature avant toute lecture du CV.
             </p>
           </div>
         </div>
@@ -294,7 +294,7 @@ export default function AtsPage() {
           <div className="content-section-body">
             <h2 id="ats-axel">Comment AxeL Job t&apos;aide&nbsp;?</h2>
             <p>
-              AxeL Job adapte ton CV au texte de chaque offre&nbsp;: titre du poste, compétences et vocabulaire de l&apos;annonce, dans une mise en page lisible par les ATS. Ce travail paie&nbsp;: selon <Out href={U.HUNTR_TAILOR}>Huntr</Out>, qui a analysé 1,7 million de candidatures, un CV personnalisé multiplie par 2,21 le taux de conversion candidature → entretien.
+              AxeL Job adapte ton CV au texte de chaque offre&nbsp;: titre du poste, compétences et vocabulaire de l&apos;annonce, dans une mise en page lisible par les ATS.
             </p>
             <p>
               AxeL Job utilise l&apos;IA pour adapter ton CV à chaque offre&nbsp;: reformulation du résumé, mise en avant des expériences pertinentes, intégration des mots-clés de l&apos;annonce de façon naturelle. Objectif&nbsp;: optimiser ton passage dans les ATS tout en gardant un CV honnête et lisible par les recruteurs.

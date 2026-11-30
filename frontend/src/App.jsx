@@ -860,6 +860,7 @@ export default function App() {
   const entrepriseFieldTouchedRef = useRef(false);
   const pdfEntrepriseModalMergedPosteRef = useRef('');
   const pdfEntrepriseModalPendingOptsRef = useRef(null);
+  const pdfEntrepriseModalFormatRef = useRef('pdf');
   const [baseCvPdfLoading, setBaseCvPdfLoading] = useState(false);
   const [pdfEntrepriseModalOpen, setPdfEntrepriseModalOpen] = useState(false);
   const [pdfEntrepriseModalValue, setPdfEntrepriseModalValue] = useState('');
@@ -2940,39 +2941,11 @@ export default function App() {
     });
   };
 
-  // Export Word (AXE-1137) : même CV adapté et même nom que le PDF, via /api/cv-export (AXE-330).
-  const executeDocxDownload = async () => {
-    if (!lastAdaptedCv || docxExporting) return;
-    setDocxExporting(true);
-    const preopenedWindow = prepareAppleDownloadWindow();
-    try {
-      const h = exportHintsRef.current;
-      const hintsOk = !!(h && lastAdaptationId && h.adaptation_id === lastAdaptationId);
-      const titre = (posteNom || '').trim() || (hintsOk ? (h.poste || '').trim() : '');
-      const ent = (entrepriseNom || '').trim() || (hintsOk ? (h.entreprise || '').trim() : '');
-      const { blob } = await apiPostBlob('/api/cv-export', {
-        cv: lastAdaptedCv,
-        titre: titre || undefined,
-        entreprise: ent || undefined,
-        template_id: templateId,
-        template_options: templateOptions,
-        format: 'docx',
-        ...betaCanvasRenderFieldsForCv(templateId, profileLayoutRef.current, lastBaseCvRef.current, lastAdaptedCv),
-      });
-      const filename = adaptedExportFilename(titre, ent).replace(/\.pdf$/i, '.docx');
-      await saveBlobWithPreferredMethod(blob, filename, { preopenedWindow });
-    } catch (e) {
-      if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      showError(`Téléchargement Word : ${e.message || e}${getDownloadPermissionHint()}`);
-    } finally {
-      setDocxExporting(false);
-    }
-  };
-
+  // Export Word (AXE-1137) : avertissement de fidélité, puis même parcours que le PDF (format 'docx').
   const handleDocx = () => {
     if (!lastAdaptedCv) return;
     if (isDocxFidelityNoticeDismissed()) {
-      void executeDocxDownload();
+      handlePdf('docx');
     } else {
       setDocxNoticeOpen(true);
     }
@@ -2981,30 +2954,41 @@ export default function App() {
   const confirmDocxNotice = ({ dontShowAgain = false } = {}) => {
     if (dontShowAgain) dismissDocxFidelityNotice();
     setDocxNoticeOpen(false);
-    void executeDocxDownload();
+    handlePdf('docx');
   };
 
-  const executePdfDownload = async (templateOptsOverride, titreForPdf, entrepriseForPdf) => {
+  const executePdfDownload = async (templateOptsOverride, titreForPdf, entrepriseForPdf, format = 'pdf') => {
     if (!lastAdaptedCv) return;
+    const isDocx = format === 'docx';
+    if (isDocx) setDocxExporting(true);
     const preopenedWindow = prepareAppleDownloadWindow();
     const opts = templateOptsOverride ?? templateOptions;
     try {
       const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats !== false };
       const titre = (titreForPdf || '').trim();
       const ent = (entrepriseForPdf || '').trim();
-      const suggestedFilename = adaptedExportFilename(titre, ent);
+      const pdfFilename = adaptedExportFilename(titre, ent);
+      const suggestedFilename = isDocx ? pdfFilename.replace(/\.pdf$/i, '.docx') : pdfFilename;
       let startIn = null;
       try {
         startIn = await getPdfSaveStartInDirectoryHandle();
       } catch (_) { /* ignore */ }
-      const { blob } = await postPdfBlob({
+      const exportBody = {
         cv: lastAdaptedCv,
         titre: titre || undefined,
         entreprise: ent || undefined,
         selection_a4: lastSelectionA4 || undefined,
         template_id: templateId,
         template_options: pdfTemplateOptions,
-      });
+      };
+      // Word : /api/cv-export (AXE-330), même CV adapté et même nom que le PDF.
+      const { blob } = isDocx
+        ? await apiPostBlob('/api/cv-export', {
+          ...exportBody,
+          format: 'docx',
+          ...betaCanvasRenderFieldsForCv(templateId, profileLayoutRef.current, lastBaseCvRef.current, lastAdaptedCv),
+        })
+        : await postPdfBlob(exportBody);
       await saveBlobWithPreferredMethod(blob, suggestedFilename, { preopenedWindow, startIn });
       const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10) + 1;
       localStorage.setItem('pdf_export_count', String(count));
@@ -3023,7 +3007,9 @@ export default function App() {
       }
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      showError(`Téléchargement PDF : ${e.message || e}${getDownloadPermissionHint()}`);
+      showError(`Téléchargement ${isDocx ? 'Word' : 'PDF'} : ${e.message || e}${getDownloadPermissionHint()}`);
+    } finally {
+      if (isDocx) setDocxExporting(false);
     }
   };
 
@@ -3060,7 +3046,7 @@ export default function App() {
     }
   };
 
-  const doDownloadPdf = async (templateOptsOverride) => {
+  const doDownloadPdf = async (templateOptsOverride, format = 'pdf') => {
     if (!lastAdaptedCv) return;
     const h = exportHintsRef.current;
     const hintsOk = !!(h && lastAdaptationId && h.adaptation_id === lastAdaptationId);
@@ -3072,11 +3058,12 @@ export default function App() {
     if (needEntrepriseModal) {
       pdfEntrepriseModalPendingOptsRef.current = templateOptsOverride;
       pdfEntrepriseModalMergedPosteRef.current = mergedPoste;
+      pdfEntrepriseModalFormatRef.current = format;
       setPdfEntrepriseModalValue(mergedEnt);
       setPdfEntrepriseModalOpen(true);
       return;
     }
-    await executePdfDownload(templateOptsOverride, mergedPoste, mergedEnt);
+    await executePdfDownload(templateOptsOverride, mergedPoste, mergedEnt, format);
   };
 
   const closePdfEntrepriseModal = () => {
@@ -3092,7 +3079,7 @@ export default function App() {
     const opts = pdfEntrepriseModalPendingOptsRef.current;
     pdfEntrepriseModalPendingOptsRef.current = null;
     const posteEff = pdfEntrepriseModalMergedPosteRef.current;
-    await executePdfDownload(opts, posteEff, v);
+    await executePdfDownload(opts, posteEff, v, pdfEntrepriseModalFormatRef.current);
   };
 
   const runExportDossier = async (templateOptsOverride) => {
@@ -3187,19 +3174,19 @@ export default function App() {
       localStorage.setItem(STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, '1');
     } catch (_) { /* ignore */ }
     const opts = templateOptions;
-    if (pending === 'pdf') {
+    if (pending === 'pdf' || pending === 'docx') {
       if (shouldShowExportAtsBlockModal()) {
         setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats !== false);
         setExportAtsBlockReminderMode('every');
-        setExportAtsBlockPendingAction('pdf');
+        setExportAtsBlockPendingAction(pending);
         setExportAtsBlockModalOpen(true);
       } else {
         const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
         if (count < 3) {
-          setPendingPdfAction('pdf');
+          setPendingPdfAction(pending);
           setAtsDisclaimerVisible(true);
         } else {
-          doDownloadPdf();
+          doDownloadPdf(undefined, pending);
         }
       }
     } else if (pending === 'dossier') {
@@ -3230,41 +3217,42 @@ export default function App() {
     setExportAtsBlockModalOpen(false);
     const action = exportAtsBlockPendingAction;
     setExportAtsBlockPendingAction(null);
-    if (action === 'pdf') {
+    if (action === 'pdf' || action === 'docx') {
       const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
       if (count < 3) {
         pendingExportTemplateOptionsRef.current = nextOpts;
-        setPendingPdfAction('pdf');
+        setPendingPdfAction(action);
         setAtsDisclaimerVisible(true);
       } else {
-        doDownloadPdf(nextOpts);
+        doDownloadPdf(nextOpts, action);
       }
     } else if (action === 'dossier') {
       runExportDossier(nextOpts);
     }
   };
 
-  const handlePdf = () => {
+  /** Parcours d'export du CV adapté, commun au PDF et au Word (format : 'pdf' | 'docx'). */
+  const handlePdf = (format = 'pdf') => {
     if (!lastAdaptedCv) return;
     if (preExportPendingActionRef.current) return;
     if (shouldShowPreExportTemplateOptions()) {
-      preExportPendingActionRef.current = 'pdf';
+      preExportPendingActionRef.current = format;
       setExportPrepTemplateOptionsNonce((n) => n + 1);
       return;
     }
     if (shouldShowExportAtsBlockModal()) {
       setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats !== false);
       setExportAtsBlockReminderMode('every');
-      setExportAtsBlockPendingAction('pdf');
+      setExportAtsBlockPendingAction(format);
       setExportAtsBlockModalOpen(true);
       return;
     }
     const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
     if (count < 3) {
-      setPendingPdfAction('pdf');
+      setPendingPdfAction(format);
       setAtsDisclaimerVisible(true);
     } else {
-      doDownloadPdf();
+      doDownloadPdf(undefined, format);
     }
   };
 
@@ -4440,7 +4428,7 @@ export default function App() {
                     </>
                   )}
                   <div className="cv-chat-export-btns">
-                    <Button type="button" variant="success" onClick={handlePdf} disabled={exporting} {...analyticsAttrs('cv-export-cta-pdf', 'export', 'primary', 'cta')}>Télécharger le PDF</Button>
+                    <Button type="button" variant="success" onClick={() => handlePdf()} disabled={exporting} {...analyticsAttrs('cv-export-cta-pdf', 'export', 'primary', 'cta')}>Télécharger le PDF</Button>
                     <Button type="button" variant="secondary" onClick={handleDocx} disabled={exporting || docxExporting} loading={docxExporting} title="Mise en page approchée : le PDF reste le rendu fidèle" {...analyticsAttrs('cv-export-cta-docx', 'export', 'secondary', 'cta')}>Télécharger en Word (.docx)</Button>
                     <span className="cv-chat-export-hint">Word&nbsp;: mise en page approchée</span>
                     <Button type="button" variant="secondary" onClick={handleExportDossier} disabled={exporting} loading={exporting} {...analyticsAttrs('cv-export-cta-dossier', 'export', 'secondary', 'cta')}>
@@ -5515,10 +5503,10 @@ export default function App() {
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
                 <Button type="button" variant="primary" onClick={() => {
                   setAtsDisclaimerVisible(false);
-                  if (pendingPdfAction === 'pdf') {
+                  if (pendingPdfAction === 'pdf' || pendingPdfAction === 'docx') {
                     const o = pendingExportTemplateOptionsRef.current;
                     pendingExportTemplateOptionsRef.current = null;
-                    doDownloadPdf(o ?? undefined);
+                    doDownloadPdf(o ?? undefined, pendingPdfAction);
                   }
                   setPendingPdfAction(null);
                 }}>
