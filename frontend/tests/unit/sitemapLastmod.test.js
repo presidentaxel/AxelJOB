@@ -44,7 +44,5 @@ test('la date « Mis à jour le » est la même en HTML statique et en React', (
 });
 
 test('l’URL d’accueil a toujours le slash final', () => {
-  for (const file of ['index.html', 'home.html']) {
-    assert.doesNotMatch(readPage(file), /"https:\/\/job\.axelproject\.fr"/, file);
-  }
+  assert.doesNotMatch(readPage('index.html'), /"https:\/\/job\.axelproject\.fr"/);
 });

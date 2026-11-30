@@ -205,7 +205,6 @@ test('track.js chargé après la CMP sur index + pages publiques', async () => {
     'login.html',
     '404.html',
     '500.html',
-    'home.html',
     'modeles-cv.html',
     'guide-cv.html',
     'erreurs-cv.html',
