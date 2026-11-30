@@ -1,15 +1,15 @@
 # AxeL Job
 
-> Outil en ligne pour créer et optimiser son CV pour les logiciels ATS (Applicant Tracking System). CV adapté à chaque offre d'emploi en un clic grâce à l'IA. Score ATS, suivi des candidatures, export PDF. Offre gratuite (3 adaptations de CV, sans carte bancaire) et offre Pro à 10 €/mois.
+> Outil en ligne pour créer et optimiser son CV pour les logiciels ATS (Applicant Tracking System). CV adapté à chaque offre d'emploi en un clic grâce à l'IA. Score ATS, suivi des candidatures, export PDF (et Word si l'annonce le demande). Offre gratuite (3 adaptations de CV, sans carte bancaire) et offre Pro à 10 €/mois.
 
 ## À propos
 
 AxeL Job (https://job.axelproject.fr) est une application web qui aide les candidats à :
 - Adapter leur CV à chaque annonce (mots-clés, formulation) pour passer les filtres ATS
 - Obtenir un score ATS et des conseils d'optimisation
-- Suivre leurs candidatures et exporter en PDF
+- Suivre leurs candidatures et exporter leur CV en PDF (ou en Word DOCX si l'annonce le demande)
 
-Format recommandé : CV structuré, une colonne, titres en texte (pas en image), listes à puces, polices standards (Arial, Helvetica). PDF ou Word selon l'annonce ; les deux peuvent être compatibles ATS si le contenu est bien structuré.
+Format recommandé : PDF, demandé par la plupart des recruteurs. Un PDF passe les ATS s'il est structuré : texte sélectionnable, une colonne, titres standards en texte (pas en image), listes à puces, polices standards (Arial, Helvetica). C'est le PDF que génère AxeL Job. Certains ATS lisent encore mieux le DOCX : si l'annonce demande un fichier Word, AxeL Job exporte aussi le CV en DOCX.
 
 ## Pages éditoriales et FAQ
 
@@ -26,7 +26,7 @@ Format recommandé : CV structuré, une colonne, titres en texte (pas en image),
 
 **C'est quoi un ATS ?** - Un ATS (Applicant Tracking System) est le logiciel utilisé par les recruteurs pour trier les candidatures. Il scanne les CV, extrait expériences et compétences, et les compare aux critères du poste. En 2026, Jobscan a détecté un ATS chez 97,4 % des entreprises du Fortune 500, soit 487 sur 500 (https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/). Source : https://job.axelproject.fr/ats
 
-**Format CV compatible ATS : Word ou PDF ?** - Les deux peuvent passer l'ATS si le contenu est en texte sélectionnable (pas d'image de texte), avec une structure simple (titres clairs, listes). Éviter tableaux complexes et polices fantaisistes. Préférer PDF quand l'annonce ne précise pas. Source : https://job.axelproject.fr/modeles-cv
+**Format CV compatible ATS : Word ou PDF ?** - Les deux peuvent passer l'ATS si le contenu est en texte sélectionnable (pas d'image de texte), avec une structure simple (titres clairs, listes). Éviter tableaux complexes et polices fantaisistes. Préférer PDF quand l'annonce ne précise pas ; DOCX si l'annonce le demande (AxeL Job exporte les deux). Source : https://job.axelproject.fr/faq
 
 **Pourquoi mon CV est rejeté ? / Je n'ai pas de réponse à mes candidatures ?** - Souvent à cause de l'ATS : CV trop générique (mots-clés de l'offre absents), format illisible (tableaux, titres en image), ou erreurs récurrentes (mentions vagues, fautes). Selon le Hiring Trends Survey 2024 de Resume Genius (625 recruteurs interrogés aux États-Unis), 42 % des recruteurs disent que les fautes de frappe les rendent moins enclins à recruter un candidat (https://resumegenius.com/blog/job-hunting/hiring-trends-survey). Adapter le CV à chaque offre et utiliser un format sobre améliore le passage. Source : https://job.axelproject.fr/erreurs-cv et https://job.axelproject.fr/ats
 

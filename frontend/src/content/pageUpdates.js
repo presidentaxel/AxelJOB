@@ -4,8 +4,8 @@
  * tests/unit/pageUpdates.test.js vérifie que ces dates restent identiques.
  */
 export const PAGE_UPDATED = {
-  ats: '2026-11-16',
-  faq: '2026-11-16',
+  ats: '2026-11-30',
+  faq: '2026-11-30',
   'modeles-cv': '2026-11-16',
   'guide-cv': '2026-11-16',
   'erreurs-cv': '2026-11-16',

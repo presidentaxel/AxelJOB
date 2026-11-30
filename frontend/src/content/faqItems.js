@@ -29,9 +29,9 @@ export const FAQ_ITEMS = [
     slug: 'format-pdf-problematique',
     a: [
       [
-        "Oui, dans certains cas. L'analyse ",
+        "Non, si le PDF est bien construit. La plupart des recruteurs demandent un PDF, et un ATS le lit sans problème quand son texte est sélectionnable, sur une seule colonne, avec des titres standards (Expérience, Formation, Compétences). C'est le PDF que génère AxeL Job. Pour vérifier un PDF, ",
         src(U.EDLIGO_1000_CV, 'EDLIGO'),
-        " de 1\u00a0000 CV rejetés sur Workday, Taleo et Greenhouse montre qu'un PDF a un taux d'échec de parsing de 18\u00a0% contre 4\u00a0% pour un fichier DOCX simple. Si l'offre ne précise pas de format, le DOCX est plus sûr.",
+        " conseille d'en sélectionner et copier le texte\u00a0: il doit ressortir dans le bon ordre. Certains ATS lisent encore mieux le DOCX\u00a0: si l'annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX.",
       ],
     ],
   },
