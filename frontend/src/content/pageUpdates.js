@@ -6,11 +6,11 @@
 export const PAGE_UPDATED = {
   ats: '2026-11-30',
   faq: '2026-11-30',
-  'modeles-cv': '2026-11-16',
-  'guide-cv': '2026-11-16',
-  'erreurs-cv': '2026-11-16',
-  'cv-par-metier': '2026-11-16',
-  'cv-adapte-chaque-offre': '2026-11-16',
+  'modeles-cv': '2026-11-30',
+  'guide-cv': '2026-11-30',
+  'erreurs-cv': '2026-11-30',
+  'cv-par-metier': '2026-11-30',
+  'cv-adapte-chaque-offre': '2026-11-30',
 };
 
 /** '2026-11-16' -> '16 novembre 2026' */

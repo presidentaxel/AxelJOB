@@ -18,9 +18,9 @@ export const FAQ_ITEMS = [
     slug: 'cv-bonnes-competences',
     a: [
       [
-        "Selon l'étude Harvard Business School «\u00a0",
-        src(U.HBS_HIDDEN_WORKERS, 'Hidden Workers'),
-        "\u00a0», 88\u00a0% des employeurs estiment perdre des candidats qualifiés non pas parce que l'ATS les rejette automatiquement, mais parce que les mots utilisés dans leur CV ne correspondent pas aux termes exacts configurés par le recruteur. Le CV est bien lu, mais le vocabulaire ne matche pas.",
+        "Selon l'étude «\u00a0",
+        src(U.HBS_HIDDEN_WORKERS, 'Hidden Workers: Untapped Talent'),
+        "\u00a0» (Harvard Business School et Accenture, 2021), 88\u00a0% des employeurs interrogés reconnaissent que leur système de recrutement écarte des candidats hautement qualifiés, capables de faire le travail, parce qu'ils ne correspondent pas exactement aux critères de l'offre d'emploi. L'étude met en cause le filtrage automatique des candidatures. Pour limiter ce risque, reprends dans ton CV les termes exacts de l'offre.",
       ],
     ],
   },
@@ -40,11 +40,9 @@ export const FAQ_ITEMS = [
     slug: 'adapter-cv-chaque-offre',
     a: [
       [
-        'Les données sont claires. Selon une analyse ',
-        src(U.JOBSCAN_TAILOR, 'Jobscan'),
-        " portant sur près d'un million de candidatures, intégrer le titre de poste exact de l'offre dans son CV rend 3,5 fois plus probable d'obtenir un entretien. Et selon des données issues de 3,2 millions d'utilisateurs ",
-        src(U.TEAL_TAILOR, 'Teal'),
-        ", adapter son CV à l'offre rend 6 fois plus probable d'être convoqué en entretien.",
+        "Oui. Selon le rapport ",
+        src(U.JOBSCAN_STATE_2025, 'Jobscan'),
+        " «\u00a0State of the Job Search\u00a0» (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l'intitulé du poste de l'offre ont un taux d'entretien 10,6 fois plus élevé. Dans le même rapport, 55,3\u00a0% des 384 recruteurs interrogés disent apprécier les CV adaptés à l'offre.",
       ],
     ],
   },
@@ -53,11 +51,9 @@ export const FAQ_ITEMS = [
     slug: 'ia-rediger-cv',
     a: [
       [
-        "Oui, et les recruteurs l'acceptent. Selon une étude ",
-        src(U.CANVA_SAGO_2025, 'Canva/Sago'),
-        " menée sur 10\u00a0000 personnes dans 10 pays, 90\u00a0% des recruteurs considèrent qu'il est acceptable d'utiliser l'IA générative dans la rédaction de candidatures. Une étude ",
+        "Oui, si le contenu reste exact. Une étude ",
         src(U.MIT_SLOAN_AI_RESUME, 'MIT Sloan'),
-        " confirme que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8\u00a0% plus susceptibles d'être embauchés et reçoivent 7,8\u00a0% d'offres supplémentaires.",
+        " montre que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8\u00a0% plus susceptibles d'être embauchés et reçoivent 7,8\u00a0% d'offres supplémentaires.",
       ],
       [
         { strong: "Note de contexte sur l'étude MIT\u00a0:" },
@@ -71,9 +67,9 @@ export const FAQ_ITEMS = [
     slug: 'nombre-pages-cv',
     a: [
       [
-        'Selon le Resume Genius Hiring Trends Survey 2025 (',
-        src(U.RESUME_GENIUS_STATS, 'Resume Genius'),
-        "), 54\u00a0% des recruteurs préfèrent un CV de deux pages, et 70\u00a0% sont plus enclins à considérer un CV de deux pages plutôt qu'un de une page pour les profils avec de l'expérience. En France, une page reste souvent la norme pour les profils juniors.",
+        "Selon le Hiring Trends Survey 2024 de ",
+        src(U.RESUME_GENIUS_HIRING_2024, 'Resume Genius'),
+        " (625 recruteurs interrogés aux États-Unis), 54\u00a0% des recruteurs s'attendent à recevoir un CV de deux pages. En France, une page reste souvent la norme pour les profils juniors.",
       ],
     ],
   },
@@ -82,11 +78,11 @@ export const FAQ_ITEMS = [
     slug: 'fautes-orthographe',
     a: [
       [
-        'Oui. Selon ',
-        src(U.RESUME_GENIUS_STATS, 'Resume Genius'),
-        ", 77\u00a0% des recruteurs rejettent immédiatement un CV contenant des fautes ou une mauvaise grammaire. L'étude ",
+        "Elles pèsent lourd. Selon le Hiring Trends Survey 2024 de ",
+        src(U.RESUME_GENIUS_HIRING_2024, 'Resume Genius'),
+        " (625 recruteurs interrogés aux États-Unis), 42\u00a0% des recruteurs disent que les fautes de frappe les rendent moins enclins à recruter un candidat. L'étude ",
         src(U.MIT_SLOAN_AI_RESUME, 'MIT Sloan'),
-        " est encore plus précise\u00a0: les candidats avec plus de 99\u00a0% de mots correctement orthographiés sont embauchés 3 fois plus souvent que ceux dont le taux d'orthographe est inférieur à 90\u00a0% - qui n'ont que 3\u00a0% de chances d'être recrutés dans leur premier mois.",
+        " est encore plus précise\u00a0: les candidats avec plus de 99\u00a0% de mots correctement orthographiés sont embauchés près de 3 fois plus souvent dans leur premier mois que ceux en dessous de 90\u00a0% - qui n'ont que 3\u00a0% de chances d'être recrutés sur la même période.",
       ],
     ],
   },

@@ -93,8 +93,8 @@ export default function AtsPage() {
               Un ATS (Applicant Tracking System, ou logiciel de gestion des candidatures) est un outil utilisé par les entreprises pour traiter les candidatures à grande échelle. Il centralise les CV reçus, les organise, permet de les filtrer par mots-clés ou critères, et gère les communications avec les candidats.
             </p>
             <p>
-              Aujourd&apos;hui, plus de 98&nbsp;% des entreprises du Fortune 500 utilisent un ATS, et 75&nbsp;% des recruteurs s&apos;appuient sur ces outils pour gérer leurs candidatures (
-              <Out href={U.JOBSCAN_TAILOR}>Jobscan</Out>
+              En 2026, Jobscan a détecté un ATS chez 97,4&nbsp;% des entreprises du Fortune 500, soit 487 sur 500 (
+              <Out href={U.JOBSCAN_FORTUNE_500}>Jobscan</Out>
               ).
             </p>
             <div className="content-visual">
@@ -112,19 +112,13 @@ export default function AtsPage() {
           <div className="content-section-body">
             <h2 id="ats-role">Ce que l&apos;ATS fait vraiment (et ce qu&apos;il ne fait pas)</h2>
             <p>
-              La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Selon{' '}
-              <Out href={U.ENHANCV_ATS}>Enhancv</Out>
-              , cette statistique remonte à une entreprise appelée Preptel, qui a fermé ses portes en 2013 sans jamais publier de méthodologie.
+              La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Dès 2014, <Out href={U.FORTUNE_PREPTEL_2014}>Fortune</Out> attribuait ce chiffre à une étude de Preptel, une société de services aux chercheurs d&apos;emploi. <Out href={U.ENHANCV_ATS}>Enhancv</Out> note qu&apos;il circule généralement sans source ni donnée.
             </p>
             <p>
-              La réalité, documentée par une étude{' '}
-              <Out href={U.ENHANCV_ATS}>Enhancv</Out>
-              {' '}menée sur 25 recruteurs en 2025&nbsp;: 100&nbsp;% utilisent des questions d&apos;élimination binaires (autorisation de travail, certifications, localisation), mais seulement 8&nbsp;% configurent un rejet automatique basé sur le contenu du CV. Les 92&nbsp;% restants rejettent manuellement ou uniquement via ces questions d&apos;élimination.
+              La réalité, documentée par une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs (septembre-octobre 2025)&nbsp;: 100&nbsp;% utilisent des questions d&apos;élimination binaires (autorisation de travail, licence requise, localisation), mais seulement 8&nbsp;% ont configuré un rejet automatique basé sur le contenu. 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design.
             </p>
             <p>
-              En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume. Toujours selon{' '}
-              <Out href={U.ENHANCV_ATS}>Enhancv</Out>
-              , un poste junior reçoit entre 400 et 600 candidatures, et certains postes en remote dépassent 1&nbsp;000 la première semaine.
+              En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume. Selon les recruteurs interrogés par <Out href={U.ENHANCV_ATS}>Enhancv</Out>, un poste débutant ou administratif attire en moyenne 400 à 600 candidatures, et les postes de service client ou de support à distance dépassent souvent 1&nbsp;000 candidatures la première semaine.
             </p>
           </div>
         </div>
