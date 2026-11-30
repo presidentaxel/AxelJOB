@@ -939,8 +939,22 @@ html.static-page {
   .content-hero-inner,
   .content-section-inner { font-size: 1.0625rem; }
 
+  /* Pas de carte dans une section déjà paddée : un filet suffit, le texte garde toute la largeur. */
   .content-card,
-  .content-section--card .content-section-inner { padding: var(--ds-space-xl) var(--ds-space-lg); }
+  .content-section:nth-of-type(even) .content-card,
+  .content-section--card .content-section-inner,
+  .content-section--card:nth-of-type(even) .content-section-inner {
+    padding: var(--ds-space-lg) 0 0;
+    border: 0;
+    border-top: 1px solid var(--ds-color-border-default);
+    border-radius: 0;
+    background: none;
+  }
+
+  .content-section--card { padding-block: var(--ds-space-xl); }
+
+  .content-callout,
+  .content-solution { padding: var(--ds-space-md) var(--ds-space-lg); }
 
   /* Tableaux empilés : une ligne = un bloc, chaque cellule précédée du libellé de sa colonne (data-label). */
   .content-section-body table,
@@ -975,7 +989,6 @@ html.static-page {
     font-weight: var(--ds-font-weight-semibold);
     color: var(--ds-color-text-subtle);
   }
-
 
   .content-section-body ol.content-flow { flex-direction: column; gap: var(--ds-space-xl); }
 
