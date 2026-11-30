@@ -169,6 +169,9 @@ export function ContentFooter() {
           <p className="content-footer-title">Aide</p>
           <ul>
             <li>
+              <Link to="/a-propos" {...analyticsAttrs('footer-link-about', 'footer', 'tertiary', 'nav')}>{landingText.footerAbout}</Link>
+            </li>
+            <li>
               <a href={`mailto:${CONTACT_EMAIL}?subject=Support%20AxeL%20Job`} {...analyticsAttrs('footer-link-support', 'footer', 'tertiary', 'nav')}>{landingText.footerSupport}</a>
             </li>
             <li>

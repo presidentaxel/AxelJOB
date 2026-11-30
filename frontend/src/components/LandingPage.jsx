@@ -350,6 +350,7 @@ export default function LandingPage({ onCtaClick, onSignupClick, onProClick }) {
             <nav aria-label={landingText.footerColHelp}>
               <p className="landing-footer-heading">{landingText.footerColHelp}</p>
               <ul className="landing-footer-list">
+                <li><Link to="/a-propos" {...analyticsAttrs('footer-link-about', 'footer', 'tertiary', 'nav')}>{landingText.footerAbout}</Link></li>
                 <li><a href={`mailto:${CONTACT_EMAIL}?subject=Support%20AxeL%20Job`} {...analyticsAttrs('footer-link-support', 'footer', 'tertiary', 'nav')}>{landingText.footerSupport}</a></li>
                 <li>
                   <a

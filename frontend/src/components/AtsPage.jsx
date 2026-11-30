@@ -46,21 +46,6 @@ function IconSparkles() {
   );
 }
 
-function VisualAtsFlow() {
-  return (
-    <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="20" width="70" height="44" rx="8" fill="var(--ds-color-accent-brand)" fillOpacity="0.15" stroke="var(--ds-color-accent-brand)" strokeWidth="2" />
-      <text x="55" y="47" textAnchor="middle" fill="var(--ds-color-text-link)" fontSize="11" fontWeight="600">CV envoyé</text>
-      <path d="M90 42 L120 42 L120 80 L150 80" stroke="var(--ds-color-accent-brand)" strokeWidth="2" strokeDasharray="4 3" fill="none" />
-      <rect x="130" y="58" width="80" height="44" rx="8" fill="var(--ds-color-accent-brand)" fillOpacity="0.2" stroke="var(--ds-color-accent-brand)" strokeWidth="2" />
-      <text x="170" y="85" textAnchor="middle" fill="var(--ds-color-text-link)" fontSize="11" fontWeight="600">ATS trie</text>
-      <path d="M210 80 L240 80 L240 118 L260 118" stroke="var(--ds-color-accent-brand)" strokeWidth="2" strokeDasharray="4 3" fill="none" />
-      <rect x="200" y="104" width="70" height="44" rx="8" fill="var(--ds-color-feedback-success)" fillOpacity="0.2" stroke="var(--ds-color-feedback-success)" strokeWidth="2" />
-      <text x="235" y="131" textAnchor="middle" fill="var(--ds-color-feedback-success)" fontSize="10" fontWeight="600">Entretien</text>
-    </svg>
-  );
-}
-
 const TOC_ITEMS = [{ id: 'ats-definition', label: "L'ATS, c'est quoi\u00a0?" }, { id: 'ats-role', label: "Ce que l'ATS fait vraiment (et ce qu'il ne fait pas)" }, { id: 'ats-lecture', label: "Comment un ATS lit ton CV" }, { id: 'ats-parsing', label: "Pourquoi certains CV passent mieux que d'autres" }, { id: 'ats-format', label: "PDF ou DOCX\u00a0: quel format pour l'ATS\u00a0?" }, { id: 'ats-filtres', label: "Les filtres que les recruteurs utilisent vraiment" }, { id: 'ats-france', label: "Et en France\u00a0?" }, { id: 'ats-pour-toi', label: "Ce que ça change pour toi" }, { id: 'ats-checklist', label: "Checklist\u00a0: un CV prêt pour l'ATS" }, { id: 'ats-axel', label: "Comment AxeL Job t'aide\u00a0?" }];
 
 export default function AtsPage() {
@@ -74,7 +59,7 @@ export default function AtsPage() {
         <div className="content-hero-inner">
           <ContentHeroTitle kicker={landingText.footerAts} title="Qu'est-ce qu'un ATS ?" highlight="ATS" />
           <p className="content-lead">
-            Un ATS (Applicant Tracking System) est le logiciel qui reçoit, range et filtre les candidatures pour le recruteur. Il rejette rarement un CV à sa place&nbsp;: dans une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée en 2025, seuls 8&nbsp;% des recruteurs avaient configuré un rejet automatique fondé sur le contenu du CV. Le tri reste humain.
+            Un ATS (Applicant Tracking System) est le logiciel qui reçoit, range et filtre les candidatures pour le recruteur. Il aide le recruteur à trier, mais il écarte rarement un CV de lui-même&nbsp;: le tri reste humain.
           </p>
           <ContentUpdated page="ats" />
         </div>
@@ -95,9 +80,12 @@ export default function AtsPage() {
             <p>
               Concrètement, l&apos;ATS sert à trois choses&nbsp;: diffuser l&apos;offre sur plusieurs sites, stocker les candidatures dans une base unique et aider le recruteur à les trier. Workday, SAP SuccessFactors, Oracle Taleo ou Greenhouse en sont des exemples, tout comme Flatchr ou Taleez, deux outils français.
             </p>
-            <div className="content-visual">
-              <VisualAtsFlow />
-            </div>
+            <ol className="content-flow" aria-label="Le parcours d'une candidature">
+              <li>Tu postules</li>
+              <li>L&apos;ATS extrait ton CV et le classe</li>
+              <li>Le recruteur filtre et lit</li>
+              <li>Entretien</li>
+            </ol>
           </div>
         </div>
       </section>
@@ -110,16 +98,16 @@ export default function AtsPage() {
           <div className="content-section-body">
             <h2 id="ats-role">Ce que l&apos;ATS fait vraiment (et ce qu&apos;il ne fait pas)</h2>
             <p>
-              L&apos;ATS classe et filtre, mais c&apos;est le recruteur qui écarte. Dans l&apos;enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs, 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design. Le rejet automatique vient surtout des questions d&apos;élimination du formulaire.
+              L&apos;ATS classe et filtre, mais c&apos;est le recruteur qui écarte. Le rejet automatique vient surtout des questions d&apos;élimination du formulaire.
             </p>
             <p>
-              La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Dès 2014, <Out href={U.FORTUNE_PREPTEL_2014}>Fortune</Out> attribuait ce chiffre à une étude de Preptel, une société de services aux chercheurs d&apos;emploi. <Out href={U.ENHANCV_ATS}>Enhancv</Out> note qu&apos;il circule généralement sans source ni donnée.
+              La croyance populaire veut que les ATS rejettent automatiquement 75&nbsp;% des CV avant qu&apos;un humain ne les lise. C&apos;est faux. Dès 2014, <Out href={U.FORTUNE_PREPTEL_2014}>Fortune</Out> attribuait ce chiffre à une étude de Preptel, une société de services aux chercheurs d&apos;emploi.
             </p>
             <p>
-              La réalité, documentée par une enquête <Out href={U.ENHANCV_ATS}>Enhancv</Out> menée auprès de 25 recruteurs (septembre-octobre 2025)&nbsp;: les recruteurs s&apos;appuient sur des questions d&apos;élimination binaires (autorisation de travail, licence requise, localisation), mais seulement 8&nbsp;% ont configuré un rejet automatique basé sur le contenu. 92&nbsp;% disent que leur système ne rejette pas automatiquement un CV pour sa mise en forme, son contenu ou son design.
+              En pratique, ces questions d&apos;élimination sont binaires (autorisation de travail, licence requise, localisation). Elles portent sur ta situation, pas sur la mise en forme ou le design de ton CV.
             </p>
             <p>
-              En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume. Selon les recruteurs interrogés par <Out href={U.ENHANCV_ATS}>Enhancv</Out>, un poste débutant ou administratif attire en moyenne 400 à 600 candidatures, et les postes de service client ou de support à distance dépassent souvent 1&nbsp;000 candidatures la première semaine.
+              En clair&nbsp;: l&apos;ATS classe et organise, les humains rejettent. Le vrai problème n&apos;est pas un algorithme mystérieux - c&apos;est le volume de candidatures que le recruteur doit lire.
             </p>
           </div>
         </div>
@@ -181,18 +169,18 @@ export default function AtsPage() {
           <div className="content-section-body">
             <h2 id="ats-format">PDF ou DOCX&nbsp;: quel format pour l&apos;ATS&nbsp;?</h2>
             <p>
-              Envoie un PDF, sauf si l&apos;annonce demande un fichier Word. La plupart des recruteurs demandent un PDF, et un ATS le lit bien si son texte est sélectionnable, sur une colonne, avec des titres standards. Le format fait rarement échouer&nbsp;: 92&nbsp;% des recruteurs interrogés par <Out href={U.ENHANCV_ATS}>Enhancv</Out> disent que leur système ne rejette pas un CV pour sa forme.
+              Envoie un PDF, sauf si l&apos;annonce demande un fichier Word. La plupart des recruteurs demandent un PDF, et un ATS le lit bien si son texte est sélectionnable, sur une colonne, avec des titres standards.
             </p>
             <table>
               <thead>
                 <tr><th scope="col">Critère</th><th scope="col">PDF</th><th scope="col">DOCX (Word)</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Quand l&apos;utiliser</th><td>Par défaut&nbsp;: c&apos;est le format que la plupart des recruteurs demandent</td><td>Quand l&apos;annonce ou le formulaire demande un fichier Word</td></tr>
-                <tr><th scope="row">Lecture par les ATS</th><td>Bonne si le texte est sélectionnable, sur une colonne, avec des titres standards</td><td>Le format le mieux lu par certains ATS</td></tr>
-                <tr><th scope="row">Mise en page</th><td>Figée&nbsp;: le recruteur voit exactement ce que tu as envoyé</td><td>Peut bouger selon le logiciel et les polices installées</td></tr>
-                <tr><th scope="row">Risque principal</th><td>Un PDF «&nbsp;image&nbsp;» (scan, export en image)&nbsp;: l&apos;ATS n&apos;y trouve aucun texte</td><td>Tableaux et zones de texte mal convertis</td></tr>
-                <tr><th scope="row">Avec AxeL Job</th><td>Export PDF lisible par les ATS&nbsp;: texte sélectionnable, une colonne, titres standards</td><td>Export Word disponible quand l&apos;annonce le demande</td></tr>
+                <tr><th scope="row">Quand l&apos;utiliser</th><td data-label="PDF">Par défaut&nbsp;: c&apos;est le format que la plupart des recruteurs demandent</td><td data-label="DOCX (Word)">Quand l&apos;annonce ou le formulaire demande un fichier Word</td></tr>
+                <tr><th scope="row">Lecture par les ATS</th><td data-label="PDF">Bonne si le texte est sélectionnable, sur une colonne, avec des titres standards</td><td data-label="DOCX (Word)">Le format le mieux lu par certains ATS</td></tr>
+                <tr><th scope="row">Mise en page</th><td data-label="PDF">Figée&nbsp;: le recruteur voit exactement ce que tu as envoyé</td><td data-label="DOCX (Word)">Peut bouger selon le logiciel et les polices installées</td></tr>
+                <tr><th scope="row">Risque principal</th><td data-label="PDF">Un PDF «&nbsp;image&nbsp;» (scan, export en image)&nbsp;: l&apos;ATS n&apos;y trouve aucun texte</td><td data-label="DOCX (Word)">Tableaux et zones de texte mal convertis</td></tr>
+                <tr><th scope="row">Avec AxeL Job</th><td data-label="PDF">Export PDF lisible par les ATS&nbsp;: texte sélectionnable, une colonne, titres standards</td><td data-label="DOCX (Word)">Export Word disponible quand l&apos;annonce le demande</td></tr>
               </tbody>
             </table>
             <p>

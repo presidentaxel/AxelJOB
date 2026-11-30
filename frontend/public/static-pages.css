@@ -531,35 +531,71 @@ html.static-page {
 
 .content-section-body th,
 .legal-table th {
-  background: var(--ds-color-bg-subtle);
   color: var(--ds-color-text-default);
   font-weight: var(--ds-font-weight-semibold);
 }
 
-/* Visuel décoratif (schéma ATS) : fenêtre, trois points beiges */
-.content-visual {
-  width: 100%;
-  max-width: 30rem;
-  margin: var(--ds-space-xl) 0 0;
-  padding: var(--ds-space-xl);
-  background: var(--ds-color-bg-default);
-  border: 1px solid var(--ds-color-border-subtle);
-  border-radius: var(--ds-radius-lg);
-  box-shadow: var(--ds-shadow-window);
+/* En-têtes de colonnes foncés, en-têtes de ligne beige soutenu : distincts des sections crème comme blanches. */
+.content-section-body thead th,
+.legal-table thead th {
+  background: var(--ds-color-bg-inverse);
+  border-color: var(--ds-color-bg-inverse);
+  color: var(--ds-color-text-inverse);
+}
+
+.content-section-body tbody th,
+.legal-table tbody th {
+  background: var(--ds-color-bg-subtle-deep);
+}
+
+/* Schéma « parcours d'une candidature » (/ats) : étapes en ligne, en colonne sur mobile */
+.content-section-body ol.content-flow {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  gap: var(--ds-space-xl);
+  margin: var(--ds-space-xl) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: content-flow;
 }
 
-.content-section:nth-of-type(even) .content-visual {
-  background: var(--ds-color-bg-subtle);
+.content-section-body .content-flow li {
+  position: relative;
+  flex: 1 1 0;
+  margin: 0;
+  padding: var(--ds-space-md);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-bg-default);
+  font-size: var(--ds-font-size-body-md);
+  line-height: 1.4;
+  color: var(--ds-color-text-default);
+  counter-increment: content-flow;
 }
 
-.content-visual svg {
-  width: 100%;
-  max-width: 280px;
-  height: auto;
+.content-section-body .content-flow li::before {
+  content: counter(content-flow);
   display: block;
+  margin-bottom: var(--ds-space-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-link);
+}
+
+.content-section-body .content-flow li:last-child {
+  border-color: var(--ds-color-accent-brand);
+  background: var(--ds-color-bg-accent);
+}
+
+/* Flèche entre deux étapes, décorative (texte alternatif vide). */
+.content-section-body .content-flow li:not(:last-child)::after {
+  content: '→' / '';
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--ds-space-xl));
+  width: var(--ds-space-xl);
+  transform: translateY(-50%);
+  text-align: center;
+  color: var(--ds-color-text-link);
 }
 
 /* ------------------------------------------------------------------ */
@@ -903,10 +939,70 @@ html.static-page {
   .content-hero-inner,
   .content-section-inner { font-size: 1.0625rem; }
 
+  /* Pas de carte dans une section déjà paddée : un filet suffit, le texte garde toute la largeur. */
   .content-card,
-  .content-section--card .content-section-inner { padding: var(--ds-space-xl) var(--ds-space-lg); }
+  .content-section:nth-of-type(even) .content-card,
+  .content-section--card .content-section-inner,
+  .content-section--card:nth-of-type(even) .content-section-inner {
+    padding: var(--ds-space-lg) 0 0;
+    border: 0;
+    border-top: 1px solid var(--ds-color-border-default);
+    border-radius: 0;
+    background: none;
+  }
 
-  .content-section-body table { display: block; overflow-x: auto; }
+  .content-section--card { padding-block: var(--ds-space-xl); }
+
+  .content-callout,
+  .content-solution { padding: var(--ds-space-md) var(--ds-space-lg); }
+
+  /* Tableaux empilés : une ligne = un bloc, chaque cellule précédée du libellé de sa colonne (data-label). */
+  .content-section-body table,
+  .content-section-body tbody,
+  .content-section-body tr,
+  .content-section-body th,
+  .content-section-body td { display: block; }
+
+  .content-section-body table { border: 0; background: none; }
+  .content-section-body thead { display: none; }
+
+  .content-section-body tr {
+    margin-bottom: var(--ds-space-lg);
+    border: 1px solid var(--ds-color-border-default);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-bg-default);
+    overflow: hidden;
+  }
+
+  .content-section-body tr:last-child { margin-bottom: 0; }
+
+  .content-section-body tbody th,
+  .content-section-body td { border: 0; }
+
+  .content-section-body td + td { border-top: 1px solid var(--ds-color-border-subtle); }
+
+  .content-section-body td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--ds-space-xxs);
+    font-size: var(--ds-font-size-label-sm);
+    font-weight: var(--ds-font-weight-semibold);
+    color: var(--ds-color-text-subtle);
+  }
+
+  .content-section-body ol.content-flow { flex-direction: column; gap: var(--ds-space-xl); }
+
+  .content-section-body .content-flow li:not(:last-child)::after {
+    content: '↓' / '';
+    top: auto;
+    bottom: calc(-1 * var(--ds-space-xl));
+    right: auto;
+    left: 0;
+    width: 100%;
+    height: var(--ds-space-xl);
+    line-height: var(--ds-space-xl);
+    transform: none;
+  }
 
   .content-footer-bar { flex-direction: column; align-items: flex-start; }
 }
