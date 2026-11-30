@@ -25,8 +25,15 @@ const START = '<!-- GUIDE-LD:START (généré par scripts/sync-guides-ld.mjs) --
 const END = '<!-- GUIDE-LD:END -->';
 const MARKED = /^[ \t]*<!-- GUIDE-LD:START[^\n]*-->\n[\s\S]*?<!-- GUIDE-LD:END -->\n/m;
 
-// Le second replace retire tout chevron restant : ce texte finit dans un <script> JSON-LD (CodeQL js/incomplete-multi-character-sanitization).
-const text = (s) => s.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+// Retire les balises jusqu'à ce que le texte ne change plus, puis tout chevron restant : ce texte finit dans un <script> JSON-LD (CodeQL js/incomplete-multi-character-sanitization).
+const text = (input) => {
+  let s = input;
+  for (let prev; prev !== s; ) {
+    prev = s;
+    s = s.replace(/<[^>]*>/g, '');
+  }
+  return s.replace(/[<>]/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+};
 function pick(html, re, what, page) {
   const m = html.match(re);
   if (!m) throw new Error(`${page}.html : ${what} introuvable`);
