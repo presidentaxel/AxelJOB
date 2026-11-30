@@ -330,6 +330,7 @@ export default function LandingPage({ onCtaClick, onSignupClick, onProClick }) {
               <p className="landing-footer-heading">{landingText.footerColGuides}</p>
               <ul className="landing-footer-list">
                 <li><Link to="/ats" {...analyticsAttrs('footer-link-ats', 'footer', 'tertiary', 'nav')}>{landingText.footerAts}</Link></li>
+                <li><Link to="/score-ats" {...analyticsAttrs('footer-link-scoreats', 'footer', 'tertiary', 'nav')}>{landingText.footerScoreAts}</Link></li>
                 <li><Link to="/faq" {...analyticsAttrs('footer-link-faq', 'footer', 'tertiary', 'nav')}>{landingText.footerFaq}</Link></li>
                 <li><Link to="/modeles-cv" {...analyticsAttrs('footer-link-modeles', 'footer', 'tertiary', 'nav')}>{landingText.footerModeles}</Link></li>
                 <li><Link to="/guide-cv" {...analyticsAttrs('footer-link-guide', 'footer', 'tertiary', 'nav')}>{landingText.footerGuide}</Link></li>

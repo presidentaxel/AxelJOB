@@ -24,6 +24,7 @@ export const PUBLIC_HEADER_LABELS = {
 /** Menu « Ressources » : les 7 pages de contenu, dans l'ordre d'affichage. */
 export const PUBLIC_RESOURCE_LINKS = [
   { to: '/ats', label: landingText.footerAts, id: 'nav-link-ats', drawerId: 'nav-drawer-ats', subnavId: 'nav-subnav-ats' },
+  { to: '/score-ats', label: landingText.footerScoreAts, id: 'nav-link-scoreats', drawerId: 'nav-drawer-scoreats', subnavId: 'nav-subnav-scoreats' },
   { to: '/faq', label: landingText.footerFaq, id: 'nav-link-faq', drawerId: 'nav-drawer-faq', subnavId: 'nav-subnav-faq' },
   { to: '/modeles-cv', label: landingText.navModelesShort, id: 'nav-link-modeles', drawerId: 'nav-drawer-modeles', subnavId: 'nav-subnav-modeles' },
   { to: '/guide-cv', label: landingText.navGuide, id: 'nav-link-guide', drawerId: 'nav-drawer-guide', subnavId: 'nav-subnav-guide' },

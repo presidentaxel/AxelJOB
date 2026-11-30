@@ -703,6 +703,172 @@ const ARTICLES = {
       },
     ],
   },
+  'score-ats': {
+    prose: true,
+    kicker: landingText.footerScoreAts,
+    title: "Comment est calculé le score ATS AxeL Job",
+    highlight: 'calculé',
+    lead: (
+      <>
+        Le score ATS d&apos;AxeL Job est une note sur 100 calculée par des règles fixes, sans IA&nbsp;: le même CV face à la même annonce obtient toujours le même score. Il y a deux scores. L&apos;<strong>adéquation à l&apos;offre</strong> mesure si ton CV reprend les mots-clés, l&apos;intitulé et les compétences de l&apos;annonce. La <strong>lisibilité machine</strong> vérifie qu&apos;un logiciel de recrutement peut lire ton CV sans se tromper. Ce n&apos;est pas la note d&apos;un vrai ATS d&apos;éditeur&nbsp;: c&apos;est un indicateur pour savoir quoi corriger.
+      </>
+    ),
+    sections: [
+      {
+        icon: 'chart',
+        heading: "Deux scores, deux questions",
+        answer: (
+          <>
+            AxeL Job calcule deux scores distincts, parce qu&apos;un CV peut échouer de deux façons&nbsp;: ne pas correspondre à l&apos;annonce, ou être mal lu par le logiciel. Un <a href="/ats">ATS</a> doit d&apos;abord extraire ton texte, puis le recruteur y cherche des mots-clés.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Score</th><th scope="col">Question posée</th><th scope="col">Où tu le vois</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Adéquation à l&apos;offre</th><td>Ton CV parle-t-il le langage de l&apos;annonce&nbsp;?</td><td>Après chaque adaptation, avec le score avant et après</td></tr>
+                <tr><th scope="row">Lisibilité machine</th><td>Un logiciel de recrutement peut-il lire ton CV dans le bon ordre&nbsp;?</td><td>Dans l&apos;éditeur de mise en page (mode Bêta), avec des conseils pour corriger</td></tr>
+              </tbody>
+            </table>
+            <p>Les deux scores sont <strong>déterministes</strong>&nbsp;: ils appliquent des règles écrites à l&apos;avance, sans modèle d&apos;IA. L&apos;IA sert à adapter ton CV, pas à le noter. Une note peut donc s&apos;expliquer ligne par ligne.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'checklist',
+        heading: "Le score d'adéquation à l'offre",
+        answer: (
+          <>
+            Le score d&apos;adéquation compare ton CV aux mots-clés repérés dans l&apos;annonce. Il combine cinq critères, chacun noté sur 100&nbsp;; les mots-clés de l&apos;offre pèsent le plus. Le détail par critère et son poids s&apos;affichent quand tu cliques sur le score dans l&apos;application.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Critère</th><th scope="col">Ce qui est vérifié</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Mots-clés</th><td>Part des mots-clés de l&apos;annonce retrouvés dans ton CV (titre, résumé, expériences, compétences, formations, projets). Un mot retrouvé sous une forme proche (pluriel, autre terminaison) compte à moitié.</td></tr>
+                <tr><th scope="row">Section ATS</th><td>Présence des mots-clés de l&apos;offre dans la section de mots-clés destinée aux ATS qu&apos;AxeL Job ajoute au CV.</td></tr>
+                <tr><th scope="row">Structure</th><td>Titre professionnel, résumé développé, expériences avec puces, puces qui commencent par un verbe d&apos;action, coordonnées, au moins trois compétences techniques, formation, résultats chiffrés.</td></tr>
+                <tr><th scope="row">Titre</th><td>Les mots de l&apos;intitulé du poste présents dans ton titre professionnel.</td></tr>
+                <tr><th scope="row">Compétences</th><td>Les mots-clés de l&apos;offre présents dans tes compétences, ton résumé et tes expériences.</td></tr>
+              </tbody>
+            </table>
+            <p>Les mots-clés de l&apos;annonce sont extraits automatiquement de son texte&nbsp;: intitulé du poste, termes et expressions qui reviennent. Si tu renseignes l&apos;intitulé exact du poste au moment de l&apos;adaptation, le critère «&nbsp;Titre&nbsp;» est plus fiable.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'document',
+        heading: "Le score de lisibilité machine",
+        answer: (
+          <>
+            Le score de lisibilité part de 100. Chaque choix de mise en page qui gêne la lecture automatique retire des points, et quelques bonnes pratiques en redonnent, sans dépasser 100. Le coach de l&apos;éditeur liste chaque règle appliquée et propose une correction.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Ce qui est vérifié</th><th scope="col">Effet</th><th scope="col">Pourquoi</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Mise en page en tableau</th><td>Baisse forte</td><td>Un tableau est souvent lu ligne par ligne&nbsp;: les colonnes se mélangent.</td></tr>
+                <tr><th scope="row">Deux colonnes ou plus</th><td>Baisse moyenne (forte à partir de trois)</td><td>L&apos;ordre de lecture devient ambigu.</td></tr>
+                <tr><th scope="row">Barre latérale</th><td>Baisse moyenne</td><td>Elle peut être lue avant ou après le contenu principal.</td></tr>
+                <tr><th scope="row">Police non standard</th><td>Baisse moyenne</td><td>Les polices courantes (Arial, Calibri, Helvetica, Georgia, Roboto…) sont les plus sûres.</td></tr>
+                <tr><th scope="row">Texte hors 9 à 12&nbsp;pt</th><td>Baisse légère</td><td>Trop petit, il se lit mal&nbsp;; trop grand, il signale un CV creux.</td></tr>
+                <tr><th scope="row">Identité, contact, expériences, formation ou compétences absents</th><td>Baisse forte à moyenne</td><td>Ce sont les champs que l&apos;ATS cherche à remplir.</td></tr>
+                <tr><th scope="row">Photo</th><td>Baisse légère, pour information</td><td>Un ATS ne lit pas la photo. Le choix de la garder t&apos;appartient.</td></tr>
+                <tr><th scope="row">Dates dans un format inhabituel</th><td>Baisse légère</td><td>Un même format partout («&nbsp;09/2024&nbsp;», «&nbsp;2024&nbsp;», «&nbsp;en cours&nbsp;») se lit sans ambiguïté.</td></tr>
+                <tr><th scope="row">Une seule colonne, titres de section standards, contact en haut, dates cohérentes</th><td>Bonus</td><td>La lecture suit l&apos;ordre du CV et chaque section est reconnue.</td></tr>
+              </tbody>
+            </table>
+            <p>En mise en page libre, des règles vérifient en plus l&apos;ordre de lecture&nbsp;: ton nom doit être lu en premier, le résumé avant les expériences, le contact près du haut de la page, et aucun bloc ne doit dépasser de la page.</p>
+            <p>Le détail des points par règle n&apos;est pas publié ici&nbsp;: le coach te les montre sur ton propre CV, ce qui est plus utile qu&apos;un barème théorique.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'sparkles',
+        heading: "Exemple\u00a0: le même CV avant et après adaptation",
+        answer: (
+          <>
+            Exemple fictif, à titre d&apos;illustration&nbsp;: Camille, chargée de communication, postule à une offre de «&nbsp;chargé de marketing digital&nbsp;». Les scores ci-dessous ont été calculés avec les règles actuelles du score d&apos;adéquation, sur un CV et une annonce inventés pour l&apos;exemple.
+          </>
+        ),
+        body: (
+          <>
+            <table>
+              <thead>
+                <tr><th scope="col">Critère</th><th scope="col">CV générique</th><th scope="col">CV adapté</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Mots-clés</th><td>2</td><td>100</td></tr>
+                <tr><th scope="row">Section ATS</th><td>0</td><td>100</td></tr>
+                <tr><th scope="row">Structure</th><td>70</td><td>82</td></tr>
+                <tr><th scope="row">Titre</th><td>0</td><td>67</td></tr>
+                <tr><th scope="row">Compétences</th><td>2</td><td>100</td></tr>
+                <tr><th scope="row">Score d&apos;adéquation</th><td>15/100</td><td>91/100</td></tr>
+              </tbody>
+            </table>
+            <p>Ce qui a changé entre les deux versions&nbsp;:</p>
+            <ul>
+              <li>Le titre «&nbsp;Chargée de communication&nbsp;» devient «&nbsp;Chargée de marketing digital&nbsp;».</li>
+              <li>Le résumé cite les missions de l&apos;offre que Camille a réellement faites&nbsp;: réseaux sociaux, emailing, suivi dans Google Analytics.</li>
+              <li>Les puces commencent par un verbe d&apos;action et deux d&apos;entre elles sont chiffrées (budget, nombre de contacts).</li>
+              <li>Les compétences reprennent les outils de l&apos;annonce que Camille maîtrise (Google Analytics, Meta Ads, SEO).</li>
+            </ul>
+            <p>Le titre ne monte qu&apos;à 67&nbsp;: Camille n&apos;a pas recopié l&apos;intitulé exact, et c&apos;est un choix défendable. Le score n&apos;est pas un objectif en soi&nbsp;: il ne faut jamais ajouter une compétence que tu n&apos;as pas pour gagner des points.</p>
+          </>
+        ),
+      },
+      {
+        icon: 'alert',
+        heading: "Ce que le score ne mesure pas",
+        answer: (
+          <>
+            Le score AxeL Job n&apos;est pas la note d&apos;un vrai ATS. Workday, Taleo ou Teamtailor ont chacun leur propre lecture des CV, et le recruteur choisit lui-même ses filtres. Un score élevé augmente tes chances d&apos;être bien lu et bien trouvé&nbsp;; il ne garantit pas un entretien.
+          </>
+        ),
+        body: (
+          <>
+            <ul>
+              <li><strong>Pas de jugement humain.</strong> Le score ne voit pas si tes réalisations sont convaincantes, si ton parcours est cohérent ou si ta candidature arrive au bon moment.</li>
+              <li><strong>Pas de synonymes.</strong> Il reconnaît les formes proches d&apos;un mot (pluriel, terminaison), pas les synonymes&nbsp;: «&nbsp;gestion de projet&nbsp;» et «&nbsp;pilotage de projet&nbsp;» sont deux expressions différentes.</li>
+              <li><strong>Des mots-clés extraits automatiquement.</strong> L&apos;extraction peut retenir des mots peu utiles ou en rater un important. Relis toujours l&apos;annonce toi-même.</li>
+              <li><strong>Un barème qui évolue.</strong> Les règles sont versionnées&nbsp;: un même CV peut changer de score après une mise à jour du barème.</li>
+              <li><strong>Pas de lecture de ton fichier final.</strong> Le score de lisibilité note la mise en page dans l&apos;éditeur. Exporte un PDF à texte sélectionnable (c&apos;est ce que fait AxeL Job) et vérifie la consigne de l&apos;annonce&nbsp;: si elle demande un fichier Word, exporte en DOCX.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        icon: 'clock',
+        heading: "Comment t'en servir",
+        answer: (
+          <>
+            Sers-toi du score comme d&apos;une liste de contrôle, pas comme d&apos;une note à maximiser. Corrige d&apos;abord ce qui bloque la lecture (tableau, colonnes, informations absentes), puis rapproche ton vocabulaire de celui de l&apos;annonce, sans rien inventer.
+          </>
+        ),
+        body: (
+          <>
+            <ol>
+              <li>Adapte ton CV à l&apos;annonce et regarde le score avant et après.</li>
+              <li>Ouvre le détail&nbsp;: un critère faible t&apos;indique où agir (titre, compétences, résumé).</li>
+              <li>Vérifie que chaque mot-clé ajouté correspond à quelque chose que tu sais faire et que tu peux raconter en entretien.</li>
+              <li>Relis le CV comme un recruteur&nbsp;: il doit rester clair et honnête. Pour la méthode complète, lis aussi le guide <a href="/cv-adapte-chaque-offre">CV adapté à chaque offre</a>.</li>
+            </ol>
+          </>
+        ),
+      },
+    ],
+  },
   'a-propos': {
     prose: true,
     kicker: 'À propos',
@@ -743,6 +909,7 @@ const ARTICLE_SIGNUP_IDS = {
   'erreurs-cv': 'erreurs-cta-signup',
   'cv-par-metier': 'metier-cta-signup',
   'cv-adapte-chaque-offre': 'adapte-cta-signup',
+  'score-ats': 'scoreats-cta-signup',
   'a-propos': 'about-cta-signup',
 };
 

@@ -19,6 +19,7 @@ const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g
 const PUBLIC_HTML = readdirSync(path.join(ROOT, 'public')).filter((f) => f.endsWith('.html'));
 const SEO_PAGES = {
   ats: landingText.footerAts,
+  'score-ats': landingText.footerScoreAts,
   faq: landingText.footerFaq,
   'modeles-cv': landingText.footerModeles,
   'guide-cv': landingText.footerGuide,
@@ -76,6 +77,7 @@ test('composants React des pages de contenu : même kicker et même mot surlign�
     ['erreurs-cv', 'footerErreurs', 'fréquentes'],
     ['cv-par-metier', 'footerMetier', 'secteur'],
     ['cv-adapte-chaque-offre', 'footerAdapte', 'adapté'],
+    ['score-ats', 'footerScoreAts', 'calculé'],
   ]) {
     assert.ok(articles.includes(`kicker: landingText.${key},`), `${slug}: kicker React`);
     assert.ok(articles.includes(`highlight: '${word}',`), `${slug}: mot surligné React`);
