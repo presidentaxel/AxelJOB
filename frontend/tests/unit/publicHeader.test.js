@@ -24,12 +24,13 @@ const read = (rel) => readFile(path.join(ROOT, rel), 'utf8');
 test('les liens Ressources et les libellés viennent de landingCopy.js', () => {
   assert.deepEqual(
     PUBLIC_RESOURCE_LINKS.map((l) => l.to),
-    ['/ats', '/faq', '/modeles-cv', '/guide-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre', '/ats-en-france', '/lettre-de-motivation', '/cv-reconversion-sans-experience'],
+    ['/ats', '/score-ats', '/faq', '/modeles-cv', '/guide-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre', '/ats-en-france', '/lettre-de-motivation', '/cv-reconversion-sans-experience'],
   );
   assert.deepEqual(
     PUBLIC_RESOURCE_LINKS.map((l) => l.label),
     [
       landingText.footerAts,
+      landingText.footerScoreAts,
       landingText.footerFaq,
       landingText.navModelesShort,
       landingText.navGuide,

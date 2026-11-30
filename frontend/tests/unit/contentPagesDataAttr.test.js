@@ -56,6 +56,7 @@ const ARTICLE_PAIRS = [
   ['erreurs-cv.html', 'src/components/ArticlesPages.jsx', 'erreurs-cta-signup'],
   ['cv-par-metier.html', 'src/components/ArticlesPages.jsx', 'metier-cta-signup'],
   ['cv-adapte-chaque-offre.html', 'src/components/ArticlesPages.jsx', 'adapte-cta-signup'],
+  ['score-ats.html', 'src/components/ArticlesPages.jsx', 'scoreats-cta-signup'],
   ['ats-en-france.html', 'src/components/ArticlesPages.jsx', 'atsfrance-cta-signup'],
   ['lettre-de-motivation.html', 'src/components/ArticlesPages.jsx', 'lettre-cta-signup'],
   ['cv-reconversion-sans-experience.html', 'src/components/ArticlesPages.jsx', 'reconversion-cta-signup'],

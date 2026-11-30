@@ -5,6 +5,7 @@
  */
 export const PAGE_UPDATED = {
   ats: '2026-11-30',
+  'score-ats': '2026-11-30',
   faq: '2026-11-30',
   'modeles-cv': '2026-11-30',
   'guide-cv': '2026-11-30',
@@ -23,6 +24,7 @@ export const PAGE_UPDATED = {
  */
 export const PAGE_PUBLISHED = {
   ats: '2026-03-13',
+  'score-ats': '2026-11-30',
   'modeles-cv': '2026-03-13',
   'guide-cv': '2026-03-13',
   'erreurs-cv': '2026-03-13',

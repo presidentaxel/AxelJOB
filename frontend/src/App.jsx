@@ -728,6 +728,7 @@ function renderPublicMarketingPage(pathname, navigate) {
     );
   }
   if (
+    pathname === '/score-ats' ||
     pathname === '/modeles-cv' ||
     pathname === '/guide-cv' ||
     pathname === '/erreurs-cv' ||
@@ -1049,6 +1050,7 @@ export default function App() {
       '/': "AxeL Job - CV adapté à chaque offre en 1 clic | IA & score ATS",
       '/faq': "CV, ATS et IA : les réponses aux questions que tout le monde se pose | AxeL Job",
       '/ats': "ATS : qu'est-ce que c'est et comment ça fonctionne vraiment ? | AxeL Job",
+      '/score-ats': "Score ATS AxeL Job : comment il est calculé, ce qu'il mesure et ses limites | AxeL Job",
       '/login': "Connexion | AxeL Job",
       '/inscription': "Inscription | AxeL Job",
       '/mot-de-passe-oublie': "Mot de passe oublié | AxeL Job",

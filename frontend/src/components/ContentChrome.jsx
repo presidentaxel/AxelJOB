@@ -17,6 +17,7 @@ import './ContentPages.css';
 
 const GUIDE_LINKS = [
   { to: '/ats', id: 'footer-link-ats', label: landingText.footerAts },
+  { to: '/score-ats', id: 'footer-link-scoreats', label: landingText.footerScoreAts },
   { to: '/faq', id: 'footer-link-faq', label: landingText.footerFaq },
   { to: '/modeles-cv', id: 'footer-link-modeles', label: landingText.footerModeles },
   { to: '/guide-cv', id: 'footer-link-guide', label: landingText.footerGuide },
@@ -162,8 +163,8 @@ export function ContentFooter() {
         <div className="content-footer-brand">
           <Brand id="footer-link-home" zone="footer" />
         </div>
-        <FooterColumn title="Guides" links={GUIDE_LINKS.slice(0, 4)} />
-        <FooterColumn title="Ressources" links={GUIDE_LINKS.slice(4)} />
+        <FooterColumn title="Guides" links={GUIDE_LINKS.slice(0, 5)} />
+        <FooterColumn title="Ressources" links={GUIDE_LINKS.slice(5)} />
         <nav className="content-footer-col" aria-label="Aide">
           <p className="content-footer-title">Aide</p>
           <ul>

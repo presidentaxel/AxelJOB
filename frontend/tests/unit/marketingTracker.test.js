@@ -210,6 +210,7 @@ test('track.js chargé après la CMP sur index + pages publiques', async () => {
     'erreurs-cv.html',
     'cv-par-metier.html',
     'cv-adapte-chaque-offre.html',
+    'score-ats.html',
     'ats-en-france.html',
     'lettre-de-motivation.html',
     'cv-reconversion-sans-experience.html',

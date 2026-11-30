@@ -35,6 +35,7 @@ function isChunkLoadError(err) {
 
 const STATIC_PAGES = new Set([
   '/ats',
+  '/score-ats',
   '/faq',
   '/modeles-cv',
   '/guide-cv',
