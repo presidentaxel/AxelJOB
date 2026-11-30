@@ -85,7 +85,7 @@ Tagger les **deux** arbres. Un tracker qui lit `href` uniquement rate tous les C
 ## Déjà en place (ne pas recréer)
 
 - CMP Consent Mode v2 : `frontend/public/consent-gtm.js`
-- GTM injecté au build : `VITE_AXEL_GTM_ID` → `analytics-config.js`
+- GTM injecté au build : `VITE_AXEL_GTM_ID` → script inline `window.__AXEL_GTM_ID__` des pages HTML de `dist/`
 - `/confidentialite` : GTM/GA4 derrière consentement (**PostHog absent, no-go v1**)
 - First-touch UTM : `frontend/src/analyticsSession.js`
 - Events app connectée : `POST /api/events/track` (whitelist) — **inactif** sur landing/login
