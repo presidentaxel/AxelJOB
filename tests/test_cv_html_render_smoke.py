@@ -248,5 +248,11 @@ class TestMotsClesAtsOption(unittest.TestCase):
 
         meta = {"options": [{"key": "show_mots_cles_ats", "type": "boolean", "default": True}]}
         with mock.patch.object(template_registry, "get_template", return_value=meta):
-            self.assertFalse(template_registry.resolve_options("custom-x", None)["show_mots_cles_ats"])
-            self.assertTrue(template_registry.resolve_options("custom-x", {"show_mots_cles_ats": True})["show_mots_cles_ats"])
+            self.assertFalse(
+                template_registry.resolve_options("custom-x", None)["show_mots_cles_ats"]
+            )
+            self.assertTrue(
+                template_registry.resolve_options("custom-x", {"show_mots_cles_ats": True})[
+                    "show_mots_cles_ats"
+                ]
+            )
