@@ -183,7 +183,7 @@ const ARTICLES = {
         heading: "Quel format choisir selon ton profil\u00a0?",
         answer: (
           <>
-            Choisis selon ton parcours&nbsp;: chronologique si ton expérience suit une ligne claire, combiné si tu changes de métier avec des compétences transférables, fonctionnel seulement en dernier recours. Le recruteur cherche d&apos;abord l&apos;adéquation au poste&nbsp;: en France, 75&nbsp;% des entreprises citent le décalage entre candidatures et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
+            Choisis selon ton parcours&nbsp;: chronologique si ton expérience suit une ligne claire, combiné si tu changes de métier avec des compétences transférables, fonctionnel seulement en dernier recours. Le recruteur cherche d&apos;abord l&apos;adéquation au poste&nbsp;: en France, 75&nbsp;% des entreprises ayant eu du mal à recruter des cadres citent le décalage entre candidatures et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
           </>
         ),
         body: (
@@ -609,7 +609,7 @@ const ARTICLES = {
         heading: 'Ce que disent les données',
         answer: (
           <>
-            Côté recruteurs, le besoin est clair&nbsp;: en France, 75&nbsp;% des entreprises citent le décalage entre candidatures reçues et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
+            Côté recruteurs, le besoin est clair&nbsp;: en France, 75&nbsp;% des entreprises ayant eu du mal à recruter des cadres citent le décalage entre candidatures reçues et profils recherchés comme difficulté (<Out href={U.APEC_RECRUTEMENT_2026}>Apec</Out>, 2026).
           </>
         ),
         body: (
@@ -944,12 +944,12 @@ const ARTICLES = {
         heading: "Combien d’entreprises utilisent un ATS en France\u00a0?",
         answer: (
           <>
-            Le dernier chiffre public fiable date de 2017&nbsp;: selon l&apos;<Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20%C3%A9tudes/pdf/Les%20progiciels%20de%20recrutement%20en%202016%20-%20quel%20equipement%20-%20quels%20usages.pdf">Apec</Out>, 27&nbsp;% des 1&nbsp;400 entreprises interrogées étaient équipées d&apos;un logiciel de recrutement. L&apos;écart selon la taille est fort&nbsp;: 68&nbsp;% des entreprises de plus de 5&nbsp;000 salariés, contre 13&nbsp;% de celles de moins de 100 salariés.
+            Le dernier chiffre public sur l’équipement date de 2017&nbsp;: selon l&apos;<Out href="https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20%C3%A9tudes/pdf/Les%20progiciels%20de%20recrutement%20en%202016%20-%20quel%20equipement%20-%20quels%20usages.pdf">Apec</Out>, 27&nbsp;% des 1&nbsp;400 entreprises interrogées étaient équipées d&apos;un logiciel de recrutement. L&apos;écart selon la taille est fort&nbsp;: 68&nbsp;% des entreprises de plus de 5&nbsp;000 salariés, contre 13&nbsp;% de celles de moins de 100 salariés.
           </>
         ),
         body: (
           <>
-            <p>Ce chiffre porte sur le recrutement de cadres en 2016 et il a sûrement augmenté depuis. Nous n&apos;avons pas trouvé d&apos;étude française plus récente et vérifiable&nbsp;: méfie-toi des pourcentages qui circulent sans source.</p>
+            <p>Ce chiffre mesure l&apos;équipement des entreprises qui recrutaient des cadres en 2016. Pour l&apos;usage, l&apos;<Out href={U.APEC_RECRUTEMENT_2025}>Apec</Out> (2025) mesure qu&apos;en 2024, 50&nbsp;% des entreprises de 250 salariés et plus ont utilisé un logiciel de recrutement (ATS ou module d&apos;un SIRH) pour recruter des cadres, contre 38&nbsp;% en 2021. C&apos;est 17&nbsp;% dans les PME. Méfie-toi des pourcentages qui circulent sans source.</p>
             <p>Ce qu&apos;il faut retenir&nbsp;: plus l&apos;entreprise est grande, plus il est probable que ton CV soit d&apos;abord lu par un logiciel. Dans une petite entreprise, il arrive souvent dans une boîte mail. Dans les deux cas, un CV clair sert aussi le recruteur. Pour comprendre le fonctionnement d&apos;un ATS, lis notre guide <a href="/ats">CV et ATS</a>.</p>
           </>
         ),

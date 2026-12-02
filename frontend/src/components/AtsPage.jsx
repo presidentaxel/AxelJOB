@@ -227,7 +227,7 @@ export default function AtsPage() {
               Le même baromètre, mené auprès de 1&nbsp;150 entreprises, montre que le tri ne s&apos;arrête pas au logiciel&nbsp;: 71&nbsp;% des entreprises font un entretien de présélection par téléphone, et 82&nbsp;% vérifient les diplômes, les références ou la présence en ligne des candidats. L&apos;IA reste peu utilisée pour recruter des cadres&nbsp;: 8&nbsp;% des entreprises y ont recours, surtout pour rédiger les offres.
             </p>
             <p>
-              La principale difficulté citée par les recruteurs est le décalage entre les candidatures reçues et les profils recherchés (75&nbsp;% des entreprises). Un CV qui montre clairement qu&apos;il répond aux exigences de l&apos;offre se distingue donc vite.
+              La principale difficulté citée par les recruteurs est le décalage entre les candidatures reçues et les profils recherchés (75&nbsp;% des entreprises ayant eu du mal à recruter des cadres). Un CV qui montre clairement qu&apos;il répond aux exigences de l&apos;offre se distingue donc vite.
             </p>
           </div>
         </div>

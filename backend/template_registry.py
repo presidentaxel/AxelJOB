@@ -161,7 +161,8 @@ def resolve_options(template_id: str | None, user_options: dict | None) -> dict:
     for opt in meta.get("options") or []:
         defaults[opt["key"]] = opt.get("default")
     defaults.setdefault("show_photo", True)
-    defaults.setdefault("show_mots_cles_ats", False)
+    # Jamais activé par un défaut (même un template perso) : seule une préférence utilisateur explicite l’active.
+    defaults["show_mots_cles_ats"] = False
     final = {**defaults}
     if user_options:
         for k, v in user_options.items():
