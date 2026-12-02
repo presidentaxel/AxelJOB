@@ -1,5 +1,5 @@
 fastapi==0.165.0
-uvicorn[standard]==0.54.0
+uvicorn[standard]==0.55.0
 python-dotenv==1.2.4
 google-genai==3.6.1
 weasyprint==70.0
@@ -13,14 +13,14 @@ supabase==2.34.1
 psycopg[binary,pool]>=3.3.9,<4
 PyJWT==2.15.1
 stripe==17.1.0
-resend>=2.55.0
+resend>=2.56.2
 pdfplumber==0.11.11
 python-docx==1.2.0
 python-multipart==0.0.34
 starlette==1.10.0
-sentry-sdk[fastapi]==2.75.0
+sentry-sdk[fastapi]==3.0.1
 
 # Beta (import PDF / layout structurel) — runtime tant que l'éditeur Beta n'est pas mergé
 # autrement (également listé en requirements-dev pour les scripts de maintenance).
-pymupdf==2.1
-fonttools==4.68.0
+pymupdf==2.2
+fonttools==4.69.1
