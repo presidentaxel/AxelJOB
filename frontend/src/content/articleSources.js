@@ -7,6 +7,7 @@ export const ARTICLE_SOURCE_URLS = {
   JOBSCAN_STATE_2025: 'https://www.jobscan.co/state-of-the-job-search',
   RESUME_GENIUS_HIRING_2024: 'https://resumegenius.com/blog/job-hunting/hiring-trends-survey',
   FORTUNE_PREPTEL_2014: 'https://fortune.com/2014/08/22/how-to-keep-your-resume-from-getting-lost-in-cyberspace/',
+  APEC_RECRUTEMENT_2025: 'https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Pratiques%20de%20recrutement%202025.pdf',
   APEC_RECRUTEMENT_2026: 'https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Pratiques%20de%20recrutement%20de%20cadres%202026.pdf',
   JOBSCAN_FORTUNE_500: 'https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/',
 };
