@@ -37,8 +37,7 @@ RUN npm run build && find /app/dist -name '*.map' -delete
 FROM nginx:alpine
 
 COPY --from=build /app/dist /usr/share/nginx/html
-RUN mkdir -p /etc/nginx/snippets
-COPY snippets/html-no-cache.conf /etc/nginx/snippets/html-no-cache.conf
+COPY snippets/ /etc/nginx/snippets/
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80

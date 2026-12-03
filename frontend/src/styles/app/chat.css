@@ -329,6 +329,18 @@ button.ats-score-trigger {
   animation: export-spin 0.7s linear infinite;
 }
 
+.cv-chat-export-hint {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* L'avis Word (éditeur Beta) est en position absolue : on lui donne tout l'écran ici. */
+.cv-docx-notice-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
 @keyframes export-spin {
   to { transform: rotate(360deg); }
 }

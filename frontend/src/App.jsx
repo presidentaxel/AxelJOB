@@ -70,6 +70,8 @@ import {
   withBetaCanvasTemplate,
 } from './lib/betaCanvasTemplate.js';
 import BetaCvLivePreview from './components/editor/BetaCvLivePreview.jsx';
+import DocxExportNoticeModal from './components/editor/DocxExportNoticeModal.jsx';
+import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from './lib/canvasExportFormats.js';
 
 const ProfileView = lazyWithChunkReload(() => import('./components/editor/ProfileViewSwitcher'));
 const SettingsView = lazyWithChunkReload(() => import('./components/SettingsView'));
@@ -726,11 +728,16 @@ function renderPublicMarketingPage(pathname, navigate) {
     );
   }
   if (
+    pathname === '/score-ats' ||
     pathname === '/modeles-cv' ||
     pathname === '/guide-cv' ||
     pathname === '/erreurs-cv' ||
     pathname === '/cv-par-metier' ||
-    pathname === '/cv-adapte-chaque-offre'
+    pathname === '/ats-en-france' ||
+    pathname === '/lettre-de-motivation' ||
+    pathname === '/cv-reconversion-sans-experience' ||
+    pathname === '/cv-adapte-chaque-offre' ||
+    pathname === '/a-propos'
   ) {
     return (
       <Suspense fallback={marketingSuspenseFallback}>
@@ -781,6 +788,8 @@ export default function App() {
   const [exportBlockVisible, setExportBlockVisible] = useState(false);
   const [adapting, setAdapting] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [docxExporting, setDocxExporting] = useState(false);
+  const [docxNoticeOpen, setDocxNoticeOpen] = useState(false);
   const [entrepriseNom, setEntrepriseNom] = useState('');
   const [posteNom, setPosteNom] = useState('');
   const [applications, setApplications] = useState([]);
@@ -846,7 +855,7 @@ export default function App() {
   const [pendingPdfAction, setPendingPdfAction] = useState(null);
   const [exportAtsBlockModalOpen, setExportAtsBlockModalOpen] = useState(false);
   const [exportAtsBlockPendingAction, setExportAtsBlockPendingAction] = useState(null);
-  const [exportAtsBlockModalShowMotsCles, setExportAtsBlockModalShowMotsCles] = useState(true);
+  const [exportAtsBlockModalShowMotsCles, setExportAtsBlockModalShowMotsCles] = useState(false);
   const [exportAtsBlockReminderMode, setExportAtsBlockReminderMode] = useState('every');
   const pendingExportTemplateOptionsRef = useRef(null);
   const preExportPendingActionRef = useRef(null);
@@ -855,6 +864,7 @@ export default function App() {
   const entrepriseFieldTouchedRef = useRef(false);
   const pdfEntrepriseModalMergedPosteRef = useRef('');
   const pdfEntrepriseModalPendingOptsRef = useRef(null);
+  const pdfEntrepriseModalFormatRef = useRef('pdf');
   const [baseCvPdfLoading, setBaseCvPdfLoading] = useState(false);
   const [pdfEntrepriseModalOpen, setPdfEntrepriseModalOpen] = useState(false);
   const [pdfEntrepriseModalValue, setPdfEntrepriseModalValue] = useState('');
@@ -1040,17 +1050,22 @@ export default function App() {
       '/': "AxeL Job - CV adapté à chaque offre en 1 clic | IA & score ATS",
       '/faq': "CV, ATS et IA : les réponses aux questions que tout le monde se pose | AxeL Job",
       '/ats': "ATS : qu'est-ce que c'est et comment ça fonctionne vraiment ? | AxeL Job",
+      '/score-ats': "Score ATS AxeL Job : comment il est calculé, ce qu'il mesure et ses limites | AxeL Job",
       '/login': "Connexion | AxeL Job",
       '/inscription': "Inscription | AxeL Job",
       '/mot-de-passe-oublie': "Mot de passe oublié | AxeL Job",
       '/modeles-cv': "Modèles de CV : comment choisir un template qui passe l'ATS et convainc un recruteur | AxeL Job",
-      '/guide-cv': "Comment faire un bon CV en 2025 : les règles qui font vraiment la différence | AxeL Job",
+      '/guide-cv': "Comment faire un bon CV : les règles qui font vraiment la différence | AxeL Job",
       '/erreurs-cv': "Les 7 erreurs les plus courantes dans un CV (et comment les corriger) | AxeL Job",
       '/cv-par-metier': "CV par secteur : les mots-clés qui font la différence en tech, marketing et finance | AxeL Job",
       '/cv-adapte-chaque-offre': "Pourquoi adapter son CV à chaque offre d'emploi (et comment le faire efficacement) | AxeL Job",
+      '/ats-en-france': "Les ATS utilisés en France : Workday, Taleo, Teamtailor, Welcome to the Jungle… | AxeL Job",
+      '/lettre-de-motivation': "Lettre de motivation en 2026 : est-elle encore utile ? | AxeL Job",
+      '/cv-reconversion-sans-experience': "CV de reconversion et CV sans expérience (étudiant, alternance) : comment le construire | AxeL Job",
       '/mentions-legales': "Mentions légales | AxeL Job",
       '/confidentialite': "Confidentialité | AxeL Job",
       '/cgu': "CGU | AxeL Job",
+      '/a-propos': "À propos d'AxeL Job : qui édite le site et qui écrit les guides | AxeL Job",
     };
     const exact = titles[pathname];
     if (exact) {
@@ -2921,36 +2936,67 @@ export default function App() {
     setPreviewVariant(v);
   };
 
-  const executePdfDownload = async (templateOptsOverride, titreForPdf, entrepriseForPdf) => {
+  const adaptedExportFilename = (titre, ent) => {
+    let pattern = '';
+    try {
+      pattern = localStorage.getItem(STORAGE_PDF_EXPORT_FILENAME_PATTERN) || '';
+    } catch (_) { /* ignore */ }
+    return buildAdaptedPdfFilename(pattern, {
+      prenom: lastAdaptedCv?.prenom,
+      nom: lastAdaptedCv?.nom,
+      poste: titre,
+      entreprise: ent,
+    });
+  };
+
+  // Export Word (AXE-1137) : avertissement de fidélité, puis même parcours que le PDF (format 'docx').
+  const handleDocx = () => {
     if (!lastAdaptedCv) return;
+    if (isDocxFidelityNoticeDismissed()) {
+      handlePdf('docx');
+    } else {
+      setDocxNoticeOpen(true);
+    }
+  };
+
+  const confirmDocxNotice = ({ dontShowAgain = false } = {}) => {
+    if (dontShowAgain) dismissDocxFidelityNotice();
+    setDocxNoticeOpen(false);
+    handlePdf('docx');
+  };
+
+  const executePdfDownload = async (templateOptsOverride, titreForPdf, entrepriseForPdf, format = 'pdf') => {
+    if (!lastAdaptedCv) return;
+    const isDocx = format === 'docx';
+    if (isDocx) setDocxExporting(true);
     const preopenedWindow = prepareAppleDownloadWindow();
     const opts = templateOptsOverride ?? templateOptions;
     try {
-      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats !== false };
+      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats === true };
       const titre = (titreForPdf || '').trim();
       const ent = (entrepriseForPdf || '').trim();
-      let pattern = '';
-      try {
-        pattern = localStorage.getItem(STORAGE_PDF_EXPORT_FILENAME_PATTERN) || '';
-      } catch (_) { /* ignore */ }
-      const suggestedFilename = buildAdaptedPdfFilename(pattern, {
-        prenom: lastAdaptedCv?.prenom,
-        nom: lastAdaptedCv?.nom,
-        poste: titre,
-        entreprise: ent,
-      });
+      const pdfFilename = adaptedExportFilename(titre, ent);
+      const suggestedFilename = isDocx ? pdfFilename.replace(/\.pdf$/i, '.docx') : pdfFilename;
       let startIn = null;
       try {
         startIn = await getPdfSaveStartInDirectoryHandle();
       } catch (_) { /* ignore */ }
-      const { blob } = await postPdfBlob({
+      const exportBody = {
         cv: lastAdaptedCv,
         titre: titre || undefined,
         entreprise: ent || undefined,
         selection_a4: lastSelectionA4 || undefined,
         template_id: templateId,
         template_options: pdfTemplateOptions,
-      });
+      };
+      // Word : /api/cv-export (AXE-330), même CV adapté et même nom que le PDF.
+      const { blob } = isDocx
+        ? await apiPostBlob('/api/cv-export', {
+          ...exportBody,
+          format: 'docx',
+          ...betaCanvasRenderFieldsForCv(templateId, profileLayoutRef.current, lastBaseCvRef.current, lastAdaptedCv),
+        })
+        : await postPdfBlob(exportBody);
       await saveBlobWithPreferredMethod(blob, suggestedFilename, { preopenedWindow, startIn });
       const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10) + 1;
       localStorage.setItem('pdf_export_count', String(count));
@@ -2969,7 +3015,9 @@ export default function App() {
       }
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      showError(`Téléchargement PDF : ${e.message || e}${getDownloadPermissionHint()}`);
+      showError(`Téléchargement ${isDocx ? 'Word' : 'PDF'} : ${e.message || e}${getDownloadPermissionHint()}`);
+    } finally {
+      if (isDocx) setDocxExporting(false);
     }
   };
 
@@ -2990,7 +3038,7 @@ export default function App() {
       return;
     }
     try {
-      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats !== false };
+      const pdfTemplateOptions = { ...opts, show_mots_cles_ats: opts?.show_mots_cles_ats === true };
       const { blob, filename } = await postPdfBlob({
         cv: base,
         template_id: templateId,
@@ -3006,7 +3054,7 @@ export default function App() {
     }
   };
 
-  const doDownloadPdf = async (templateOptsOverride) => {
+  const doDownloadPdf = async (templateOptsOverride, format = 'pdf') => {
     if (!lastAdaptedCv) return;
     const h = exportHintsRef.current;
     const hintsOk = !!(h && lastAdaptationId && h.adaptation_id === lastAdaptationId);
@@ -3018,11 +3066,12 @@ export default function App() {
     if (needEntrepriseModal) {
       pdfEntrepriseModalPendingOptsRef.current = templateOptsOverride;
       pdfEntrepriseModalMergedPosteRef.current = mergedPoste;
+      pdfEntrepriseModalFormatRef.current = format;
       setPdfEntrepriseModalValue(mergedEnt);
       setPdfEntrepriseModalOpen(true);
       return;
     }
-    await executePdfDownload(templateOptsOverride, mergedPoste, mergedEnt);
+    await executePdfDownload(templateOptsOverride, mergedPoste, mergedEnt, format);
   };
 
   const closePdfEntrepriseModal = () => {
@@ -3038,7 +3087,7 @@ export default function App() {
     const opts = pdfEntrepriseModalPendingOptsRef.current;
     pdfEntrepriseModalPendingOptsRef.current = null;
     const posteEff = pdfEntrepriseModalMergedPosteRef.current;
-    await executePdfDownload(opts, posteEff, v);
+    await executePdfDownload(opts, posteEff, v, pdfEntrepriseModalFormatRef.current);
   };
 
   const runExportDossier = async (templateOptsOverride) => {
@@ -3133,24 +3182,24 @@ export default function App() {
       localStorage.setItem(STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, '1');
     } catch (_) { /* ignore */ }
     const opts = templateOptions;
-    if (pending === 'pdf') {
+    if (pending === 'pdf' || pending === 'docx') {
       if (shouldShowExportAtsBlockModal()) {
-        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats !== false);
+        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats === true);
         setExportAtsBlockReminderMode('every');
-        setExportAtsBlockPendingAction('pdf');
+        setExportAtsBlockPendingAction(pending);
         setExportAtsBlockModalOpen(true);
       } else {
         const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
         if (count < 3) {
-          setPendingPdfAction('pdf');
+          setPendingPdfAction(pending);
           setAtsDisclaimerVisible(true);
         } else {
-          doDownloadPdf();
+          doDownloadPdf(undefined, pending);
         }
       }
     } else if (pending === 'dossier') {
       if (shouldShowExportAtsBlockModal()) {
-        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats !== false);
+        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats === true);
         setExportAtsBlockReminderMode('every');
         setExportAtsBlockPendingAction('dossier');
         setExportAtsBlockModalOpen(true);
@@ -3176,41 +3225,42 @@ export default function App() {
     setExportAtsBlockModalOpen(false);
     const action = exportAtsBlockPendingAction;
     setExportAtsBlockPendingAction(null);
-    if (action === 'pdf') {
+    if (action === 'pdf' || action === 'docx') {
       const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
       if (count < 3) {
         pendingExportTemplateOptionsRef.current = nextOpts;
-        setPendingPdfAction('pdf');
+        setPendingPdfAction(action);
         setAtsDisclaimerVisible(true);
       } else {
-        doDownloadPdf(nextOpts);
+        doDownloadPdf(nextOpts, action);
       }
     } else if (action === 'dossier') {
       runExportDossier(nextOpts);
     }
   };
 
-  const handlePdf = () => {
+  /** Parcours d'export du CV adapté, commun au PDF et au Word (format : 'pdf' | 'docx'). */
+  const handlePdf = (format = 'pdf') => {
     if (!lastAdaptedCv) return;
     if (preExportPendingActionRef.current) return;
     if (shouldShowPreExportTemplateOptions()) {
-      preExportPendingActionRef.current = 'pdf';
+      preExportPendingActionRef.current = format;
       setExportPrepTemplateOptionsNonce((n) => n + 1);
       return;
     }
     if (shouldShowExportAtsBlockModal()) {
-      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats !== false);
+      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats === true);
       setExportAtsBlockReminderMode('every');
-      setExportAtsBlockPendingAction('pdf');
+      setExportAtsBlockPendingAction(format);
       setExportAtsBlockModalOpen(true);
       return;
     }
     const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
     if (count < 3) {
-      setPendingPdfAction('pdf');
+      setPendingPdfAction(format);
       setAtsDisclaimerVisible(true);
     } else {
-      doDownloadPdf();
+      doDownloadPdf(undefined, format);
     }
   };
 
@@ -3273,7 +3323,7 @@ export default function App() {
       return;
     }
     if (shouldShowExportAtsBlockModal()) {
-      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats !== false);
+      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats === true);
       setExportAtsBlockReminderMode('every');
       setExportAtsBlockPendingAction('dossier');
       setExportAtsBlockModalOpen(true);
@@ -4231,7 +4281,7 @@ export default function App() {
                     layoutRefreshKey={templateKey}
                     templateOptions={templateOptions}
                     showPhoto={(templateId || '').trim() !== 'minimal' && templateOptions?.show_photo !== false}
-                    showMotsClesAts={templateOptions?.show_mots_cles_ats !== false}
+                    showMotsClesAts={templateOptions?.show_mots_cles_ats === true}
                     onPhotoSessionExpired={handlePhotoSessionExpired}
                     previewHtmlWithInlineCss={modifiedPreviewHtml}
                     onChange={(updatedCv) => {
@@ -4386,7 +4436,9 @@ export default function App() {
                     </>
                   )}
                   <div className="cv-chat-export-btns">
-                    <Button type="button" variant="success" onClick={handlePdf} disabled={exporting} {...analyticsAttrs('cv-export-cta-pdf', 'export', 'primary', 'cta')}>Télécharger le PDF</Button>
+                    <Button type="button" variant="success" onClick={() => handlePdf()} disabled={exporting} {...analyticsAttrs('cv-export-cta-pdf', 'export', 'primary', 'cta')}>Télécharger le PDF</Button>
+                    <Button type="button" variant="secondary" onClick={handleDocx} disabled={exporting || docxExporting} loading={docxExporting} title="Mise en page approchée : le PDF reste le rendu fidèle" {...analyticsAttrs('cv-export-cta-docx', 'export', 'secondary', 'cta')}>Télécharger en Word (.docx)</Button>
+                    <span className="cv-chat-export-hint">Word&nbsp;: mise en page approchée</span>
                     <Button type="button" variant="secondary" onClick={handleExportDossier} disabled={exporting} loading={exporting} {...analyticsAttrs('cv-export-cta-dossier', 'export', 'secondary', 'cta')}>
                       {exporting ? (
                         <>
@@ -4405,6 +4457,11 @@ export default function App() {
               )}
             </div>
           </div>
+          {docxNoticeOpen && (
+            <div className="cv-docx-notice-layer">
+              <DocxExportNoticeModal open onConfirm={confirmDocxNotice} onCancel={() => setDocxNoticeOpen(false)} />
+            </div>
+          )}
           {exporting && (
             <div className="application-detail-overlay linkedin-sync-overlay export-overlay" role="dialog" aria-modal="true" aria-live="polite" aria-busy="true">
               <div className="linkedin-sync-modal export-modal" onClick={(e) => e.stopPropagation()}>
@@ -5454,10 +5511,10 @@ export default function App() {
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
                 <Button type="button" variant="primary" onClick={() => {
                   setAtsDisclaimerVisible(false);
-                  if (pendingPdfAction === 'pdf') {
+                  if (pendingPdfAction === 'pdf' || pendingPdfAction === 'docx') {
                     const o = pendingExportTemplateOptionsRef.current;
                     pendingExportTemplateOptionsRef.current = null;
-                    doDownloadPdf(o ?? undefined);
+                    doDownloadPdf(o ?? undefined, pendingPdfAction);
                   }
                   setPendingPdfAction(null);
                 }}>

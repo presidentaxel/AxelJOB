@@ -85,7 +85,7 @@ Tagger les **deux** arbres. Un tracker qui lit `href` uniquement rate tous les C
 ## Déjà en place (ne pas recréer)
 
 - CMP Consent Mode v2 : `frontend/public/consent-gtm.js`
-- GTM injecté au build : `VITE_AXEL_GTM_ID` → `analytics-config.js`
+- GTM injecté au build : `VITE_AXEL_GTM_ID` → script inline `window.__AXEL_GTM_ID__` des pages HTML de `dist/`
 - `/confidentialite` : GTM/GA4 derrière consentement (**PostHog absent, no-go v1**)
 - First-touch UTM : `frontend/src/analyticsSession.js`
 - Events app connectée : `POST /api/events/track` (whitelist) — **inactif** sur landing/login
@@ -220,14 +220,14 @@ FAQ, ATS, guides, login : mêmes CTA « Essayer gratuitement » vers `/login`, p
 
 - `AuthForm.jsx` : Google / LinkedIn / submit / forgot / toggle — aucun tracking
 - `login-screen-back` : retour accueil, pas de `data-attr`
-- Pages : `FaqPage.jsx`, `AtsPage.jsx`, `ArticlesPages.jsx` + `frontend/public/{faq,ats,modeles-cv,guide-cv,erreurs-cv,cv-par-metier,cv-adapte-chaque-offre,login,404}.html`
+- Pages : `FaqPage.jsx`, `AtsPage.jsx`, `ArticlesPages.jsx` + `frontend/public/{faq,ats,score-ats,modeles-cv,guide-cv,erreurs-cv,cv-par-metier,cv-adapte-chaque-offre,ats-en-france,lettre-de-motivation,cv-reconversion-sans-experience,login,404}.html`
 - Footer / `content-back` : composants répétés, **un seul ID global** (pas de préfixe de page)
 
 ## Critères d’acceptation
 
 - [ ] IDs globaux `nav-link-back`, `footer-link-*` posés (un ID, toutes les pages)
 - [ ] Login : `login-cta-google`, `login-cta-linkedin`, `login-cta-submit`, `login-link-forgot`, `login-link-toggle`, `login-input-email` (jamais la valeur du champ) ; retour accueil = `nav-link-back`
-- [ ] CTA signup de chaque page contenu : `faq-cta-signup`, `ats-cta-signup`, `modeles-cta-signup`, `guide-cta-signup`, `erreurs-cta-signup`, `metier-cta-signup`, `adapte-cta-signup`
+- [ ] CTA signup de chaque page contenu : `faq-cta-signup`, `ats-cta-signup`, `scoreats-cta-signup`, `modeles-cta-signup`, `guide-cta-signup`, `erreurs-cta-signup`, `metier-cta-signup`, `adapte-cta-signup`, `atsfrance-cta-signup`, `lettre-cta-signup`, `reconversion-cta-signup`
 - [ ] FAQ : `faq-question-*` sur les 6 `<h2>` (même si pas d’accordéon en v1)
 - [ ] 404 : `error-cta-home`, `error-cta-login`. Aligner `NotFoundPage` (SPA) sur `public/404.html` : Accueil + Connexion. Ne **pas** poser `error-cta-login` sur « Page précédente » / `history.back`.
 - [ ] Miroir HTML statique `public/*.html` **et** JSX
@@ -478,27 +478,36 @@ Attributs HTML types :
 | `nav-link-pricing` | link | tertiary | `#tarifs` | Ancre tarifs |
 | `nav-link-features` | link | tertiary | `#features` | Ancre features |
 | `nav-link-ats` | link | tertiary | `/ats` | ATS |
+| `nav-link-scoreats` | link | tertiary | `/score-ats` | Calcul du score ATS |
 | `nav-link-faq` | link | tertiary | `/faq` | FAQ |
 | `nav-link-modeles` | link | tertiary | `/modeles-cv` | Modèles |
 | `nav-link-guide` | link | tertiary | `/guide-cv` | Guide |
+| `nav-link-atsfrance` | link | tertiary | `/ats-en-france` | ATS en France |
+| `nav-link-lettre` | link | tertiary | `/lettre-de-motivation` | Lettre de motivation |
+| `nav-link-reconversion` | link | tertiary | `/cv-reconversion-sans-experience` | CV reconversion et débutant |
 | `nav-cta-signup` | cta | primary | header desktop | Essayer gratuitement |
 | `nav-cta-start` | cta | primary | header mobile « Commencer » | Même destination, **ID distinct** (les deux se concurrencent) |
 | `nav-cta-drawer` | cta | primary | CTA du menu burger | Distinct des deux ci-dessus |
 | `nav-burger` | link | tertiary | bouton menu | Ouverture drawer |
 | `nav-link-back` | link | tertiary | `content-back` / `login-screen-back` | Retour accueil (toutes pages contenu + login) |
 
-### C.2 Globaux — footer (12)
+### C.2 Globaux — footer (17)
 
 | data-attr | type | level | Destination |
 |---|---|---|---|
+| `footer-link-about` | link | tertiary | `/a-propos` (colonne Aide, en premier) |
 | `footer-link-support` | link | tertiary | `mailto:contact@…` → event `contact_click` aussi |
 | `footer-link-ats` | link | tertiary | `/ats` |
+| `footer-link-scoreats` | link | tertiary | `/score-ats` |
 | `footer-link-faq` | link | tertiary | `/faq` |
 | `footer-link-modeles` | link | tertiary | `/modeles-cv` |
 | `footer-link-guide` | link | tertiary | `/guide-cv` |
 | `footer-link-erreurs` | link | tertiary | `/erreurs-cv` |
 | `footer-link-metier` | link | tertiary | `/cv-par-metier` |
 | `footer-link-adapte` | link | tertiary | `/cv-adapte-chaque-offre` |
+| `footer-link-atsfrance` | link | tertiary | `/ats-en-france` |
+| `footer-link-lettre` | link | tertiary | `/lettre-de-motivation` |
+| `footer-link-reconversion` | link | tertiary | `/cv-reconversion-sans-experience` |
 | `footer-link-mentions` | link | tertiary | `/mentions-legales` |
 | `footer-link-confidentialite` | link | tertiary | `/confidentialite` |
 | `footer-link-cgu` | link | tertiary | `/cgu` |
@@ -552,11 +561,17 @@ Pas d’event `faq_open` tant qu’il n’y a pas d’accordéon (v2).
 | data-attr | type | level | Page |
 |---|---|---|---|
 | `ats-cta-signup` | cta | primary | `/ats` |
+| `scoreats-cta-signup` | cta | primary | `/score-ats` |
 | `modeles-cta-signup` | cta | primary | `/modeles-cv` |
 | `guide-cta-signup` | cta | primary | `/guide-cv` |
 | `erreurs-cta-signup` | cta | primary | `/erreurs-cv` |
 | `metier-cta-signup` | cta | primary | `/cv-par-metier` |
 | `adapte-cta-signup` | cta | primary | `/cv-adapte-chaque-offre` |
+| `atsfrance-cta-signup` | cta | primary | `/ats-en-france` |
+| `lettre-cta-signup` | cta | primary | `/lettre-de-motivation` |
+| `reconversion-cta-signup` | cta | primary | `/cv-reconversion-sans-experience` |
+| `about-cta-signup` | cta | primary | `/a-propos` |
+| `content-link-about` | link | tertiary | signature « Par l'équipe AxeL Job » des 7 pages éditoriales → `/a-propos` |
 | `error-cta-home` | cta | primary | 404 → `/` |
 | `error-cta-login` | cta | secondary | 404 → `/login` |
 
@@ -670,7 +685,7 @@ Logo topbar = `<img>` non cliquable : ne pas inventer de clic.
 | `onboarding-done-cta-profil` | cta | secondary | step 2 | Aller au profil |
 | `onboarding-cta-skip` | cta | tertiary | overlay | Passer pour l’instant |
 
-#### C.12 Adapter un CV `/app/cv` (11)
+#### C.12 Adapter un CV `/app/cv` (12)
 
 | data-attr | type | level | Où | Intention |
 |---|---|---|---|---|
@@ -681,6 +696,7 @@ Logo topbar = `<img>` non cliquable : ne pas inventer de clic.
 | `cv-todo-cta-run` | cta | primary | carte plan | Valider et lancer |
 | `cv-preview-cta-base-pdf` | cta | secondary | barre template | Exporter le CV de base |
 | `cv-export-cta-pdf` | cta | primary | zone export | Télécharger le PDF adapté |
+| `cv-export-cta-docx` | cta | secondary | zone export | Télécharger le CV adapté en Word (.docx) |
 | `cv-export-cta-dossier` | cta | secondary | zone export | Dossier complet |
 | `cv-export-cta-ats` | cta | tertiary | zone export | Ouvrir le score ATS |
 | `cv-nudge-cta-go` | cta | primary | modal 1ʳᵉ offre | Coller une offre → `/app/cv` |

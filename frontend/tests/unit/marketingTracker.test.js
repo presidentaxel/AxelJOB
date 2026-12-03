@@ -205,15 +205,19 @@ test('track.js chargé après la CMP sur index + pages publiques', async () => {
     'login.html',
     '404.html',
     '500.html',
-    'home.html',
     'modeles-cv.html',
     'guide-cv.html',
     'erreurs-cv.html',
     'cv-par-metier.html',
     'cv-adapte-chaque-offre.html',
+    'score-ats.html',
+    'ats-en-france.html',
+    'lettre-de-motivation.html',
+    'cv-reconversion-sans-experience.html',
     'mentions-legales.html',
     'confidentialite.html',
     'cgu.html',
+    'a-propos.html',
   ];
   for (const file of htmlFiles) {
     const html = await readFile(path.join(FRONTEND_ROOT, 'public', file), 'utf8');

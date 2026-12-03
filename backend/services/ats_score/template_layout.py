@@ -94,7 +94,7 @@ def template_meta_to_layout(meta: dict[str, Any]) -> dict[str, Any]:
             "font_heading": font_heading,
             "font_body": font_heading,
             "show_photo": show_photo,
-            "show_mots_cles_ats": bool(_option_default(meta, "show_mots_cles_ats", True)),
+            "show_mots_cles_ats": bool(_option_default(meta, "show_mots_cles_ats", False)),
         },
         "metadata": {
             "source": "template_meta",

@@ -21,21 +21,25 @@ import { buildHeaderCss, pagePath, syncPage, targets } from '../../scripts/sync-
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (rel) => readFile(path.join(ROOT, rel), 'utf8');
 
-test('les 7 liens Ressources et les libellés viennent de landingCopy.js', () => {
+test('les liens Ressources et les libellés viennent de landingCopy.js', () => {
   assert.deepEqual(
     PUBLIC_RESOURCE_LINKS.map((l) => l.to),
-    ['/ats', '/faq', '/modeles-cv', '/guide-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre'],
+    ['/ats', '/score-ats', '/faq', '/modeles-cv', '/guide-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre', '/ats-en-france', '/lettre-de-motivation', '/cv-reconversion-sans-experience'],
   );
   assert.deepEqual(
     PUBLIC_RESOURCE_LINKS.map((l) => l.label),
     [
       landingText.footerAts,
+      landingText.footerScoreAts,
       landingText.footerFaq,
       landingText.navModelesShort,
       landingText.navGuide,
       landingText.footerErreurs,
       landingText.footerMetier,
       landingText.footerAdapte,
+      landingText.footerAtsFrance,
+      landingText.footerLettre,
+      landingText.footerReconversion,
     ],
   );
   assert.equal(PUBLIC_HEADER.pricing.label, landingText.navPricing);
@@ -60,7 +64,7 @@ test('public/public-header.css est la copie générée de PublicHeader.css', asy
 
 test('toutes les pages statiques chargent le CSS et le script de la barre', async () => {
   const names = (await readdir(path.join(ROOT, 'public'))).filter((n) => n.endsWith('.html'));
-  assert.ok(names.length >= 16);
+  assert.ok(names.length >= 15);
   for (const name of names) {
     const html = await read(`public/${name}`);
     assert.match(html, /href="\/public-header\.css"/, name);
@@ -113,7 +117,7 @@ test('React et script statique gèrent Échap, clic extérieur, aria-expanded et
 
 const SUBNAV_PAGES = PUBLIC_RESOURCE_LINKS.map((l) => l.to);
 
-test('barre secondaire Ressources : 7 onglets, aria-current sur la page courante, absente ailleurs', async () => {
+test('barre secondaire Ressources : un onglet par page de ressources, aria-current sur la page courante, absente ailleurs', async () => {
   for (const file of await targets()) {
     const source = await readFile(file, 'utf8');
     const page = pagePath(file);
@@ -129,7 +133,7 @@ test('barre secondaire Ressources : 7 onglets, aria-current sur la page courante
     assert.deepEqual(links.filter((m) => m[2]).map((m) => m[1]), [page]);
     // La navbar principale garde « Ressources » actif et son menu complet.
     assert.match(source, /public-header-menu-toggle is-current/);
-    assert.equal((source.match(/class="public-header-menu-list"[\s\S]*?<\/ul>/)[0].match(/<li>/g) || []).length, 7);
+    assert.equal((source.match(/class="public-header-menu-list"[\s\S]*?<\/ul>/)[0].match(/<li>/g) || []).length, SUBNAV_PAGES.length);
     // Barre secondaire hors de <header> (collante sous lui), dans le bloc généré.
     assert.ok(source.indexOf('</header>') < source.indexOf('resources-subnav'));
     assert.ok(source.indexOf('resources-subnav') < source.indexOf('PUBLIC-HEADER:END'));

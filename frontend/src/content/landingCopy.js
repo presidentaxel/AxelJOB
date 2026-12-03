@@ -133,14 +133,19 @@ export const landingText = {
   footerBefore:
     'AxeL Job - Ton CV sur-mesure pour chaque annonce. Une réalisation',
   footerBrand: 'Axel Project',
+  footerAbout: 'À propos',
   footerSupport: 'Support',
   footerAts: 'CV et ATS',
+  footerScoreAts: 'Calcul du score ATS',
   footerFaq: 'FAQ',
   footerModeles: 'Modèles de CV',
   footerGuide: 'Guide CV',
   footerErreurs: 'Erreurs à éviter',
   footerMetier: 'CV par métier',
   footerAdapte: 'CV adapté à chaque offre',
+  footerAtsFrance: 'ATS en France',
+  footerLettre: 'Lettre de motivation',
+  footerReconversion: 'CV reconversion et débutant',
   navModelesShort: 'Modèles CV',
   navGuide: 'Guide CV',
   ctaHow: 'Voir comment ça marche',
@@ -155,12 +160,16 @@ export const HERO_REASSURE = [landingText.heroHint, 'Sans carte bancaire', 'Expo
 
 export const ARTICLE_NAV_LINKS = [
   { to: '/ats', label: landingText.footerAts },
+  { to: '/score-ats', label: landingText.footerScoreAts },
   { to: '/faq', label: landingText.footerFaq },
   { to: '/modeles-cv', label: landingText.navModelesShort },
   { to: '/guide-cv', label: landingText.navGuide },
   { to: '/erreurs-cv', label: landingText.footerErreurs },
   { to: '/cv-par-metier', label: landingText.footerMetier },
   { to: '/cv-adapte-chaque-offre', label: landingText.footerAdapte },
+  { to: '/ats-en-france', label: landingText.footerAtsFrance },
+  { to: '/lettre-de-motivation', label: landingText.footerLettre },
+  { to: '/cv-reconversion-sans-experience', label: landingText.footerReconversion },
 ];
 
 export function landingCopyright(year) {

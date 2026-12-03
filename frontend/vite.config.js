@@ -24,7 +24,7 @@ const sentryRelease = resolveSentryReleaseName({
 })
 
 /** Sur les pages publiques (/ats, /faq, etc.) servir le HTML statique au lieu de index.html (SPA). */
-const STATIC_ROUTES = ['/ats', '/faq', '/guide-cv', '/modeles-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre', '/mentions-legales', '/confidentialite', '/cgu']
+const STATIC_ROUTES = ['/ats', '/score-ats', '/faq', '/guide-cv', '/modeles-cv', '/erreurs-cv', '/cv-par-metier', '/cv-adapte-chaque-offre', '/ats-en-france', '/lettre-de-motivation', '/cv-reconversion-sans-experience', '/mentions-legales', '/confidentialite', '/cgu', '/a-propos']
 
 /** En dev, /login reste sur index.html (bundle + injection CSS). En preview, servir dist/login.html comme en prod. */
 const PREVIEW_STATIC_ROUTES = [...STATIC_ROUTES, '/login', '/inscription', '/mot-de-passe-oublie']
@@ -105,19 +105,15 @@ function cssNonBlockingPlugin() {
         /* ignore malformed index.html */
       }
 
-      const gtmId = (process.env.VITE_AXEL_GTM_ID || '').trim()
-      const analyticsPath = join(process.cwd(), outDir, 'analytics-config.js')
-      try {
-        if (existsSync(analyticsPath)) {
-          const header =
-            '/**\n * ID GTM injecté au build (variable VITE_AXEL_GTM_ID).\n * Documentation : voir public/analytics-config.js à la racine du frontend.\n */\n'
-          writeFileSync(
-            analyticsPath,
-            header + 'window.__AXEL_GTM_ID__ = ' + JSON.stringify(gtmId) + ';\n',
-          )
+      // ID GTM inline dans chaque page (AXE-1139) : plus de requête analytics-config.js en cache 1 an.
+      const gtmLiteral = JSON.stringify((process.env.VITE_AXEL_GTM_ID || '').trim())
+      const distDir = join(process.cwd(), outDir)
+      for (const file of readdirSync(distDir).filter((f) => f.endsWith('.html'))) {
+        const htmlPath = join(distDir, file)
+        const html = readFileSync(htmlPath, 'utf-8')
+        if (html.includes('"%AXEL_GTM_ID%"')) {
+          writeFileSync(htmlPath, html.replaceAll('"%AXEL_GTM_ID%"', gtmLiteral))
         }
-      } catch {
-        /* ignore analytics-config write failures */
       }
     },
   }

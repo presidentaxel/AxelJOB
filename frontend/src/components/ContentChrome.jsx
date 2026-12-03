@@ -6,6 +6,7 @@
 import { Link } from 'react-router-dom';
 import { CONTACT_EMAIL } from '../constants';
 import { landingCopyright, landingText } from '../content/landingCopy.js';
+import { PAGE_UPDATED, formatUpdated } from '../content/pageUpdates.js';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { persistLoginCta } from '../../public/signupAttribution.js';
 import { loginNavOptions } from '../lib/publicEntry.js';
@@ -16,12 +17,16 @@ import './ContentPages.css';
 
 const GUIDE_LINKS = [
   { to: '/ats', id: 'footer-link-ats', label: landingText.footerAts },
+  { to: '/score-ats', id: 'footer-link-scoreats', label: landingText.footerScoreAts },
   { to: '/faq', id: 'footer-link-faq', label: landingText.footerFaq },
   { to: '/modeles-cv', id: 'footer-link-modeles', label: landingText.footerModeles },
   { to: '/guide-cv', id: 'footer-link-guide', label: landingText.footerGuide },
   { to: '/erreurs-cv', id: 'footer-link-erreurs', label: landingText.footerErreurs },
   { to: '/cv-par-metier', id: 'footer-link-metier', label: landingText.footerMetier },
   { to: '/cv-adapte-chaque-offre', id: 'footer-link-adapte', label: landingText.footerAdapte },
+  { to: '/ats-en-france', id: 'footer-link-atsfrance', label: landingText.footerAtsFrance },
+  { to: '/lettre-de-motivation', id: 'footer-link-lettre', label: landingText.footerLettre },
+  { to: '/cv-reconversion-sans-experience', id: 'footer-link-reconversion', label: landingText.footerReconversion },
 ];
 
 const LEGAL_LINKS = [
@@ -69,6 +74,23 @@ export function ContentHeroTitle({ kicker, title, highlight }) {
         )}
       </h1>
     </>
+  );
+}
+
+/**
+ * « Par l'équipe AxeL Job · Mis à jour le … » sous le chapeau, même balisage que public/<page>.html
+ * (AXE-1140, signature AXE-1142). La page À propos n'a que la date : elle ne se signe pas elle-même.
+ */
+export function ContentUpdated({ page }) {
+  const iso = PAGE_UPDATED[page];
+  if (!iso) return null;
+  return (
+    <p className="content-updated">
+      {page !== 'a-propos' && (
+        <>Par <Link to="/a-propos" {...analyticsAttrs('content-link-about', 'content', 'tertiary', 'nav')}>l&apos;équipe AxeL Job</Link> · </>
+      )}
+      Mis à jour le <time dateTime={iso}>{formatUpdated(iso)}</time>
+    </p>
   );
 }
 
@@ -141,11 +163,14 @@ export function ContentFooter() {
         <div className="content-footer-brand">
           <Brand id="footer-link-home" zone="footer" />
         </div>
-        <FooterColumn title="Guides" links={GUIDE_LINKS.slice(0, 4)} />
-        <FooterColumn title="Ressources" links={GUIDE_LINKS.slice(4)} />
+        <FooterColumn title="Guides" links={GUIDE_LINKS.slice(0, 5)} />
+        <FooterColumn title="Ressources" links={GUIDE_LINKS.slice(5)} />
         <nav className="content-footer-col" aria-label="Aide">
           <p className="content-footer-title">Aide</p>
           <ul>
+            <li>
+              <Link to="/a-propos" {...analyticsAttrs('footer-link-about', 'footer', 'tertiary', 'nav')}>{landingText.footerAbout}</Link>
+            </li>
             <li>
               <a href={`mailto:${CONTACT_EMAIL}?subject=Support%20AxeL%20Job`} {...analyticsAttrs('footer-link-support', 'footer', 'tertiary', 'nav')}>{landingText.footerSupport}</a>
             </li>

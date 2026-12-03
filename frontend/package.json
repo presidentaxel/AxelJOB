@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "npm run tokens && vite",
-    "build": "npm run tokens && npm run build:brand-assets && vite build",
+    "build": "npm run tokens && npm run build:brand-assets && vite build && node scripts/sitemap-lastmod.mjs",
     "tokens": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/check-token-drift.mjs",
     "landing:critical": "node scripts/sync-landing-critical-css.mjs",
     "public-header:sync": "node scripts/sync-public-header.mjs",
+    "guides-ld:sync": "node scripts/sync-guides-ld.mjs",
     "build:brand-assets": "node scripts/generate-brand-assets.mjs",
     "build:og-image": "node scripts/generate-og-image.mjs",
     "build:favicon-webp": "node scripts/favicon-webp.mjs",
