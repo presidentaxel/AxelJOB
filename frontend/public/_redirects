@@ -2,15 +2,23 @@
 /  /index.html  200
 # Pages static + React (crawlers = static, users = React)
 /ats  /ats.html  200
+/score-ats  /score-ats.html  200
 /faq  /faq.html  200
 /guide-cv  /guide-cv.html  200
 /modeles-cv  /modeles-cv.html  200
 /erreurs-cv  /erreurs-cv.html  200
 /cv-par-metier  /cv-par-metier.html  200
 /cv-adapte-chaque-offre  /cv-adapte-chaque-offre.html  200
+/ats-en-france  /ats-en-france.html  200
+/lettre-de-motivation  /lettre-de-motivation.html  200
+/cv-reconversion-sans-experience  /cv-reconversion-sans-experience.html  200
 /login  /login.html  200
+/inscription  /inscription.html  200
+/mot-de-passe-oublie  /mot-de-passe-oublie.html  200
 /mentions-legales  /mentions-legales.html  200
 /confidentialite  /confidentialite.html  200
 /cgu  /cgu.html  200
-# SPA fallback
-/*  /index.html  200
+/a-propos  /a-propos.html  200
+# SPA fallback limité à l'espace connecté ; le reste → 404.html (AXE-1138)
+/app  /index.html  200
+/app/*  /index.html  200

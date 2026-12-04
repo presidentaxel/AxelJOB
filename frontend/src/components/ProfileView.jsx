@@ -578,7 +578,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     setError('');
     const preopenedWindow = prepareAppleDownloadWindow();
     try {
-      const pdfTemplateOptions = { ...templateOptions, show_mots_cles_ats: templateOptions?.show_mots_cles_ats !== false };
+      const pdfTemplateOptions = { ...templateOptions, show_mots_cles_ats: templateOptions?.show_mots_cles_ats === true };
       const { blob, filename } = await apiPostBlob('/api/pdf', {
         cv,
         template_id: templateId,

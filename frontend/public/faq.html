@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <title>CV, ATS et IA : les réponses aux questions que tout le monde se pose | AxeL Job</title>
-  <meta name="description" content="ATS, PDF, adaptation du CV, IA, longueur, orthographe : réponses sourcées (Enhancv, HBS, EDLIGO, Jobscan, Teal, MIT Sloan, Resume Genius, Canva)." />
+  <meta name="description" content="ATS, format PDF, adaptation du CV à l'offre, IA, longueur, orthographe : des réponses claires et sourcées aux questions que se posent les candidats." />
   <link rel="canonical" href="https://job.axelproject.fr/faq" />
   <meta name="theme-color" content="#faf6ef" />
   <link rel="sitemap" type="application/xml" title="Plan du site AxeL Job" href="/sitemap.xml" />
@@ -29,19 +29,46 @@
   <link rel="stylesheet" href="/static-pages.css" />
   <link rel="stylesheet" href="/public-header.css" />
   <link rel="stylesheet" href="/consent-banner.css" />
-  <script src="/analytics-config.js"></script>
-  <script src="/consent-gtm.js"></script>
+  <script>window.__AXEL_GTM_ID__ = "%AXEL_GTM_ID%";</script>
+  <script src="/consent-gtm.js" defer></script>
   <script type="module" src="/track.js"></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-    {"@type":"Question","name":"Pourquoi mon CV ne passe pas si j'ai les bonnes compétences ?","acceptedAnswer":{"@type":"Answer","text":"Selon l'étude Harvard Business School Hidden Workers, 88 % des employeurs estiment perdre des candidats qualifiés non pas parce que l'ATS les rejette automatiquement, mais parce que les mots utilisés dans leur CV ne correspondent pas aux termes exacts configurés par le recruteur. Le CV est bien lu, mais le vocabulaire ne matche pas."}},
-    {"@type":"Question","name":"Est-ce que le format PDF est problématique ?","acceptedAnswer":{"@type":"Answer","text":"Oui, dans certains cas. L'analyse EDLIGO de 1000 CV rejetés sur Workday, Taleo et Greenhouse montre qu'un PDF a un taux d'échec de parsing de 18 % contre 4 % pour un fichier DOCX simple. Si l'offre ne précise pas de format, le DOCX est plus sûr."}},
-    {"@type":"Question","name":"Est-ce que je dois adapter mon CV à chaque offre ?","acceptedAnswer":{"@type":"Answer","text":"Les données sont claires. Selon une analyse Jobscan portant sur près d'un million de candidatures, intégrer le titre de poste exact de l'offre dans son CV rend 3,5 fois plus probable d'obtenir un entretien. Et selon des données issues de 3,2 millions d'utilisateurs Teal, adapter son CV à l'offre rend 6 fois plus probable d'être convoqué en entretien."}},
-    {"@type":"Question","name":"Puis-je utiliser l'IA pour rédiger mon CV ?","acceptedAnswer":{"@type":"Answer","text":"Oui, et les recruteurs l'acceptent. Selon une étude Canva/Sago menée sur 10000 personnes dans 10 pays, 90 % des recruteurs considèrent qu'il est acceptable d'utiliser l'IA générative dans la rédaction de candidatures. Une étude MIT Sloan confirme que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8 % plus susceptibles d'être embauchés et reçoivent 7,8 % d'offres supplémentaires. L'étude porte sur une plateforme de travail en ligne, avec une majorité de candidats non-anglophones ; l'assistance portait sur l'orthographe et la grammaire, pas sur la personnalisation à une offre."}},
-    {"@type":"Question","name":"Mon CV doit faire combien de pages ?","acceptedAnswer":{"@type":"Answer","text":"Selon le Resume Genius Hiring Trends Survey 2025, 54 % des recruteurs préfèrent un CV de deux pages, et 70 % sont plus enclins à considérer un CV de deux pages plutôt qu'un de une page pour les profils avec de l'expérience. En France, une page reste souvent la norme pour les profils juniors."}},
-    {"@type":"Question","name":"Est-ce que les fautes d'orthographe sont vraiment éliminatoires ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Selon Resume Genius, 77 % des recruteurs rejettent immédiatement un CV contenant des fautes ou une mauvaise grammaire. L'étude MIT Sloan est encore plus précise : les candidats avec plus de 99 % de mots correctement orthographiés sont embauchés 3 fois plus souvent que ceux dont le taux d'orthographe est inférieur à 90 % - qui n'ont que 3 % de chances d'être recrutés dans leur premier mois."}}
+    {"@type":"Question","name":"Pourquoi mon CV ne passe pas si j'ai les bonnes compétences ?","acceptedAnswer":{"@type":"Answer","text":"Selon l'étude « Hidden Workers: Untapped Talent » (Harvard Business School et Accenture, 2021), 88 % des employeurs interrogés reconnaissent que leur système de recrutement écarte des candidats hautement qualifiés, capables de faire le travail, parce qu'ils ne correspondent pas exactement aux critères de l'offre d'emploi. L'étude met en cause le filtrage automatique des candidatures. Pour limiter ce risque, reprends dans ton CV les termes exacts de l'offre."}},
+    {"@type":"Question","name":"Est-ce que le format PDF est problématique ?","acceptedAnswer":{"@type":"Answer","text":"Non, si le PDF est bien construit. La plupart des recruteurs demandent un PDF, et un ATS le lit sans problème quand son texte est sélectionnable, sur une seule colonne, avec des titres standards (Expérience, Formation, Compétences). C'est le PDF que génère AxeL Job. Pour vérifier un PDF, EDLIGO conseille d'en sélectionner et copier le texte : il doit ressortir dans le bon ordre. Certains ATS lisent encore mieux le DOCX : si l'annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX."}},
+    {"@type":"Question","name":"Est-ce que je dois adapter mon CV à chaque offre ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Selon le rapport Jobscan « State of the Job Search » (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l'intitulé du poste de l'offre ont un taux d'entretien 10,6 fois plus élevé. Dans le même rapport, 55,3 % des 384 recruteurs interrogés disent apprécier les CV adaptés à l'offre."}},
+    {"@type":"Question","name":"Puis-je utiliser l'IA pour rédiger mon CV ?","acceptedAnswer":{"@type":"Answer","text":"Oui, si le contenu reste exact. Une étude MIT Sloan montre que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8 % plus susceptibles d'être embauchés et reçoivent 7,8 % d'offres supplémentaires. L'étude porte sur une plateforme de travail en ligne, avec une majorité de candidats non-anglophones ; l'assistance portait sur l'orthographe et la grammaire, pas sur la personnalisation à une offre."}},
+    {"@type":"Question","name":"Mon CV doit faire combien de pages ?","acceptedAnswer":{"@type":"Answer","text":"Selon le Hiring Trends Survey 2024 de Resume Genius (625 recruteurs interrogés aux États-Unis), 54 % des recruteurs s'attendent à recevoir un CV de deux pages. En France, une page reste souvent la norme pour les profils juniors."}},
+    {"@type":"Question","name":"Est-ce que les fautes d'orthographe sont vraiment éliminatoires ?","acceptedAnswer":{"@type":"Answer","text":"Elles pèsent lourd. Selon le Hiring Trends Survey 2024 de Resume Genius (625 recruteurs interrogés aux États-Unis), 42 % des recruteurs disent que les fautes de frappe les rendent moins enclins à recruter un candidat. L'étude MIT Sloan est encore plus précise : les candidats avec plus de 99 % de mots correctement orthographiés sont embauchés près de 3 fois plus souvent dans leur premier mois que ceux en dessous de 90 % - qui n'ont que 3 % de chances d'être recrutés sur la même période."}}
   ]}
   </script>
+  <!-- GUIDE-LD:START (généré par scripts/sync-guides-ld.mjs) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://job.axelproject.fr/faq#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Accueil",
+            "item": "https://job.axelproject.fr/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "FAQ",
+            "item": "https://job.axelproject.fr/faq"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- GUIDE-LD:END -->
 </head>
 <body>
   <div id="root">
@@ -60,12 +87,16 @@
                 <button type="button" class="public-header-menu-toggle is-current" aria-expanded="false" aria-controls="public-header-resources" data-attr="nav-menu-resources" data-track="nav" data-zone="header" data-level="tertiary"><span class="public-header-label" data-label="Ressources">Ressources</span><svg class="public-header-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                 <ul id="public-header-resources" class="public-header-menu-list">
                   <li><a href="/ats" data-attr="nav-link-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+                  <li><a href="/score-ats" data-attr="nav-link-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
                   <li><a href="/faq" aria-current="page" data-attr="nav-link-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
                   <li><a href="/modeles-cv" data-attr="nav-link-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
                   <li><a href="/guide-cv" data-attr="nav-link-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
                   <li><a href="/erreurs-cv" data-attr="nav-link-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
                   <li><a href="/cv-par-metier" data-attr="nav-link-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
                   <li><a href="/cv-adapte-chaque-offre" data-attr="nav-link-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+                  <li><a href="/ats-en-france" data-attr="nav-link-atsfrance" data-track="nav" data-zone="header" data-level="tertiary">ATS en France</a></li>
+                  <li><a href="/lettre-de-motivation" data-attr="nav-link-lettre" data-track="nav" data-zone="header" data-level="tertiary">Lettre de motivation</a></li>
+                  <li><a href="/cv-reconversion-sans-experience" data-attr="nav-link-reconversion" data-track="nav" data-zone="header" data-level="tertiary">CV reconversion et débutant</a></li>
                 </ul>
               </div>
               <a href="/login" class="public-header-login" data-attr="nav-link-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
@@ -78,12 +109,16 @@
             <p class="public-header-panel-title">Ressources</p>
             <ul>
               <li><a href="/ats" data-attr="nav-drawer-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+              <li><a href="/score-ats" data-attr="nav-drawer-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
               <li><a href="/faq" aria-current="page" data-attr="nav-drawer-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
               <li><a href="/modeles-cv" data-attr="nav-drawer-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
               <li><a href="/guide-cv" data-attr="nav-drawer-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
               <li><a href="/erreurs-cv" data-attr="nav-drawer-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
               <li><a href="/cv-par-metier" data-attr="nav-drawer-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
               <li><a href="/cv-adapte-chaque-offre" data-attr="nav-drawer-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+              <li><a href="/ats-en-france" data-attr="nav-drawer-atsfrance" data-track="nav" data-zone="header" data-level="tertiary">ATS en France</a></li>
+              <li><a href="/lettre-de-motivation" data-attr="nav-drawer-lettre" data-track="nav" data-zone="header" data-level="tertiary">Lettre de motivation</a></li>
+              <li><a href="/cv-reconversion-sans-experience" data-attr="nav-drawer-reconversion" data-track="nav" data-zone="header" data-level="tertiary">CV reconversion et débutant</a></li>
             </ul>
             <a href="/login" data-attr="nav-drawer-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
             <a href="/inscription?plan=free" class="public-header-panel-cta" data-attr="nav-cta-drawer" data-track="cta" data-zone="drawer" data-level="primary">Essayer gratuitement</a>
@@ -92,12 +127,16 @@
         <nav class="resources-subnav" aria-label="Pages de ressources" data-resources-subnav="static">
           <ul class="resources-subnav-list">
             <li><a href="/ats" data-attr="nav-subnav-ats" data-track="nav" data-zone="subnav" data-level="tertiary">CV et ATS</a></li>
+            <li><a href="/score-ats" data-attr="nav-subnav-scoreats" data-track="nav" data-zone="subnav" data-level="tertiary">Calcul du score ATS</a></li>
             <li><a href="/faq" aria-current="page" data-attr="nav-subnav-faq" data-track="nav" data-zone="subnav" data-level="tertiary">FAQ</a></li>
             <li><a href="/modeles-cv" data-attr="nav-subnav-modeles" data-track="nav" data-zone="subnav" data-level="tertiary">Modèles CV</a></li>
             <li><a href="/guide-cv" data-attr="nav-subnav-guide" data-track="nav" data-zone="subnav" data-level="tertiary">Guide CV</a></li>
             <li><a href="/erreurs-cv" data-attr="nav-subnav-erreurs" data-track="nav" data-zone="subnav" data-level="tertiary">Erreurs à éviter</a></li>
             <li><a href="/cv-par-metier" data-attr="nav-subnav-metier" data-track="nav" data-zone="subnav" data-level="tertiary">CV par métier</a></li>
             <li><a href="/cv-adapte-chaque-offre" data-attr="nav-subnav-adapte" data-track="nav" data-zone="subnav" data-level="tertiary">CV adapté à chaque offre</a></li>
+            <li><a href="/ats-en-france" data-attr="nav-subnav-atsfrance" data-track="nav" data-zone="subnav" data-level="tertiary">ATS en France</a></li>
+            <li><a href="/lettre-de-motivation" data-attr="nav-subnav-lettre" data-track="nav" data-zone="subnav" data-level="tertiary">Lettre de motivation</a></li>
+            <li><a href="/cv-reconversion-sans-experience" data-attr="nav-subnav-reconversion" data-track="nav" data-zone="subnav" data-level="tertiary">CV reconversion et débutant</a></li>
           </ul>
         </nav>
         <!-- PUBLIC-HEADER:END -->
@@ -107,6 +146,7 @@
             <p class="content-kicker">FAQ</p>
             <h1>FAQ : CV, ATS et <em class="ds-highlight">IA</em></h1>
             <p class="content-lead">Les réponses aux questions que tout le monde se pose - avec ce que disent les études et les enquêtes recruteurs.</p>
+            <p class="content-updated">Par <a href="/a-propos" data-attr="content-link-about" data-track="nav" data-zone="content" data-level="tertiary">l'équipe AxeL Job</a> · Mis à jour le <time datetime="2026-11-30">30 novembre 2026</time></p>
           </div>
         </section>
         <section class="content-section" data-section="faq">
@@ -114,38 +154,38 @@
             <details class="faq-item" id="cv-bonnes-competences">
               <summary><h2 class="faq-question" data-attr="faq-question-cv-bonnes-competences" data-zone="faq" data-level="tertiary">Pourquoi mon CV ne passe pas si j'ai les bonnes compétences&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Selon l'étude Harvard Business School «&nbsp;<a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=61232" class="content-source" target="_blank" rel="noopener noreferrer">Hidden Workers</a>&nbsp;», 88&nbsp;% des employeurs estiment perdre des candidats qualifiés non pas parce que l'ATS les rejette automatiquement, mais parce que les mots utilisés dans leur CV ne correspondent pas aux termes exacts configurés par le recruteur. Le CV est bien lu, mais le vocabulaire ne matche pas.</p>
+                <p>Selon l'étude «&nbsp;<a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=61232" class="content-source" target="_blank" rel="noopener noreferrer">Hidden Workers: Untapped Talent</a>&nbsp;» (Harvard Business School et Accenture, 2021), 88&nbsp;% des employeurs interrogés reconnaissent que leur système de recrutement écarte des candidats hautement qualifiés, capables de faire le travail, parce qu'ils ne correspondent pas exactement aux critères de l'offre d'emploi. L'étude met en cause le filtrage automatique des candidatures. Pour limiter ce risque, reprends dans ton CV les termes exacts de l'offre.</p>
               </div>
             </details>
             <details class="faq-item" id="format-pdf-problematique">
               <summary><h2 class="faq-question" data-attr="faq-question-format-pdf-problematique" data-zone="faq" data-level="tertiary">Est-ce que le format PDF est problématique&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Oui, dans certains cas. L'analyse <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> de 1&nbsp;000 CV rejetés sur Workday, Taleo et Greenhouse montre qu'un PDF a un taux d'échec de parsing de 18&nbsp;% contre 4&nbsp;% pour un fichier DOCX simple. Si l'offre ne précise pas de format, le DOCX est plus sûr.</p>
+                <p>Non, si le PDF est bien construit. La plupart des recruteurs demandent un PDF, et un ATS le lit sans problème quand son texte est sélectionnable, sur une seule colonne, avec des titres standards (Expérience, Formation, Compétences). C'est le PDF que génère AxeL Job. Pour vérifier un PDF, <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> conseille d'en sélectionner et copier le texte&nbsp;: il doit ressortir dans le bon ordre. Certains ATS lisent encore mieux le DOCX&nbsp;: si l'annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX.</p>
               </div>
             </details>
             <details class="faq-item" id="adapter-cv-chaque-offre">
               <summary><h2 class="faq-question" data-attr="faq-question-adapter-cv-chaque-offre" data-zone="faq" data-level="tertiary">Est-ce que je dois adapter mon CV à chaque offre&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Les données sont claires. Selon une analyse <a href="https://www.jobscan.co/blog/tailor-resume-job-description/" class="content-source" target="_blank" rel="noopener noreferrer">Jobscan</a> portant sur près d'un million de candidatures, intégrer le titre de poste exact de l'offre dans son CV rend 3,5 fois plus probable d'obtenir un entretien. Et selon des données issues de 3,2 millions d'utilisateurs <a href="https://www.tealhq.com/post/how-to-tailor-your-resume-to-a-job" class="content-source" target="_blank" rel="noopener noreferrer">Teal</a>, adapter son CV à l'offre rend 6 fois plus probable d'être convoqué en entretien.</p>
+                <p>Oui. Selon le rapport <a href="https://www.jobscan.co/state-of-the-job-search" class="content-source" target="_blank" rel="noopener noreferrer">Jobscan</a> «&nbsp;State of the Job Search&nbsp;» (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l'intitulé du poste de l'offre ont un taux d'entretien 10,6 fois plus élevé. Dans le même rapport, 55,3&nbsp;% des 384 recruteurs interrogés disent apprécier les CV adaptés à l'offre.</p>
               </div>
             </details>
             <details class="faq-item" id="ia-rediger-cv">
               <summary><h2 class="faq-question" data-attr="faq-question-ia-rediger-cv" data-zone="faq" data-level="tertiary">Puis-je utiliser l'IA pour rédiger mon CV&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Oui, et les recruteurs l'acceptent. Selon une étude <a href="https://www.canva.com/newsroom/news/new-job-2025/" class="content-source" target="_blank" rel="noopener noreferrer">Canva/Sago</a> menée sur 10&nbsp;000 personnes dans 10 pays, 90&nbsp;% des recruteurs considèrent qu'il est acceptable d'utiliser l'IA générative dans la rédaction de candidatures. Une étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> confirme que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8&nbsp;% plus susceptibles d'être embauchés et reçoivent 7,8&nbsp;% d'offres supplémentaires.</p>
+                <p>Oui, si le contenu reste exact. Une étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> montre que les candidats ayant bénéficié d'une assistance algorithmique pour rédiger leur CV sont 8&nbsp;% plus susceptibles d'être embauchés et reçoivent 7,8&nbsp;% d'offres supplémentaires.</p>
                 <p><strong>Note de contexte sur l'étude MIT&nbsp;:</strong> elle porte sur une plateforme de travail en ligne, avec une majorité de candidats non-anglophones. L'assistance portait sur l'orthographe et la grammaire, pas sur la personnalisation à une offre - les résultats sont pertinents, mais à lire dans ce contexte. <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a></p>
               </div>
             </details>
             <details class="faq-item" id="nombre-pages-cv">
               <summary><h2 class="faq-question" data-attr="faq-question-nombre-pages-cv" data-zone="faq" data-level="tertiary">Mon CV doit faire combien de pages&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Selon le Resume Genius Hiring Trends Survey 2025 (<a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a>), 54&nbsp;% des recruteurs préfèrent un CV de deux pages, et 70&nbsp;% sont plus enclins à considérer un CV de deux pages plutôt qu'un de une page pour les profils avec de l'expérience. En France, une page reste souvent la norme pour les profils juniors.</p>
+                <p>Selon le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 54&nbsp;% des recruteurs s'attendent à recevoir un CV de deux pages. En France, une page reste souvent la norme pour les profils juniors.</p>
               </div>
             </details>
             <details class="faq-item" id="fautes-orthographe">
               <summary><h2 class="faq-question" data-attr="faq-question-fautes-orthographe" data-zone="faq" data-level="tertiary">Est-ce que les fautes d'orthographe sont vraiment éliminatoires&nbsp;?</h2></summary>
               <div class="faq-answer">
-                <p>Oui. Selon <a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a>, 77&nbsp;% des recruteurs rejettent immédiatement un CV contenant des fautes ou une mauvaise grammaire. L'étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> est encore plus précise&nbsp;: les candidats avec plus de 99&nbsp;% de mots correctement orthographiés sont embauchés 3 fois plus souvent que ceux dont le taux d'orthographe est inférieur à 90&nbsp;% - qui n'ont que 3&nbsp;% de chances d'être recrutés dans leur premier mois.</p>
+                <p>Elles pèsent lourd. Selon le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 42&nbsp;% des recruteurs disent que les fautes de frappe les rendent moins enclins à recruter un candidat. L'étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> est encore plus précise&nbsp;: les candidats avec plus de 99&nbsp;% de mots correctement orthographiés sont embauchés près de 3 fois plus souvent dans leur premier mois que ceux en dessous de 90&nbsp;% - qui n'ont que 3&nbsp;% de chances d'être recrutés sur la même période.</p>
               </div>
             </details>
           </div>
@@ -167,6 +207,7 @@
               <p class="content-footer-title">Guides</p>
               <ul>
                 <li><a href="/ats" data-attr="footer-link-ats" data-track="nav" data-zone="footer" data-level="tertiary">CV et ATS</a></li>
+                <li><a href="/score-ats" data-attr="footer-link-scoreats" data-track="nav" data-zone="footer" data-level="tertiary">Calcul du score ATS</a></li>
                 <li><a href="/faq" data-attr="footer-link-faq" data-track="nav" data-zone="footer" data-level="tertiary">FAQ</a></li>
                 <li><a href="/modeles-cv" data-attr="footer-link-modeles" data-track="nav" data-zone="footer" data-level="tertiary">Modèles de CV</a></li>
                 <li><a href="/guide-cv" data-attr="footer-link-guide" data-track="nav" data-zone="footer" data-level="tertiary">Guide CV</a></li>
@@ -178,11 +219,15 @@
                 <li><a href="/erreurs-cv" data-attr="footer-link-erreurs" data-track="nav" data-zone="footer" data-level="tertiary">Erreurs à éviter</a></li>
                 <li><a href="/cv-par-metier" data-attr="footer-link-metier" data-track="nav" data-zone="footer" data-level="tertiary">CV par métier</a></li>
                 <li><a href="/cv-adapte-chaque-offre" data-attr="footer-link-adapte" data-track="nav" data-zone="footer" data-level="tertiary">CV adapté à chaque offre</a></li>
+                <li><a href="/ats-en-france" data-attr="footer-link-atsfrance" data-track="nav" data-zone="footer" data-level="tertiary">ATS en France</a></li>
+                <li><a href="/lettre-de-motivation" data-attr="footer-link-lettre" data-track="nav" data-zone="footer" data-level="tertiary">Lettre de motivation</a></li>
+                <li><a href="/cv-reconversion-sans-experience" data-attr="footer-link-reconversion" data-track="nav" data-zone="footer" data-level="tertiary">CV reconversion et débutant</a></li>
               </ul>
             </nav>
             <nav class="content-footer-col" aria-label="Aide">
               <p class="content-footer-title">Aide</p>
               <ul>
+                <li><a href="/a-propos" data-attr="footer-link-about" data-track="nav" data-zone="footer" data-level="tertiary">À propos</a></li>
                 <li><a href="mailto:contact@axelproject.fr?subject=Support%20AxeL%20Job" data-attr="footer-link-support" data-track="nav" data-zone="footer" data-level="tertiary">Support</a></li>
                 <li><a href="/login" data-attr="footer-link-login" data-track="nav" data-zone="footer" data-level="tertiary">Se connecter</a></li>
               </ul>

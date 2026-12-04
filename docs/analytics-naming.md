@@ -86,7 +86,7 @@ SPA bundle (`entry-conditional.js`) seulement sur `/`, `/login`, `/app/*`. Le re
 | `/login` | Auth | submit, Google, LinkedIn, toggle, forgot | idem + `sign_up_start` / `sign_up` |
 | `/faq` | FAQ | questions + CTA signup | idem |
 | `/ats` | Article ATS | CTA signup | idem |
-| `/modeles-cv` `/guide-cv` `/erreurs-cv` `/cv-par-metier` `/cv-adapte-chaque-offre` | Articles | CTA signup | idem |
+| `/score-ats` `/modeles-cv` `/guide-cv` `/erreurs-cv` `/cv-par-metier` `/cv-adapte-chaque-offre` `/ats-en-france` `/lettre-de-motivation` `/cv-reconversion-sans-experience` | Articles | CTA signup | idem |
 | `/mentions-legales` `/confidentialite` `/cgu` | Légales | footer only (pas de CTA signup dédié) | footer `data-attr` |
 | 404 / 500 | Erreurs | `error-cta-home` / `error-cta-login` | idem |
 
@@ -152,7 +152,7 @@ SPA bundle (`entry-conditional.js`) seulement sur `/`, `/login`, `/app/*`. Le re
 | Event | Quand |
 |---|---|
 | `adaptation_started` / `adaptation_completed` / `adaptation_failed` | pipeline adapt |
-| `pdf_generated` | export PDF adapté |
+| `pdf_generated` | export du CV adapté ; `export_format` = `pdf` ou `docx` (Word, via `/api/cv-export`) |
 | `export_dossier` | export dossier |
 | `statut_changed` | kanban |
 | `refus_reason_submitted` | motif refus |

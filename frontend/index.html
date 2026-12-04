@@ -18,11 +18,11 @@
     <meta name="twitter:title" content="AxeL Job - CV adapté à chaque offre en 1 clic" />
     <meta name="twitter:description" content="Adapte ton CV à chaque annonce avec l'IA. Score ATS, plus d'entretiens. Essai gratuit." />
     <meta name="twitter:image" content="https://job.axelproject.fr/axel_og_image_v2.jpg" />
-    <link rel="canonical" href="https://job.axelproject.fr" />
+    <link rel="canonical" href="https://job.axelproject.fr/" />
     <link rel="sitemap" type="application/xml" title="Plan du site AxeL Job" href="/sitemap.xml" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#faf6ef" />
-    <meta property="og:url" content="https://job.axelproject.fr" />
+    <meta property="og:url" content="https://job.axelproject.fr/" />
     <meta property="og:image" content="https://job.axelproject.fr/axel_og_image_v2.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
@@ -35,17 +35,36 @@
       "@context": "https://schema.org",
       "@graph": [
     {
+      "@type": "Organization",
+      "@id": "https://axelproject.fr/#organization",
+      "name": "AXEL PROJECT",
+      "legalName": "AXEL PROJECT",
+      "url": "https://axelproject.fr",
+      "logo": { "@type": "ImageObject", "url": "https://job.axelproject.fr/apple-touch-icon.png", "width": 180, "height": 180 },
+      "email": "contact@axelproject.fr",
+      "vatID": "FR46989841911",
+      "taxID": "989841911",
+      "foundingDate": "2025-08-08",
+      "address": { "@type": "PostalAddress", "streetAddress": "5 rue des Iris", "postalCode": "92160", "addressLocality": "Antony", "addressCountry": "FR" },
+      "brand": { "@id": "https://job.axelproject.fr/#software" },
+      "sameAs": ["https://axelproject.fr", "https://www.linkedin.com/company/axelproject"]
+    },
+    {
       "@type": "WebSite",
       "@id": "https://job.axelproject.fr/#website",
       "name": "AxeL Job",
-      "url": "https://job.axelproject.fr",
+      "url": "https://job.axelproject.fr/",
       "inLanguage": "fr-FR",
       "description": "Outil web pour adapter son CV à chaque offre avec l'IA, optimiser le score ATS et suivre ses candidatures.",
-      "publisher": { "@id": "https://job.axelproject.fr/#organization" },
+      "publisher": { "@id": "https://axelproject.fr/#organization" },
       "hasPart": [
         { "@type": "WebPage", "name": "CV et logiciel ATS", "url": "https://job.axelproject.fr/ats", "description": "Comprendre l'ATS : définition, fonctionnement et bonnes pratiques pour faire passer son CV dans les filtres recruteurs." },
+        { "@type": "WebPage", "name": "Calcul du score ATS AxeL Job", "url": "https://job.axelproject.fr/score-ats", "description": "Méthode du score ATS AxeL Job : adéquation à l'offre, lisibilité machine, exemple avant/après et limites du score." },
         { "@type": "WebPage", "name": "FAQ CV, ATS et outil", "url": "https://job.axelproject.fr/faq", "description": "Réponses sur les CV compatibles ATS, l'adaptation par offre et l'utilisation d'AxeL Job." },
         { "@type": "WebPage", "name": "CV adapté à chaque offre", "url": "https://job.axelproject.fr/cv-adapte-chaque-offre", "description": "Pourquoi personnaliser son CV par annonce et comment l'IA aide à aligner mots-clés et expériences." },
+        { "@type": "WebPage", "name": "Les ATS utilisés en France", "url": "https://job.axelproject.fr/ats-en-france", "description": "Workday, Oracle Taleo, SmartRecruiters, Teamtailor, Greenhouse, Welcome to the Jungle, Cegid : présence en France, lecture des CV et format à choisir." },
+        { "@type": "WebPage", "name": "Lettre de motivation en 2026", "url": "https://job.axelproject.fr/lettre-de-motivation", "description": "Place de la lettre de motivation dans le recrutement (Apec 2026), quand en écrire une, comment la rédiger et utiliser l'IA sans lettre générique." },
+        { "@type": "WebPage", "name": "CV de reconversion et CV sans expérience", "url": "https://job.axelproject.fr/cv-reconversion-sans-experience", "description": "Format de CV, compétences transférables, stages, projets et alternance : construire un CV quand on change de métier ou qu'on débute." },
         { "@type": "WebPage", "name": "Guide CV et mots-clés ATS", "url": "https://job.axelproject.fr/guide-cv", "description": "Structure, formulation et mots-clés pour un CV lisible par les ATS et les recruteurs." },
         { "@type": "WebPage", "name": "Modèles de CV compatibles ATS", "url": "https://job.axelproject.fr/modeles-cv", "description": "Formats Word et PDF, mise en page une colonne et pièges à éviter pour le passage ATS." },
         { "@type": "WebPage", "name": "Erreurs CV qui bloquent l'ATS", "url": "https://job.axelproject.fr/erreurs-cv", "description": "Erreurs fréquentes de contenu et de format qui font échouer le tri automatique des candidatures." },
@@ -53,37 +72,34 @@
       ]
     },
     {
-      "@type": "Organization",
-      "@id": "https://job.axelproject.fr/#organization",
-      "name": "AxeL Job",
-      "url": "https://job.axelproject.fr",
-      "logo": { "@type": "ImageObject", "url": "https://job.axelproject.fr/favicon-48.png" },
-      "sameAs": ["https://axelproject.fr"]
+      "@type": "WebPage",
+      "@id": "https://job.axelproject.fr/#webpage",
+      "url": "https://job.axelproject.fr/",
+      "name": "AxeL Job - CV adapté à chaque offre en 1 clic | IA & score ATS",
+      "dateModified": "2026-11-30",
+      "isPartOf": { "@id": "https://job.axelproject.fr/#website" },
+      "about": { "@id": "https://job.axelproject.fr/#software" },
+      "primaryImageOfPage": { "@type": "ImageObject", "url": "https://job.axelproject.fr/axel_og_image_v2.jpg", "width": 1200, "height": 630 },
+      "inLanguage": "fr-FR"
     },
     {
       "@type": "SoftwareApplication",
+      "@id": "https://job.axelproject.fr/#software",
       "name": "AxeL Job",
-      "url": "https://job.axelproject.fr",
-      "description": "Outil pour créer et optimiser son CV pour l'ATS. CV adapté à chaque offre d'emploi en un clic avec l'IA. Score ATS, personnalisation par annonce, suivi des candidatures, export PDF. Générateur de CV IA compatible ATS. Essai gratuit.",
+      "url": "https://job.axelproject.fr/",
+      "image": "https://job.axelproject.fr/axel_og_image_v2.jpg",
+      "description": "Adapte ton CV à chaque annonce avec l'IA. Améliore ton score ATS, suis tes candidatures et décroche plus d'entretiens.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-      "featureList": "Adaptation du CV à chaque offre avec IA; Score ATS; Mots-clés et format compatible ATS; Suivi des candidatures; Export PDF",
-      "publisher": { "@id": "https://job.axelproject.fr/#organization" }
-    }
+      "inLanguage": "fr-FR",
+      "featureList": ["Adaptation du CV à chaque offre avec IA", "Score ATS", "Mots-clés et format compatible ATS", "Suivi des candidatures", "Export PDF"],
+      "publisher": { "@id": "https://axelproject.fr/#organization" },
+      "offers": [
+        { "@type": "Offer", "name": "Gratuit", "price": "0", "priceCurrency": "EUR", "description": "3 adaptations de CV, sans carte bancaire" },
+        { "@type": "Offer", "name": "Pro", "price": "10", "priceCurrency": "EUR",
+          "priceSpecification": { "@type": "UnitPriceSpecification", "price": "10", "priceCurrency": "EUR", "referenceQuantity": { "@type": "QuantitativeValue", "value": 1, "unitCode": "MON" } } }
       ]
     }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "HowTo",
-      "name": "Adapter son CV à une offre avec AxeL Job",
-      "description": "Importe ton profil, colle l'annonce et obtiens un CV adapté pour l'ATS en quelques secondes.",
-      "step": [
-        { "@type": "HowToStep", "name": "Importe ton profil", "text": "LinkedIn, import de CV ou saisie manuelle : ton profil en quelques clics." },
-        { "@type": "HowToStep", "name": "Colle l'annonce visée", "text": "Copie le texte de l'offre d'emploi dans l'outil." },
-        { "@type": "HowToStep", "name": "Laisse l'IA faire la magie", "text": "Adaptation instantanée du CV, score ATS et suivi de tes candidatures." }
       ]
     }
     </script>
@@ -97,8 +113,8 @@ html{background:var(--ds-color-bg-default);scrollbar-width:thin}*,*::before,*::a
     </style>
     <style>.js-enabled #root .static-crawlable{display:none!important}</style>
     <link rel="stylesheet" href="/consent-banner.css" />
-    <script src="/analytics-config.js"></script>
-    <script src="/consent-gtm.js"></script>
+    <script>window.__AXEL_GTM_ID__ = "%AXEL_GTM_ID%";</script>
+    <script src="/consent-gtm.js" defer></script>
     <script type="module" src="/track.js"></script>
     <script>window.__APP_CSS__ = "__APP_CSS_FILENAME__";</script>
   </head>
@@ -144,12 +160,16 @@ html{background:var(--ds-color-bg-default);scrollbar-width:thin}*,*::before,*::a
                 <button type="button" class="public-header-menu-toggle" aria-expanded="false" aria-controls="public-header-resources" data-attr="nav-menu-resources" data-track="nav" data-zone="header" data-level="tertiary"><span class="public-header-label" data-label="Ressources">Ressources</span><svg class="public-header-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                 <ul id="public-header-resources" class="public-header-menu-list">
                   <li><a href="/ats" data-attr="nav-link-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+                  <li><a href="/score-ats" data-attr="nav-link-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
                   <li><a href="/faq" data-attr="nav-link-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
                   <li><a href="/modeles-cv" data-attr="nav-link-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
                   <li><a href="/guide-cv" data-attr="nav-link-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
                   <li><a href="/erreurs-cv" data-attr="nav-link-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
                   <li><a href="/cv-par-metier" data-attr="nav-link-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
                   <li><a href="/cv-adapte-chaque-offre" data-attr="nav-link-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+                  <li><a href="/ats-en-france" data-attr="nav-link-atsfrance" data-track="nav" data-zone="header" data-level="tertiary">ATS en France</a></li>
+                  <li><a href="/lettre-de-motivation" data-attr="nav-link-lettre" data-track="nav" data-zone="header" data-level="tertiary">Lettre de motivation</a></li>
+                  <li><a href="/cv-reconversion-sans-experience" data-attr="nav-link-reconversion" data-track="nav" data-zone="header" data-level="tertiary">CV reconversion et débutant</a></li>
                 </ul>
               </div>
               <a href="/login" class="public-header-login" data-attr="nav-link-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
@@ -162,12 +182,16 @@ html{background:var(--ds-color-bg-default);scrollbar-width:thin}*,*::before,*::a
             <p class="public-header-panel-title">Ressources</p>
             <ul>
               <li><a href="/ats" data-attr="nav-drawer-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+              <li><a href="/score-ats" data-attr="nav-drawer-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
               <li><a href="/faq" data-attr="nav-drawer-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
               <li><a href="/modeles-cv" data-attr="nav-drawer-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
               <li><a href="/guide-cv" data-attr="nav-drawer-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
               <li><a href="/erreurs-cv" data-attr="nav-drawer-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
               <li><a href="/cv-par-metier" data-attr="nav-drawer-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
               <li><a href="/cv-adapte-chaque-offre" data-attr="nav-drawer-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+              <li><a href="/ats-en-france" data-attr="nav-drawer-atsfrance" data-track="nav" data-zone="header" data-level="tertiary">ATS en France</a></li>
+              <li><a href="/lettre-de-motivation" data-attr="nav-drawer-lettre" data-track="nav" data-zone="header" data-level="tertiary">Lettre de motivation</a></li>
+              <li><a href="/cv-reconversion-sans-experience" data-attr="nav-drawer-reconversion" data-track="nav" data-zone="header" data-level="tertiary">CV reconversion et débutant</a></li>
             </ul>
             <a href="/login" data-attr="nav-drawer-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
             <a href="/inscription?plan=free" class="public-header-panel-cta" data-attr="nav-cta-drawer" data-track="cta" data-zone="drawer" data-level="primary">Essayer gratuitement</a>
@@ -354,31 +378,31 @@ html{background:var(--ds-color-bg-default);scrollbar-width:thin}*,*::before,*::a
               <details class="landing-faq-item">
                 <summary><h3 class="landing-faq-question">Pourquoi mon CV ne passe pas si j'ai les bonnes compétences&nbsp;?</h3></summary>
                 <div class="landing-faq-answer">
-                  <p>Selon l'étude Harvard Business School «&nbsp;<a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=61232" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Hidden Workers</a>&nbsp;», 88&nbsp;% des employeurs estiment perdre des candidats qualifiés non pas parce que l'ATS les rejette automatiquement, mais parce que les mots utilisés dans leur CV ne correspondent pas aux termes exacts configurés par le recruteur. Le CV est bien lu, mais le vocabulaire ne matche pas.</p>
+                  <p>Selon l'étude «&nbsp;<a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=61232" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Hidden Workers: Untapped Talent</a>&nbsp;» (Harvard Business School et Accenture, 2021), 88&nbsp;% des employeurs interrogés reconnaissent que leur système de recrutement écarte des candidats hautement qualifiés, capables de faire le travail, parce qu'ils ne correspondent pas exactement aux critères de l'offre d'emploi. L'étude met en cause le filtrage automatique des candidatures. Pour limiter ce risque, reprends dans ton CV les termes exacts de l'offre.</p>
                 </div>
               </details>
               <details class="landing-faq-item">
                 <summary><h3 class="landing-faq-question">Est-ce que le format PDF est problématique&nbsp;?</h3></summary>
                 <div class="landing-faq-answer">
-                  <p>Oui, dans certains cas. L'analyse <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="landing-faq-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> de 1&nbsp;000 CV rejetés sur Workday, Taleo et Greenhouse montre qu'un PDF a un taux d'échec de parsing de 18&nbsp;% contre 4&nbsp;% pour un fichier DOCX simple. Si l'offre ne précise pas de format, le DOCX est plus sûr.</p>
+                  <p>Non, si le PDF est bien construit. La plupart des recruteurs demandent un PDF, et un ATS le lit sans problème quand son texte est sélectionnable, sur une seule colonne, avec des titres standards (Expérience, Formation, Compétences). C'est le PDF que génère AxeL Job. Pour vérifier un PDF, <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="landing-faq-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> conseille d'en sélectionner et copier le texte&nbsp;: il doit ressortir dans le bon ordre. Certains ATS lisent encore mieux le DOCX&nbsp;: si l'annonce demande un fichier Word, AxeL Job exporte aussi ton CV en DOCX.</p>
                 </div>
               </details>
               <details class="landing-faq-item">
                 <summary><h3 class="landing-faq-question">Est-ce que je dois adapter mon CV à chaque offre&nbsp;?</h3></summary>
                 <div class="landing-faq-answer">
-                  <p>Les données sont claires. Selon une analyse <a href="https://www.jobscan.co/blog/tailor-resume-job-description/" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Jobscan</a> portant sur près d'un million de candidatures, intégrer le titre de poste exact de l'offre dans son CV rend 3,5 fois plus probable d'obtenir un entretien. Et selon des données issues de 3,2 millions d'utilisateurs <a href="https://www.tealhq.com/post/how-to-tailor-your-resume-to-a-job" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Teal</a>, adapter son CV à l'offre rend 6 fois plus probable d'être convoqué en entretien.</p>
+                  <p>Oui. Selon le rapport <a href="https://www.jobscan.co/state-of-the-job-search" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Jobscan</a> «&nbsp;State of the Job Search&nbsp;» (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l'intitulé du poste de l'offre ont un taux d'entretien 10,6 fois plus élevé. Dans le même rapport, 55,3&nbsp;% des 384 recruteurs interrogés disent apprécier les CV adaptés à l'offre.</p>
                 </div>
               </details>
               <details class="landing-faq-item">
                 <summary><h3 class="landing-faq-question">Mon CV doit faire combien de pages&nbsp;?</h3></summary>
                 <div class="landing-faq-answer">
-                  <p>Selon le Resume Genius Hiring Trends Survey 2025 (<a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Resume Genius</a>), 54&nbsp;% des recruteurs préfèrent un CV de deux pages, et 70&nbsp;% sont plus enclins à considérer un CV de deux pages plutôt qu'un de une page pour les profils avec de l'expérience. En France, une page reste souvent la norme pour les profils juniors.</p>
+                  <p>Selon le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 54&nbsp;% des recruteurs s'attendent à recevoir un CV de deux pages. En France, une page reste souvent la norme pour les profils juniors.</p>
                 </div>
               </details>
               <details class="landing-faq-item">
                 <summary><h3 class="landing-faq-question">Est-ce que les fautes d'orthographe sont vraiment éliminatoires&nbsp;?</h3></summary>
                 <div class="landing-faq-answer">
-                  <p>Oui. Selon <a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Resume Genius</a>, 77&nbsp;% des recruteurs rejettent immédiatement un CV contenant des fautes ou une mauvaise grammaire. L'étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="landing-faq-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> est encore plus précise&nbsp;: les candidats avec plus de 99&nbsp;% de mots correctement orthographiés sont embauchés 3 fois plus souvent que ceux dont le taux d'orthographe est inférieur à 90&nbsp;% - qui n'ont que 3&nbsp;% de chances d'être recrutés dans leur premier mois.</p>
+                  <p>Elles pèsent lourd. Selon le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="landing-faq-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 42&nbsp;% des recruteurs disent que les fautes de frappe les rendent moins enclins à recruter un candidat. L'étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="landing-faq-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> est encore plus précise&nbsp;: les candidats avec plus de 99&nbsp;% de mots correctement orthographiés sont embauchés près de 3 fois plus souvent dans leur premier mois que ceux en dessous de 90&nbsp;% - qui n'ont que 3&nbsp;% de chances d'être recrutés sur la même période.</p>
                 </div>
               </details>
               </div>
@@ -409,6 +433,7 @@ html{background:var(--ds-color-bg-default);scrollbar-width:thin}*,*::before,*::a
                 <p class="landing-footer-heading">Guides</p>
                 <ul class="landing-footer-list">
                   <li><a href="/ats" data-attr="footer-link-ats" data-track="nav" data-zone="footer" data-level="tertiary">CV et ATS</a></li>
+                  <li><a href="/score-ats" data-attr="footer-link-scoreats" data-track="nav" data-zone="footer" data-level="tertiary">Calcul du score ATS</a></li>
                   <li><a href="/faq" data-attr="footer-link-faq" data-track="nav" data-zone="footer" data-level="tertiary">FAQ</a></li>
                   <li><a href="/modeles-cv" data-attr="footer-link-modeles" data-track="nav" data-zone="footer" data-level="tertiary">Modèles de CV</a></li>
                   <li><a href="/guide-cv" data-attr="footer-link-guide" data-track="nav" data-zone="footer" data-level="tertiary">Guide CV</a></li>
@@ -420,11 +445,15 @@ html{background:var(--ds-color-bg-default);scrollbar-width:thin}*,*::before,*::a
                   <li><a href="/erreurs-cv" data-attr="footer-link-erreurs" data-track="nav" data-zone="footer" data-level="tertiary">Erreurs à éviter</a></li>
                   <li><a href="/cv-par-metier" data-attr="footer-link-metier" data-track="nav" data-zone="footer" data-level="tertiary">CV par métier</a></li>
                   <li><a href="/cv-adapte-chaque-offre" data-attr="footer-link-adapte" data-track="nav" data-zone="footer" data-level="tertiary">CV adapté à chaque offre</a></li>
+                  <li><a href="/ats-en-france" data-attr="footer-link-atsfrance" data-track="nav" data-zone="footer" data-level="tertiary">ATS en France</a></li>
+                  <li><a href="/lettre-de-motivation" data-attr="footer-link-lettre" data-track="nav" data-zone="footer" data-level="tertiary">Lettre de motivation</a></li>
+                  <li><a href="/cv-reconversion-sans-experience" data-attr="footer-link-reconversion" data-track="nav" data-zone="footer" data-level="tertiary">CV reconversion et débutant</a></li>
                 </ul>
               </nav>
               <nav aria-label="Aide">
                 <p class="landing-footer-heading">Aide</p>
                 <ul class="landing-footer-list">
+                  <li><a href="/a-propos" data-attr="footer-link-about" data-track="nav" data-zone="footer" data-level="tertiary">À propos</a></li>
                   <li><a href="mailto:contact@axelproject.fr?subject=Support%20AxeL%20Job">Support</a></li>
                   <li><a href="/login" data-attr="footer-link-login" data-track="nav" data-zone="footer" data-level="tertiary">Se connecter</a></li>
                 </ul>

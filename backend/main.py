@@ -335,6 +335,8 @@ async def monitoring_http_middleware(request: Request, call_next):
 # --- Prometheus (requêtes HTTP : backend.monitoring_ops) ---
 ADAPT_COUNT = Counter("cv_bot_adaptations_total", "Total CV adaptations")
 PDF_COUNT = Counter("cv_bot_pdfs_generated_total", "Total PDFs generated")
+# Compteur séparé (pas de label sur PDF_COUNT) : les requêtes existantes gardent le sens « PDF ».
+DOCX_COUNT = Counter("cv_bot_docx_generated_total", "Total Word (.docx) CV exports")
 
 
 # --- Modèles request body ---
@@ -4554,6 +4556,7 @@ def api_pdf(request: Request, body: PdfBody):
             "titre": body.titre or "",
             "entreprise": body.entreprise or "",
             "template_id": body.template_id or DEFAULT_TEMPLATE_ID,
+            "export_format": "pdf",
         },
     )
     from backend.cv_pdf_dispatch import cv_pdf_engine
@@ -4659,6 +4662,22 @@ def api_cv_export(request: Request, body: CvExportBody):
                     detail="Rien à exporter en Word : le CV sémantique est vide.",
                 )
             filename = f"{basename}.docx"
+            DOCX_COUNT.inc()
+            try:
+                _track_analytics(
+                    request,
+                    event_log.EVENT_PDF_GENERATED,
+                    user_id,
+                    {
+                        "titre": body.titre or "",
+                        "entreprise": body.entreprise or "",
+                        "template_id": body.template_id or DEFAULT_TEMPLATE_ID,
+                        "export_format": "docx",
+                    },
+                )
+            except Exception:
+                # Best-effort : un échec de log ne doit pas bloquer le téléchargement Word.
+                logger.warning("pdf_generated (docx) non tracé", exc_info=True)
             return Response(
                 content=docx_bytes,
                 media_type=(
