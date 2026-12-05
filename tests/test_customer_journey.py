@@ -41,6 +41,7 @@ class TestSources(unittest.TestCase):
         self.assertEqual(
             first_source(["accounts.google.com", "job.axelproject.fr", "chatgpt.com"]), "ChatGPT"
         )
+        self.assertIsNone(source_label("accounts.google.fr"))
 
     def test_subdomains_are_merged(self):
         self.assertEqual(source_label("l.instagram.com"), "Instagram")

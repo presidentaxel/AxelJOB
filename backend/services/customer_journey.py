@@ -54,7 +54,12 @@ _SOURCE_LABELS = {
 def source_label(raw: str | None) -> str | None:
     """Nom lisible d'une source, ou None si c'est du bruit (OAuth, nos domaines)."""
     value = (raw or "").strip().lower()
-    if not value or value in _NOISE_HOSTS or value.endswith(_OWN_SUFFIX):
+    if (
+        not value
+        or value in _NOISE_HOSTS
+        or value.startswith("accounts.google.")
+        or value.endswith(_OWN_SUFFIX)
+    ):
         return None
     if value in _SOURCE_LABELS:
         return _SOURCE_LABELS[value]
