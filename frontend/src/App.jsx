@@ -88,6 +88,7 @@ const TemplatePicker = lazyWithChunkReload(() => import('./components/TemplatePi
 const GuidedTour = lazyWithChunkReload(() => import('./components/GuidedTour'));
 const SupportHighlight = lazyWithChunkReload(() => import('./components/SupportHighlight'));
 const MonitoringDashboard = lazyWithChunkReload(() => import('./components/MonitoringDashboard'));
+const CustomerJourneys = lazyWithChunkReload(() => import('./components/CustomerJourneys'));
 
 function shouldShowExportAtsBlockModal() {
   try {
@@ -5122,6 +5123,15 @@ export default function App() {
           data-analytics-section="monitoring_dashboard"
         >
           <MonitoringDashboard usage={usage} />
+        </div>
+
+        <div
+          id="viewParcours"
+          className={`view-panel app-page view-monitoring ${view === 'parcours' ? 'active' : ''}`}
+          style={{ display: view === 'parcours' ? 'flex' : 'none' }}
+          data-analytics-section="customer_journeys"
+        >
+          <CustomerJourneys usage={usage} />
         </div>
 
         {applicationDetailId && (

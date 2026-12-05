@@ -119,6 +119,17 @@ export default function AppTopbar({
                     Monitoring
                   </Link>
                 )}
+                {usage?.is_support && (
+                  <Link
+                    to={APP_ROUTES.parcours}
+                    className="topbar-account-menu-item"
+                    role="menuitem"
+                    onClick={() => setAccountMenuOpen(false)}
+                    {...analyticsAttrs('app-nav-link-parcours', 'account', 'tertiary', 'nav')}
+                  >
+                    Parcours clients
+                  </Link>
+                )}
                 <div className="topbar-account-menu-sep" role="separator" />
                 <TopbarPartnerCode
                   onSuccess={(res) => {
