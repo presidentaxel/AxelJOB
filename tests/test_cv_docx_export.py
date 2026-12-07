@@ -275,3 +275,103 @@ def test_custom_template_keeps_semantic_docx():
     raw = cv_to_docx_bytes(_sample_cv(), template_id="custom_abc")
     assert not Document(BytesIO(raw)).tables
     assert "EXPÉRIENCES" in extract_text_from_docx_bytes(raw)
+
+
+# --- Photo (AXE-1299) ------------------------------------------------------------------------
+
+
+def _photo_jpeg(size: tuple[int, int] = (300, 400)) -> bytes:
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", size, "#3366cc").save(buf, "JPEG")
+    return buf.getvalue()
+
+
+def _pictures(raw: bytes) -> list:
+    """(largeur, hauteur) en pt des images en ligne ; aucune image flottante."""
+    doc = Document(BytesIO(raw))
+    body = doc.element.body
+    assert not list(body.iter(qn("wp:anchor")))
+    return [
+        (round(int(e.get("cx")) / 12700, 1), round(int(e.get("cy")) / 12700, 1))
+        for e in body.iter(qn("wp:extent"))
+    ]
+
+
+def test_framed_photo_png_round_crop_with_border():
+    from PIL import Image
+
+    from backend.services.docx_photo import framed_photo_png
+
+    png = framed_photo_png(_photo_jpeg(), 54, 54, circle=True, border=(2.25, "#ff0000"))
+    img = Image.open(BytesIO(png)).convert("RGBA")
+    w, h = img.size
+    assert (w, h) == (225, 225)  # 54 pt à 300 dpi
+    assert img.getpixel((0, 0))[3] == 0  # coin hors du cercle : transparent
+    center = img.getpixel((w // 2, h // 2))
+    assert all(abs(a - b) <= 3 for a, b in zip(center[:3], (0x33, 0x66, 0xCC), strict=True))
+    assert img.getpixel((w // 2, 3))[:3] == (255, 0, 0)  # bordure
+
+
+def test_framed_photo_png_rounded_rect_keeps_block_ratio():
+    from PIL import Image
+
+    from backend.services.docx_photo import framed_photo_png
+
+    png = framed_photo_png(_photo_jpeg(), 72, 36, radius_pt=9)
+    img = Image.open(BytesIO(png))
+    assert img.size == (300, 150)
+    assert img.getpixel((0, 0))[3] == 0  # coin arrondi
+    assert img.getpixel((150, 0))[3] == 255  # bord droit, non arrondi
+
+
+@pytest.mark.parametrize(
+    "template_id", ["bold", "classic", "creative", "elegant", "executive", "modern"]
+)
+def test_template_docx_has_round_photo_like_the_pdf(template_id):
+    raw = cv_to_docx_bytes(
+        _sample_cv(),
+        template_id=template_id,
+        template_options={"photo_size": 80},
+        photo=_photo_jpeg(),
+    )
+    assert _pictures(raw) == [(60.0, 60.0)]  # 80 px
+    # La photo ne change pas le texte lu par un ATS.
+    assert extract_text_from_docx_bytes(raw) == extract_text_from_docx_bytes(
+        cv_to_docx_bytes(_sample_cv(), template_id=template_id)
+    )
+
+
+def test_template_docx_photo_follows_option():
+    photo = _photo_jpeg()
+    hidden = cv_to_docx_bytes(
+        _sample_cv(), template_id="bold", template_options={"show_photo": False}, photo=photo
+    )
+    assert _pictures(hidden) == []
+    assert _pictures(cv_to_docx_bytes(_sample_cv(), template_id="minimal", photo=photo)) == []
+
+
+def test_layout_docx_photo_block_uses_block_size_and_shape():
+    layout = _two_column_layout()
+    layout["pages"][0]["blocks"].append(
+        {
+            "id": "ph1",
+            "type": "photo",
+            "x": 10,
+            "y": 45,
+            "w": 40,
+            "h": 30,
+            "style": {"shape": "circle", "photo_border": "accent"},
+        }
+    )
+    raw = cv_to_docx_bytes(_sample_cv(), layout, photo=_photo_jpeg())
+    side = round(30 * 72 / 25.4, 1)
+    assert _pictures(raw) == [(side, side)]  # cercle : plus petit côté du bloc
+    # La photo reste dans la colonne de gauche, avant les compétences.
+    left = Document(BytesIO(raw)).tables[0].rows[0].cells[0]
+    assert left._tc.xpath(".//w:drawing")
+    assert (
+        cv_to_docx_bytes(_sample_cv(), layout)
+        and _pictures(cv_to_docx_bytes(_sample_cv(), layout)) == []
+    )

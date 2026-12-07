@@ -22,6 +22,7 @@ from backend.services.cv_docx_export import (
     _setup_styles,
 )
 from backend.services.cv_text_export import _as_str
+from backend.services.docx_photo import add_photo_run, framed_photo_png
 
 TEMPLATE_IDS = ("bold", "classic", "creative", "elegant", "executive", "minimal", "modern")
 
@@ -40,6 +41,25 @@ _BODY_FONT = {
 }
 
 HEADING_RUN_STYLE = "Police des titres"
+
+# Photo ronde partout (border-radius: 50 %) ; bordure (px, couleur) de chaque template.css.
+_PHOTO_BORDER = {
+    "bold": (3, "accent"),
+    "classic": (2, "#ffffff"),
+    "creative": (3, "accent"),
+    "elegant": (2, "accent"),
+    "executive": (2.5, "accent"),
+    "modern": (3, "rgba(255,255,255,0.3)"),
+}
+# Taille du PDF quand photo_size est hors de 40-160 px (repli de --cv-photo-size à l'impression).
+_PHOTO_FALLBACK_PX = {
+    "bold": 50,
+    "classic": 46,
+    "creative": 64,
+    "elegant": 46,
+    "executive": 48,
+    "modern": 60,
+}
 
 A4_W_PT = 595.3
 A4_H_PT = 841.9
@@ -633,6 +653,7 @@ def _base_theme(template_id: str, opts: dict) -> dict:
 
 def _band_theme(template_id: str, b: dict) -> dict:
     t = dict(b)
+    t["photo_gap"] = _px(12 if template_id == "classic" else 16)  # gap du flex nom/photo
     a, body, sect = b["accent"], b["body"], b["sect"]
     common = {
         "fs_ent": 9.5,
@@ -774,18 +795,33 @@ def _band_header(cell: Any, d: dict, t: dict) -> None:
     if t["band_bottom"]:
         _cell_border(cell, "bottom", t["band_bottom"][0], t["band_bottom"][1])
     p = _para(cell, line=t["fs_name"] * 1.2)
-    _run(p, d["name"], size=t["fs_name"], bold=True, color=t["name_color"], heading_font=True)
+    text_runs = []
+    if d.get("photo"):
+        png, size = d["photo"]
+        add_photo_run(p, png, size, size)
+        # Espace du flex (gap) : une espace minuscule élargie de l'écart voulu.
+        _run(p, " ", size=1, spacing=t["photo_gap"])
+    text_runs.append(
+        _run(p, d["name"], size=t["fs_name"], bold=True, color=t["name_color"], heading_font=True)
+    )
     if d["titre"]:
-        _run(p, " - ", size=t["fs_name"], color=t["name_color"], heading_font=True)
-        _run(
-            p,
-            d["titre"],
-            size=t["fs_title"],
-            bold=t["title_bold"],
-            italic=t["title_italic"],
-            color=t["title_color"],
-            heading_font=True,
+        text_runs.append(
+            _run(p, " - ", size=t["fs_name"], color=t["name_color"], heading_font=True)
         )
+        text_runs.append(
+            _run(
+                p,
+                d["titre"],
+                size=t["fs_title"],
+                bold=t["title_bold"],
+                italic=t["title_italic"],
+                color=t["title_color"],
+                heading_font=True,
+            )
+        )
+    if d.get("photo"):
+        # align-items: center : le nom monte au milieu de la photo (texte posé sur sa base).
+        _raise_runs(text_runs, d["photo"][1] / 2 - t["fs_name"] * 0.35)
     if d["resume"]:
         p = _para(cell, before=t["resume_before"], align="justify", line=t["fs_body"] * 1.35)
         _run(
@@ -1044,6 +1080,9 @@ def _build_left(doc: Any, template_id: str, d: dict, st: dict, b: dict) -> None:
     side, main = table.rows[0].cells
     side_inner_rule = _blend(WHITE, 0.2, t["sidebar_color"])
 
+    if d.get("photo"):
+        png, size = d["photo"]
+        add_photo_run(_para(side, align="center", after=_px(10)), png, size, size)
     # Identité centrée, filet sous le bloc.
     p = _para(side, align="center", line=t["fs_name"] * 1.2)
     _run(p, d["name"], size=t["fs_name"], bold=True, color=WHITE, heading_font=True)
@@ -1168,6 +1207,9 @@ def _build_elegant(doc: Any, d: dict, st: dict, b: dict) -> None:
         body="#2D3748" if body.upper() == "#1A1A1A" else body,
     )
     header_bg = t["header_color"]
+    if d.get("photo"):
+        png, size = d["photo"]
+        add_photo_run(_para(doc, align="center", after=_px(8)), png, size, size)
     p = _para(doc, align="center", line=t["fs_name"] * 1.2)
     _run(p, d["name"], size=t["fs_name"], bold=True, color=sect, heading_font=True, spacing=0.6)
     if d["titre"]:
@@ -1421,6 +1463,43 @@ def _normalize_order(root: Any) -> None:
             el[:] = sorted(el, key=lambda c: rank.get(c.tag.rsplit("}", 1)[-1], 99))
 
 
+# --- Photo -------------------------------------------------------------------------------------
+
+
+def _raise_runs(runs: list, pt: float) -> None:
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    for r in runs:
+        pos = OxmlElement("w:position")
+        pos.set(qn("w:val"), str(round(pt * 2)))
+        r._r.get_or_add_rPr().append(pos)
+
+
+def _template_photo(
+    template_id: str, opts: dict, b: dict, photo: bytes | None
+) -> tuple[bytes, float] | None:
+    """(PNG rond, côté en pt) comme dans le PDF, ou None (pas de photo ou option désactivée)."""
+    if not photo or not opts.get("show_photo", True) or template_id not in _PHOTO_BORDER:
+        return None
+    size = _PHOTO_FALLBACK_PX[template_id]
+    try:
+        raw = float(str(opts.get("photo_size")).replace(",", "."))
+        if 40 <= raw <= 160:
+            size = round(raw)
+    except (TypeError, ValueError):
+        pass
+    width, color = _PHOTO_BORDER[template_id]
+    png = framed_photo_png(
+        photo,
+        _px(size),
+        _px(size),
+        circle=True,
+        border=(_px(width), b["accent"] if color == "accent" else color),
+    )
+    return (png, _px(size)) if png else None
+
+
 # --- Point d'entrée ----------------------------------------------------------------------------
 
 
@@ -1430,8 +1509,12 @@ def build_template_docx(
     template_options: dict | None,
     selection_a4: dict | None,
     title: str | None,
+    photo: bytes | None = None,
 ) -> bytes:
-    """DOCX du modèle classique ``template_id`` (doit être dans TEMPLATE_IDS)."""
+    """DOCX du modèle classique ``template_id`` (doit être dans TEMPLATE_IDS).
+
+    ``photo`` : octets de la photo de l'utilisateur, affichée si l'option du modèle l'active.
+    """
     from docx import Document
 
     from backend.template_registry import resolve_options
@@ -1439,6 +1522,7 @@ def build_template_docx(
     opts = resolve_options(template_id, template_options)
     b = _base_theme(template_id, opts)
     d = _display_data(cv, selection_a4)
+    d["photo"] = _template_photo(template_id, opts, b, photo)
     st = _st_for(cv)
 
     doc = Document()

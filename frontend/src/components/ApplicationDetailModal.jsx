@@ -8,6 +8,7 @@ import Button from './ui/Button.jsx';
 import Input from './ui/Input.jsx';
 import DocxExportNoticeModal from './editor/DocxExportNoticeModal.jsx';
 import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from '../lib/canvasExportFormats.js';
+import { betaCanvasRenderFields } from '../lib/betaCanvasTemplate.js';
 
 const DOC_LABELS = { lettre: 'Lettre de motivation', cv: 'CV', fiche: 'Fiche de poste' };
 
@@ -103,6 +104,8 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
         template_id: applicationDetail.template_id || undefined,
         template_options: applicationDetail.template_options || undefined,
         selection_a4: applicationDetail.selection_a4 || undefined,
+        // Nouvel éditeur : mise en page libre enregistrée avec le CV de la candidature.
+        ...betaCanvasRenderFields(applicationDetail.template_id, applicationDetail.full_cv.layout),
       });
       await saveBlobWithPreferredMethod(blob, filename || 'cv.docx', { preopenedWindow });
     } catch (e) {

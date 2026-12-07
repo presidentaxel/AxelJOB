@@ -39,8 +39,10 @@ CONTENT_TYPES = frozenset(
         "languages",
         "text",
         "title",
+        "photo",
     }
 )
+MM_TO_PT = 72 / 25.4
 
 
 def _has_content(cv: dict) -> bool:
@@ -120,7 +122,8 @@ def _split_header_and_columns(
     blocks: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Sépare bandeau pleine largeur vs colonnes gauche/droite."""
-    clusters = _cluster_column_xs(blocks)
+    # La photo suit les colonnes du texte sans en créer une.
+    clusters = _cluster_column_xs([b for b in blocks if b.get("type") != "photo"] or blocks)
     if len(clusters) < 2:
         return ([], sorted(blocks, key=_reading_key), [])
 
@@ -295,9 +298,63 @@ def _body_font(theme: dict[str, Any], style: dict[str, Any]) -> str | None:
     return str(style.get("font_family") or "").strip() or None
 
 
-def _emit_block(container: Any, cv: dict, block: dict[str, Any], theme: dict[str, Any]) -> None:
+def _emit_photo(
+    container: Any, block: dict[str, Any], style: dict[str, Any], theme: dict, photo: bytes
+) -> None:
+    """Bloc photo : même cadre que layout_renderer._image_frame_html (AXE-1299)."""
+    from backend.services.docx_photo import add_photo_run, framed_photo_png
+    from backend.services.layout_renderer import (
+        IMAGE_BORDER_ACCENT,
+        _css_color,
+        _image_border_spec,
+    )
+
+    w, h = _num(block.get("w")), _num(block.get("h"))
+    if w <= 0 or h <= 0:
+        return
+    shape = str(style.get("shape") or "rect")
+    circle = shape == "circle"
+    if circle:
+        w = h = min(w, h)
+    radius_pt = 0.0
+    if _num(style.get("border_radius_mm")) > 0:
+        radius_pt = _num(style.get("border_radius_mm")) * MM_TO_PT
+    elif shape == "rounded":
+        radius_pt = 9.0  # 12px
+    border = _image_border_spec(style)
+    if border is not None:
+        color = border[1]
+        if color == IMAGE_BORDER_ACCENT:
+            color = _css_color(theme.get("color_accent") or "#1e293b")
+        border = (border[0] * MM_TO_PT, color)
+    png = framed_photo_png(
+        photo,
+        w * MM_TO_PT,
+        h * MM_TO_PT,
+        circle=circle,
+        radius_pt=radius_pt,
+        border=border,
+        focal=(_num(style.get("focal_x"), 50), _num(style.get("focal_y"), 50)),
+        zoom=_num(style.get("image_zoom"), 1),
+        opacity=_num(style.get("opacity"), 1),
+    )
+    if png:
+        add_photo_run(container.add_paragraph(), png, w * MM_TO_PT, h * MM_TO_PT)
+
+
+def _emit_block(
+    container: Any,
+    cv: dict,
+    block: dict[str, Any],
+    theme: dict[str, Any],
+    photo: bytes | None = None,
+) -> None:
     btype = str(block.get("type") or "")
     style = block.get("style") if isinstance(block.get("style"), dict) else {}
+    if btype == "photo":
+        if photo:
+            _emit_photo(container, block, style, theme, photo)
+        return
     binding = block.get("bind")
     limit = block.get("limit")
     body_font = _body_font(theme, style)
@@ -594,13 +651,19 @@ def _set_core_properties(doc: Any, cv: dict, title: str | None) -> None:
 
 
 def _emit_blocks(
-    container: Any, cv: dict, blocks: list[dict[str, Any]], theme: dict[str, Any]
+    container: Any,
+    cv: dict,
+    blocks: list[dict[str, Any]],
+    theme: dict[str, Any],
+    photo: bytes | None = None,
 ) -> None:
     for block in blocks:
-        _emit_block(container, cv, block, theme)
+        _emit_block(container, cv, block, theme, photo)
 
 
-def _build_layout_docx(cv: dict, layout: dict[str, Any], title: str | None = None) -> bytes:
+def _build_layout_docx(
+    cv: dict, layout: dict[str, Any], title: str | None = None, photo: bytes | None = None
+) -> bytes:
     from docx import Document
     from docx.shared import Cm
 
@@ -627,7 +690,7 @@ def _build_layout_docx(cv: dict, layout: dict[str, Any], title: str | None = Non
     _set_core_properties(doc, cv, title)
 
     header, left, right = _split_header_and_columns(blocks)
-    _emit_blocks(doc, cv, header, theme)
+    _emit_blocks(doc, cv, header, theme, photo)
 
     if left and right:
         table = doc.add_table(rows=1, cols=2)
@@ -653,11 +716,11 @@ def _build_layout_docx(cv: dict, layout: dict[str, Any], title: str | None = Non
 
         left_cell.text = ""
         right_cell.text = ""
-        _emit_blocks(left_cell, cv, left, theme)
-        _emit_blocks(right_cell, cv, right, theme)
+        _emit_blocks(left_cell, cv, left, theme, photo)
+        _emit_blocks(right_cell, cv, right, theme, photo)
     else:
         single = left or right
-        _emit_blocks(doc, cv, single, theme)
+        _emit_blocks(doc, cv, single, theme, photo)
 
     buf = BytesIO()
     doc.save(buf)
@@ -799,6 +862,7 @@ def cv_to_docx_bytes(
     template_id: str | None = None,
     template_options: dict | None = None,
     selection_a4: dict | None = None,
+    photo: bytes | None = None,
 ) -> bytes:
     """
     Sérialise le CV en .docx.
@@ -809,13 +873,14 @@ def cv_to_docx_bytes(
     Sans layout, un des 7 modèles classiques (``template_id``, défaut du registre comme le
     PDF) donne un DOCX fidèle au modèle (AXE-1298) ; un modèle personnalisé garde l'export
     sémantique.
+    ``photo`` : octets de la photo de l'utilisateur (AXE-1299), placée comme dans le PDF.
     Lève ValueError si le CV (et le layout) ne permettent aucun contenu.
     """
     data = cv if isinstance(cv, dict) else {}
     if _layout_has_pages(layout):
         assert isinstance(layout, dict)
         try:
-            return _build_layout_docx(data, layout, title)
+            return _build_layout_docx(data, layout, title, photo)
         except ValueError:
             pass
     if not _has_content(data):
@@ -825,5 +890,5 @@ def cv_to_docx_bytes(
 
     tid = (template_id or "").strip() or DEFAULT_TEMPLATE_ID
     if tid in TEMPLATE_IDS:
-        return build_template_docx(data, tid, template_options, selection_a4, title)
+        return build_template_docx(data, tid, template_options, selection_a4, title, photo)
     return _build_semantic_docx(data, title)
