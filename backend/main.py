@@ -473,8 +473,8 @@ class ApplyLinkedInBody(BaseModel):
 def _cv_photo_bytes_for_docx(cv: dict, user_id: str | None) -> bytes | None:
     """Photo du DOCX : même source que le PDF (_apply_user_photo_for_pdf), lue côté serveur.
 
-    shortcut: une URL http(s) hors Storage (ex. LinkedIn non importée) n'est pas téléchargée,
-    pour ne pas faire appeler une URL fournie par le client ; à revoir si des CV en dépendent.
+    Une URL externe n'est téléchargée que depuis le CDN d'images LinkedIn (photo importée
+    restée en URL) : jamais une adresse quelconque fournie par le client.
     """
     if cv.get("__example__"):
         return None
@@ -484,6 +484,10 @@ def _cv_photo_bytes_for_docx(cv: dict, user_id: str | None) -> bytes | None:
         data = download_cv_photo_bytes(user_id)
         if data:
             return data
+    if photo_url.startswith("https://") and not is_supabase_photo:
+        from backend.services.docx_photo import fetch_linkedin_photo
+
+        return fetch_linkedin_photo(photo_url)
     if photo_url.startswith("assets/"):
         from backend.path_safety import resolve_relative_under
 

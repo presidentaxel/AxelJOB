@@ -127,3 +127,56 @@ def add_photo_run(paragraph, png: bytes, width_pt: float, height_pt: float):
         if doc_pr.tag.endswith("}docPr"):
             doc_pr.set("descr", "Photo")
     return run
+
+
+# Photo LinkedIn restée en URL (import vers Storage échoué) : seul le CDN d'images LinkedIn.
+LINKEDIN_IMAGE_DOMAIN = "licdn.com"
+_MAX_PHOTO_BYTES = 5 * 1024 * 1024  # même plafond que l'import LinkedIn
+_TIMEOUT_S = 8
+_MAX_REDIRECTS = 3
+
+
+def is_linkedin_image_url(url: str) -> bool:
+    from urllib.parse import urlsplit
+
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
+    except ValueError:
+        return False
+    return (
+        parts.scheme == "https"
+        and parts.port in (None, 443)
+        and (host == LINKEDIN_IMAGE_DOMAIN or host.endswith("." + LINKEDIN_IMAGE_DOMAIN))
+    )
+
+
+def fetch_linkedin_photo(url: str) -> bytes | None:
+    """Télécharge une photo LinkedIn (HTTPS, *.licdn.com, redirections dans ce domaine
+    seulement, délai et taille bornés, réponse image). None sinon."""
+    from urllib.parse import urljoin
+
+    import requests
+
+    for _ in range(_MAX_REDIRECTS + 1):
+        if not is_linkedin_image_url(url):
+            return None
+        try:
+            with requests.get(url, timeout=_TIMEOUT_S, stream=True, allow_redirects=False) as r:
+                if r.is_redirect:
+                    url = urljoin(url, r.headers.get("Location") or "")
+                    continue
+                ctype = (r.headers.get("Content-Type") or "").lower()
+                if r.status_code != 200 or not ctype.startswith("image/"):
+                    return None
+                if int(r.headers.get("Content-Length") or 0) > _MAX_PHOTO_BYTES:
+                    return None
+                data = b""
+                for chunk in r.iter_content(64 * 1024):
+                    data += chunk
+                    if len(data) > _MAX_PHOTO_BYTES:
+                        return None
+                return data or None
+        except (requests.RequestException, ValueError):
+            return None
+    return None

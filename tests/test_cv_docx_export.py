@@ -375,3 +375,70 @@ def test_layout_docx_photo_block_uses_block_size_and_shape():
         cv_to_docx_bytes(_sample_cv(), layout)
         and _pictures(cv_to_docx_bytes(_sample_cv(), layout)) == []
     )
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://evil.example.com/photo.jpg",
+        "https://licdn.com.evil.example/photo.jpg",
+        "https://evil-licdn.com/photo.jpg",
+        "http://media.licdn.com/photo.jpg",  # HTTP refusé
+        "https://media.licdn.com:8443/photo.jpg",
+    ],
+)
+def test_linkedin_photo_refuses_other_domains_without_request(url):
+    from backend.services.docx_photo import fetch_linkedin_photo
+
+    with patch("requests.get") as get:
+        assert fetch_linkedin_photo(url) is None
+    get.assert_not_called()
+
+
+class _Ctx:
+    def __init__(self, resp):
+        self.resp = resp
+
+    def __enter__(self):
+        return self.resp
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _resp(status=200, headers=None, body=b""):
+    return _Ctx(
+        SimpleNamespace(
+            status_code=status,
+            headers=headers or {},
+            is_redirect=status in (301, 302, 303, 307, 308),
+            iter_content=lambda _size: iter([body]),
+        )
+    )
+
+
+def test_linkedin_photo_downloads_image_and_blocks_foreign_redirect():
+    from backend.services.docx_photo import fetch_linkedin_photo
+
+    url = "https://media.licdn.com/dms/image/photo.jpg"
+    with patch(
+        "requests.get", return_value=_resp(headers={"Content-Type": "image/jpeg"}, body=b"img")
+    ) as get:
+        assert fetch_linkedin_photo(url) == b"img"
+    assert get.call_args.kwargs["allow_redirects"] is False
+    assert get.call_args.kwargs["timeout"]
+
+    redirect = _resp(302, {"Location": "https://evil.example.com/x.jpg"})
+    with patch("requests.get", return_value=redirect) as get:
+        assert fetch_linkedin_photo(url) is None
+    assert get.call_count == 1
+
+    with patch(
+        "requests.get", return_value=_resp(headers={"Content-Type": "text/html"}, body=b"<html>")
+    ):
+        assert fetch_linkedin_photo(url) is None
+    big = b"x" * (5 * 1024 * 1024 + 1)
+    with patch(
+        "requests.get", return_value=_resp(headers={"Content-Type": "image/jpeg"}, body=big)
+    ):
+        assert fetch_linkedin_photo(url) is None
