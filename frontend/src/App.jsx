@@ -2872,13 +2872,12 @@ export default function App() {
     const qs = params.toString();
     navigate({ pathname: location.pathname, search: qs ? `?${qs}` : '' }, { replace: true });
     if (!isProSuccess) return;
-    let cancelled = false;
+    // Pas d'annulation au nettoyage : le navigate ci-dessus relance l'effet et coupait l'attente du
+    // statut Pro dès le départ (AXE-1305). La boucle s'arrête seule (Pro reçu ou 10 s).
     (async () => {
       for (let i = 0; i < 20; i++) {
-        if (cancelled) return;
         try {
           const data = await apiGet('/api/usage');
-          if (cancelled) return;
           setUsage(data);
           if (data?.plan === 'pro') {
             setProModalVisible(true);
@@ -2888,7 +2887,6 @@ export default function App() {
         await new Promise((r) => setTimeout(r, 500));
       }
     })();
-    return () => { cancelled = true; };
   }, [session, authLoading, pathname, location.search, navigate]);
 
   const handleUpgradeClick = () => {

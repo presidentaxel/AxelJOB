@@ -1,0 +1,100 @@
+/**
+ * Compte, abonnement et support sur téléphone (AXE-1305).
+ * Supabase, backend et Stripe simulés (mockApp.js, page.route) : rien de réel.
+ */
+import { test, expect } from '@playwright/test';
+import { mockSupabase, signInWithStoredSession, mockApi, PROFILE_CV, TEMPLATES, USER } from './mockApp.js';
+
+const FREE = { plan: 'free', adaptations_used: 1, adaptations_limit: 3, adaptations_quota_remaining: 2 };
+const PRO = { plan: 'pro', adaptations_used: 5, adaptations_limit: 999999, stripe_subscription: true, subscription_status: 'active' };
+// Pages Stripe simulées (même onglet) : aucune requête vers Stripe.
+const STRIPE_CHECKOUT = 'http://checkout.e2e.test/c/session_e2e';
+const STRIPE_PORTAL = 'http://billing.e2e.test/p/session_e2e';
+
+const api = (usage) => ({
+  'GET /api/cv': PROFILE_CV,
+  'GET /api/templates': TEMPLATES,
+  'GET /api/applications': [],
+  'GET /api/usage': usage,
+});
+
+async function mockStripePages(page) {
+  for (const url of [STRIPE_CHECKOUT, STRIPE_PORTAL]) {
+    await page.route(url, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Stripe (simulé)</h1>' }));
+  }
+}
+
+async function expectFitsScreen(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test.use({ viewport: { width: 360, height: 780 } });
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabase(page);
+  await signInWithStoredSession(page);
+  await mockStripePages(page);
+});
+
+test('passer Pro : paiement Stripe dans le même onglet', async ({ page, context }) => {
+  await mockApi(page, { ...api(FREE), 'POST /api/create-checkout-session': { url: STRIPE_CHECKOUT } });
+  await page.goto('/app/compte/parametres');
+  await expectFitsScreen(page);
+  await page.locator('#viewSettings').getByRole('button', { name: 'Passer Pro' }).tap();
+  const cta = page.getByRole('button', { name: /Passer en Pro - 10€\/mois/ });
+  const box = await cta.boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  await cta.tap();
+  await expect(page).toHaveURL(STRIPE_CHECKOUT);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('retour de Stripe après paiement : statut Pro à jour', async ({ page }) => {
+  // Le webhook Stripe arrive après le retour : /api/usage dit « free » aux premiers appels.
+  let usageCalls = 0;
+  await mockApi(page, {
+    ...api(PRO),
+    'GET /api/usage': (route) => {
+      usageCalls += 1;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(usageCalls <= 3 ? FREE : PRO) });
+    },
+  });
+  await page.goto('/app?success=pro');
+  await expect(page).toHaveURL(/\/app\/cv$/);
+  await expect(page.locator('.topbar').getByRole('button', { name: 'Pro' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Gérer mon abonnement/ })).toBeVisible();
+});
+
+test('retour de Stripe après annulation du paiement', async ({ page }) => {
+  await mockApi(page, api(FREE));
+  await page.goto('/app?cancel=checkout');
+  await expect(page).toHaveURL(/\/app\/cv$/);
+  await expect(page.locator('.topbar')).toContainText('2 restantes');
+});
+
+test('gérer l’abonnement : portail Stripe dans le même onglet', async ({ page, context }) => {
+  await mockApi(page, { ...api(PRO), 'POST /api/create-portal-session': { url: STRIPE_PORTAL } });
+  await page.goto('/app/compte/parametres');
+  await page.locator('#viewSettings').getByRole('button', { name: "Gérer l'abonnement" }).tap();
+  await expect(page.getByRole('dialog', { name: 'Gérer mon abonnement' })).toBeVisible();
+  await page.getByRole('button', { name: 'Accéder au portail' }).tap();
+  await expect(page).toHaveURL(STRIPE_PORTAL);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('envoyer un message au support au clavier', async ({ page }) => {
+  const calls = await mockApi(page, { ...api(FREE), 'POST /api/support-ticket': { ok: true, email: USER.email } });
+  await page.goto('/app/compte/support');
+  await expectFitsScreen(page);
+  const subject = page.getByLabel('Sujet');
+  // 16 px : pas de zoom automatique d'iOS quand le champ prend le focus.
+  expect(await subject.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
+  await subject.tap();
+  await page.keyboard.type('Export PDF');
+  await page.getByLabel('Message').tap();
+  await page.keyboard.type('Le bouton ne répond pas sur mon téléphone.');
+  await page.getByRole('button', { name: 'Envoyer le ticket' }).tap();
+  await expect(page.getByRole('status')).toContainText(USER.email);
+  expect(calls).toContain('POST /api/support-ticket');
+});

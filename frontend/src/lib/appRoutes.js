@@ -61,7 +61,13 @@ export function accountRedirectFor(pathname) {
  * Écrans /app ouverts sur téléphone (epic AXE-1301). Les autres affichent
  * « Cet écran n'est pas encore disponible sur téléphone ». Chaque ticket de l'epic ajoute le sien.
  */
-export const MOBILE_READY_APP_ROUTES = [APP_ROUTES.postule];
+export const MOBILE_READY_APP_ROUTES = [
+  APP_ROUTES.postule,
+  // AXE-1305 : page Compte (Paramètres, Support) et ses anciennes URL redirigées.
+  APP_ROUTES.compte,
+  APP_ROUTES.settings,
+  APP_ROUTES.support,
+];
 
 export function isMobileReadyAppPathname(pathname) {
   if (!pathname) return false;
