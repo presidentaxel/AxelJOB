@@ -52,3 +52,24 @@ class TestInterviewApi(unittest.TestCase):
         app = {"interviews": [{"etape": "RH"}, {"etape": "Round 1"}, {"mode": "Visio"}]}
         self.assertEqual(main.interview_stages_label(app), "RH, Round 1")
         self.assertEqual(main.interview_stages_label({}), "")
+
+
+class TestDesistement(unittest.TestCase):
+    """AXE-1318 : un désistement n'enregistre pas de date de réponse employeur."""
+
+    def test_desistement_sets_no_date_reponse(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(db, "ADAPTATIONS_DIR", Path(tmp)),
+            patch.object(db, "_get_supabase", return_value=None),
+        ):
+            db.save_adaptation("a1", {"statut": "candidature_envoyee"}, user_id="u1")
+            db.save_adaptation("a2", {"statut": "candidature_envoyee"}, user_id="u1")
+            out = db.update_adaptation(
+                "a1",
+                {"statut": "refus", "refus_raison_type": db.DESISTEMENT_RAISON},
+                user_id="u1",
+            )
+            self.assertFalse(out.get("date_reponse"))
+            out = db.update_adaptation("a2", {"statut": "refus"}, user_id="u1")
+            self.assertTrue(out.get("date_reponse"))

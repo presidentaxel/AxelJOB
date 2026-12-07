@@ -19,7 +19,7 @@ export const STATUT_LABELS = {
   reponse_recue: 'Réponse reçue',
   interview: 'Entretien',
   offre: 'Offre !',
-  refus: 'Refusé',
+  refus: 'Sans suite',
 };
 
 /** Colonnes board = tous les statuts de STATUT_LABELS (ordre funnel). */
@@ -29,7 +29,7 @@ export const KANBAN_COLUMNS = [
   { id: 'reponse_recue', label: 'Réponse reçue' },
   { id: 'interview', label: 'Entretien' },
   { id: 'offre', label: 'Offre !' },
-  { id: 'refus', label: 'Refusé' },
+  { id: 'refus', label: 'Sans suite' },
 ];
 
 export function getExportFolderName(entreprise, poste) {

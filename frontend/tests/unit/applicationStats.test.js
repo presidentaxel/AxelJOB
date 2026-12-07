@@ -7,6 +7,8 @@ import {
   isApplicationToFollowUp,
   computeApplicationMetrics,
   getApplicationCardAccent,
+  getSansSuiteBadge,
+  DESISTEMENT_RAISON,
 } from '../../src/lib/applicationStats.js';
 
 test('parseApplicationDate est réexporté depuis applicationStats', () => {
@@ -98,4 +100,31 @@ test('computeApplicationMetrics : sans envoi → taux et délai null', () => {
   assert.equal(metrics.total, 1);
   assert.equal(metrics.responseRatePct, null);
   assert.equal(metrics.avgResponseDays, null);
+});
+
+test('getSansSuiteBadge : désistement, refus direct, refus après entretiens', () => {
+  assert.equal(getSansSuiteBadge({ statut: 'interview' }), null);
+  assert.deepEqual(getSansSuiteBadge({ statut: 'refus', refus_raison_type: DESISTEMENT_RAISON, interviews: [{}] }), {
+    kind: 'desistement',
+    label: 'Désistement',
+  });
+  assert.equal(getSansSuiteBadge({ statut: 'refus' }).label, 'Refus direct');
+  assert.equal(getSansSuiteBadge({ statut: 'refus', interviews: [{ etape: 'RH' }] }).label, 'Refus après 1 entretien');
+  assert.equal(getSansSuiteBadge({ statut: 'refus', interviews: [{}, {}] }).label, 'Refus après 2 entretiens');
+  assert.equal(getApplicationCardAccent({ statut: 'refus', refus_raison_type: DESISTEMENT_RAISON }), null);
+});
+
+test('computeApplicationMetrics : taux de refus et de désistement, désistement hors taux de réponse et délai', () => {
+  const metrics = computeApplicationMetrics([
+    { statut: 'candidature_envoyee', date_envoi: '2026-08-01' },
+    { statut: 'refus', date_envoi: '2026-08-01', date_reponse: '2026-08-03' },
+    { statut: 'interview', date_envoi: '2026-08-01', date_reponse: '2026-08-05' },
+    { statut: 'refus', refus_raison_type: DESISTEMENT_RAISON, date_envoi: '2026-08-01', date_reponse: '2026-08-31' },
+  ], { now: new Date('2026-08-21T12:00:00Z') });
+  assert.equal(metrics.sent, 4);
+  assert.equal(metrics.desisted, 1);
+  assert.equal(metrics.responseRatePct, 67);
+  assert.equal(metrics.refusalRatePct, 33);
+  assert.equal(metrics.desistementRatePct, 25);
+  assert.equal(metrics.avgResponseDays, 3);
 });

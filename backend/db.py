@@ -1335,6 +1335,9 @@ def attach_user_stripe_ids(
         raise
 
 
+DESISTEMENT_RAISON = "J'ai quitté le processus"
+
+
 def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = None) -> dict | None:
     """Met à jour statut/archived/poste/entreprise et champs quali d'une candidature. Retourne le payload mis à jour."""
     current = get_adaptation(adaptation_id, user_id)
@@ -1348,7 +1351,13 @@ def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = N
             current["date_envoi"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
         # Première réponse employeur (métrique délai moyen AXE-378)
         _response_statuts = frozenset({"reponse_recue", "interview", "offre", "refus"})
-        if updates["statut"] in _response_statuts and not current.get("date_reponse"):
+        # Désistement (AXE-1318) : pas une réponse employeur, pas de date_reponse.
+        desistement = updates.get("refus_raison_type") == DESISTEMENT_RAISON
+        if (
+            updates["statut"] in _response_statuts
+            and not desistement
+            and not current.get("date_reponse")
+        ):
             current["date_reponse"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     if "archived" in updates:
         current["archived"] = bool(updates["archived"])

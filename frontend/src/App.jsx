@@ -63,7 +63,7 @@ import {
   setAdaptLanguagePreference,
 } from './lib/adaptLanguagePreference.js';
 import { localizationSourceFingerprint } from './lib/localizationSourceFingerprint.js';
-import { computeApplicationMetrics, isApplicationToFollowUp } from './lib/applicationStats.js';
+import { DESISTEMENT_RAISON, computeApplicationMetrics, isApplicationToFollowUp } from './lib/applicationStats.js';
 import { applyA4PageFramesToDocument, syncCvPreviewIframeHeight } from './lib/cvPreviewA4Pages';
 import {
   betaCanvasRenderFieldsForCv,
@@ -4602,7 +4602,7 @@ export default function App() {
                   </Button>
                   <div
                     className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus)"
+                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
                   >
                     <span className="candidatures-metric-chip-label">Taux de réponse</span>
                     <span className="candidatures-metric-chip-value">
@@ -4611,7 +4611,25 @@ export default function App() {
                   </div>
                   <div
                     className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse)"
+                    title="Part des candidatures envoyées refusées par l'employeur (hors désistements)"
+                  >
+                    <span className="candidatures-metric-chip-label">Taux de refus</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct}%`}
+                    </span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Part des candidatures envoyées dont tu as quitté le processus"
+                  >
+                    <span className="candidatures-metric-chip-label">Taux de désistement</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct}%`}
+                    </span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
                   >
                     <span className="candidatures-metric-chip-label">Délai moyen</span>
                     <span className="candidatures-metric-chip-value">
@@ -5135,8 +5153,8 @@ export default function App() {
         {statutModalType === 'refus' && (
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }} role="dialog" aria-modal="true">
             <div className="linkedin-sync-modal quali-modal" onClick={(e) => e.stopPropagation()}>
-              <h3>Raison du refus (optionnel)</h3>
-              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton mémoire / analyse : indique si tu connais la raison du refus.</p>
+              <h3>Pourquoi sans suite ?</h3>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>Refus de l’employeur ou processus que tu as quitté : indique la raison si tu la connais (optionnel).</p>
               {statutModalApp && <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{statutModalApp.entreprise} - {statutModalApp.poste}</p>}
               <label className="input-label">Type de raison</label>
               <select className="input-field" value={refusRaisonType} onChange={(e) => setRefusRaisonType(e.target.value)}>
@@ -5144,10 +5162,11 @@ export default function App() {
                 <option value="Profil non retenu">Profil non retenu</option>
                 <option value="Poste pourvu">Poste pourvu</option>
                 <option value="Pas de réponse après relance">Pas de réponse après relance</option>
+                <option value={DESISTEMENT_RAISON}>{DESISTEMENT_RAISON}</option>
                 <option value="Autre">Autre</option>
               </select>
               <label className="input-label">Précisions (texte libre)</label>
-              <textarea className="input-field" value={refusRaison} onChange={(e) => setRefusRaison(e.target.value)} rows={3} placeholder="Optionnel" />
+              <textarea className="input-field" value={refusRaison} onChange={(e) => setRefusRaison(e.target.value)} rows={3} placeholder={refusRaisonType === DESISTEMENT_RAISON ? 'Pourquoi as-tu quitté le processus ? (optionnel)' : 'Optionnel'} />
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
                 <Button type="button" variant="primary" onClick={() => submitRefusModal(false)} disabled={statutModalSubmitting} loading={statutModalSubmitting}>
                   {statutModalSubmitting ? 'Enregistrement…' : 'Enregistrer'}
