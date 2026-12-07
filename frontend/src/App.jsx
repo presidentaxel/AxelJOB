@@ -30,7 +30,7 @@ import CvChatComposer from './components/CvChatComposer.jsx';
 import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
-import AppTopbar from './components/AppTopbar';
+import AppTopbar, { AppMobileTabbar } from './components/AppTopbar';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
@@ -3650,7 +3650,7 @@ export default function App() {
 
   return (
     <Suspense fallback={<div className="app-shell" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span aria-hidden>Chargement…</span></div>}>
-    <div className="app-shell">
+    <div className={`app-shell${mobileViewportTooNarrow ? ' app-shell--tabbar' : ''}`}>
       {showMobileAppGate && (
         <div className="app-mobile-gate" role="dialog" aria-modal="true" aria-labelledby="app-mobile-gate-title">
           <div className="app-mobile-gate-card">
@@ -5068,6 +5068,14 @@ export default function App() {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
             />
+            {/* Téléphone : pas de menu compte dans la barre du haut, la déconnexion est ici (AXE-1302). */}
+            {mobileViewportTooNarrow && (
+              <div className="account-mobile-signout">
+                <Button type="button" variant="secondary" fullWidth onClick={() => setSignOutConfirmOpen(true)} {...analyticsAttrs('settings-cta-signout-mobile', 'account', 'secondary', 'cta')}>
+                  Se déconnecter
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -5522,6 +5530,7 @@ export default function App() {
           </div>
         )}
       </main>
+      {mobileViewportTooNarrow && <AppMobileTabbar />}
     </div>
     </Suspense>
   );
