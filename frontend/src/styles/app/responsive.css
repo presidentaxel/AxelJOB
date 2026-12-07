@@ -52,8 +52,27 @@
 
   /* CV Chat : chat + aperçu empilés (l’aperçu ne doit pas disparaître sur téléphone) */
   .cv-chat-page .cv-chat-layout {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) : la colonne ne s'élargit pas à la largeur de l'aperçu A4 (AXE-1303). */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(240px, 52vh) auto;
+  }
+
+  /* AXE-1303 : la page défile en entier (chat puis aperçu), pas d'aperçu coincé dans 200 px. */
+  .cv-chat-page .cv-chat-layout {
+    flex: none;
+  }
+
+  .cv-chat-preview .preview-wrap {
+    flex: none;
+    overflow: visible;
+    padding: 0.75rem;
+  }
+
+  /* Feuille A4 réelle, réduite à la largeur de l'écran (échelle calculée dans App.jsx). */
+  .cv-chat-preview .preview-a4-sheet {
+    width: 210mm;
+    max-width: none;
+    zoom: var(--cv-preview-scale, 1);
   }
 
   .cv-chat-panel {

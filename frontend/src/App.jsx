@@ -3447,6 +3447,34 @@ export default function App() {
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
   const mobileViewportTooNarrow = useIsMobileViewport();
 
+  // Téléphone (AXE-1303) : la feuille A4 de l'aperçu est mise à l'échelle de l'écran (--cv-preview-scale) ;
+  // on lit le détail en pinçant (zoom natif du navigateur).
+  // Sans tableau de dépendances : l'aperçu est monté tard (session, profil), on suit l'élément quand il apparaît.
+  const previewScaleObserverRef = useRef(null);
+  useEffect(() => {
+    const wrap = mobileViewportTooNarrow ? previewWrapRef.current : null;
+    const current = previewScaleObserverRef.current;
+    if (current?.wrap === wrap) return;
+    if (current) {
+      current.observer.disconnect();
+      current.wrap.style.removeProperty('--cv-preview-scale');
+      previewScaleObserverRef.current = null;
+    }
+    if (!wrap) return;
+    const A4_WIDTH_PX = 794;
+    const sync = () => {
+      const st = getComputedStyle(wrap);
+      const inner = wrap.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+      const next = inner > 0 ? String(Math.min(1, inner / A4_WIDTH_PX)) : '';
+      if (next && wrap.style.getPropertyValue('--cv-preview-scale') !== next) wrap.style.setProperty('--cv-preview-scale', next);
+    };
+    // rAF : changer l'échelle change la hauteur de l'élément observé (sinon « ResizeObserver loop »).
+    const observer = new ResizeObserver(() => requestAnimationFrame(sync));
+    observer.observe(wrap);
+    previewScaleObserverRef.current = { wrap, observer };
+  });
+  useEffect(() => () => previewScaleObserverRef.current?.observer.disconnect(), []);
+
   const showMobileAppGate =
     mobileAppGateActive &&
     mobileViewportTooNarrow &&
