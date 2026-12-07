@@ -4623,6 +4623,22 @@ export default function App() {
                         : `${applicationStats.avgResponseDays} j`}
                     </span>
                   </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)"
+                  >
+                    <span className="candidatures-metric-chip-label">Envoyées aujourd&apos;hui</span>
+                    <span className="candidatures-metric-chip-value">{applicationStats.sentToday}</span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris"
+                  >
+                    <span className="candidatures-metric-chip-label">Moyenne / jour (7 j)</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}
+                    </span>
+                  </div>
                   <span className="candidatures-metric-total" title="Candidatures non archivées">
                     {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
                   </span>

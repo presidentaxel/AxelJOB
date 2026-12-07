@@ -99,3 +99,21 @@ test('computeApplicationMetrics : sans envoi → taux et délai null', () => {
   assert.equal(metrics.responseRatePct, null);
   assert.equal(metrics.avgResponseDays, null);
 });
+
+test('computeApplicationMetrics : envoyées aujourd’hui et moyenne par jour sur 7 jours', () => {
+  const now = new Date(2026, 7, 21, 15, 0);
+  const metrics = computeApplicationMetrics(
+    [
+      { statut: 'candidature_envoyee', date_envoi: '2026-08-21', archived: false },
+      { statut: 'interview', date_envoi: '2026-08-21', archived: false },
+      { statut: 'refus', date: '2026-08-15', archived: false },
+      { statut: 'candidature_envoyee', date_envoi: '2026-08-14', archived: false },
+      { statut: 'a_postuler', date: '2026-08-21', archived: false },
+      { statut: 'candidature_envoyee', date_envoi: '2026-08-21', archived: true },
+    ],
+    { now },
+  );
+  assert.equal(metrics.sentToday, 2);
+  // 3 envoyées du 15 au 21 inclus (le 14 est hors fenêtre) → 3 / 7 ≈ 0,4
+  assert.equal(metrics.sentPerDayLast7Days, 0.4);
+});
