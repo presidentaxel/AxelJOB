@@ -792,7 +792,13 @@ def _build_semantic_docx(cv: dict, title: str | None = None) -> bytes:
 
 
 def cv_to_docx_bytes(
-    cv: dict | None, layout: dict | None = None, *, title: str | None = None
+    cv: dict | None,
+    layout: dict | None = None,
+    *,
+    title: str | None = None,
+    template_id: str | None = None,
+    template_options: dict | None = None,
+    selection_a4: dict | None = None,
 ) -> bytes:
     """
     Sérialise le CV en .docx.
@@ -800,6 +806,9 @@ def cv_to_docx_bytes(
     Si ``layout`` free-canvas est fourni, produit un document design-aware
     (ordre spatial, 2 colonnes, thème). Sinon, export sémantique simple.
     ``title`` : propriété « Titre » du document (même libellé que le nom du fichier).
+    Sans layout, un des 7 modèles classiques (``template_id``, défaut du registre comme le
+    PDF) donne un DOCX fidèle au modèle (AXE-1298) ; un modèle personnalisé garde l'export
+    sémantique.
     Lève ValueError si le CV (et le layout) ne permettent aucun contenu.
     """
     data = cv if isinstance(cv, dict) else {}
@@ -811,4 +820,10 @@ def cv_to_docx_bytes(
             pass
     if not _has_content(data):
         raise ValueError("empty_cv")
+    from backend.services.cv_docx_templates import TEMPLATE_IDS, build_template_docx
+    from backend.template_registry import DEFAULT_TEMPLATE_ID
+
+    tid = (template_id or "").strip() or DEFAULT_TEMPLATE_ID
+    if tid in TEMPLATE_IDS:
+        return build_template_docx(data, tid, template_options, selection_a4, title)
     return _build_semantic_docx(data, title)
