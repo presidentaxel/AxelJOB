@@ -98,3 +98,31 @@ test('envoyer un message au support au clavier', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText(USER.email);
   expect(calls).toContain('POST /api/support-ticket');
 });
+
+test('code partenaire saisi depuis l’onglet Compte', async ({ page }) => {
+  let redeemed = false;
+  const calls = await mockApi(page, {
+    ...api(FREE),
+    'GET /api/usage': (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(redeemed ? { ...FREE, adaptations_limit: 8, adaptations_quota_remaining: 7 } : FREE),
+    }),
+    'POST /api/promo/redeem': (route) => {
+      redeemed = true;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ message: 'Code BDE_E2E appliqué : 5 adaptations offertes.', bonus_added: true }) });
+    },
+  });
+  await page.goto('/app/compte/parametres');
+  const input = page.getByRole('textbox', { name: 'Code partenaire ou concours' });
+  expect(await input.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
+  await input.tap();
+  await page.keyboard.type('BDE_E2E');
+  const valider = page.getByRole('button', { name: 'Valider' });
+  expect((await valider.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await valider.tap();
+  await expect(page.getByRole('status').filter({ hasText: '5 adaptations offertes' })).toBeVisible();
+  await expect(page.locator('.topbar')).toContainText('7 restantes');
+  await expectFitsScreen(page);
+  expect(calls).toContain('POST /api/promo/redeem');
+});

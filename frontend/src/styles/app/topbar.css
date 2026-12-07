@@ -434,3 +434,15 @@
 .account-mobile-signout {
   margin-top: var(--ds-space-xl);
 }
+/* Code partenaire dans Compte sur téléphone (AXE-1305) : 16 px (pas de zoom iOS), zones de 44 px. */
+.account-mobile-code {
+  margin-top: var(--ds-space-xl);
+}
+.account-mobile-code .topbar-account-code {
+  padding: 0;
+}
+.account-mobile-code .topbar-account-code-input,
+.account-mobile-code .topbar-account-code-submit {
+  height: var(--ds-size-touch-min);
+  font-size: 1rem;
+}
