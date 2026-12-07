@@ -61,7 +61,13 @@ export function accountRedirectFor(pathname) {
  * Écrans /app ouverts sur téléphone (epic AXE-1301). Les autres affichent
  * « Cet écran n'est pas encore disponible sur téléphone ». Chaque ticket de l'epic ajoute le sien.
  */
-export const MOBILE_READY_APP_ROUTES = [APP_ROUTES.postule];
+export const MOBILE_READY_APP_ROUTES = [
+  APP_ROUTES.postule,
+  // AXE-1304 : premiers pas, profil et import LinkedIn (/app/linkedin affiche le profil).
+  APP_ROUTES.bienvenue,
+  APP_ROUTES.profil,
+  APP_ROUTES.linkedin,
+];
 
 export function isMobileReadyAppPathname(pathname) {
   if (!pathname) return false;
