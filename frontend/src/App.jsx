@@ -3408,6 +3408,8 @@ export default function App() {
   const handleKanbanDrop = (targetStatut, app) => {
     setKanbanDraggedId(null);
     setKanbanDragOverColumn(null);
+    // « À postuler » est dans la colonne Candidatures : la lâcher sur sa propre colonne ne l'envoie pas.
+    if (targetStatut === 'candidature_envoyee' && app.statut === 'a_postuler') return;
     if (targetStatut === 'refus') {
       handleStatutSelect(app, 'refus');
       return;
@@ -3417,6 +3419,38 @@ export default function App() {
       return;
     }
     handleStatutChange(app.id, targetStatut);
+  };
+
+  /** Offre collée gardée pour plus tard : carte « À postuler » sans adaptation (AXE-1319). */
+  const handleSaveOfferForLater = async (text) => {
+    hideError();
+    try {
+      await apiPost('/api/applications/save-for-later', { description: text }, { timeoutMs: ADAPT_PLAN_TIMEOUT_MS });
+      loadApplications();
+      setChatMessages((prev) => [...prev, {
+        role: 'assistant',
+        content: 'Offre gardée dans Mes candidatures, avec le badge « À postuler ». Tu pourras adapter ton CV depuis sa carte.',
+      }]);
+      return true;
+    } catch (e) {
+      showError(e?.message || 'Impossible de garder cette offre.');
+      return false;
+    }
+  };
+
+  /** « Adapter mon CV » depuis une carte « À postuler » : même texte d'offre = même carte, qui passe en envoyée. */
+  const adaptSavedOffer = async (app) => {
+    try {
+      const full = await apiGet(`/api/applications/${encodeURIComponent(app.id)}`);
+      navigate('/app/cv');
+      resetAdaptationWorkspace();
+      setPosteNom(full?.poste || '');
+      setEntrepriseNom(full?.entreprise || '');
+      setSourceOffreValue(full?.source_offre || '');
+      cvChatComposerRef.current?.setValue((full?.description_full || '').trim());
+    } catch (e) {
+      setCandidaturesError(e?.message || 'Impossible d’ouvrir cette offre.');
+    }
   };
 
   const handleArchive = async (id, isArchived) => {
@@ -4145,6 +4179,7 @@ export default function App() {
                   disabled={adapting || adaptPlanLoading || (!!adaptTodoPlan && !lastAdaptedCv)}
                   sendBlocked={contextDocStatus === 'uploading'}
                   onSend={handleChatSend}
+                  onSaveForLater={!lastAdaptedCv && !adaptTodoPlan ? handleSaveOfferForLater : null}
                 />
               </div>
             </div>
@@ -4670,7 +4705,7 @@ export default function App() {
                     const columnApps = filteredApplications.filter((app) => {
                       if (app.archived) return false;
                       const s = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                      return s === col.id;
+                      return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     return (
                       <div
@@ -4700,6 +4735,8 @@ export default function App() {
                               justAdded={justAddedAppId === app.id}
                               onView={() => openApplicationDetail(app.id)}
                               onArchive={() => handleArchive(app.id, true)}
+                              onAdapt={() => adaptSavedOffer(app)}
+                              onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
@@ -4728,7 +4765,7 @@ export default function App() {
                     const sectionApps = filteredApplications.filter((app) => {
                       if (app.archived) return false;
                       const s = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                      return s === col.id;
+                      return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     if (sectionApps.length === 0) return null;
                     return (
@@ -4750,6 +4787,8 @@ export default function App() {
                               justAdded={justAddedAppId === app.id}
                               onView={() => openApplicationDetail(app.id)}
                               onArchive={() => handleArchive(app.id, true)}
+                              onAdapt={() => adaptSavedOffer(app)}
+                              onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
                               onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                             />
                           ))}
