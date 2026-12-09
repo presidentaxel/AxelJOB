@@ -7,6 +7,7 @@ import {
   apiPost,
   apiPostStream,
   apiPatch,
+  apiPut,
   apiPostBlob,
   apiPostFormData,
   getDownloadPermissionHint,
@@ -64,7 +65,7 @@ import {
   setAdaptLanguagePreference,
 } from './lib/adaptLanguagePreference.js';
 import { localizationSourceFingerprint } from './lib/localizationSourceFingerprint.js';
-import { computeApplicationMetrics, isApplicationToFollowUp } from './lib/applicationStats.js';
+import { GOAL_PERIOD_LABELS, computeApplicationMetrics, countSentInGoalPeriod, isApplicationToFollowUp } from './lib/applicationStats.js';
 import { applyA4PageFramesToDocument, syncCvPreviewIframeHeight } from './lib/cvPreviewA4Pages';
 import {
   betaCanvasRenderFieldsForCv,
@@ -796,6 +797,12 @@ export default function App() {
   const [entrepriseNom, setEntrepriseNom] = useState('');
   const [posteNom, setPosteNom] = useState('');
   const [applications, setApplications] = useState([]);
+  /** Toutes les candidatures, archivées comprises : progression de l'objectif (AXE-1321). */
+  const [allApplications, setAllApplications] = useState([]);
+  const [applicationGoal, setApplicationGoal] = useState(null);
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
+  const [goalDraft, setGoalDraft] = useState({ target: '5', period: 'week' });
+  const [goalSaving, setGoalSaving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [applicationSearchQuery, setApplicationSearchQuery] = useState('');
   const [applicationSearchDebounced, setApplicationSearchDebounced] = useState('');
@@ -1727,11 +1734,44 @@ export default function App() {
 
   const loadApplications = async () => {
     try {
-      const list = await apiGet('/api/applications' + (showArchived ? '?archived=1' : ''));
-      setApplications(list);
+      const list = await apiGet('/api/applications?archived=1');
+      setAllApplications(list);
+      setApplications(showArchived ? list : list.filter((a) => !a.archived));
     } catch {
+      setAllApplications([]);
       setApplications([]);
     }
+  };
+
+  const loadApplicationGoal = async () => {
+    try {
+      const data = await apiGet('/api/applications/goal');
+      setApplicationGoal(data?.goal || null);
+    } catch {
+      setApplicationGoal(null);
+    }
+  };
+
+  const saveApplicationGoal = async (goal) => {
+    setGoalSaving(true);
+    try {
+      const data = await apiPut('/api/applications/goal', { goal });
+      setApplicationGoal(data?.goal || null);
+      setGoalModalOpen(false);
+      setCandidaturesError('');
+    } catch (e) {
+      setCandidaturesError(e?.message || 'Impossible d’enregistrer l’objectif.');
+    } finally {
+      setGoalSaving(false);
+    }
+  };
+
+  const openGoalModal = () => {
+    setGoalDraft({
+      target: String(applicationGoal?.target || 5),
+      period: applicationGoal?.period || 'week',
+    });
+    setGoalModalOpen(true);
   };
 
   /** Réinitialise l’espace « Adapter un CV » : nouveau fil de chat, nouvel adapt (sans toucher aux candidatures déjà enregistrées). */
@@ -1981,6 +2021,7 @@ export default function App() {
   useEffect(() => {
     if (supabase && !session) return;
     loadApplications();
+    loadApplicationGoal();
   }, [showArchived, session?.user?.id]);
 
   const loadUsage = async () => {
@@ -3579,6 +3620,10 @@ export default function App() {
   );
 
   const applicationStats = useMemo(() => computeApplicationMetrics(applications), [applications]);
+  const goalProgress = useMemo(
+    () => (applicationGoal ? countSentInGoalPeriod(allApplications, applicationGoal.period) : 0),
+    [allApplications, applicationGoal],
+  );
 
   /* Mode full Supabase : sans config Supabase, on n'affiche que l'écran de configuration */
   if (!supabase) {
@@ -4665,6 +4710,27 @@ export default function App() {
                       {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}
                     </span>
                   </div>
+                  {applicationGoal ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="candidatures-metric-chip candidatures-goal-chip"
+                      title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
+                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
+                      onClick={openGoalModal}
+                    >
+                      <span className="candidatures-metric-chip-label">Objectif</span>
+                      <span className="candidatures-metric-chip-value">
+                        {goalProgress} / {applicationGoal.target} {GOAL_PERIOD_LABELS[applicationGoal.period]}
+                      </span>
+                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="link" size="sm" onClick={openGoalModal}>
+                      Me fixer un objectif
+                    </Button>
+                  )}
                   <span className="candidatures-metric-total" title="Candidatures non archivées">
                     {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
                   </span>
@@ -4878,6 +4944,44 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {goalModalOpen && (
+          <div className="application-detail-overlay setup-modal-overlay" onClick={() => setGoalModalOpen(false)} role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+            <div className="setup-modal" onClick={(e) => e.stopPropagation()}>
+              <h2 id="goal-modal-title">Mon objectif de candidatures</h2>
+              <p className="setup-modal-intro">La progression compte les candidatures envoyées sur la période en cours.</p>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const target = parseInt(goalDraft.target, 10);
+                if (!Number.isInteger(target) || target < 1 || target > 100) {
+                  setCandidaturesError('Choisis un objectif entre 1 et 100 candidatures.');
+                  return;
+                }
+                saveApplicationGoal({ target, period: goalDraft.period });
+              }}>
+                <label className="setup-field">
+                  <span>Nombre de candidatures</span>
+                  <input type="number" min={1} max={100} value={goalDraft.target} onChange={(e) => setGoalDraft((d) => ({ ...d, target: e.target.value }))} />
+                </label>
+                <label className="setup-field">
+                  <span>Période</span>
+                  <select value={goalDraft.period} onChange={(e) => setGoalDraft((d) => ({ ...d, period: e.target.value }))}>
+                    <option value="day">Par jour</option>
+                    <option value="week">Par semaine (lundi à dimanche)</option>
+                    <option value="month">Par mois</option>
+                  </select>
+                </label>
+                <div className="setup-modal-actions">
+                  <Button type="submit" variant="primary" disabled={goalSaving} loading={goalSaving}>Enregistrer</Button>
+                  {applicationGoal ? (
+                    <Button type="button" variant="tertiary" disabled={goalSaving} onClick={() => saveApplicationGoal(null)}>Retirer l’objectif</Button>
+                  ) : null}
+                  <Button type="button" variant="secondary" onClick={() => setGoalModalOpen(false)}>Annuler</Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Popup : Ajouter une candidature hors app */}
         {addManualModalOpen && (

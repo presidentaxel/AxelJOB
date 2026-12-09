@@ -89,6 +89,7 @@ from backend.db import (
     ensure_implicit_free_adaptation_anchor,
     find_user_id_by_stripe_subscription_id,
     get_adaptation,
+    get_application_goal,
     get_free_adaptation_bonus,
     get_free_adaptation_count_anchor,
     get_paywall_disabled,
@@ -101,6 +102,7 @@ from backend.db import (
     save_adaptation,
     save_cv_base,
     save_user_referral_attribution,
+    set_application_goal,
     set_user_plan,
     update_adaptation,
     upload_application_doc,
@@ -438,6 +440,17 @@ class ApplicationCreateBody(BaseModel):
     entreprise: str = ""
     statut: str = "candidature_envoyee"
     source_offre: str = ""
+
+
+class ApplicationGoal(BaseModel):
+    """Objectif de candidatures (AXE-1321)."""
+
+    target: int = Field(ge=1, le=100)
+    period: Literal["day", "week", "month"]
+
+
+class ApplicationGoalBody(BaseModel):
+    goal: ApplicationGoal | None = None
 
 
 class InterviewItem(BaseModel):
@@ -4896,6 +4909,26 @@ def api_application_create(request: Request, body: ApplicationCreateBody):
         "date": date_str,
         "created_at": now_iso,
     }
+
+
+@app.get("/api/applications/goal")
+def api_application_goal_get(request: Request):
+    """Objectif de candidatures du compte (AXE-1321), null si aucun."""
+    user_id = _require_user_id(request)
+    return {"goal": get_application_goal(user_id)}
+
+
+@app.put("/api/applications/goal")
+def api_application_goal_put(request: Request, body: ApplicationGoalBody):
+    """Fixe ou retire (goal null) l'objectif de candidatures du compte (AXE-1321)."""
+    user_id = _require_user_id(request)
+    goal = body.goal.model_dump() if body.goal else None
+    try:
+        set_application_goal(user_id, goal)
+    except Exception as e:
+        logger.warning("set_application_goal %s: %s", user_id, e)
+        raise HTTPException(status_code=503, detail="Impossible d'enregistrer l'objectif.")
+    return {"goal": goal}
 
 
 def interview_stages_label(application: dict) -> str:

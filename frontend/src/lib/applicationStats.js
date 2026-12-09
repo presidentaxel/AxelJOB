@@ -105,3 +105,33 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
     sentPerDayLast7Days: Math.round((sentLast7Days / 7) * 10) / 10,
   };
 }
+
+export const GOAL_PERIOD_LABELS = { day: "aujourd'hui", week: 'cette semaine', month: 'ce mois-ci' };
+
+/**
+ * Début de la période d'objectif en cours (AXE-1321), fuseau du navigateur :
+ * jour = minuit, semaine = lundi minuit, mois = 1er à minuit.
+ * @param {'day' | 'week' | 'month'} period
+ * @param {Date} [now]
+ */
+export function getGoalPeriodStart(period, now = new Date()) {
+  if (period === 'month') return new Date(now.getFullYear(), now.getMonth(), 1);
+  const dayOffset = period === 'week' ? (now.getDay() + 6) % 7 : 0;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOffset);
+}
+
+/**
+ * Candidatures envoyées pendant la période en cours (date d'envoi, hors « À postuler »),
+ * archivées comprises : une candidature envoyée puis archivée compte toujours.
+ * @param {object[]} applications
+ * @param {'day' | 'week' | 'month'} period
+ * @param {{ now?: Date }} [opts]
+ */
+export function countSentInGoalPeriod(applications, period, { now = new Date() } = {}) {
+  const start = getGoalPeriodStart(period, now);
+  return (Array.isArray(applications) ? applications : []).filter((app) => {
+    if (!app || resolveStatut(app) === 'a_postuler') return false;
+    const envoi = parseApplicationDate(app.date_envoi || app.date);
+    return Boolean(envoi) && envoi >= start && envoi <= now;
+  }).length;
+}

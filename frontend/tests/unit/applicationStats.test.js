@@ -7,6 +7,8 @@ import {
   isApplicationToFollowUp,
   computeApplicationMetrics,
   getApplicationCardAccent,
+  getGoalPeriodStart,
+  countSentInGoalPeriod,
 } from '../../src/lib/applicationStats.js';
 
 test('parseApplicationDate est réexporté depuis applicationStats', () => {
@@ -98,6 +100,27 @@ test('computeApplicationMetrics : sans envoi → taux et délai null', () => {
   assert.equal(metrics.total, 1);
   assert.equal(metrics.responseRatePct, null);
   assert.equal(metrics.avgResponseDays, null);
+});
+
+test('getGoalPeriodStart : jour, semaine (lundi), mois', () => {
+  const sunday = new Date(2026, 11, 6, 15, 0);
+  assert.deepEqual(getGoalPeriodStart('day', sunday), new Date(2026, 11, 6));
+  assert.deepEqual(getGoalPeriodStart('week', sunday), new Date(2026, 10, 30));
+  assert.deepEqual(getGoalPeriodStart('week', new Date(2026, 10, 30, 9, 0)), new Date(2026, 10, 30));
+  assert.deepEqual(getGoalPeriodStart('month', sunday), new Date(2026, 11, 1));
+});
+
+test('countSentInGoalPeriod : date d’envoi, archivées comprises, hors À postuler', () => {
+  const now = new Date(2026, 11, 3, 15, 0);
+  const apps = [
+    { statut: 'candidature_envoyee', date_envoi: '2026-12-03' },
+    { statut: 'refus', date_envoi: '2026-12-01', archived: true },
+    { statut: 'candidature_envoyee', date_envoi: '2026-11-29' },
+    { statut: 'a_postuler', date: '2026-12-02' },
+  ];
+  assert.equal(countSentInGoalPeriod(apps, 'day', { now }), 1);
+  assert.equal(countSentInGoalPeriod(apps, 'week', { now }), 2);
+  assert.equal(countSentInGoalPeriod(apps, 'month', { now }), 2);
 });
 
 test('computeApplicationMetrics : envoyées aujourd’hui et moyenne par jour sur 7 jours', () => {
