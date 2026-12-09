@@ -17,7 +17,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
 
 from dotenv import load_dotenv
 
@@ -33,7 +33,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 
 from backend.config import (
     ALLOW_LOCAL_DATA_IN_PRODUCTION,
@@ -89,6 +89,7 @@ from backend.db import (
     ensure_implicit_free_adaptation_anchor,
     find_user_id_by_stripe_subscription_id,
     get_adaptation,
+    get_application_goal,
     get_free_adaptation_bonus,
     get_free_adaptation_count_anchor,
     get_paywall_disabled,
@@ -101,6 +102,7 @@ from backend.db import (
     save_adaptation,
     save_cv_base,
     save_user_referral_attribution,
+    set_application_goal,
     set_user_plan,
     update_adaptation,
     upload_application_doc,
@@ -367,6 +369,7 @@ class AdaptRunBody(BaseModel):
     template_options: dict | None = None
     output_language: str | None = None  # "cv" | "offer"
     documents_context: str = ""
+    regenerate: bool = False  # relancer la même offre (AXE-1303)
 
 
 class AdaptLanguageBody(BaseModel):
@@ -440,19 +443,49 @@ class ApplicationCreateBody(BaseModel):
     source_offre: str = ""
 
 
+class ApplicationGoal(BaseModel):
+    """Objectif de candidatures (AXE-1321)."""
+
+    target: int = Field(ge=1, le=100)
+    period: Literal["day", "week", "month"]
+
+
+class ApplicationGoalBody(BaseModel):
+    goal: ApplicationGoal | None = None
+
+
+class InterviewItem(BaseModel):
+    """Un entretien d'une candidature (AXE-1317) : l'étape est le champ principal.
+
+    Étape libre : les étapes proposées par défaut, ou une étape saisie par la personne.
+    """
+
+    id: str = Field(default="", max_length=40)
+    etape: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    mode: Literal["", "Téléphone", "Visio", "Présentiel", "Autre"] = ""
+    date: str = Field(default="", max_length=20)
+    ressenti: str = Field(default="", max_length=2000)
+
+
+class ApplicationSaveForLaterBody(BaseModel):
+    """Offre gardée pour plus tard (AXE-1319) : candidature « À postuler », sans CV adapté."""
+
+    description: str
+
+
 class ApplicationUpdateBody(BaseModel):
     statut: str | None = None
     archived: bool | None = None
     poste: str | None = None
     entreprise: str | None = None
     full_cv: dict[str, Any] | None = None
+    # Le CV remplacé rejoint les versions (itération du chat ou retour à une version, AXE-1303).
+    keep_previous_version: bool = False
     selection_a4: dict[str, Any] | None = None
     # Questionnaires quali (mémoire)
     refus_raison: str | None = None
-    refus_raison_type: str | None = None
-    interview_type: str | None = None
-    interview_feedback: str | None = None
-    interview_date: str | None = None
+    refus_raison_type: str | None = Field(default=None, max_length=60)
+    interviews: list[InterviewItem] | None = Field(default=None, max_length=30)
     source_offre: str | None = None
 
 
@@ -623,6 +656,32 @@ def _adaptation_id_from_user_and_offer(user_id: str | None, description: str) ->
     return f"adapt_{h}"
 
 
+def _keep_saved_offer_link(
+    adaptation_id: str, payload: dict, user_id: str | None, *, regenerate: bool = False
+) -> None:
+    """Réadapter la même offre garde ce qui appartient à la carte : le lien d'une offre gardée
+    pour plus tard (AXE-1319), les versions précédentes du CV et le compte des relances (AXE-1303).
+    """
+    prev = get_adaptation(adaptation_id, user_id=user_id) or {}
+    if prev.get("source_offre") and not payload.get("source_offre"):
+        payload["source_offre"] = prev["source_offre"]
+    payload["cv_versions"] = _cv_versions_with_current(prev)
+    payload["regenerations"] = int(prev.get("regenerations") or 0) + (1 if regenerate else 0)
+
+
+MAX_CV_VERSIONS = 5
+MAX_REGENERATIONS_PER_OFFER = 3
+
+
+def _cv_versions_with_current(prev: dict) -> list[dict]:
+    """Versions précédentes du CV d'une candidature (AXE-1303) : le CV en place y entre avant d'être remplacé."""
+    versions = [v for v in prev.get("cv_versions") or [] if isinstance(v, dict)]
+    current = prev.get("full_cv")
+    if isinstance(current, dict) and current:
+        versions.append({"cv": current, "saved_at": datetime.now(timezone.utc).isoformat()})
+    return versions[-MAX_CV_VERSIONS:]
+
+
 def _require_pro_for_letter_features(user_id: str | None) -> None:
     """Lettre générée par IA : réservée au plan Pro (sauf paywall_disabled)."""
     uid = user_id or "default"
@@ -677,8 +736,11 @@ def _enforce_free_limits(
         _enforce_free_adaptations_quota(user_id)
     if plan != "free" or no_paywall:
         return
-    if adaptation_id and get_adaptation(adaptation_id, user_id=user_id):
-        return
+    if adaptation_id:
+        existing = get_adaptation(adaptation_id, user_id=user_id)
+        # Une offre « À postuler » ne compte pas encore : l'adapter la fait entrer dans le plafond.
+        if existing and existing.get("statut") != "a_postuler":
+            return
     if count_active_applications(uid) >= FREE_APPLICATIONS_LIMIT:
         raise HTTPException(
             status_code=403,
@@ -3504,7 +3566,7 @@ def _keep_original_experiences_tweaks(cv_base: dict) -> list[dict]:
 
 @app.post("/api/adapt-documents")
 async def api_adapt_documents(request: Request):
-    """Extrait le texte de PDF / DOCX joints avant l'adaptation. Pas d'OCR."""
+    """Extrait le texte des PDF, DOCX et photos joints avant l'adaptation (photos : Gemini vision)."""
     user_id = _require_user_id(request)
     check_rate_limit(user_id, rate_limit_max_adapt())
     form = await request.form()
@@ -3522,7 +3584,7 @@ async def api_adapt_documents(request: Request):
     )
 
     if not uploads:
-        raise HTTPException(status_code=400, detail="Ajoute un PDF ou un DOCX.")
+        raise HTTPException(status_code=400, detail="Ajoute un PDF, un DOCX ou une photo.")
     if len(uploads) > MAX_DOCUMENTS:
         raise HTTPException(status_code=400, detail="3 documents maximum.")
 
@@ -3539,6 +3601,7 @@ async def api_adapt_documents(request: Request):
                 getattr(upload, "filename", "") or "",
                 getattr(upload, "content_type", "") or "",
                 raw,
+                user_id,
             )
             docs.append(extracted)
         except AdaptContextDocError as exc:
@@ -3778,7 +3841,25 @@ def _adapt_run_prepare(request: Request, body: AdaptRunBody) -> dict:
     selected_steps = _normalize_selected_step_ids(body.selected_step_ids)
     uid = user_id or "default"
     adaptation_id = _adaptation_id_from_user_and_offer(user_id, description)
-    _enforce_free_limits(user_id, adaptation_id)
+    if body.regenerate:
+        # Relancer la même offre (AXE-1303) : réécrit la même carte, ne consomme pas d'adaptation.
+        existing = get_adaptation(adaptation_id, user_id=user_id) or {}
+        if not existing.get("full_cv"):
+            raise HTTPException(
+                status_code=400, detail="Aucune adaptation à relancer pour cette offre."
+            )
+        free_plan = get_user_plan(uid) == "free" and not get_paywall_disabled(uid)
+        if free_plan and int(existing.get("regenerations") or 0) >= MAX_REGENERATIONS_PER_OFFER:
+            raise HTTPException(
+                status_code=402,
+                detail=(
+                    f"Tu as utilisé tes {MAX_REGENERATIONS_PER_OFFER} relances gratuites pour cette offre. "
+                    "Avec le plan Pro, tu relances ton CV autant de fois que tu veux."
+                ),
+            )
+        _enforce_free_limits(user_id, adaptation_id, check_quota=False)
+    else:
+        _enforce_free_limits(user_id, adaptation_id)
     _track_analytics(
         request,
         event_log.EVENT_ADAPTATION_STARTED,
@@ -3935,6 +4016,7 @@ def _adapt_run_finalize_result(
         "todo_selected_steps": sorted(selected_steps),
         "context_documents": list(offre.get("context_documents") or []),
     }
+    _keep_saved_offer_link(adaptation_id, initial_payload, user_id, regenerate=body.regenerate)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
@@ -4405,6 +4487,7 @@ def api_adapt(request: Request, body: AdaptBody):
         "template_options": topt,
         "context_documents": list(offre.get("context_documents") or []),
     }
+    _keep_saved_offer_link(adaptation_id, initial_payload, user_id)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
@@ -4823,7 +4906,10 @@ def api_export_dossier_zip(request: Request, body: ExportDossierZipBody):
 def api_applications_list(request: Request, archived: str = ""):
     include_archived = archived == "1"
     user_id = _require_user_id(request)
-    return list_applications(include_archived=include_archived, user_id=user_id)
+    apps = list_applications(include_archived=include_archived, user_id=user_id)
+    for app_payload in apps:
+        app_payload.pop("cv_versions", None)  # jusqu'à 5 CV complets : inutiles dans la liste
+    return apps
 
 
 @app.post("/api/applications")
@@ -4837,7 +4923,8 @@ def api_application_create(request: Request, body: ApplicationCreateBody):
         raise HTTPException(status_code=400, detail="Renseigne au moins le poste ou l'entreprise.")
     if body.statut not in STATUTS_CANDIDATURE:
         raise HTTPException(status_code=400, detail="Statut invalide")
-    _enforce_free_limits(user_id, check_quota=False)
+    if body.statut != "a_postuler":
+        _enforce_free_limits(user_id, check_quota=False)
     application_id = "manual_" + uuid_module.uuid4().hex[:12]
     now_iso = datetime.now(timezone.utc).isoformat()
     payload = {
@@ -4868,6 +4955,81 @@ def api_application_create(request: Request, body: ApplicationCreateBody):
     }
 
 
+@app.get("/api/applications/goal")
+def api_application_goal_get(request: Request):
+    """Objectif de candidatures du compte (AXE-1321), null si aucun."""
+    user_id = _require_user_id(request)
+    return {"goal": get_application_goal(user_id)}
+
+
+@app.put("/api/applications/goal")
+def api_application_goal_put(request: Request, body: ApplicationGoalBody):
+    """Fixe ou retire (goal null) l'objectif de candidatures du compte (AXE-1321)."""
+    user_id = _require_user_id(request)
+    goal = body.goal.model_dump() if body.goal else None
+    try:
+        set_application_goal(user_id, goal)
+    except Exception as e:
+        logger.warning("set_application_goal %s: %s", user_id, e)
+        raise HTTPException(status_code=503, detail="Impossible d'enregistrer l'objectif.")
+    return {"goal": goal}
+
+
+def interview_stages_label(application: dict) -> str:
+    """Export CSV (AXE-1317) : étapes des entretiens à la suite, ex. « RH, Round 1 »."""
+    return ", ".join(
+        str(i.get("etape"))
+        for i in application.get("interviews") or []
+        if isinstance(i, dict) and i.get("etape")
+    )
+
+
+@app.post("/api/applications/save-for-later")
+def api_application_save_for_later(request: Request, body: ApplicationSaveForLaterBody):
+    """Crée une candidature « À postuler » depuis une offre collée (AXE-1319).
+
+    Même id que l'adaptation de cette offre : adapter ensuite fait passer cette carte en envoyée.
+    Ne consomme pas d'adaptation et ne compte pas dans le plafond gratuit (statut « À postuler »).
+    """
+    user_id = _require_user_id(request)
+    check_rate_limit(user_id, rate_limit_max_adapt())
+    description = (body.description or "").strip()
+    if not description:
+        raise HTTPException(status_code=400, detail="Colle d'abord le texte de l'offre.")
+    try:
+        check_user_input_for_injection(description=description)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    application_id = _adaptation_id_from_user_and_offer(user_id, description)
+    if get_adaptation(application_id, user_id=user_id):
+        raise HTTPException(status_code=409, detail="Cette offre est déjà dans tes candidatures.")
+    from backend.services.adapter import extract_offre_poste_entreprise
+
+    try:
+        infos = extract_offre_poste_entreprise(description, user_id=user_id)
+    except GeminiQuotaExceeded:
+        raise HTTPException(
+            status_code=429, detail="Quota temporairement atteint. Réessaie plus tard."
+        )
+    lien = re.search(r"https?://\S+", description)
+    payload = {
+        "poste": infos["poste"],
+        "poste_offre": infos["poste"],
+        "entreprise": infos["entreprise"],
+        "statut": "a_postuler",
+        "archived": False,
+        "source_offre": lien.group(0) if lien else "",
+        "description_preview": (
+            description[:200] + "..." if len(description) > 200 else description
+        ),
+        "description_full": description,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    save_adaptation(application_id, payload, user_id=user_id)
+    _invalidate_usage_cache(user_id)
+    return {"id": application_id, **payload}
+
+
 @app.get("/api/applications/export")
 def api_applications_export(request: Request, format: str = "json"):
     """Export des candidatures de l'utilisateur (JSON ou CSV) pour mémoire / analyse."""
@@ -4880,7 +5042,7 @@ def api_applications_export(request: Request, format: str = "json"):
         out = StringIO()
         if not applications:
             return Response(
-                content="id;poste;entreprise;statut;date;created_at;refus_raison_type;refus_raison;interview_type;interview_feedback;interview_date;source_offre\n",
+                content="id;poste;entreprise;statut;date;created_at;refus_raison_type;refus_raison;etapes_entretiens;source_offre\n",
                 media_type="text/csv",
                 headers={"Content-Disposition": "attachment; filename=candidatures_export.csv"},
             )
@@ -4895,9 +5057,7 @@ def api_applications_export(request: Request, format: str = "json"):
                 "created_at",
                 "refus_raison_type",
                 "refus_raison",
-                "interview_type",
-                "interview_feedback",
-                "interview_date",
+                "etapes_entretiens",
                 "source_offre",
             ],
             delimiter=";",
@@ -4905,7 +5065,7 @@ def api_applications_export(request: Request, format: str = "json"):
         )
         w.writeheader()
         for row in applications:
-            w.writerow(row)
+            w.writerow({**row, "etapes_entretiens": interview_stages_label(row)})
         return Response(
             content=out.getvalue(),
             media_type="text/csv",
@@ -5080,6 +5240,12 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
+    if updates.pop("keep_previous_version", False) and updates.get("full_cv"):
+        updates["cv_versions"] = _cv_versions_with_current(current)
+    for interview in updates.get("interviews") or []:
+        interview["id"] = interview["id"] or uuid_module.uuid4().hex[:12]
+    if statut_prev == "a_postuler" and updates.get("statut") not in (None, "a_postuler"):
+        _enforce_free_limits(user_id, check_quota=False)
     payload = update_adaptation(adaptation_id, updates, user_id=user_id)
     if not payload:
         raise HTTPException(status_code=404, detail="Candidature introuvable")
@@ -5114,18 +5280,17 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
                 "refus_raison_type": updates.get("refus_raison_type"),
             },
         )
-    if (
-        updates.get("interview_type")
-        or updates.get("interview_feedback")
-        or updates.get("interview_date")
-    ):
+    if updates.get("interviews"):
+        last = updates["interviews"][-1]
         _track_analytics(
             request,
             event_log.EVENT_INTERVIEW_FEEDBACK_SUBMITTED,
             user_id,
             {
                 "adaptation_id": adaptation_id,
-                "interview_type": updates.get("interview_type"),
+                "interview_count": len(updates["interviews"]),
+                "interview_etape": last.get("etape"),
+                "interview_type": last.get("mode"),
             },
         )
     if updates.get("source_offre"):

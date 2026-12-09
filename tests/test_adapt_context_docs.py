@@ -85,3 +85,39 @@ def test_user_prompt_includes_attached_documents():
     assert "<documents_candidat>" in prompt
     assert "lettre.pdf" in prompt
     assert "Ne rien inventer" in prompt
+
+
+def test_photo_is_read_by_vision(monkeypatch):
+    """Photo jointe (AXE-1303) : reconnue à sa signature, texte lu par Gemini vision."""
+    import backend.services.adapt_context_docs as docs
+
+    seen = {}
+
+    def fake_vision(raw, mime, user_id):
+        seen.update(mime=mime, user_id=user_id)
+        return "Développeur React - CDI à Lyon"
+
+    monkeypatch.setattr(docs, "_image_text", fake_vision)
+    jpeg = b"\xff\xd8\xff\xe0" + b"0" * 32
+    doc = extract_adapt_context_document("IMG_0042.JPG", "image/jpeg", jpeg, "u1")
+    assert seen == {"mime": "image/jpeg", "user_id": "u1"}
+    assert doc["text"] == "Développeur React - CDI à Lyon"
+    heic = b"\x00\x00\x00\x18ftypheic" + b"0" * 16
+    assert docs.image_mime_type(heic) == "image/heic"
+
+    monkeypatch.setattr(docs, "_image_text", lambda *_a: "")
+    try:
+        extract_adapt_context_document("vide.png", "image/png", b"\x89PNG\r\n\x1a\n" + b"0" * 8)
+    except AdaptContextDocError as exc:
+        assert "texte" in str(exc)
+    else:
+        raise AssertionError("expected AdaptContextDocError")
+
+
+def test_unknown_format_is_refused():
+    try:
+        extract_adapt_context_document("notes.txt", "text/plain", b"juste du texte")
+    except AdaptContextDocError as exc:
+        assert "photo" in str(exc)
+    else:
+        raise AssertionError("expected AdaptContextDocError")

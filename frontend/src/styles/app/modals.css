@@ -385,6 +385,48 @@
   color: var(--muted);
 }
 
+.detail-interviews-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 42rem;
+}
+
+.detail-interview,
+.detail-interview-form {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  max-width: 42rem;
+}
+
+.detail-interview-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  color: var(--text);
+}
+
+.detail-interview-meta {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.detail-pane .detail-interview-ressenti {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+}
+
+.detail-interview-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
 .detail-fiche .fiche-text {
   font-family: 'Plus Jakarta Sans', sans-serif;
   margin: 0;

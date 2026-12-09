@@ -8,6 +8,7 @@ import {
   withBetaCanvasTemplate,
 } from '../lib/betaCanvasTemplate.js';
 import { useBetaMode } from '../lib/useBetaMode.js';
+import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 import { HiOutlineSwatch } from 'react-icons/hi2';
 
 const TYPO_DEFAULTS = {
@@ -556,7 +557,10 @@ export default function TemplatePicker({
   const [templatesLocal, setTemplatesLocal] = useState([]);
   const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [betaMode] = useBetaMode();
+  const [betaModeSetting] = useBetaMode();
+  // Téléphone (AXE-1303) : pas de « Nouvel éditeur », l'éditeur de mise en page reste sur ordinateur.
+  const isMobile = useIsMobileViewport();
+  const betaMode = betaModeSetting && !isMobile;
   const useProp = templatesProp !== undefined;
   const templatesRaw = useProp && Array.isArray(templatesProp) ? templatesProp : templatesLocal;
   const templates = withBetaCanvasTemplate(templatesRaw, { includeBeta: betaMode });

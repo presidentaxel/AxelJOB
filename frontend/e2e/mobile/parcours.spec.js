@@ -87,6 +87,8 @@ test('adapter un CV à une annonce puis télécharger le PDF', async ({ page }) 
   await annonce.fill('Chargé de communication chez Acme. Missions : réseaux sociaux, événements.');
   await annonce.press('Enter');
   await page.getByRole('button', { name: 'Valider et lancer' }).click();
+  // Le CV adapté s'ouvre en plein écran depuis sa bulle dans le chat (AXE-1303).
+  await page.getByRole('button', { name: /Voir, changer de modèle, télécharger/ }).click();
   await expect(page.getByRole('button', { name: /61\s*→\s*82\/100/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Télécharger le PDF' }).click();
