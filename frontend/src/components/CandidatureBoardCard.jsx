@@ -1,6 +1,6 @@
 import CompanyLogo from './CompanyLogo';
 import Button from './ui/Button.jsx';
-import { KANBAN_COLUMNS, STATUT_LABELS } from '../constants';
+import { STATUT_LABELS } from '../constants';
 import { formatApplicationDateLabel, formatApplicationRelativeLabel } from '../lib/applicationDates';
 import { getApplicationCardAccent, isApplicationToFollowUp } from '../lib/applicationStats.js';
 import { getLastInterviewStage } from '../lib/interviews.js';
@@ -19,6 +19,8 @@ export default function CandidatureBoardCard({
   onView,
   onArchive,
   onStatutChange,
+  onAdapt,
+  onMarkSent,
 }) {
   const titre = app.poste || app.poste_offre || 'Sans intitulé';
   const entreprise = (app.entreprise || '').trim();
@@ -33,6 +35,7 @@ export default function CandidatureBoardCard({
   const dateRel = formatApplicationRelativeLabel(app.date);
   const isList = variant === 'list';
   const interviewStage = getLastInterviewStage(app.interviews);
+  const toApply = statutKey === 'a_postuler' && !app.archived;
 
   return (
     <div
@@ -91,8 +94,23 @@ export default function CandidatureBoardCard({
           {interviewStage ? (
             <span className="app-interview-stage" title="Dernière étape d’entretien">{interviewStage}</span>
           ) : null}
+          {toApply ? <span className="app-to-apply-badge">À postuler</span> : null}
         </div>
       </div>
+      {toApply && (onAdapt || onMarkSent) ? (
+        <div className="app-to-apply-actions">
+          {onAdapt ? (
+            <Button type="button" variant="secondary" size="sm" onClick={onAdapt}>
+              Adapter mon CV
+            </Button>
+          ) : null}
+          {onMarkSent ? (
+            <Button type="button" variant="ghost" size="sm" onClick={onMarkSent}>
+              J&apos;ai postulé
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="app-card-footer">
         {hasDocs ? (
           <div className="app-docs-badge" title="Documents PDF joints">
@@ -123,8 +141,8 @@ export default function CandidatureBoardCard({
             data-level="tertiary"
             onChange={(e) => onStatutChange?.(e.target.value)}
           >
-            {KANBAN_COLUMNS.map((col) => (
-              <option key={col.id} value={col.id}>{col.label}</option>
+            {Object.entries(STATUT_LABELS).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
             ))}
           </select>
         </label>

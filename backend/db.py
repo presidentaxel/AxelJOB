@@ -1034,13 +1034,14 @@ def count_quota_adaptations(user_id: str | None = None) -> int:
 
 
 def _application_is_active_non_archived(payload: dict | None) -> bool:
+    """Compte dans le plafond gratuit : non archivée et pas « À postuler » (AXE-1319)."""
     if not isinstance(payload, dict):
         return True
-    return not bool(payload.get("archived"))
+    return not bool(payload.get("archived")) and payload.get("statut") != "a_postuler"
 
 
 def count_active_applications(user_id: str | None = None) -> int:
-    """Candidatures non archivées (Kanban actif), pour le plafond FREE_APPLICATIONS_LIMIT."""
+    """Candidatures non archivées hors « À postuler », pour le plafond FREE_APPLICATIONS_LIMIT."""
     uid = (user_id or "default").strip() or "default"
     sb = _get_supabase()
     if sb:

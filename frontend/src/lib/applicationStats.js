@@ -9,6 +9,9 @@
  *   / (toutes sauf `a_postuler`), en % arrondi
  * - délai moyen : moyenne des (date_reponse − date_envoi) en jours entiers,
  *   uniquement si les deux dates sont présentes (sinon null)
+ * - envoyées aujourd'hui / moyenne par jour sur 7 jours (AXE-1320) : date d'envoi
+ *   (ou `date` liste) des candidatures hors `a_postuler`, jours calendaires du
+ *   fuseau du navigateur ; les 7 jours incluent aujourd'hui, moyenne à 1 décimale
  */
 
 import { STATUT_LABELS } from '../constants.js';
@@ -65,7 +68,11 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
   let toFollowUp = 0;
   let sent = 0;
   let responded = 0;
+  let sentToday = 0;
+  let sentLast7Days = 0;
   const delays = [];
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
 
   for (const app of active) {
     const statut = resolveStatut(app);
@@ -73,10 +80,14 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
 
     if (statut === 'a_postuler') continue;
     sent += 1;
+    const envoi = parseApplicationDate(app.date_envoi || app.date);
+    if (envoi && envoi.getTime() <= now.getTime()) {
+      if (envoi >= todayStart) sentToday += 1;
+      if (envoi >= weekStart) sentLast7Days += 1;
+    }
     if (!RESPONDED_STATUTS.has(statut)) continue;
     responded += 1;
 
-    const envoi = parseApplicationDate(app.date_envoi || app.date);
     const reponse = parseApplicationDate(app.date_reponse);
     if (envoi && reponse && reponse.getTime() >= envoi.getTime()) {
       delays.push((reponse.getTime() - envoi.getTime()) / (24 * 60 * 60 * 1000));
@@ -90,5 +101,7 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
     avgResponseDays: delays.length > 0 ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : null,
     sent,
     responded,
+    sentToday,
+    sentPerDayLast7Days: Math.round((sentLast7Days / 7) * 10) / 10,
   };
 }
