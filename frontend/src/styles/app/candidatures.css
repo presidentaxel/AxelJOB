@@ -61,6 +61,119 @@
 }
 
 /* ── Toolbar unifiée : métriques + contrôles (AXE-382) ── */
+/* Stats en bande à filets sur une ligne (AXE-1508) : sans carte, filet encre en haut,
+   colonnes séparées par un trait (cf. docs/crm-design-reference.md, axp-steps). */
+.candidatures-stats {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  margin: 0 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 2px solid var(--ds-color-text-default);
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+
+.candidatures-stats::-webkit-scrollbar {
+  display: none;
+}
+
+.candidatures-stats-col {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-md);
+  flex-shrink: 0;
+  padding: var(--ds-space-xs) var(--ds-space-lg);
+  white-space: nowrap;
+}
+
+.candidatures-stats-col:first-child {
+  padding-left: 0;
+}
+
+.candidatures-stats-col + .candidatures-stats-col {
+  border-left: 1px solid var(--ds-color-border-default);
+}
+
+.candidatures-stats-title {
+  margin: 0;
+  font-family: var(--ds-font-family-body);
+  font-size: var(--ds-font-size-label-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-stats-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.candidatures-stats-value {
+  font-size: var(--ds-font-size-body-md);
+  font-weight: var(--ds-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ds-color-text-default);
+}
+
+.candidatures-stats-label {
+  font-size: var(--ds-font-size-label-sm);
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-stats-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.15rem 0.35rem;
+  margin-left: -0.35rem;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--ds-radius-xs);
+  cursor: pointer;
+  transition: background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.candidatures-stats-goal:hover {
+  background: var(--ds-color-bg-subtle);
+}
+
+.candidatures-stats-goal:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 1px;
+}
+
+.candidatures-stats-goal-empty.ds-button {
+  padding-left: 0;
+  padding-right: 0;
+  min-height: 0;
+}
+
+.candidatures-stats-progress {
+  position: relative;
+  display: inline-block;
+  width: 3.5rem;
+  height: 4px;
+  overflow: hidden;
+  background: var(--ds-color-bg-subtle-deep);
+  border-radius: var(--ds-radius-full);
+}
+
+.candidatures-stats-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--goal-progress, 0%);
+  background: var(--ds-color-accent-brand);
+  border-radius: inherit;
+  transition: width var(--ds-motion-duration-base) var(--ds-motion-easing-standard);
+}
+
 .candidatures-toolbar {
   display: flex;
   align-items: center;
@@ -98,12 +211,6 @@
   min-height: var(--ds-size-button-sm, 2rem);
 }
 
-.candidatures-metric-chip--static {
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--ds-radius-sm, 0.25rem);
-  color: var(--ds-color-text-default);
-}
-
 .candidatures-metric-chip-label {
   font-size: var(--ds-font-size-label-sm, 0.75rem);
   font-weight: 400;
@@ -120,11 +227,7 @@
   line-height: 1.2;
 }
 
-/* Objectif (AXE-1321) : le crayon montre que le chip se modifie. */
-.candidatures-goal-chip {
-  align-items: center;
-}
-
+/* Objectif (AXE-1321) : le crayon montre que l'objectif se modifie. */
 .candidatures-goal-edit {
   width: 0.95rem;
   height: 0.95rem;
@@ -133,8 +236,8 @@
   transition: color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
-.candidatures-goal-chip:hover .candidatures-goal-edit,
-.candidatures-goal-chip:focus-visible .candidatures-goal-edit {
+.candidatures-stats-goal:hover .candidatures-goal-edit,
+.candidatures-stats-goal:focus-visible .candidatures-goal-edit {
   color: var(--ds-color-text-default);
 }
 
@@ -463,8 +566,8 @@
   border-color: var(--ds-color-border-focus, var(--ds-color-text-link));
 }
 
-/* Cartes kanban — hiérarchie AXE-379 */
-.view-candidatures .kanban-board .application-card {
+/* Cartes kanban — hiérarchie AXE-379 (aussi les archivées, AXE-1507) */
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card {
   background: var(--ds-color-bg-default);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-sm, 0.375rem);
@@ -476,28 +579,28 @@
   gap: 0.45rem;
 }
 
-.view-candidatures .kanban-board .application-card:hover {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card:hover {
   border-color: var(--ds-color-border-default);
   background: var(--ds-color-bg-default);
 }
 
-.view-candidatures .kanban-board .application-card--accent-offre {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card--accent-offre {
   box-shadow: inset 3px 0 0 var(--ds-color-feedback-success);
 }
 
-.view-candidatures .kanban-board .application-card--accent-refus {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card--accent-refus {
   box-shadow: inset 3px 0 0 var(--ds-color-text-danger);
 }
 
-.view-candidatures .kanban-board .application-card--accent-relancer {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card--accent-relancer {
   box-shadow: inset 3px 0 0 var(--ds-color-feedback-warning);
 }
 
-.view-candidatures .kanban-board .app-status-dot {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-status-dot {
   display: none;
 }
 
-.view-candidatures .kanban-board .app-card-top {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-top {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
@@ -505,7 +608,7 @@
   margin-bottom: 0;
 }
 
-.view-candidatures .kanban-board .app-card-text {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-text {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -513,14 +616,14 @@
   gap: 0.15rem;
 }
 
-.view-candidatures .kanban-board .app-title-row {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-title-row {
   display: flex;
   align-items: flex-start;
   gap: 0.35rem;
   min-width: 0;
 }
 
-.view-candidatures .kanban-board .application-card .app-title {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-title {
   font-weight: 500;
   font-size: 0.8125rem;
   color: var(--ds-color-text-default);
@@ -530,14 +633,14 @@
   flex: 1;
 }
 
-.view-candidatures .kanban-board .application-card .app-meta {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-meta {
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--ds-color-text-muted);
   line-height: 1.3;
 }
 
-.view-candidatures .kanban-board .app-follow-up-dot {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-follow-up-dot {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
@@ -546,7 +649,7 @@
   background: var(--ds-color-feedback-warning);
 }
 
-.view-candidatures .kanban-board .app-card-footer {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -554,11 +657,11 @@
   min-height: 1rem;
 }
 
-.view-candidatures .kanban-board .app-card-footer-spacer {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-footer-spacer {
   flex: 1;
 }
 
-.view-candidatures .kanban-board .application-card .app-date {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-date {
   margin-left: auto;
   font-size: 0.6875rem;
   font-weight: 400;
@@ -567,13 +670,13 @@
   white-space: nowrap;
 }
 
-.view-candidatures .kanban-board .application-card .app-docs-badge {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-docs-badge {
   margin-top: 0;
   color: var(--ds-color-text-muted);
 }
 
-.view-candidatures .kanban-board .app-company-logo,
-.view-candidatures .kanban-board .company-logo-fallback {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-company-logo,
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .company-logo-fallback {
   width: 32px;
   height: 32px;
   border-radius: var(--ds-radius-sm, 0.375rem);
@@ -582,7 +685,7 @@
   object-fit: contain;
 }
 
-.view-candidatures .kanban-board .company-logo-fallback {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .company-logo-fallback {
   color: var(--ds-color-text-default);
   font-weight: 500;
   font-size: 0.8125rem;
@@ -591,13 +694,13 @@
   justify-content: center;
 }
 
-.view-candidatures .kanban-board .app-card-actions-icons {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-actions-icons {
   top: 0.35rem;
   right: 0.35rem;
   gap: 0.15rem;
 }
 
-.view-candidatures .kanban-board .app-card-action.ds-button {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-action.ds-button {
   width: 1.75rem;
   height: 1.75rem;
   min-height: 1.75rem;
@@ -605,7 +708,7 @@
   color: var(--ds-color-text-muted);
 }
 
-.view-candidatures .kanban-board .app-card-action--archive.ds-button:hover {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-action--archive.ds-button:hover {
   color: var(--ds-color-text-danger);
 }
 
@@ -621,7 +724,7 @@
   border: 0;
 }
 
-/* Archivées : liste sous le board, style research-table */
+/* Archivées (AXE-1507) : mêmes cartes que le tableau, atténuées, en grille sous le board */
 .view-candidatures .kanban-archived {
   margin-top: 1.5rem;
   padding-top: 1rem;
@@ -638,27 +741,62 @@
 }
 
 .view-candidatures .kanban-archived-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  max-height: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.5rem;
 }
 
-.view-candidatures .kanban-archived-list .application-card {
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid var(--color-hairline);
-  background: transparent;
-  padding: 0.75rem 0;
-}
-
-.view-candidatures .kanban-archived-list .application-card:last-child {
-  border-bottom: none;
-}
-
-.view-candidatures .kanban-archived-list .application-card:hover {
+/* Atténuée : fond gris, filet pointillé, contenu estompé ; badge et actions restent lisibles. */
+.view-candidatures .kanban-archived-list .application-card.archived,
+.view-candidatures .kanban-archived-list .application-card.archived:hover {
+  opacity: 1;
   background: var(--ds-color-bg-subtle);
-  border-radius: var(--radius-xs);
+  border-style: dashed;
+}
+
+.view-candidatures .kanban-archived-list .application-card.archived .app-card-top > :not(.app-card-text),
+.view-candidatures .kanban-archived-list .application-card.archived .app-title-row,
+.view-candidatures .kanban-archived-list .application-card.archived .app-meta,
+.view-candidatures .kanban-archived-list .application-card.archived .app-card-footer {
+  opacity: 0.6;
+}
+
+.view-candidatures .kanban-archived-list .app-card-unarchive {
+  align-self: flex-start;
+}
+
+/* Ordinateur : statut sur une ligne (le téléphone garde la liste empilée de la vue mobile). */
+@media (min-width: 769px) {
+  .view-candidatures .kanban-archived {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .view-candidatures .kanban-archived-list .candidatures-list-statut {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .view-candidatures .kanban-archived-list .candidatures-list-statut-label {
+    font-size: 0.75rem;
+    color: var(--ds-color-text-muted);
+  }
+
+  .view-candidatures .kanban-archived-list .candidatures-list-statut-select.ds-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .view-candidatures .kanban-archived {
+    padding: 1rem 0.75rem;
+  }
+
+  .view-candidatures .kanban-archived-list .app-card-unarchive {
+    min-height: var(--ds-size-touch-min, 2.75rem);
+  }
 }
 
 /* Empty state */
@@ -681,16 +819,38 @@
 }
 
 @media (max-width: 768px) {
+  /* Téléphone : la ligne défile horizontalement plutôt que de s'empiler. */
+  .candidatures-stats {
+    margin: 0 0.75rem;
+  }
+
+  .candidatures-stats-col {
+    padding: var(--ds-space-xs) var(--ds-space-md);
+  }
+
   .candidatures-toolbar {
     padding: 0.4rem 0.75rem;
     align-items: stretch;
   }
 
+  /* Téléphone (AXE-1512) : une seule ligne qui défile au doigt au lieu de 4 lignes empilées. */
   .candidatures-metrics {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.35rem 0.5rem;
     flex: 1 1 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .candidatures-metrics::-webkit-scrollbar {
+    display: none;
+  }
+
+  .candidatures-metrics > * {
+    flex-shrink: 0;
   }
 
   .candidatures-metrics--compact .candidatures-metric-total {
@@ -728,14 +888,35 @@
 
   .view-candidatures .applications-search-wrap {
     max-width: none;
+    order: -1;
+    margin-bottom: 0;
+  }
+
+  .view-candidatures .applications-search {
+    max-width: none;
+    min-width: 0;
+    min-height: var(--ds-size-touch-min, 2.75rem);
+    font-size: 1rem;
+  }
+
+  /* Téléphone (AXE-1512) : un seul défilement pour toute la page (liste puis archivées),
+     au lieu d'une liste coincée dans une boîte qui rétrécit quand les archivées s'affichent. */
+  .view-candidatures .page-content.applications-full,
+  .view-candidatures .applications-full {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .candidatures-page-inner {
+    flex: 1 0 auto;
   }
 
   .candidatures-board {
+    flex: none;
     margin: 0;
     padding: 0;
     border-radius: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: visible;
   }
 
   /* Desktop kanban masqué ; liste groupée (AXE-381) */
@@ -749,19 +930,14 @@
     flex: 1;
     min-height: 0;
     gap: 0;
-    padding: 0 0.75rem 1rem;
+    padding: 0 0 1rem;
+    background: var(--ds-color-bg-default);
   }
 
+  /* Filets pleine largeur (AXE-1512, esprit Adapter) : en-tête de groupe puis une ligne par candidature. */
   .candidatures-list-section {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.75rem 0 0.25rem;
-    border-bottom: 1px solid var(--ds-color-border-default);
-  }
-
-  .candidatures-list-section:last-child {
-    border-bottom: none;
   }
 
   .candidatures-list-section-title {
@@ -770,56 +946,116 @@
     justify-content: space-between;
     gap: 0.5rem;
     margin: 0;
-    padding: 0.15rem 0;
-    font-size: var(--ds-font-size-label-md, 0.8125rem);
-    font-weight: 500;
-    color: var(--ds-color-text-default);
+    padding: 0.5rem 1rem;
+    font-size: var(--ds-font-size-label-sm, 0.75rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-color-text-muted);
     line-height: 1.3;
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
     background: var(--ds-color-bg-subtle);
+    border-bottom: 1px solid var(--ds-color-border-default);
   }
 
   .candidatures-list-section-count {
     font-variant-numeric: tabular-nums;
     font-weight: 400;
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-label-sm, 0.75rem);
+    letter-spacing: 0;
   }
 
   .candidatures-list-section-cards {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
   }
 
+  .candidatures-list-section-cards[hidden] {
+    display: none;
+  }
+
+  /* Titre de section repliable : toute la bande est la cible (AXE-1512). */
+  .candidatures-list-section-title:has(.candidatures-list-section-toggle) {
+    padding: 0;
+  }
+
+  .candidatures-list-section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--ds-size-touch-min, 2.75rem);
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .candidatures-list-section-toggle > :first-child {
+    flex: 1;
+  }
+
+  .candidatures-list-section-toggle:focus-visible {
+    outline: 2px solid var(--ds-color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .candidatures-list-section-chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.15s ease;
+  }
+
+  .candidatures-list-section-toggle[aria-expanded='false'] .candidatures-list-section-chevron {
+    transform: rotate(-90deg);
+  }
+
+  /* Ligne : logo | poste, entreprise, badges | statut, date. Toute la ligne ouvre le détail. */
   .view-candidatures .candidatures-list-card.application-card {
     position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: start;
     margin: 0;
-    padding: 0.75rem 0.65rem 0.65rem;
+    padding: 0.5rem 0.75rem 0.5rem 1rem;
     background: var(--ds-color-bg-default);
-    border: 1px solid var(--ds-color-border-default);
-    border-radius: var(--ds-radius-sm, 0.375rem);
-    cursor: default;
+    border: 0;
+    border-bottom: 1px solid var(--ds-color-border-default);
+    border-radius: 0;
+    cursor: pointer;
   }
 
-  .view-candidatures .candidatures-list-card .app-card-actions-icons {
-    position: absolute;
-    top: 0.35rem;
-    right: 0.25rem;
+  .view-candidatures .candidatures-list-card.application-card:active {
+    background: var(--ds-color-bg-subtle);
   }
 
   .view-candidatures .candidatures-list-card .app-card-top {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding-right: 4.25rem;
+    display: contents;
+  }
+
+  .view-candidatures .candidatures-list-card .app-company-logo,
+  .view-candidatures .candidatures-list-card .company-logo-fallback {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-top: 0.4rem;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ds-radius-sm, 0.375rem);
   }
 
   .view-candidatures .candidatures-list-card .app-card-text {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
     min-width: 0;
-    flex: 1;
+    padding: 0.25rem 0;
   }
 
   .view-candidatures .candidatures-list-card .app-title-row {
@@ -828,27 +1064,22 @@
     gap: 0.35rem;
   }
 
-  .view-candidatures .candidatures-list-card .application-card .app-title,
-  .view-candidatures .candidatures-list-card .app-title {
+  .view-candidatures .candidatures-list-card.application-card .app-title {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     font-size: var(--ds-font-size-body-md, 0.9375rem);
     font-weight: 500;
     color: var(--ds-color-text-default);
     line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
   .view-candidatures .candidatures-list-card .app-meta {
-    font-size: var(--ds-font-size-label-sm, 0.75rem);
-    color: var(--ds-color-text-muted);
-  }
-
-  .view-candidatures .candidatures-list-card .app-card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 0.45rem;
-  }
-
-  .view-candidatures .candidatures-list-card .app-date {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--ds-font-size-label-sm, 0.75rem);
     color: var(--ds-color-text-muted);
   }
@@ -861,29 +1092,76 @@
     background: var(--ds-color-feedback-warning);
   }
 
-  .view-candidatures .candidatures-list-card .app-company-logo,
-  .view-candidatures .candidatures-list-card .company-logo-fallback {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--ds-radius-sm, 0.375rem);
+  .view-candidatures .candidatures-list-card .candidatures-list-statut-trigger {
+    grid-column: 3;
+    grid-row: 1;
   }
 
-  .candidatures-list-statut {
+  .view-candidatures .candidatures-list-card .app-card-footer {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-top: 0.55rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding-right: 0.25rem;
   }
 
-  .candidatures-list-statut-label {
+  .view-candidatures .candidatures-list-card .app-card-footer-spacer {
+    display: none;
+  }
+
+  .view-candidatures .candidatures-list-card.application-card .app-date {
     font-size: var(--ds-font-size-label-sm, 0.75rem);
     color: var(--ds-color-text-muted);
+    white-space: nowrap;
   }
 
-  .candidatures-list-statut-select.ds-input {
-    width: 100%;
+  /* La pastille de statut dit déjà « À postuler ». */
+  .view-candidatures .candidatures-list-card .app-to-apply-badge {
+    display: none;
+  }
+
+  .view-candidatures .candidatures-list-card .app-to-apply-actions {
+    grid-column: 2 / span 2;
+    grid-row: 3;
+    position: relative;
+    z-index: 1;
+    margin: 0.25rem 0 0.25rem;
+  }
+
+  .view-candidatures .candidatures-list-card .app-to-apply-actions .ds-button {
     min-height: var(--ds-size-touch-min, 2.75rem);
-    font-size: var(--ds-font-size-body-md, 0.9375rem);
+  }
+
+  /* « Voir » couvre toute la ligne (un appui = détail) ; « Archiver » passe dans la feuille du bas. */
+  .view-candidatures .candidatures-list-card .app-card-actions-icons {
+    position: absolute;
+    inset: 0;
+    opacity: 1;
+  }
+
+  .view-candidatures .candidatures-list-card .app-card-action.ds-button {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .view-candidatures .candidatures-list-card .app-card-action.ds-button svg,
+  .view-candidatures .candidatures-list-card .app-card-action--archive.ds-button {
+    display: none;
+  }
+
+  .view-candidatures .candidatures-list-card .app-card-action.ds-button:focus-visible {
+    outline: 2px solid var(--ds-color-border-focus);
+    outline-offset: -2px;
   }
 
   .view-candidatures .candidatures-list-card.application-card--accent-offre {
@@ -898,8 +1176,231 @@
     box-shadow: inset 3px 0 0 var(--ds-color-feedback-warning);
   }
 
-  .view-candidatures .candidatures-list-card .app-card-action.ds-button {
-    min-width: var(--ds-size-touch-min, 2.75rem);
-    min-height: var(--ds-size-touch-min, 2.75rem);
+  /* Archivées : même section en filets que la liste. */
+  .view-candidatures .kanban-archived {
+    margin-top: 0;
+    padding: 0 0 1rem;
+    border-top: 0;
+    background: var(--ds-color-bg-default);
+  }
+
+  .view-candidatures .kanban-archived-title {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    background: var(--ds-color-bg-subtle);
+    border-bottom: 1px solid var(--ds-color-border-default);
+  }
+}
+
+/* Statut d'une ligne de la liste : pastille dans une cible de 44 px (AXE-1512). */
+.candidatures-list-statut-trigger {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--ds-size-touch-min, 2.75rem);
+  min-height: var(--ds-size-touch-min, 2.75rem);
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.candidatures-list-statut-trigger:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 1px;
+  border-radius: var(--ds-radius-action);
+}
+
+.candidatures-list-statut-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.6rem;
+  font-size: var(--ds-font-size-label-sm, 0.75rem);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ds-color-text-default);
+  background: var(--ds-color-bg-subtle);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-full);
+}
+
+.candidatures-list-statut-pill svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-list-statut-pill--offre {
+  border-color: var(--ds-color-feedback-success);
+}
+
+.candidatures-list-statut-pill--refus {
+  color: var(--ds-color-text-muted);
+}
+
+/* Feuille du bas : choix du statut au doigt. */
+.candidature-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-modal, 400);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.candidature-sheet {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  background: var(--ds-color-bg-default);
+  border-radius: var(--ds-radius-lg, 0.75rem) var(--ds-radius-lg, 0.75rem) 0 0;
+  animation: candidature-sheet-in var(--ds-motion-duration-base, 0.2s) var(--ds-motion-easing-standard, ease-out);
+}
+
+@keyframes candidature-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candidature-sheet {
+    animation: none;
+  }
+}
+
+.candidature-sheet-handle {
+  width: 2.5rem;
+  height: 4px;
+  margin: 0 auto 0.5rem;
+  background: var(--ds-color-border-default);
+  border-radius: var(--ds-radius-full);
+}
+
+.candidature-sheet-title {
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.5rem;
+  font-size: var(--ds-font-size-body-md, 0.9375rem);
+  font-weight: 600;
+  color: var(--ds-color-text-default);
+  border-bottom: 2px solid var(--ds-color-text-default);
+}
+
+.candidature-sheet-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.candidature-sheet-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-size: var(--ds-font-size-body-md, 0.9375rem);
+  color: var(--ds-color-text-default);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ds-color-border-default);
+  cursor: pointer;
+}
+
+.candidature-sheet-option[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.candidature-sheet-option:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: -2px;
+}
+
+.candidature-sheet-check {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ds-color-accent-brand);
+}
+
+.candidature-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.candidature-sheet-actions .ds-button {
+  min-height: var(--ds-size-touch-min, 2.75rem);
+}
+
+
+/* Bandeau « Tes candidatures apparaîtront ici » : aligné sur les marges du titre, pas collé aux bords. */
+.view-candidatures .zero-adapt-banner--compact {
+  margin: var(--ds-space-md) var(--ds-space-xl);
+}
+
+/* Téléphone : « Ajouter » à droite du titre, menu dans l'écran, barre réduite au total + recherche. */
+@media (max-width: 768px) {
+  .view-candidatures .page-title-row {
+    flex-wrap: nowrap;
+  }
+
+  .view-candidatures .dashboard-header-actions {
+    width: auto;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
+
+  .candidatures-add-menu-panel {
+    max-width: calc(100vw - 2 * var(--ds-layout-gutter-md, 1rem));
+  }
+
+  .candidatures-stats,
+  .view-candidatures .candidatures-metric-chip,
+  .view-candidatures .candidatures-metric-clear,
+  .view-candidatures .applications-toggle {
+    display: none;
+  }
+
+  .view-candidatures .zero-adapt-banner--compact {
+    margin: var(--ds-space-sm) 0.75rem 0;
+    padding: var(--ds-space-xs) var(--ds-space-sm);
+    font-size: 0.8125rem;
+    gap: 0;
+  }
+
+  .view-candidatures .zero-adapt-banner--compact .zero-adapt-banner-link.ds-button {
+    min-height: 0;
+    padding: 0;
+    font-size: inherit;
+  }
+}
+
+/* Archivées (AXE-1507) : leur propre défilement, la page est à hauteur fixe sur ordinateur. */
+.view-candidatures .kanban-archived {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .view-candidatures .kanban-archived {
+    max-height: none;
+    overflow: visible;
   }
 }

@@ -117,6 +117,7 @@ export const landingText = {
   planPro: 'Pro',
   pricePro: '10€',
   periodPro: '/ mois',
+  priceProQuarterly: 'ou 25€ / 3 mois, soit 8,33€/mois (-17\u00a0%)',
   ctaPro: 'Passer Pro',
   featuresKicker: 'Tout au même endroit',
   featuresTitle: 'Fonctionnalités',

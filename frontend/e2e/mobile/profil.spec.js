@@ -86,15 +86,20 @@ test('nouvel inscrit : importe son CV, corrige une expérience, ajoute une comp�
   // Un seul défilement, celui de la page : le formulaire n'est pas une petite zone qui défile à part.
   const pane = await page.locator('.profile-form-pane').evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
   expect(pane.sh).toBeLessThanOrEqual(pane.ch + 1);
-  const poste = page.getByRole('textbox', { name: 'Poste' }).first();
+  // L'expérience s'édite en plein écran (AXE-1513).
+  await page.getByRole('button', { name: /Chargée de communcation/ }).tap();
+  const sheet = page.getByRole('dialog', { name: 'Modifier l’expérience' });
+  const poste = sheet.getByRole('textbox', { name: 'Poste' });
   await poste.tap();
   await poste.fill('Chargée de communication');
+  await sheet.getByRole('button', { name: 'Retour aux expériences' }).tap();
+  await expect(sheet).toBeHidden();
   const monter = page.getByRole('button', { name: 'Monter cette expérience' }).nth(1);
   const box = await monter.boundingBox();
-  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.width).toBeGreaterThanOrEqual(24); // étroit pour laisser la place au texte, hauteur tactile gardée
   expect(box.height).toBeGreaterThanOrEqual(44);
   await monter.tap();
-  await expect(page.getByRole('textbox', { name: 'Poste' }).first()).toHaveValue('Assistante');
+  await expect(page.locator('.profile-exp-row-title').first()).toHaveText('Assistante');
 
   // Ajoute une compétence ; pas de poignée de glisser-déposer sur téléphone.
   await page.getByRole('button', { name: 'Compétences', exact: true }).tap();
@@ -102,6 +107,9 @@ test('nouvel inscrit : importe son CV, corrige une expérience, ajoute une comp�
   await page.getByRole('button', { name: '+ Ajouter' }).first().tap();
   await page.keyboard.type('Gestion de projet');
   await expectFitsScreen(page);
+  // Clavier ouvert : la barre d'actions s'efface (AXE-1513) ; on le ferme avant d'enregistrer.
+  await expect(page.locator('.profile-header-actions')).toBeHidden();
+  await page.evaluate(() => document.activeElement?.blur());
 
   await page.getByRole('button', { name: 'Enregistrer' }).tap();
   await expect.poll(() => puts.at(-1)?.competences?.techniques).toEqual(['Rédaction web', 'Gestion de projet']);

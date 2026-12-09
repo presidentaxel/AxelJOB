@@ -218,7 +218,6 @@
     padding: 1rem;
   }
 
-  .application-detail-overlay .application-detail-modal,
   .modal-overlay .modal-content,
   .detail-modal-content {
     margin: 0.5rem;
@@ -226,6 +225,39 @@
     max-height: 90vh;
     border-radius: 12px;
     padding: 1rem;
+  }
+
+  /* Détail d'une candidature en plein écran (AXE-1512) */
+  .application-detail-overlay .application-detail-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .application-detail-overlay .btn-close-detail {
+    width: var(--ds-size-touch-min, 2.75rem);
+    height: var(--ds-size-touch-min, 2.75rem);
+  }
+
+  .application-detail-overlay .application-detail-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .application-detail-overlay .application-detail-tabs button {
+    flex-shrink: 0;
+    min-height: var(--ds-size-touch-min, 2.75rem);
+  }
+
+  .application-detail-overlay .application-detail-downloads .btn-download {
+    min-height: var(--ds-size-touch-min, 2.75rem);
   }
 
   /* Login screen */

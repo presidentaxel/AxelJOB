@@ -22,7 +22,8 @@ import DesignModeBridgeModal from './editor/DesignModeBridgeModal.jsx';
 import { applyA4PageFramesToDocument, bindProfilePreviewScale, syncCvPreviewIframeHeight } from '../lib/cvPreviewA4Pages';
 import { buildBetaToStableOffer } from '../lib/designModeBridge.js';
 import { betaCanvasRenderFields } from '../lib/betaCanvasTemplate.js';
-import { HiArrowDownTray, HiChevronDown, HiChevronUp } from 'react-icons/hi2';
+import { HiArrowDownTray, HiArrowLeft, HiChevronDown, HiChevronRight, HiChevronUp } from 'react-icons/hi2';
+import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { applyImportedProfileCv, cvFromImportPayload, extractImportApiResponse } from '../lib/cvImportUtils.js';
 import {
@@ -183,6 +184,16 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
   const templateOptions = templateOptionsProp ?? localTemplateOptions;
   const setTemplateOptions = onTemplateOptionsChange ?? ((opts) => { setLocalTemplateOptions(opts); localStorage.setItem('cv_template_options', JSON.stringify(opts)); });
   const [profileSection, setProfileSection] = useState('identite');
+  // Téléphone (AXE-1513) : aperçu ouvert à la demande, expérience éditée en plein écran.
+  const isMobile = useIsMobileViewport();
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [mobileExpIndex, setMobileExpIndex] = useState(null);
+  const sectionNavRef = useRef(null);
+  useEffect(() => {
+    setMobileExpIndex(null);
+    // Barre de rubriques défilante (téléphone) : la rubrique choisie reste visible.
+    sectionNavRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [profileSection]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -1043,12 +1054,46 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
 
   if (loading) return <div className="profile-loading">Chargement du profil…</div>;
 
+  const renderExpFields = (exp, i) => (
+    <>
+      <div className="profile-grid">
+        <InlineEdit label="Poste" value={exp.poste || ''} onChange={(v) => updateExp(i, 'poste', v)} />
+        <InlineEdit label="Organisation" value={exp.entreprise || ''} onChange={(v) => updateExp(i, 'entreprise', v)} placeholder="Entreprise, association, administration…" />
+        <InlineEdit label="Secteur" value={exp.secteur || ''} onChange={(v) => updateExp(i, 'secteur', v)} />
+        <InlineEdit label="Date début" value={exp.date_debut || ''} onChange={(v) => updateExp(i, 'date_debut', v)} placeholder="ex. 2022, 01/2024" title="Année ou mois (vide = pas affiché sur le CV)" />
+        <InlineEdit label="Date fin" value={exp.date_fin || ''} onChange={(v) => updateExp(i, 'date_fin', v)} placeholder="ex. Aujourd'hui, 08/2024" title="Année, mois ou Aujourd'hui (vide = pas affiché)" />
+        <InlineEdit label="Lieu" value={exp.lieu || ''} onChange={(v) => updateExp(i, 'lieu', v)} />
+      </div>
+      <InlineEdit label="Contexte" value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} />
+      <div className="profile-bullets">
+        <div className="profile-bullets-head">
+          <span>Bullet points</span>
+          <button type="button" className="btn btn-add" onClick={() => addExpBullet(i)}>+ Ajouter un point</button>
+        </div>
+        {displayedBullets(exp.bullet_points).map((b, j) => (
+          <div key={j} className="profile-bullet-row">
+            <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
+            <OrderButtons index={j} total={displayedBullets(exp.bullet_points).length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
+            <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
+          </div>
+        ))}
+      </div>
+      <InlineEdit label="Clients" value={exp.clients || ''} onChange={(v) => updateExp(i, 'clients', v)} placeholder="ex. L'Oréal, Charal, Herta" title="Liste de clients ou types de clients (vide = pas affiché)" />
+    </>
+  );
+  const mobileExp = isMobile && mobileExpIndex != null ? (cv.experiences || [])[mobileExpIndex] : null;
+
   return (
-    <div className="profile-view profile-view-with-preview">
+    <div className={`profile-view profile-view-with-preview${isMobile && mobilePreviewOpen ? ' profile-view--preview-open' : ''}`}>
       <div className="profile-form-pane">
       <div className="profile-header">
         <h1 className="ds-label-md">Profil</h1>
         <div className="profile-header-actions">
+          {isMobile && (
+            <Button type="button" variant="secondary" size="sm" onClick={() => setMobilePreviewOpen(true)} {...analyticsAttrs('profil-mobile-cta-preview', 'header', 'secondary', 'cta')}>
+              Aperçu
+            </Button>
+          )}
           <input ref={importFileRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style={{ display: 'none' }} onChange={handleImportCv} />
           <Button type="button" variant="secondary" size="sm" title="Importer un CV" onClick={() => importFileRef.current?.click()} disabled={importLoading} loading={importLoading} {...analyticsAttrs('profil-header-cta-import', 'header', 'secondary', 'cta')}>
             {importLoading ? 'Import…' : 'Importer'}
@@ -1094,7 +1139,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
 
       <ProfileCompletion cv={cv} />
 
-      <nav className="profile-section-nav" aria-label="Rubriques du profil">
+      <nav className="profile-section-nav" aria-label="Rubriques du profil" ref={sectionNavRef}>
         {[
           ...PROFILE_SECTIONS,
           ...(usage?.plan === 'pro' && !usage?.paywall_disabled ? [{ id: 'abonnement', label: 'Abonnement' }] : []),
@@ -1217,9 +1262,38 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
         <h2 className="ds-label-md">Expériences</h2>
         <p className="profile-section-desc">{sectionDesc('experiences')}</p>
         <div className="profile-section-head">
-          <button type="button" className="btn btn-add" onClick={addExp}>+ Ajouter une expérience</button>
+          <button type="button" className="btn btn-add" onClick={() => { addExp(); if (isMobile) setMobileExpIndex(0); }}>+ Ajouter une expérience</button>
         </div>
-        {(cv.experiences || []).map((exp, i) => (
+        {isMobile && (cv.experiences || []).map((exp, i) => (
+          <div key={exp.id} className="profile-card profile-exp-row">
+            <button type="button" className="profile-exp-row-open" onClick={() => setMobileExpIndex(i)}>
+              <span className="profile-exp-row-text">
+                <span className="profile-exp-row-title">{exp.poste || exp.entreprise || `Expérience ${i + 1}`}</span>
+                <span className="profile-exp-row-meta">{[exp.poste && exp.entreprise, [exp.date_debut, exp.date_fin].filter(Boolean).join(' - ')].filter(Boolean).join(' · ')}</span>
+              </span>
+              <HiChevronRight aria-hidden className="profile-exp-row-chevron" />
+            </button>
+            <div className="profile-card-actions">
+              <OrderButtons index={i} total={(cv.experiences || []).length} onMove={moveExp} label="cette expérience" />
+              <button type="button" className="btn btn-remove" onClick={() => removeExp(i)} title="Supprimer" aria-label="Supprimer cette expérience">×</button>
+            </div>
+          </div>
+        ))}
+        {mobileExp && (
+          <div className="profile-exp-sheet" role="dialog" aria-modal="true" aria-label="Modifier l’expérience">
+            <div className="cv-mobile-preview-bar">
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Retour aux expériences" onClick={() => { flushPendingAutoSave(); setMobileExpIndex(null); }}>
+                <HiArrowLeft size={20} aria-hidden="true" />
+              </Button>
+              {/* Pas de bouton Enregistrer : chaque modification est enregistrée automatiquement, Retour envoie la dernière. */}
+              <span className="cv-mobile-preview-title">{mobileExp.poste || mobileExp.entreprise || 'Expérience'}</span>
+            </div>
+            <div className="profile-exp-sheet-body">
+              {renderExpFields(mobileExp, mobileExpIndex)}
+            </div>
+          </div>
+        )}
+        {!isMobile && (cv.experiences || []).map((exp, i) => (
           <div key={exp.id} className="profile-card">
             <div className="profile-card-head">
               <span>{exp.poste || exp.entreprise || `Expérience ${i + 1}`}</span>
@@ -1228,29 +1302,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
                 <button type="button" className="btn btn-remove" onClick={() => removeExp(i)} title="Supprimer">×</button>
               </div>
             </div>
-            <div className="profile-grid">
-              <InlineEdit label="Poste" value={exp.poste || ''} onChange={(v) => updateExp(i, 'poste', v)} />
-              <InlineEdit label="Organisation" value={exp.entreprise || ''} onChange={(v) => updateExp(i, 'entreprise', v)} placeholder="Entreprise, association, administration…" />
-              <InlineEdit label="Secteur" value={exp.secteur || ''} onChange={(v) => updateExp(i, 'secteur', v)} />
-              <InlineEdit label="Date début" value={exp.date_debut || ''} onChange={(v) => updateExp(i, 'date_debut', v)} placeholder="ex. 2022, 01/2024" title="Année ou mois (vide = pas affiché sur le CV)" />
-              <InlineEdit label="Date fin" value={exp.date_fin || ''} onChange={(v) => updateExp(i, 'date_fin', v)} placeholder="ex. Aujourd'hui, 08/2024" title="Année, mois ou Aujourd'hui (vide = pas affiché)" />
-              <InlineEdit label="Lieu" value={exp.lieu || ''} onChange={(v) => updateExp(i, 'lieu', v)} />
-            </div>
-            <InlineEdit label="Contexte" value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} />
-            <div className="profile-bullets">
-              <div className="profile-bullets-head">
-                <span>Bullet points</span>
-                <button type="button" className="btn btn-add" onClick={() => addExpBullet(i)}>+ Ajouter un point</button>
-              </div>
-              {displayedBullets(exp.bullet_points).map((b, j) => (
-                <div key={j} className="profile-bullet-row">
-                  <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
-                  <OrderButtons index={j} total={displayedBullets(exp.bullet_points).length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
-                  <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
-                </div>
-              ))}
-            </div>
-            <InlineEdit label="Clients" value={exp.clients || ''} onChange={(v) => updateExp(i, 'clients', v)} placeholder="ex. L'Oréal, Charal, Herta" title="Liste de clients ou types de clients (vide = pas affiché)" />
+            {renderExpFields(exp, i)}
           </div>
         ))}
       </section>
@@ -1505,6 +1557,14 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       </div>
 
       <div className="profile-preview-pane">
+        {isMobile && (
+          <div className="cv-mobile-preview-bar">
+            <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Fermer l’aperçu" onClick={() => setMobilePreviewOpen(false)}>
+              <HiArrowLeft size={20} aria-hidden="true" />
+            </Button>
+            <span className="cv-mobile-preview-title">Aperçu du CV</span>
+          </div>
+        )}
         <div className="profile-preview-pane-top">
           <h2 className="profile-preview-title ds-label-sm">Aperçu du CV</h2>
           <TemplatePicker
