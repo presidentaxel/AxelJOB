@@ -3101,10 +3101,10 @@ export default function App() {
     setProModalVisible(true);
   };
 
-  const handleStartCheckout = async () => {
+  const handleStartCheckout = async (period) => {
     setCheckoutLoading(true);
     try {
-      const { url } = await apiPost('/api/create-checkout-session', {});
+      const { url } = await apiPost('/api/create-checkout-session', period ? { period } : {});
       if (url) window.location.href = url;
       else setError('Impossible de créer la session de paiement.');
     } catch (e) {
@@ -5573,9 +5573,20 @@ export default function App() {
                 <li>Lettre de motivation ciblée</li>
               </ul>
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                <Button type="button" variant="primary" onClick={() => { setUpgradeModalVisible(false); handleStartCheckout(); }} disabled={checkoutLoading} loading={checkoutLoading}>
-                  {checkoutLoading ? 'Redirection…' : 'Passer en Pro - 10€/mois'}
-                </Button>
+                {usage?.pro_quarterly_available ? (
+                  <>
+                    <Button type="button" variant="primary" onClick={() => { setUpgradeModalVisible(false); handleStartCheckout('quarterly'); }} disabled={checkoutLoading} loading={checkoutLoading} {...analyticsAttrs('upgrade-plan-quarterly', 'upgrade', 'primary', 'cta')}>
+                      {checkoutLoading ? 'Redirection…' : 'Trimestriel - 25 € / 3 mois'}
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => { setUpgradeModalVisible(false); handleStartCheckout('monthly'); }} disabled={checkoutLoading} {...analyticsAttrs('upgrade-plan-monthly', 'upgrade', 'secondary', 'cta')}>
+                      Mensuel - 10 €/mois
+                    </Button>
+                  </>
+                ) : (
+                  <Button type="button" variant="primary" onClick={() => { setUpgradeModalVisible(false); handleStartCheckout('monthly'); }} disabled={checkoutLoading} loading={checkoutLoading}>
+                    {checkoutLoading ? 'Redirection…' : 'Passer en Pro - 10€/mois'}
+                  </Button>
+                )}
                 <Button type="button" variant="secondary" onClick={() => setUpgradeModalVisible(false)}>
                   Plus tard
                 </Button>
@@ -5625,6 +5636,9 @@ export default function App() {
                     </div>
                     <div className="pro-comparison-col pro-comparison-col--pro">
                       <h4>Pro - 10€/mois</h4>
+                      {usage?.pro_quarterly_available ? (
+                        <p className="pro-comparison-alt">ou 25 € / 3 mois, soit 8,33 €/mois (-17&nbsp;%)</p>
+                      ) : null}
                       <ul>
                         <li><strong>Illimité</strong> - adaptations IA</li>
                         <li><strong>Illimité</strong> - candidatures</li>
@@ -5634,9 +5648,20 @@ export default function App() {
                     </div>
                   </div>
                   <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                    <Button type="button" variant="primary" onClick={() => { setProModalVisible(false); handleStartCheckout(); }} disabled={checkoutLoading} loading={checkoutLoading}>
-                      {checkoutLoading ? 'Redirection…' : 'Passer en Pro - 10€/mois'}
+                    {usage?.pro_quarterly_available ? (
+                  <>
+                    <Button type="button" variant="primary" onClick={() => { setProModalVisible(false); handleStartCheckout('quarterly'); }} disabled={checkoutLoading} loading={checkoutLoading} {...analyticsAttrs('upgrade-plan-quarterly', 'upgrade', 'primary', 'cta')}>
+                      {checkoutLoading ? 'Redirection…' : 'Trimestriel - 25 € / 3 mois'}
                     </Button>
+                    <Button type="button" variant="secondary" onClick={() => { setProModalVisible(false); handleStartCheckout('monthly'); }} disabled={checkoutLoading} {...analyticsAttrs('upgrade-plan-monthly', 'upgrade', 'secondary', 'cta')}>
+                      Mensuel - 10 €/mois
+                    </Button>
+                  </>
+                ) : (
+                  <Button type="button" variant="primary" onClick={() => { setProModalVisible(false); handleStartCheckout('monthly'); }} disabled={checkoutLoading} loading={checkoutLoading}>
+                    {checkoutLoading ? 'Redirection…' : 'Passer en Pro - 10€/mois'}
+                  </Button>
+                )}
                     <Button type="button" variant="secondary" onClick={() => setProModalVisible(false)}>
                       Plus tard
                     </Button>

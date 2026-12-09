@@ -88,6 +88,13 @@
   color: var(--color-primary);
 }
 
+/* Trimestriel (AXE-1510) : sous le prix mensuel. */
+.pro-comparison-alt {
+  margin: -0.35rem 0 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
 @media (max-width: 500px) {
   .pro-comparison {
     grid-template-columns: 1fr;
