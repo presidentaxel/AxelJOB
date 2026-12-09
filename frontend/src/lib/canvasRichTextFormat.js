@@ -229,13 +229,24 @@ function flipCase(text) {
   return text.toLowerCase();
 }
 
+/** Sans DOM (Node) : garde le texte hors balises ; un « < » non refermé coupe la suite (CodeQL #41). */
+function stripTagsWithoutDom(html) {
+  let out = '';
+  let inTag = false;
+  for (const ch of html) {
+    if (ch === '<') inTag = true;
+    else if (ch === '>' && inTag) inTag = false;
+    else if (!inTag) out += ch;
+  }
+  return out;
+}
+
 /** Transforme le texte d’un bloc texte/title (hors mode édition). */
 export function toggleTextCaseOnBlockContent(content) {
   const raw = String(content ?? '');
   if (!raw.trim()) return raw;
   if (!raw.includes('<')) return flipCase(raw);
-  // Sans DOM (Node) : texte brut, aucun « < » restant (CodeQL js/incomplete-multi-character-sanitization).
-  if (typeof document === 'undefined') return flipCase(raw.replace(/<[^>]*>/g, '').replace(/</g, ''));
+  if (typeof document === 'undefined') return flipCase(stripTagsWithoutDom(raw));
   const doc = new DOMParser().parseFromString(raw, 'text/html');
   const walker = document.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
