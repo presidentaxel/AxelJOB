@@ -665,6 +665,7 @@ Préfixe `app-nav-` (distinct de `nav-` marketing).
 | `app-nav-link-settings` | link | tertiary | onglets page Compte | `/app/compte/parametres` |
 | `app-nav-link-support` | link | tertiary | onglets page Compte | `/app/compte/support` |
 | `app-nav-link-monitoring` | link | tertiary | menu compte (icône utilisateur) | `/app/monitoring` (compte support seulement, AXE-1019) |
+| `app-nav-link-parcours` | link | tertiary | menu compte (icône utilisateur) | `/app/parcours` (compte support seulement, ajouté hors inventaire figé, AXE-1401) |
 | `app-nav-cta-upgrade` | cta | primary | topbar right | Passer Pro (plan free) |
 | `app-nav-cta-pro` | cta | secondary | topbar right | Badge Pro (plan pro) |
 | `app-nav-cta-account` | cta | tertiary | menu compte | Ouvrir le menu |

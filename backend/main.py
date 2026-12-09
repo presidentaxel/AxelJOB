@@ -3355,6 +3355,37 @@ def api_admin_monitoring_account_sign_ins(request: Request, user_id: str):
         }
 
 
+@app.get("/api/admin/journeys")
+def api_admin_journeys(request: Request, days: int = 30):
+    """Parcours clients : entonnoir, sources et comptes créés sur la période (AXE-1401)."""
+    _require_support_admin(request)
+    from backend.services.customer_journey import journeys_overview
+
+    try:
+        return journeys_overview(days)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Période invalide.") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Parcours clients indisponibles.") from exc
+
+
+@app.get("/api/admin/journeys/{user_id}")
+def api_admin_journey(request: Request, user_id: str):
+    """Parcours d'un compte : étapes et événements. Pas d'e-mail (AXE-1401)."""
+    _require_support_admin(request)
+    from backend.services.customer_journey import journey_for_user
+
+    try:
+        journey = journey_for_user(user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Identifiant de compte invalide.") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Parcours indisponible.") from exc
+    if journey is None:
+        raise HTTPException(status_code=404, detail="Compte introuvable.")
+    return journey
+
+
 def _without_scheduled_cancel(user_ids: list[str]) -> list[str]:
     """Un abonnement déjà en fin de période ne reçoit pas le rappel.
 
