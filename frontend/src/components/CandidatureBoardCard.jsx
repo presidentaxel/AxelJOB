@@ -2,7 +2,7 @@ import CompanyLogo from './CompanyLogo';
 import Button from './ui/Button.jsx';
 import { STATUT_LABELS } from '../constants';
 import { formatApplicationDateLabel, formatApplicationRelativeLabel } from '../lib/applicationDates';
-import { getApplicationCardAccent, isApplicationToFollowUp } from '../lib/applicationStats.js';
+import { getApplicationCardAccent, getSansSuiteBadge, isApplicationToFollowUp } from '../lib/applicationStats.js';
 import { getLastInterviewStage } from '../lib/interviews.js';
 
 /**
@@ -35,6 +35,7 @@ export default function CandidatureBoardCard({
   const dateRel = formatApplicationRelativeLabel(app.date);
   const isList = variant === 'list';
   const interviewStage = getLastInterviewStage(app.interviews);
+  const sansSuite = getSansSuiteBadge(app);
   const toApply = statutKey === 'a_postuler' && !app.archived;
 
   return (
@@ -93,6 +94,9 @@ export default function CandidatureBoardCard({
           {entreprise ? <div className="app-meta">{entreprise}</div> : null}
           {interviewStage ? (
             <span className="app-interview-stage" title="Dernière étape d’entretien">{interviewStage}</span>
+          ) : null}
+          {sansSuite ? (
+            <span className={`app-sans-suite-badge app-sans-suite-badge--${sansSuite.kind}`}>{sansSuite.label}</span>
           ) : null}
           {toApply ? <span className="app-to-apply-badge">À postuler</span> : null}
         </div>

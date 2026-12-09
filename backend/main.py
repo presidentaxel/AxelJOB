@@ -481,7 +481,7 @@ class ApplicationUpdateBody(BaseModel):
     selection_a4: dict[str, Any] | None = None
     # Questionnaires quali (mémoire)
     refus_raison: str | None = None
-    refus_raison_type: str | None = None
+    refus_raison_type: str | None = Field(default=None, max_length=60)
     interviews: list[InterviewItem] | None = Field(default=None, max_length=30)
     source_offre: str | None = None
 

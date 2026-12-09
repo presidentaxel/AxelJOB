@@ -7,6 +7,10 @@ import {
   isApplicationToFollowUp,
   computeApplicationMetrics,
   getApplicationCardAccent,
+  getSansSuiteBadge,
+  getRefusRaisonOptions,
+  REFUS_RAISON_TYPES,
+  DESISTEMENT_RAISON,
   getGoalPeriodStart,
   countSentInGoalPeriod,
 } from '../../src/lib/applicationStats.js';
@@ -102,6 +106,33 @@ test('computeApplicationMetrics : sans envoi → taux et délai null', () => {
   assert.equal(metrics.avgResponseDays, null);
 });
 
+test('getSansSuiteBadge : désistement, refus direct, refus après entretiens', () => {
+  assert.equal(getSansSuiteBadge({ statut: 'interview' }), null);
+  assert.deepEqual(getSansSuiteBadge({ statut: 'refus', refus_raison_type: DESISTEMENT_RAISON, interviews: [{}] }), {
+    kind: 'desistement',
+    label: 'Désistement',
+  });
+  assert.equal(getSansSuiteBadge({ statut: 'refus' }).label, 'Refus direct');
+  assert.equal(getSansSuiteBadge({ statut: 'refus', interviews: [{ etape: 'RH' }] }).label, 'Refus après 1 entretien');
+  assert.equal(getSansSuiteBadge({ statut: 'refus', interviews: [{}, {}] }).label, 'Refus après 2 entretiens');
+  assert.equal(getApplicationCardAccent({ statut: 'refus', refus_raison_type: DESISTEMENT_RAISON }), null);
+});
+
+test('computeApplicationMetrics : taux de refus et de désistement, désistement hors taux de réponse et délai', () => {
+  const metrics = computeApplicationMetrics([
+    { statut: 'candidature_envoyee', date_envoi: '2026-08-01' },
+    { statut: 'refus', date_envoi: '2026-08-01', date_reponse: '2026-08-03' },
+    { statut: 'interview', date_envoi: '2026-08-01', date_reponse: '2026-08-05' },
+    { statut: 'refus', refus_raison_type: DESISTEMENT_RAISON, date_envoi: '2026-08-01', date_reponse: '2026-08-31' },
+  ], { now: new Date('2026-08-21T12:00:00Z') });
+  assert.equal(metrics.sent, 4);
+  assert.equal(metrics.desisted, 1);
+  assert.equal(metrics.responseRatePct, 67);
+  assert.equal(metrics.refusalRatePct, 33);
+  assert.equal(metrics.desistementRatePct, 25);
+  assert.equal(metrics.avgResponseDays, 3);
+});
+
 test('getGoalPeriodStart : jour, semaine (lundi), mois', () => {
   const sunday = new Date(2026, 11, 6, 15, 0);
   assert.deepEqual(getGoalPeriodStart('day', sunday), new Date(2026, 11, 6));
@@ -139,4 +170,16 @@ test('computeApplicationMetrics : envoyées aujourd’hui et moyenne par jour su
   assert.equal(metrics.sentToday, 2);
   // 3 envoyées du 15 au 21 inclus (le 14 est hors fenêtre) → 3 / 7 ≈ 0,4
   assert.equal(metrics.sentPerDayLast7Days, 0.4);
+});
+
+test('getRefusRaisonOptions : raisons par défaut puis raisons saisies, sans doublon', () => {
+  const options = getRefusRaisonOptions([
+    { refus_raison_type: 'Salaire trop bas' },
+    { refus_raison_type: 'poste pourvu' },
+    { refus_raison_type: ' Salaire trop bas ' },
+    { refus_raison_type: '' },
+    {},
+  ]);
+  assert.deepEqual(options, [...REFUS_RAISON_TYPES, 'Salaire trop bas']);
+  assert.deepEqual(getRefusRaisonOptions(null), REFUS_RAISON_TYPES);
 });

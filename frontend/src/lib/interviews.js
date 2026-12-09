@@ -3,6 +3,8 @@
  * { id, etape, mode, date, ressenti }. L'étape est le champ principal.
  */
 
+import { withUsedOptions } from './comboboxOptions.js';
+
 export const INTERVIEW_ETAPES = ['RH', 'Round 1', 'Round 2', 'Technique / cas pratique', 'Final', 'Autre'];
 export const INTERVIEW_MODES = ['Téléphone', 'Visio', 'Présentiel', 'Autre'];
 
@@ -13,18 +15,10 @@ export const INTERVIEW_MODES = ['Téléphone', 'Visio', 'Présentiel', 'Autre'];
  * @returns {string[]}
  */
 export function getInterviewStageOptions(applications) {
-  const seen = new Set(INTERVIEW_ETAPES.map((e) => e.toLowerCase()));
-  const custom = [];
-  for (const app of Array.isArray(applications) ? applications : []) {
-    for (const item of Array.isArray(app?.interviews) ? app.interviews : []) {
-      const etape = String(item?.etape || '').trim();
-      if (etape && !seen.has(etape.toLowerCase())) {
-        seen.add(etape.toLowerCase());
-        custom.push(etape);
-      }
-    }
-  }
-  return [...INTERVIEW_ETAPES, ...custom.sort((a, b) => a.localeCompare(b, 'fr'))];
+  const used = (Array.isArray(applications) ? applications : []).flatMap((app) =>
+    (Array.isArray(app?.interviews) ? app.interviews : []).map((item) => item?.etape),
+  );
+  return withUsedOptions(INTERVIEW_ETAPES, used);
 }
 
 export const EMPTY_INTERVIEW = { etape: '', mode: '', date: '', ressenti: '' };
