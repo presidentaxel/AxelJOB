@@ -456,6 +456,25 @@
   margin-top: 0.25rem;
 }
 
+.application-card .app-interview-stage,
+.application-card .app-to-apply-badge {
+  display: inline-flex;
+  margin-top: 0.25rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--ds-radius-action);
+  background: var(--ds-color-bg-subtle);
+  color: var(--ds-color-text-default);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.application-card .app-to-apply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
 .application-card .app-docs-badge svg {
   flex-shrink: 0;
 }

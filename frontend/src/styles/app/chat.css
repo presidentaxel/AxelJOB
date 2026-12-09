@@ -1099,6 +1099,11 @@ button.ats-score-trigger {
   flex-shrink: 0;
 }
 
+.cv-chat-save-later.ds-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .cv-chat-input-send {
   width: 36px;
   height: 36px;

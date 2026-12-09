@@ -38,12 +38,15 @@ import Button from './components/ui/Button.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
+import InterviewFields from './components/InterviewFields.jsx';
+import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
 import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
 import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquare, HiCheck, HiSwatch, HiChevronDown, HiChevronUp, HiPlus, HiOutlinePaperClip } from 'react-icons/hi2';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
-import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname } from './lib/appRoutes';
+import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
+import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
 import AccountTabs from './components/AccountTabs.jsx';
 import {
   ADAPT_CONTEXT_MAX_FILES,
@@ -826,9 +829,7 @@ export default function App() {
   const [statutModalApp, setStatutModalApp] = useState(null);
   const [refusRaisonType, setRefusRaisonType] = useState('');
   const [refusRaison, setRefusRaison] = useState('');
-  const [interviewType, setInterviewType] = useState('');
-  const [interviewFeedback, setInterviewFeedback] = useState('');
-  const [interviewDate, setInterviewDate] = useState('');
+  const [interviewDraft, setInterviewDraft] = useState(EMPTY_INTERVIEW);
   const [sourceOffreValue, setSourceOffreValue] = useState('');
   const [statutModalSubmitting, setStatutModalSubmitting] = useState(false);
   const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
@@ -3396,9 +3397,7 @@ export default function App() {
       setStatutModalType('interview');
       setStatutModalAppId(app.id);
       setStatutModalApp(app);
-      setInterviewType(app.interview_type || '');
-      setInterviewFeedback(app.interview_feedback || '');
-      setInterviewDate(app.interview_date || '');
+      setInterviewDraft(EMPTY_INTERVIEW);
       return;
     }
     handleStatutChange(app.id, newStatut);
@@ -3424,15 +3423,14 @@ export default function App() {
     }
   };
 
-  const submitInterviewModal = async () => {
+  /** Passage en Entretien : ajoute l'entretien saisi à la liste ; « Passer » change seulement le statut. */
+  const submitInterviewModal = async (skipInterview) => {
     if (!statutModalAppId) return;
     setStatutModalSubmitting(true);
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(statutModalAppId)}`, {
         statut: 'interview',
-        interview_type: interviewType || undefined,
-        interview_feedback: interviewFeedback || undefined,
-        interview_date: interviewDate || undefined,
+        ...(skipInterview ? {} : { interviews: [...(statutModalApp?.interviews || []), interviewDraft] }),
       });
       loadApplications();
       setStatutModalType(null);
@@ -3449,6 +3447,8 @@ export default function App() {
   const handleKanbanDrop = (targetStatut, app) => {
     setKanbanDraggedId(null);
     setKanbanDragOverColumn(null);
+    // « À postuler » est dans la colonne Candidatures : la lâcher sur sa propre colonne ne l'envoie pas.
+    if (targetStatut === 'candidature_envoyee' && app.statut === 'a_postuler') return;
     if (targetStatut === 'refus') {
       handleStatutSelect(app, 'refus');
       return;
@@ -3458,6 +3458,38 @@ export default function App() {
       return;
     }
     handleStatutChange(app.id, targetStatut);
+  };
+
+  /** Offre collée gardée pour plus tard : carte « À postuler » sans adaptation (AXE-1319). */
+  const handleSaveOfferForLater = async (text) => {
+    hideError();
+    try {
+      await apiPost('/api/applications/save-for-later', { description: text }, { timeoutMs: ADAPT_PLAN_TIMEOUT_MS });
+      loadApplications();
+      setChatMessages((prev) => [...prev, {
+        role: 'assistant',
+        content: 'Offre gardée dans Mes candidatures, avec le badge « À postuler ». Tu pourras adapter ton CV depuis sa carte.',
+      }]);
+      return true;
+    } catch (e) {
+      showError(e?.message || 'Impossible de garder cette offre.');
+      return false;
+    }
+  };
+
+  /** « Adapter mon CV » depuis une carte « À postuler » : même texte d'offre = même carte, qui passe en envoyée. */
+  const adaptSavedOffer = async (app) => {
+    try {
+      const full = await apiGet(`/api/applications/${encodeURIComponent(app.id)}`);
+      navigate('/app/cv');
+      resetAdaptationWorkspace();
+      setPosteNom(full?.poste || '');
+      setEntrepriseNom(full?.entreprise || '');
+      setSourceOffreValue(full?.source_offre || '');
+      cvChatComposerRef.current?.setValue((full?.description_full || '').trim());
+    } catch (e) {
+      setCandidaturesError(e?.message || 'Impossible d’ouvrir cette offre.');
+    }
   };
 
   const handleArchive = async (id, isArchived) => {
@@ -3480,30 +3512,18 @@ export default function App() {
     if (supabase) await supabase.auth.signOut();
   };
 
-  /** Prod : bloque /app sur petit écran (sauf Mes candidatures — liste mobile AXE-381). Opt-out : VITE_ALLOW_MOBILE_APP=true */
-  const MOBILE_APP_GATE_MAX_PX = 768;
+  /** Prod : sur téléphone, seuls les écrans de MOBILE_READY_APP_ROUTES sont ouverts (AXE-1306). Opt-out : VITE_ALLOW_MOBILE_APP=true */
   const mobileAppGateActive =
     import.meta.env.PROD &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== 'true' &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
-  const [mobileViewportTooNarrow, setMobileViewportTooNarrow] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia(`(max-width: ${MOBILE_APP_GATE_MAX_PX}px)`).matches;
-  });
-
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${MOBILE_APP_GATE_MAX_PX}px)`);
-    const sync = () => setMobileViewportTooNarrow(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  const mobileViewportTooNarrow = useIsMobileViewport();
 
   const showMobileAppGate =
     mobileAppGateActive &&
     mobileViewportTooNarrow &&
     pathname.startsWith('/app') &&
-    !pathname.startsWith(APP_ROUTES.postule);
+    !isMobileReadyAppPathname(pathname);
 
   useEffect(() => {
     if (!showMobileAppGate) return;
@@ -3711,16 +3731,21 @@ export default function App() {
         <div className="app-mobile-gate" role="dialog" aria-modal="true" aria-labelledby="app-mobile-gate-title">
           <div className="app-mobile-gate-card">
             <img src="/favicon.svg" alt="" className="app-mobile-gate-logo" width={48} height={48} />
-            <h1 id="app-mobile-gate-title">L’app AxeL Job sur téléphone, c’est pour bientôt</h1>
+            <h1 id="app-mobile-gate-title">Cet écran n’est pas encore disponible sur téléphone</h1>
             <p className="app-mobile-gate-lead">
-              La version mobile du tableau de bord arrive. En attendant, les <strong>pages du site</strong> (guides, FAQ, articles) restent accessibles sur ton téléphone.
-            </p>
-            <p className="app-mobile-gate-hint">
-              Pour adapter ton CV, l’aperçu et le suivi des candidatures, ça fonctionne <strong>beaucoup mieux sur ordinateur</strong> - repasse depuis un PC ou une grande tablette.
+              Il fonctionne sur ordinateur. Tu peux revenir à l’écran précédent ou suivre tes candidatures.
             </p>
             <div className="app-mobile-gate-actions">
-              <Button type="button" variant="primary" onClick={() => navigate('/faq')}>
-                Voir le site (FAQ, guides…)
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  // Pas d'historique (lien ouvert directement) : Mes candidatures, ouvert sur téléphone.
+                  if (location.key !== 'default') navigate(-1);
+                  else navigate(APP_ROUTES.postule, { replace: true });
+                }}
+              >
+                Revenir
               </Button>
               <Button
                 type="button"
@@ -4190,6 +4215,7 @@ export default function App() {
                   disabled={adapting || adaptPlanLoading || (!!adaptTodoPlan && !lastAdaptedCv)}
                   sendBlocked={contextDocStatus === 'uploading'}
                   onSend={handleChatSend}
+                  onSaveForLater={!lastAdaptedCv && !adaptTodoPlan ? handleSaveOfferForLater : null}
                 />
               </div>
             </div>
@@ -4668,6 +4694,22 @@ export default function App() {
                         : `${applicationStats.avgResponseDays} j`}
                     </span>
                   </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)"
+                  >
+                    <span className="candidatures-metric-chip-label">Envoyées aujourd&apos;hui</span>
+                    <span className="candidatures-metric-chip-value">{applicationStats.sentToday}</span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris"
+                  >
+                    <span className="candidatures-metric-chip-label">Moyenne / jour (7 j)</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}
+                    </span>
+                  </div>
                   {applicationGoal ? (
                     <Button
                       type="button"
@@ -4736,7 +4778,7 @@ export default function App() {
                     const columnApps = filteredApplications.filter((app) => {
                       if (app.archived) return false;
                       const s = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                      return s === col.id;
+                      return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     return (
                       <div
@@ -4766,6 +4808,8 @@ export default function App() {
                               justAdded={justAddedAppId === app.id}
                               onView={() => openApplicationDetail(app.id)}
                               onArchive={() => handleArchive(app.id, true)}
+                              onAdapt={() => adaptSavedOffer(app)}
+                              onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
@@ -4794,7 +4838,7 @@ export default function App() {
                     const sectionApps = filteredApplications.filter((app) => {
                       if (app.archived) return false;
                       const s = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                      return s === col.id;
+                      return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     if (sectionApps.length === 0) return null;
                     return (
@@ -4816,6 +4860,8 @@ export default function App() {
                               justAdded={justAddedAppId === app.id}
                               onView={() => openApplicationDetail(app.id)}
                               onArchive={() => handleArchive(app.id, true)}
+                              onAdapt={() => adaptSavedOffer(app)}
+                              onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
                               onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                             />
                           ))}
@@ -5445,23 +5491,15 @@ export default function App() {
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }} role="dialog" aria-modal="true">
             <div className="linkedin-sync-modal quali-modal" onClick={(e) => e.stopPropagation()}>
               <h3>Entretien - quelques infos (optionnel)</h3>
-              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton mémoire : type d’entretien et ressenti.</p>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton suivi : étape de l’entretien, mode et ressenti. Tu retrouves tous les entretiens dans le détail de la candidature.</p>
               {statutModalApp && <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{statutModalApp.entreprise} - {statutModalApp.poste}</p>}
-              <label className="input-label">Type d’entretien</label>
-              <select className="input-field" value={interviewType} onChange={(e) => setInterviewType(e.target.value)}>
-                <option value="">- Choisir -</option>
-                <option value="Téléphone">Téléphone</option>
-                <option value="Visio">Visio</option>
-                <option value="Présentiel">Présentiel</option>
-                <option value="Autre">Autre</option>
-              </select>
-              <label className="input-label">Comment s’est passé l’entretien ? (texte libre)</label>
-              <textarea className="input-field" value={interviewFeedback} onChange={(e) => setInterviewFeedback(e.target.value)} rows={3} placeholder="Optionnel" />
-              <label className="input-label">Date de l’entretien (optionnel)</label>
-              <Input type="date" value={interviewDate} onChange={(e) => setInterviewDate(e.target.value)} />
+              <InterviewFields value={interviewDraft} onChange={setInterviewDraft} stageOptions={getInterviewStageOptions(applications)} />
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                <Button type="button" variant="primary" onClick={submitInterviewModal} disabled={statutModalSubmitting} loading={statutModalSubmitting}>
+                <Button type="button" variant="primary" onClick={() => submitInterviewModal(false)} disabled={statutModalSubmitting || !interviewDraft.etape.trim()} loading={statutModalSubmitting} title={interviewDraft.etape.trim() ? undefined : 'Choisis l’étape de l’entretien'}>
                   {statutModalSubmitting ? 'Enregistrement…' : 'Enregistrer'}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => submitInterviewModal(true)} disabled={statutModalSubmitting}>
+                  Passer (entretien sans détail)
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }}>
                   Annuler
