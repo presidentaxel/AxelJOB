@@ -37,6 +37,8 @@ import Button from './components/ui/Button.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
+import InterviewFields from './components/InterviewFields.jsx';
+import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
 import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
@@ -819,9 +821,7 @@ export default function App() {
   const [statutModalApp, setStatutModalApp] = useState(null);
   const [refusRaisonType, setRefusRaisonType] = useState('');
   const [refusRaison, setRefusRaison] = useState('');
-  const [interviewType, setInterviewType] = useState('');
-  const [interviewFeedback, setInterviewFeedback] = useState('');
-  const [interviewDate, setInterviewDate] = useState('');
+  const [interviewDraft, setInterviewDraft] = useState(EMPTY_INTERVIEW);
   const [sourceOffreValue, setSourceOffreValue] = useState('');
   const [statutModalSubmitting, setStatutModalSubmitting] = useState(false);
   const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
@@ -3355,9 +3355,7 @@ export default function App() {
       setStatutModalType('interview');
       setStatutModalAppId(app.id);
       setStatutModalApp(app);
-      setInterviewType(app.interview_type || '');
-      setInterviewFeedback(app.interview_feedback || '');
-      setInterviewDate(app.interview_date || '');
+      setInterviewDraft(EMPTY_INTERVIEW);
       return;
     }
     handleStatutChange(app.id, newStatut);
@@ -3383,15 +3381,14 @@ export default function App() {
     }
   };
 
-  const submitInterviewModal = async () => {
+  /** Passage en Entretien : ajoute l'entretien saisi à la liste ; « Passer » change seulement le statut. */
+  const submitInterviewModal = async (skipInterview) => {
     if (!statutModalAppId) return;
     setStatutModalSubmitting(true);
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(statutModalAppId)}`, {
         statut: 'interview',
-        interview_type: interviewType || undefined,
-        interview_feedback: interviewFeedback || undefined,
-        interview_date: interviewDate || undefined,
+        ...(skipInterview ? {} : { interviews: [...(statutModalApp?.interviews || []), interviewDraft] }),
       });
       loadApplications();
       setStatutModalType(null);
@@ -5396,23 +5393,15 @@ export default function App() {
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }} role="dialog" aria-modal="true">
             <div className="linkedin-sync-modal quali-modal" onClick={(e) => e.stopPropagation()}>
               <h3>Entretien - quelques infos (optionnel)</h3>
-              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton mémoire : type d’entretien et ressenti.</p>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton suivi : étape de l’entretien, mode et ressenti. Tu retrouves tous les entretiens dans le détail de la candidature.</p>
               {statutModalApp && <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{statutModalApp.entreprise} - {statutModalApp.poste}</p>}
-              <label className="input-label">Type d’entretien</label>
-              <select className="input-field" value={interviewType} onChange={(e) => setInterviewType(e.target.value)}>
-                <option value="">- Choisir -</option>
-                <option value="Téléphone">Téléphone</option>
-                <option value="Visio">Visio</option>
-                <option value="Présentiel">Présentiel</option>
-                <option value="Autre">Autre</option>
-              </select>
-              <label className="input-label">Comment s’est passé l’entretien ? (texte libre)</label>
-              <textarea className="input-field" value={interviewFeedback} onChange={(e) => setInterviewFeedback(e.target.value)} rows={3} placeholder="Optionnel" />
-              <label className="input-label">Date de l’entretien (optionnel)</label>
-              <Input type="date" value={interviewDate} onChange={(e) => setInterviewDate(e.target.value)} />
+              <InterviewFields value={interviewDraft} onChange={setInterviewDraft} stageOptions={getInterviewStageOptions(applications)} />
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                <Button type="button" variant="primary" onClick={submitInterviewModal} disabled={statutModalSubmitting} loading={statutModalSubmitting}>
+                <Button type="button" variant="primary" onClick={() => submitInterviewModal(false)} disabled={statutModalSubmitting || !interviewDraft.etape.trim()} loading={statutModalSubmitting} title={interviewDraft.etape.trim() ? undefined : 'Choisis l’étape de l’entretien'}>
                   {statutModalSubmitting ? 'Enregistrement…' : 'Enregistrer'}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => submitInterviewModal(true)} disabled={statutModalSubmitting}>
+                  Passer (entretien sans détail)
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }}>
                   Annuler

@@ -456,6 +456,7 @@
   margin-top: 0.25rem;
 }
 
+.application-card .app-interview-stage,
 .application-card .app-to-apply-badge {
   display: inline-flex;
   margin-top: 0.25rem;

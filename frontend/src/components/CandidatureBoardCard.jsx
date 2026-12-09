@@ -3,6 +3,7 @@ import Button from './ui/Button.jsx';
 import { STATUT_LABELS } from '../constants';
 import { formatApplicationDateLabel, formatApplicationRelativeLabel } from '../lib/applicationDates';
 import { getApplicationCardAccent, isApplicationToFollowUp } from '../lib/applicationStats.js';
+import { getLastInterviewStage } from '../lib/interviews.js';
 
 /**
  * Carte candidature — kanban (drag) ou liste mobile (select statut).
@@ -33,6 +34,7 @@ export default function CandidatureBoardCard({
   const dateAbs = formatApplicationDateLabel(app.date);
   const dateRel = formatApplicationRelativeLabel(app.date);
   const isList = variant === 'list';
+  const interviewStage = getLastInterviewStage(app.interviews);
   const toApply = statutKey === 'a_postuler' && !app.archived;
 
   return (
@@ -89,6 +91,9 @@ export default function CandidatureBoardCard({
             )}
           </div>
           {entreprise ? <div className="app-meta">{entreprise}</div> : null}
+          {interviewStage ? (
+            <span className="app-interview-stage" title="Dernière étape d’entretien">{interviewStage}</span>
+          ) : null}
           {toApply ? <span className="app-to-apply-badge">À postuler</span> : null}
         </div>
       </div>

@@ -1,0 +1,91 @@
+/**
+ * Combobox design-system : champ texte + liste filtrée (ui/Combobox.jsx).
+ */
+.ds-combobox {
+  position: relative;
+  margin-bottom: var(--ds-space-sm);
+}
+
+.ds-combobox .ds-combobox-input {
+  margin-bottom: 0;
+  padding-right: calc(var(--ds-space-md) + 1.75rem);
+}
+
+.ds-combobox-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--ds-space-md) + 1.5rem);
+  padding: 0;
+  color: var(--ds-color-text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.ds-combobox-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.ds-combobox-toggle.is-open svg {
+  transform: rotate(180deg);
+}
+
+.ds-combobox-list {
+  position: absolute;
+  top: calc(100% + var(--ds-space-xs));
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 15rem;
+  margin: 0;
+  padding: var(--ds-space-xs);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--ds-color-bg-default);
+  border: 1px solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-popover);
+}
+
+.ds-combobox-option {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  padding: var(--ds-space-sm) var(--ds-space-md);
+  font-family: var(--ds-font-family-body);
+  font-size: var(--ds-font-size-label-md);
+  line-height: var(--ds-font-line-height-body);
+  color: var(--ds-color-text-default);
+  border-radius: var(--ds-radius-sm);
+  cursor: pointer;
+}
+
+.ds-combobox-option.is-active {
+  background: var(--ds-color-bg-subtle);
+}
+
+.ds-combobox-option[aria-selected='true'] {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.ds-combobox-check {
+  margin-left: auto;
+  color: var(--ds-color-text-default);
+}
+
+.ds-combobox-option.is-add {
+  color: var(--ds-color-text-link);
+}
+
+.ds-combobox-option svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}

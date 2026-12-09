@@ -17,7 +17,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
 
 from dotenv import load_dotenv
 
@@ -33,7 +33,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 
 from backend.config import (
     ALLOW_LOCAL_DATA_IN_PRODUCTION,
@@ -440,6 +440,19 @@ class ApplicationCreateBody(BaseModel):
     source_offre: str = ""
 
 
+class InterviewItem(BaseModel):
+    """Un entretien d'une candidature (AXE-1317) : l'étape est le champ principal.
+
+    Étape libre : les étapes proposées par défaut, ou une étape saisie par la personne.
+    """
+
+    id: str = Field(default="", max_length=40)
+    etape: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    mode: Literal["", "Téléphone", "Visio", "Présentiel", "Autre"] = ""
+    date: str = Field(default="", max_length=20)
+    ressenti: str = Field(default="", max_length=2000)
+
+
 class ApplicationSaveForLaterBody(BaseModel):
     """Offre gardée pour plus tard (AXE-1319) : candidature « À postuler », sans CV adapté."""
 
@@ -456,9 +469,7 @@ class ApplicationUpdateBody(BaseModel):
     # Questionnaires quali (mémoire)
     refus_raison: str | None = None
     refus_raison_type: str | None = None
-    interview_type: str | None = None
-    interview_feedback: str | None = None
-    interview_date: str | None = None
+    interviews: list[InterviewItem] | None = Field(default=None, max_length=30)
     source_offre: str | None = None
 
 
@@ -4887,6 +4898,15 @@ def api_application_create(request: Request, body: ApplicationCreateBody):
     }
 
 
+def interview_stages_label(application: dict) -> str:
+    """Export CSV (AXE-1317) : étapes des entretiens à la suite, ex. « RH, Round 1 »."""
+    return ", ".join(
+        str(i.get("etape"))
+        for i in application.get("interviews") or []
+        if isinstance(i, dict) and i.get("etape")
+    )
+
+
 @app.post("/api/applications/save-for-later")
 def api_application_save_for_later(request: Request, body: ApplicationSaveForLaterBody):
     """Crée une candidature « À postuler » depuis une offre collée (AXE-1319).
@@ -4945,7 +4965,7 @@ def api_applications_export(request: Request, format: str = "json"):
         out = StringIO()
         if not applications:
             return Response(
-                content="id;poste;entreprise;statut;date;created_at;refus_raison_type;refus_raison;interview_type;interview_feedback;interview_date;source_offre\n",
+                content="id;poste;entreprise;statut;date;created_at;refus_raison_type;refus_raison;etapes_entretiens;source_offre\n",
                 media_type="text/csv",
                 headers={"Content-Disposition": "attachment; filename=candidatures_export.csv"},
             )
@@ -4960,9 +4980,7 @@ def api_applications_export(request: Request, format: str = "json"):
                 "created_at",
                 "refus_raison_type",
                 "refus_raison",
-                "interview_type",
-                "interview_feedback",
-                "interview_date",
+                "etapes_entretiens",
                 "source_offre",
             ],
             delimiter=";",
@@ -4970,7 +4988,7 @@ def api_applications_export(request: Request, format: str = "json"):
         )
         w.writeheader()
         for row in applications:
-            w.writerow(row)
+            w.writerow({**row, "etapes_entretiens": interview_stages_label(row)})
         return Response(
             content=out.getvalue(),
             media_type="text/csv",
@@ -5145,6 +5163,8 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
+    for interview in updates.get("interviews") or []:
+        interview["id"] = interview["id"] or uuid_module.uuid4().hex[:12]
     if statut_prev == "a_postuler" and updates.get("statut") not in (None, "a_postuler"):
         _enforce_free_limits(user_id, check_quota=False)
     payload = update_adaptation(adaptation_id, updates, user_id=user_id)
@@ -5181,18 +5201,17 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
                 "refus_raison_type": updates.get("refus_raison_type"),
             },
         )
-    if (
-        updates.get("interview_type")
-        or updates.get("interview_feedback")
-        or updates.get("interview_date")
-    ):
+    if updates.get("interviews"):
+        last = updates["interviews"][-1]
         _track_analytics(
             request,
             event_log.EVENT_INTERVIEW_FEEDBACK_SUBMITTED,
             user_id,
             {
                 "adaptation_id": adaptation_id,
-                "interview_type": updates.get("interview_type"),
+                "interview_count": len(updates["interviews"]),
+                "interview_etape": last.get("etape"),
+                "interview_type": last.get("mode"),
             },
         )
     if updates.get("source_offre"):
