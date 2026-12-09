@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, Suspense } from 'react';
 import DOMPurify from 'dompurify';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -20,6 +20,7 @@ import {
 import { ensureAnalyticsFirstTouch, getStoredAttribution } from './analyticsSession';
 import { consumePlanIntentIfPro, maybeEmitSignUpForSession, wantsProCheckout } from '../public/signupAttribution.js';
 import { maybeEmitProductLogin, clearProductLoginSent } from './lib/productLogin.js';
+import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
@@ -1232,6 +1233,11 @@ export default function App() {
     });
     return () => subscription?.unsubscribe();
   }, []);
+
+  // Choix « Nouvel éditeur » mémorisé par compte (AXE-1506) ; avant l'affichage pour éviter un flash.
+  useLayoutEffect(() => {
+    setBetaModeUser(session?.user?.id);
+  }, [session?.user?.id]);
 
   // Compte supprimé côté Supabase : le JWT peut rester valide un moment - getUser() interroge Auth et déclenche une déconnexion si l’utilisateur n’existe plus.
   useEffect(() => {
