@@ -115,7 +115,7 @@ test('suivre ses candidatures', async ({ page }) => {
 test('éditeur de mise en page : pas d’interrupteur Beta, profil en mode classique', async ({ page }) => {
   await mockSupabase(page);
   await signInWithStoredSession(page);
-  await page.addInitScript(() => window.localStorage.setItem('cv_bot_beta_mode_v1', '1'));
+  await page.addInitScript((id) => window.localStorage.setItem(`cv_bot_beta_mode_v1_${id}`, '1'), USER.id);
   await mockApi(page, BASE_API);
   await page.goto('/app/profil');
   await expect(page.locator('.view-profil.active')).toBeVisible();

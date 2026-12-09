@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import {
-  BETA_MODE_STORAGE_KEY,
+  betaModeStorageKey,
   isBetaModeEnabled,
   setBetaModeEnabled,
   subscribeBetaMode,
@@ -30,7 +30,7 @@ export function useBetaMode() {
     const unsubscribe = subscribeBetaMode((next) => setEnabled(next));
 
     const onStorage = (event) => {
-      if (event && event.key === BETA_MODE_STORAGE_KEY) {
+      if (event && event.key === betaModeStorageKey()) {
         setEnabled(isBetaModeEnabled());
       }
     };
