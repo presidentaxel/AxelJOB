@@ -1283,6 +1283,12 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* Téléphone (AXE-1304) : la fenêtre ne touche pas les bords de l'écran. */
+@media (max-width: 768px) {
+  .import-cv-loading-overlay {
+    padding: var(--ds-space-md);
+  }
+}
 .import-cv-loading-card {
   background: var(--bg);
   border-radius: var(--radius, 12px);

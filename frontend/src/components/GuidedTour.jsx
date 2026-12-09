@@ -27,6 +27,8 @@ export default function GuidedTour({
   autoOpenDelayMs = 800,
   /** Incrémenter pour ouvrir le tour (une fois le tour pas encore terminé dans localStorage). */
   openTrigger = 0,
+  /** Une autre fenêtre est ouverte (ex. Passer en Pro) : le tour attend qu'elle se ferme. */
+  paused = false,
 }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -59,15 +61,20 @@ export default function GuidedTour({
   const updateSpotlight = useCallback(() => {
     if (!visible || currentStep >= steps.length) return;
     const step = steps[currentStep];
-    const el = document.querySelector(step.selector);
+    // Premier élément visible : sur téléphone, un même lien existe dans la barre du haut (cachée) et les onglets.
+    const el = Array.from(document.querySelectorAll(step.selector))
+      .find((node) => node.getClientRects().length > 0);
     if (!el) { setSpotlightRect(null); return; }
     const rect = el.getBoundingClientRect();
     const pad = 6;
+    // Même forme que l'élément (ex. champ du chat en pilule), agrandie de la marge.
+    const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     setSpotlightRect({
       top: rect.top - pad,
       left: rect.left - pad,
       width: rect.width + pad * 2,
       height: rect.height + pad * 2,
+      radius: radius ? radius + pad : null,
       elRect: rect,
     });
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -75,22 +82,25 @@ export default function GuidedTour({
 
   useEffect(() => {
     updateSpotlight();
+    // L'étape peut afficher sa cible juste après (ex. aperçu plein écran sur téléphone) : on remesure.
+    const remeasure = setTimeout(updateSpotlight, 80);
     window.addEventListener('resize', updateSpotlight);
     window.addEventListener('scroll', updateSpotlight, true);
     return () => {
+      clearTimeout(remeasure);
       window.removeEventListener('resize', updateSpotlight);
       window.removeEventListener('scroll', updateSpotlight, true);
     };
   }, [updateSpotlight]);
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || paused) {
       onStepChange?.(null, -1);
       return;
     }
     if (currentStep >= steps.length) return;
     onStepChange?.(steps[currentStep], currentStep);
-  }, [visible, currentStep, steps, onStepChange]);
+  }, [visible, paused, currentStep, steps, onStepChange]);
 
   const finish = useCallback(() => {
     setVisible(false);
@@ -103,10 +113,18 @@ export default function GuidedTour({
     setCurrentStep(currentStep + 1);
   };
 
-  if (!visible || currentStep >= steps.length) return null;
+  if (!visible || paused || currentStep >= steps.length) return null;
 
   const step = steps[currentStep];
-  const pos = step.position || 'bottom';
+  let pos = step.position || 'bottom';
+  // Téléphone : pas de place à gauche ou à droite, la bulle va dessous, dessus, ou en bas de l'écran.
+  if (spotlightRect && window.innerWidth <= 768 && (pos === 'left' || pos === 'right')) {
+    const { elRect } = spotlightRect;
+    const room = 240;
+    if (window.innerHeight - elRect.bottom > room) pos = 'bottom';
+    else if (elRect.top > room) pos = 'top';
+    else pos = 'screen-bottom';
+  }
 
   let tooltipStyle = {};
   if (spotlightRect) {
@@ -116,7 +134,9 @@ export default function GuidedTour({
     const estH = 200;
     const clampTop = (t) => Math.max(MARGIN, Math.min(t, vh - estH - MARGIN));
 
-    if (pos === 'bottom') {
+    if (pos === 'screen-bottom') {
+      tooltipStyle = { bottom: MARGIN, left: (window.innerWidth - tw) / 2 };
+    } else if (pos === 'bottom') {
       tooltipStyle = { top: elRect.bottom + MARGIN, left: clampLeftCenteredUnder(elRect) };
     } else if (pos === 'top') {
       tooltipStyle = {
@@ -144,6 +164,7 @@ export default function GuidedTour({
             left: spotlightRect.left,
             width: spotlightRect.width,
             height: spotlightRect.height,
+            ...(spotlightRect.radius ? { borderRadius: spotlightRect.radius } : {}),
           }}
         />
       )}
