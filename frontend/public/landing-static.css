@@ -19,7 +19,7 @@ a.ds-button,a.btn{text-decoration:none}
 .ds-button--icon-only{width:var(--ds-size-button-md);min-width:var(--ds-size-button-md);padding:0}
 .ds-button--icon-only.ds-button--sm{width:var(--ds-size-button-sm);min-width:var(--ds-size-button-sm)}
 .ds-button--icon-only.ds-button--lg{width:var(--ds-size-button-lg);min-width:var(--ds-size-button-lg)}
-@media (max-width:767px){.ds-button--sm:not(.ds-button--ghost):not(.ds-button--link),.ds-button--md:not(.ds-button--ghost):not(.ds-button--link),.btn:not(.btn-ghost):not(.btn-link):not(.btn-lg){min-height:var(--ds-size-touch-min)}
+@media (max-width:768px){.ds-button--sm:not(.ds-button--ghost):not(.ds-button--link),.ds-button--md:not(.ds-button--ghost):not(.ds-button--link),.btn:not(.btn-ghost):not(.btn-link):not(.btn-lg){min-height:var(--ds-size-touch-min)}
 .ds-button--icon-only.ds-button--sm,.ds-button--icon-only.ds-button--md{width:var(--ds-size-touch-min);min-width:var(--ds-size-touch-min)}
 }
 .ds-button--primary{background:var(--ds-color-action-primary-bg);color:var(--ds-color-action-primary-fg)}

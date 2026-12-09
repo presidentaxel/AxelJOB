@@ -44,7 +44,8 @@ import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
 import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquare, HiCheck, HiSwatch, HiChevronDown, HiChevronUp, HiPlus, HiOutlinePaperClip } from 'react-icons/hi2';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
-import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname } from './lib/appRoutes';
+import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
+import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
 import AccountTabs from './components/AccountTabs.jsx';
 import {
   ADAPT_CONTEXT_MAX_FILES,
@@ -3470,30 +3471,18 @@ export default function App() {
     if (supabase) await supabase.auth.signOut();
   };
 
-  /** Prod : bloque /app sur petit écran (sauf Mes candidatures — liste mobile AXE-381). Opt-out : VITE_ALLOW_MOBILE_APP=true */
-  const MOBILE_APP_GATE_MAX_PX = 768;
+  /** Prod : sur téléphone, seuls les écrans de MOBILE_READY_APP_ROUTES sont ouverts (AXE-1306). Opt-out : VITE_ALLOW_MOBILE_APP=true */
   const mobileAppGateActive =
     import.meta.env.PROD &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== 'true' &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
-  const [mobileViewportTooNarrow, setMobileViewportTooNarrow] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia(`(max-width: ${MOBILE_APP_GATE_MAX_PX}px)`).matches;
-  });
-
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${MOBILE_APP_GATE_MAX_PX}px)`);
-    const sync = () => setMobileViewportTooNarrow(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  const mobileViewportTooNarrow = useIsMobileViewport();
 
   const showMobileAppGate =
     mobileAppGateActive &&
     mobileViewportTooNarrow &&
     pathname.startsWith('/app') &&
-    !pathname.startsWith(APP_ROUTES.postule);
+    !isMobileReadyAppPathname(pathname);
 
   useEffect(() => {
     if (!showMobileAppGate) return;
@@ -3697,16 +3686,21 @@ export default function App() {
         <div className="app-mobile-gate" role="dialog" aria-modal="true" aria-labelledby="app-mobile-gate-title">
           <div className="app-mobile-gate-card">
             <img src="/favicon.svg" alt="" className="app-mobile-gate-logo" width={48} height={48} />
-            <h1 id="app-mobile-gate-title">L’app AxeL Job sur téléphone, c’est pour bientôt</h1>
+            <h1 id="app-mobile-gate-title">Cet écran n’est pas encore disponible sur téléphone</h1>
             <p className="app-mobile-gate-lead">
-              La version mobile du tableau de bord arrive. En attendant, les <strong>pages du site</strong> (guides, FAQ, articles) restent accessibles sur ton téléphone.
-            </p>
-            <p className="app-mobile-gate-hint">
-              Pour adapter ton CV, l’aperçu et le suivi des candidatures, ça fonctionne <strong>beaucoup mieux sur ordinateur</strong> - repasse depuis un PC ou une grande tablette.
+              Il fonctionne sur ordinateur. Tu peux revenir à l’écran précédent ou suivre tes candidatures.
             </p>
             <div className="app-mobile-gate-actions">
-              <Button type="button" variant="primary" onClick={() => navigate('/faq')}>
-                Voir le site (FAQ, guides…)
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  // Pas d'historique (lien ouvert directement) : Mes candidatures, ouvert sur téléphone.
+                  if (location.key !== 'default') navigate(-1);
+                  else navigate(APP_ROUTES.postule, { replace: true });
+                }}
+              >
+                Revenir
               </Button>
               <Button
                 type="button"
