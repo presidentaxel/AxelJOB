@@ -915,6 +915,8 @@ export default function App() {
   const [goalDraft, setGoalDraft] = useState({ target: '5', period: 'week' });
   const [goalSaving, setGoalSaving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  /** Sections repliées de la liste téléphone (AXE-1512), par id de colonne. */
+  const [collapsedListSections, setCollapsedListSections] = useState({});
   const [applicationSearchQuery, setApplicationSearchQuery] = useState('');
   const [applicationSearchDebounced, setApplicationSearchDebounced] = useState('');
   /** Filtre métrique : `relancer` | null */
@@ -5062,6 +5064,7 @@ export default function App() {
                       return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     if (sectionApps.length === 0) return null;
+                    const collapsed = !!collapsedListSections[col.id];
                     return (
                       <section
                         key={col.id}
@@ -5069,10 +5072,19 @@ export default function App() {
                         aria-labelledby={`candidatures-list-${col.id}`}
                       >
                         <h3 className="candidatures-list-section-title" id={`candidatures-list-${col.id}`}>
-                          <span>{col.label}</span>
-                          <span className="candidatures-list-section-count">{sectionApps.length}</span>
+                          <button
+                            type="button"
+                            className="candidatures-list-section-toggle"
+                            aria-expanded={!collapsed}
+                            aria-controls={`candidatures-list-cards-${col.id}`}
+                            onClick={() => setCollapsedListSections((c) => ({ ...c, [col.id]: !c[col.id] }))}
+                          >
+                            <span>{col.label}</span>
+                            <span className="candidatures-list-section-count">{sectionApps.length}</span>
+                            <HiChevronDown aria-hidden="true" className="candidatures-list-section-chevron" />
+                          </button>
                         </h3>
-                        <div className="candidatures-list-section-cards">
+                        <div className="candidatures-list-section-cards" id={`candidatures-list-cards-${col.id}`} hidden={collapsed}>
                           {sectionApps.map((app) => (
                             <CandidatureBoardCard
                               key={app.id}

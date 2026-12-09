@@ -43,7 +43,7 @@ async function checkArchivedCard(page) {
   await expect(card.locator('.app-archived-badge')).toHaveText('Archivée');
   // Carte du tableau (variante liste) et non plus une carte écrite à la main.
   await expect(card).toHaveClass(/candidatures-list-card/);
-  await expect(card.getByRole('combobox', { name: /Statut/ })).toHaveValue('refus');
+  await expect(card.getByRole('button', { name: /^Statut : Sans suite/ })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Archiver', exact: true })).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

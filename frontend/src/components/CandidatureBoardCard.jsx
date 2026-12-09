@@ -1,12 +1,18 @@
+import { useCallback, useState } from 'react';
+import { HiChevronDown } from 'react-icons/hi2';
 import CompanyLogo from './CompanyLogo';
+import CandidatureStatutSheet from './CandidatureStatutSheet.jsx';
 import Button from './ui/Button.jsx';
 import { STATUT_LABELS } from '../constants';
 import { formatApplicationDateLabel, formatApplicationRelativeLabel } from '../lib/applicationDates';
 import { getApplicationCardAccent, getSansSuiteBadge, isApplicationToFollowUp } from '../lib/applicationStats.js';
 import { getLastInterviewStage } from '../lib/interviews.js';
 
+/** Libellés courts de la pastille de statut (liste téléphone), pour laisser la place au poste. */
+const STATUT_PILL_LABELS = { candidature_envoyee: 'Envoyée' };
+
 /**
- * Carte candidature — kanban (drag) ou liste mobile (select statut).
+ * Carte candidature — kanban (drag) ou liste mobile (statut choisi dans une feuille du bas, AXE-1512).
  * Archivée : rendu atténué, badge « Archivée » et bouton « Désarchiver » (onUnarchive) au lieu d'« Archiver ».
  * @param {'kanban' | 'list'} [props.variant]
  */
@@ -39,6 +45,8 @@ export default function CandidatureBoardCard({
   const interviewStage = getLastInterviewStage(app.interviews);
   const sansSuite = getSansSuiteBadge(app);
   const toApply = statutKey === 'a_postuler' && !app.archived;
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   return (
     <div
@@ -138,23 +146,34 @@ export default function CandidatureBoardCard({
         </time>
       </div>
       {isList ? (
-        <label className="candidatures-list-statut">
-          <span className="candidatures-list-statut-label">Statut</span>
-          <select
-            className="ds-input candidatures-list-statut-select"
-            value={statutKey}
-            aria-label={`Statut — ${titre}`}
+        <>
+          <button
+            type="button"
+            className="candidatures-list-statut-trigger"
+            aria-haspopup="dialog"
+            aria-label={`Statut : ${STATUT_LABELS[statutKey]}. Changer le statut de ${titre}`}
             data-attr="candidatures-list-input-statut"
             data-track="input"
             data-zone="list"
             data-level="tertiary"
-            onChange={(e) => onStatutChange?.(e.target.value)}
+            onClick={() => setSheetOpen(true)}
           >
-            {Object.entries(STATUT_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
-        </label>
+            <span className={`candidatures-list-statut-pill candidatures-list-statut-pill--${statutKey}`}>
+              {STATUT_PILL_LABELS[statutKey] || STATUT_LABELS[statutKey]}
+              <HiChevronDown aria-hidden="true" />
+            </span>
+          </button>
+          {sheetOpen ? (
+            <CandidatureStatutSheet
+              titre={titre}
+              value={statutKey}
+              onSelect={(statut) => onStatutChange?.(statut)}
+              onView={onView}
+              onArchive={onArchive}
+              onClose={closeSheet}
+            />
+          ) : null}
+        </>
       ) : (
         <span className="app-card-statut-sr">{STATUT_LABELS[statutKey]}</span>
       )}
