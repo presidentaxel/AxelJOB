@@ -706,7 +706,7 @@ def count_quota_adaptations_for_user(uid: str) -> int:
 
 
 def count_active_applications_for_user(uid: str) -> int:
-    """Candidatures non archivées (manuel + IA), pour le plafond FREE_APPLICATIONS_LIMIT."""
+    """Candidatures non archivées (manuel + IA) hors « À postuler », pour le plafond FREE_APPLICATIONS_LIMIT."""
     pool = get_pool()
     if not pool:
         return 0
@@ -717,6 +717,7 @@ def count_active_applications_for_user(uid: str) -> int:
             SELECT COUNT(*)::int FROM public.applications
             WHERE user_id = %s
               AND COALESCE((payload->>'archived')::boolean, false) = false
+              AND COALESCE(payload->>'statut', '') <> 'a_postuler'
             """,
             (uid,),
         )

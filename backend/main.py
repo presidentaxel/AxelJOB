@@ -440,6 +440,12 @@ class ApplicationCreateBody(BaseModel):
     source_offre: str = ""
 
 
+class ApplicationSaveForLaterBody(BaseModel):
+    """Offre gardée pour plus tard (AXE-1319) : candidature « À postuler », sans CV adapté."""
+
+    description: str
+
+
 class ApplicationUpdateBody(BaseModel):
     statut: str | None = None
     archived: bool | None = None
@@ -623,6 +629,13 @@ def _adaptation_id_from_user_and_offer(user_id: str | None, description: str) ->
     return f"adapt_{h}"
 
 
+def _keep_saved_offer_link(adaptation_id: str, payload: dict, user_id: str | None) -> None:
+    """Adapter une offre gardée pour plus tard (AXE-1319) garde son lien sur la même carte."""
+    prev = get_adaptation(adaptation_id, user_id=user_id) or {}
+    if prev.get("source_offre") and not payload.get("source_offre"):
+        payload["source_offre"] = prev["source_offre"]
+
+
 def _require_pro_for_letter_features(user_id: str | None) -> None:
     """Lettre générée par IA : réservée au plan Pro (sauf paywall_disabled)."""
     uid = user_id or "default"
@@ -677,8 +690,11 @@ def _enforce_free_limits(
         _enforce_free_adaptations_quota(user_id)
     if plan != "free" or no_paywall:
         return
-    if adaptation_id and get_adaptation(adaptation_id, user_id=user_id):
-        return
+    if adaptation_id:
+        existing = get_adaptation(adaptation_id, user_id=user_id)
+        # Une offre « À postuler » ne compte pas encore : l'adapter la fait entrer dans le plafond.
+        if existing and existing.get("statut") != "a_postuler":
+            return
     if count_active_applications(uid) >= FREE_APPLICATIONS_LIMIT:
         raise HTTPException(
             status_code=403,
@@ -3935,6 +3951,7 @@ def _adapt_run_finalize_result(
         "todo_selected_steps": sorted(selected_steps),
         "context_documents": list(offre.get("context_documents") or []),
     }
+    _keep_saved_offer_link(adaptation_id, initial_payload, user_id)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
@@ -4405,6 +4422,7 @@ def api_adapt(request: Request, body: AdaptBody):
         "template_options": topt,
         "context_documents": list(offre.get("context_documents") or []),
     }
+    _keep_saved_offer_link(adaptation_id, initial_payload, user_id)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
@@ -4837,7 +4855,8 @@ def api_application_create(request: Request, body: ApplicationCreateBody):
         raise HTTPException(status_code=400, detail="Renseigne au moins le poste ou l'entreprise.")
     if body.statut not in STATUTS_CANDIDATURE:
         raise HTTPException(status_code=400, detail="Statut invalide")
-    _enforce_free_limits(user_id, check_quota=False)
+    if body.statut != "a_postuler":
+        _enforce_free_limits(user_id, check_quota=False)
     application_id = "manual_" + uuid_module.uuid4().hex[:12]
     now_iso = datetime.now(timezone.utc).isoformat()
     payload = {
@@ -4866,6 +4885,52 @@ def api_application_create(request: Request, body: ApplicationCreateBody):
         "date": date_str,
         "created_at": now_iso,
     }
+
+
+@app.post("/api/applications/save-for-later")
+def api_application_save_for_later(request: Request, body: ApplicationSaveForLaterBody):
+    """Crée une candidature « À postuler » depuis une offre collée (AXE-1319).
+
+    Même id que l'adaptation de cette offre : adapter ensuite fait passer cette carte en envoyée.
+    Ne consomme pas d'adaptation et ne compte pas dans le plafond gratuit (statut « À postuler »).
+    """
+    user_id = _require_user_id(request)
+    check_rate_limit(user_id, rate_limit_max_adapt())
+    description = (body.description or "").strip()
+    if not description:
+        raise HTTPException(status_code=400, detail="Colle d'abord le texte de l'offre.")
+    try:
+        check_user_input_for_injection(description=description)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    application_id = _adaptation_id_from_user_and_offer(user_id, description)
+    if get_adaptation(application_id, user_id=user_id):
+        raise HTTPException(status_code=409, detail="Cette offre est déjà dans tes candidatures.")
+    from backend.services.adapter import extract_offre_poste_entreprise
+
+    try:
+        infos = extract_offre_poste_entreprise(description, user_id=user_id)
+    except GeminiQuotaExceeded:
+        raise HTTPException(
+            status_code=429, detail="Quota temporairement atteint. Réessaie plus tard."
+        )
+    lien = re.search(r"https?://\S+", description)
+    payload = {
+        "poste": infos["poste"],
+        "poste_offre": infos["poste"],
+        "entreprise": infos["entreprise"],
+        "statut": "a_postuler",
+        "archived": False,
+        "source_offre": lien.group(0) if lien else "",
+        "description_preview": (
+            description[:200] + "..." if len(description) > 200 else description
+        ),
+        "description_full": description,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    save_adaptation(application_id, payload, user_id=user_id)
+    _invalidate_usage_cache(user_id)
+    return {"id": application_id, **payload}
 
 
 @app.get("/api/applications/export")
@@ -5080,6 +5145,8 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
+    if statut_prev == "a_postuler" and updates.get("statut") not in (None, "a_postuler"):
+        _enforce_free_limits(user_id, check_quota=False)
     payload = update_adaptation(adaptation_id, updates, user_id=user_id)
     if not payload:
         raise HTTPException(status_code=404, detail="Candidature introuvable")
