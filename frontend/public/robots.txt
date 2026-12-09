@@ -1,72 +1,61 @@
 # AxeL Job - https://job.axelproject.fr
+# /app/ n'est plus bloqué ici : il renvoie X-Robots-Tag noindex, que Google doit pouvoir lire pour
+# sortir ces URL de l'index (AXE-1514). Remettre Disallow: /app/ une fois l'index vidé.
 # Zones privées / API exclues. Le sitemap ne liste que les URLs indexables
 # (login, CGU, mentions légales, confidentialité : noindex côté HTML - hors sitemap).
 
 User-agent: *
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 # Espace authentifié et endpoints : pas d’indexation utile
 User-agent: Googlebot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 # IA / assistants : recherche, citation et entraînement autorisés sur les pages publiques
 User-agent: ClaudeBot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: Claude-SearchBot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: Claude-User
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: ChatGPT-User
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: GPTBot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: Perplexity-User
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 User-agent: Applebot-Extended
 Allow: /
-Disallow: /app/
 Disallow: /api/
 
 # Plan du site (liste des URLs publiques)
