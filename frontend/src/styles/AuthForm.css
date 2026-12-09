@@ -437,3 +437,30 @@
   outline: 2px solid var(--ds-color-border-focus);
   outline-offset: 2px;
 }
+
+/* Téléphone (AXE-1304) : formulaire à plat sur le fond, sans carte ; champs en 16 px (pas de zoom iOS). */
+@media (max-width: 768px) {
+  .auth-layout-main {
+    justify-content: flex-start;
+    padding: calc(var(--ds-space-xxl) * 1.5) var(--ds-layout-gutter-md) var(--ds-space-xxl);
+  }
+
+  .login-screen-card.auth-layout-card,
+  .auth-layout-card {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .auth-layout-card .auth-input {
+    font-size: 1rem;
+  }
+
+  /* Bannière cookies : pas pendant l'inscription ou la connexion. Sans choix enregistré,
+     elle s'affiche dès l'arrivée dans l'app (le formulaire n'est plus là). */
+  body:has(.auth-layout) .axel-cookie-banner {
+    display: none;
+  }
+}

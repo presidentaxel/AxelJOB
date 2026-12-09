@@ -1,7 +1,8 @@
-"""Pièces jointes du parcours « Adapter un CV » (PDF / DOCX).
+"""Pièces jointes du parcours « Adapter un CV » (PDF, DOCX, photos).
 
-Le texte extrait alimente le plan et l'adaptation. Pas d'OCR : un PDF
-image sans texte sélectionnable est refusé.
+Le texte extrait alimente le plan et l'adaptation. Un PDF sans texte
+sélectionnable est refusé ; une photo (capture d'offre, etc.) est lue par
+Gemini vision (AXE-1303).
 """
 
 from __future__ import annotations
@@ -15,6 +16,71 @@ MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 MAX_CHARS_PER_DOCUMENT = 6000
 MAX_CONTEXT_CHARS = 12000
 _MIN_TEXT_CHARS = 8
+
+
+# Signature des formats d'image acceptés -> type MIME envoyé à Gemini.
+_IMAGE_SIGNATURES: tuple[tuple[bytes, int, str], ...] = (
+    (b"\xff\xd8\xff", 0, "image/jpeg"),
+    (b"\x89PNG\r\n\x1a\n", 0, "image/png"),
+    (b"WEBP", 8, "image/webp"),
+    (b"ftypheic", 4, "image/heic"),
+    (b"ftypheix", 4, "image/heic"),
+    (b"ftypmif1", 4, "image/heif"),
+)
+
+IMAGE_TEXT_PROMPT = (
+    "Recopie tout le texte lisible de cette image (offre d'emploi, capture d'écran, "
+    "document), dans l'ordre de lecture, sans rien ajouter ni commenter. "
+    "S'il n'y a aucun texte, réponds exactement : AUCUN_TEXTE"
+)
+
+
+def image_mime_type(file_bytes: bytes) -> str | None:
+    """Type MIME d'une image JPEG, PNG, WebP ou HEIC (iPhone), d'après ses premiers octets."""
+    for signature, offset, mime in _IMAGE_SIGNATURES:
+        if file_bytes[offset : offset + len(signature)] == signature:
+            return mime
+    return None
+
+
+def _image_text(file_bytes: bytes, mime: str, user_id: str | None) -> str:
+    """Texte d'une image lu par Gemini vision (un appel par image, compté dans le budget)."""
+    import os
+
+    from google.genai import types
+
+    from backend.config import GEMINI_MODELS_VISION, gemini_client
+    from backend.gemini_usage import ensure_budget, usage_from_response
+
+    ensure_budget(user_id)
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise AdaptContextDocError("La lecture des images est indisponible pour le moment.")
+    client = gemini_client(api_key)
+    contents = [types.Part.from_bytes(data=file_bytes, mime_type=mime), IMAGE_TEXT_PROMPT]
+    response = None
+    for model_id in GEMINI_MODELS_VISION:
+        try:
+            response = client.models.generate_content(
+                model=model_id,
+                contents=contents,
+                config=types.GenerateContentConfig(temperature=0),
+            )
+            break
+        except Exception as exc:
+            err = str(exc).upper()
+            if "404" in err or "NOT_FOUND" in err:
+                continue
+            raise AdaptContextDocError("Impossible de lire cette image.") from exc
+    if response is None:
+        raise AdaptContextDocError("Impossible de lire cette image.")
+    inp, out = usage_from_response(response)
+    if inp or out:
+        from backend.db import record_gemini_usage
+
+        record_gemini_usage(user_id, "adapt_context_image", inp, out)
+    text = (getattr(response, "text", "") or "").strip()
+    return "" if text == "AUCUN_TEXTE" else text
 
 
 class AdaptContextDocError(ValueError):
@@ -47,6 +113,7 @@ def extract_adapt_context_document(
     filename: str,
     content_type: str,
     file_bytes: bytes,
+    user_id: str | None = None,
 ) -> dict:
     """Retourne filename, chars et le texte plafonné."""
     raw = file_bytes or b""
@@ -78,8 +145,12 @@ def extract_adapt_context_document(
             text = extract_text_from_docx_bytes(raw)
         except Exception as exc:
             raise AdaptContextDocError("Impossible de lire ce fichier Word.") from exc
+    elif mime := image_mime_type(raw):
+        text = _image_text(raw, mime, user_id)
+        if len(" ".join(text.split())) < _MIN_TEXT_CHARS:
+            raise AdaptContextDocError("Aucun texte lisible sur cette image.")
     else:
-        raise AdaptContextDocError("Formats acceptés : PDF ou DOCX.")
+        raise AdaptContextDocError("Formats acceptés : PDF, DOCX ou photo.")
     text = " ".join((text or "").split())
     if len(text) < _MIN_TEXT_CHARS:
         raise AdaptContextDocError("Ce document ne contient pas assez de texte sélectionnable.")

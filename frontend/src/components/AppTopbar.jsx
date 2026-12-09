@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { HiDocumentText, HiClipboardDocumentList, HiPencilSquare } from 'react-icons/hi2';
+import { HiDocumentText, HiClipboardDocumentList, HiPencilSquare, HiUserCircle } from 'react-icons/hi2';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { APP_ROUTES } from '../lib/appRoutes.js';
+import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 import TopbarPartnerCode from './TopbarPartnerCode';
 
 import BetaModeToggle from './BetaModeToggle.jsx';
@@ -22,6 +23,7 @@ export default function AppTopbar({
 }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountWrapRef = useRef(null);
+  const isMobile = useIsMobileViewport();
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -41,6 +43,25 @@ export default function AppTopbar({
     };
   }, [accountMenuOpen]);
 
+  // Téléphone (AXE-1302) : logo + compteur ; les écrans passent par les onglets du bas (AppMobileTabbar).
+  if (isMobile) {
+    return (
+      <header className="topbar topbar--mobile">
+        <div className="topbar-left">
+          <img src="/favicon.svg" alt="AxeL Job" className="topbar-logo" />
+        </div>
+        <div className="topbar-right">
+          {session && usage && usage.plan === 'pro' && (
+            <button type="button" className="topbar-pro-badge" onClick={onProBadgeClick} {...analyticsAttrs('app-nav-cta-pro-mobile', 'nav', 'secondary', 'cta')}>
+              Pro
+            </button>
+          )}
+          {session && usage && usage.plan !== 'pro' && <AdaptationsCounter usage={usage} />}
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -50,7 +71,7 @@ export default function AppTopbar({
       <nav className="topbar-nav">
         <NavLink to="/app/cv" className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`} {...analyticsAttrs('app-nav-link-cv', 'nav', 'tertiary', 'nav')}>
           <HiDocumentText size={18} />
-          <span>Adapter mon CV</span>
+          <span>Adapter<span className="topbar-link-long"> mon CV</span></span>
         </NavLink>
         <NavLink to="/app/postule" className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`} {...analyticsAttrs('app-nav-link-candidatures', 'nav', 'tertiary', 'nav')}>
           <HiClipboardDocumentList size={18} />
@@ -168,5 +189,42 @@ export default function AppTopbar({
         )}
       </div>
     </header>
+  );
+}
+
+function AdaptationsCounter({ usage }) {
+  const rem = Math.max(0, usage.adaptations_quota_remaining ?? (usage.adaptations_limit - usage.adaptations_used));
+  if (!Number.isFinite(rem)) return null;
+  const s = rem > 1 ? 's' : '';
+  return (
+    <span className="topbar-usage-count" title={`${rem} adaptation${s} gratuite${s} restante${s}`}>
+      {rem} restante{s}
+    </span>
+  );
+}
+
+const TABS = [
+  { to: APP_ROUTES.cv, label: 'Adapter', Icon: HiDocumentText, id: 'cv' },
+  { to: APP_ROUTES.postule, label: 'Candidatures', Icon: HiClipboardDocumentList, id: 'candidatures' },
+  { to: APP_ROUTES.profil, label: 'Profil', Icon: HiPencilSquare, id: 'profil' },
+  { to: APP_ROUTES.compte, label: 'Compte', Icon: HiUserCircle, id: 'compte' },
+];
+
+/** Onglets du bas sur téléphone (AXE-1302) : un geste vers chaque écran principal. */
+export function AppMobileTabbar() {
+  return (
+    <nav className="app-tabbar" aria-label="Navigation principale">
+      {TABS.map(({ to, label, Icon, id }) => (
+        <NavLink
+          key={id}
+          to={to}
+          className={({ isActive }) => `app-tabbar-link${isActive ? ' active' : ''}`}
+          {...analyticsAttrs(`app-tabbar-link-${id}`, 'nav', 'tertiary', 'nav')}
+        >
+          <Icon size={22} aria-hidden />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
   );
 }

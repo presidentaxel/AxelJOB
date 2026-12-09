@@ -19,6 +19,29 @@
 export const BETA_MODE_STORAGE_KEY = 'cv_bot_beta_mode_v1';
 export const BETA_MODE_EVENT = 'cv-bot:beta-mode-changed';
 
+/*
+ * Le choix est mémorisé par compte (AXE-1506) : une clé globale le faisait
+ * passer à tout compte créé ensuite dans le même navigateur. Sans compte
+ * connu, le mode Beta est désactivé.
+ */
+let currentUserId = null;
+
+/** Clé de stockage du choix Beta pour un compte, ou null sans compte. */
+export function betaModeStorageKey(userId = currentUserId) {
+  return userId ? `${BETA_MODE_STORAGE_KEY}_${userId}` : null;
+}
+
+/**
+ * Indique le compte connecté (null à la déconnexion) et notifie les
+ * listeners pour qu'ils relisent le choix de ce compte.
+ */
+export function setBetaModeUser(userId, storage) {
+  const next = userId || null;
+  if (next === currentUserId) return;
+  currentUserId = next;
+  dispatchBetaModeChange(isBetaModeEnabled(storage));
+}
+
 /** Retourne le storage à utiliser (injecté ou globalThis.localStorage). */
 function resolveStorage(storage) {
   if (storage) return storage;
@@ -36,9 +59,10 @@ function resolveStorage(storage) {
  */
 export function isBetaModeEnabled(storage) {
   const s = resolveStorage(storage);
-  if (!s) return false;
+  const key = betaModeStorageKey();
+  if (!s || !key) return false;
   try {
-    return s.getItem(BETA_MODE_STORAGE_KEY) === '1';
+    return s.getItem(key) === '1';
   } catch {
     return false;
   }
@@ -57,9 +81,10 @@ export function isBetaModeEnabled(storage) {
  */
 export function setBetaModeEnabled(enabled, storage) {
   const s = resolveStorage(storage);
-  if (!s) return false;
+  const key = betaModeStorageKey();
+  if (!s || !key) return false;
   try {
-    s.setItem(BETA_MODE_STORAGE_KEY, enabled ? '1' : '0');
+    s.setItem(key, enabled ? '1' : '0');
   } catch {
     return false;
   }

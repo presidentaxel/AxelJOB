@@ -183,8 +183,8 @@ function CGU() {
 
       <h2>4. Offres et tarifs</h2>
       <ul>
-        <li><strong>Offre Gratuite :</strong> 3 adaptations de CV, import de documents, suivi de candidatures, export PDF.</li>
-        <li><strong>Offre Pro (10 €/mois) :</strong> adaptations illimitées, lettres de motivation IA, support prioritaire.</li>
+        <li><strong>Offre Gratuite :</strong> 10 adaptations de CV, import de documents, suivi de candidatures, export PDF.</li>
+        <li><strong>Offre Pro (10 €/mois, ou 25 € tous les 3 mois) :</strong> adaptations illimitées, lettres de motivation IA, support prioritaire.</li>
       </ul>
       <p>
         Les paiements sont gérés par Stripe. L'abonnement Pro est mensuel et peut être résilié

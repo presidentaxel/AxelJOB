@@ -10,15 +10,17 @@
  * Exécution : `npm run test:unit` (utilise `node --test`, pas de framework).
  */
 
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
   BETA_MODE_EVENT,
   BETA_MODE_STORAGE_KEY,
+  betaModeStorageKey,
   dispatchBetaModeChange,
   isBetaModeEnabled,
   setBetaModeEnabled,
+  setBetaModeUser,
   subscribeBetaMode,
 } from '../../src/lib/betaMode.js';
 
@@ -44,6 +46,10 @@ function makeThrowingStorage() {
   };
 }
 
+const USER_KEY = `${BETA_MODE_STORAGE_KEY}_user-a`;
+
+beforeEach(() => setBetaModeUser('user-a'));
+
 test('BETA_MODE_STORAGE_KEY est versionne (v1)', () => {
   // Regression : la cle doit etre versionnee pour permettre une migration
   // future sans collision avec un ancien stockage.
@@ -58,7 +64,7 @@ test('isBetaModeEnabled retourne false quand rien n est stocke', () => {
 test('setBetaModeEnabled(true) persiste "1"', () => {
   const s = makeFakeStorage();
   assert.equal(setBetaModeEnabled(true, s), true);
-  assert.equal(s.getItem(BETA_MODE_STORAGE_KEY), '1');
+  assert.equal(s.getItem(USER_KEY), '1');
   assert.equal(isBetaModeEnabled(s), true);
 });
 
@@ -66,7 +72,7 @@ test('setBetaModeEnabled(false) persiste "0"', () => {
   const s = makeFakeStorage();
   setBetaModeEnabled(true, s);
   assert.equal(setBetaModeEnabled(false, s), true);
-  assert.equal(s.getItem(BETA_MODE_STORAGE_KEY), '0');
+  assert.equal(s.getItem(USER_KEY), '0');
   assert.equal(isBetaModeEnabled(s), false);
 });
 
@@ -74,9 +80,9 @@ test('isBetaModeEnabled retourne false pour une valeur stockee autre que "1"', (
   // Regression : seul "1" doit etre considere comme actif, pour empecher
   // qu'un ancien stockage tronque ou corrompu active accidentellement la beta.
   const s = makeFakeStorage();
-  s.setItem(BETA_MODE_STORAGE_KEY, 'true');
+  s.setItem(USER_KEY, 'true');
   assert.equal(isBetaModeEnabled(s), false);
-  s.setItem(BETA_MODE_STORAGE_KEY, 'yes');
+  s.setItem(USER_KEY, 'yes');
   assert.equal(isBetaModeEnabled(s), false);
 });
 
@@ -147,4 +153,29 @@ test('BETA_MODE_EVENT a un nom stable et namespace', () => {
   // composants, plugins de dev tools eventuels). Tout renommage doit etre
   // intentionnel et accompagne.
   assert.equal(BETA_MODE_EVENT, 'cv-bot:beta-mode-changed');
+});
+
+test('AXE-1506 : un nouveau compte ne recoit pas le choix Beta d un autre compte du navigateur', () => {
+  const s = makeFakeStorage();
+  setBetaModeUser('user-a', s);
+  assert.equal(setBetaModeEnabled(true, s), true);
+  setBetaModeUser('user-b', s);
+  assert.equal(isBetaModeEnabled(s), false);
+  setBetaModeUser('user-a', s);
+  assert.equal(isBetaModeEnabled(s), true);
+});
+
+test('AXE-1506 : l ancienne cle partagee n active plus la Beta', () => {
+  const s = makeFakeStorage();
+  s.setItem(BETA_MODE_STORAGE_KEY, '1');
+  assert.equal(isBetaModeEnabled(s), false);
+});
+
+test('AXE-1506 : sans compte connecte, la Beta est coupee et rien n est ecrit', () => {
+  const s = makeFakeStorage();
+  setBetaModeUser(null, s);
+  assert.equal(betaModeStorageKey(), null);
+  assert.equal(isBetaModeEnabled(s), false);
+  assert.equal(setBetaModeEnabled(true, s), false);
+  assert.equal(s._raw.size, 0);
 });

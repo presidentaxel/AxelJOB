@@ -1,7 +1,7 @@
 """Tests pour le flow d'abonnement Pro 10EUR/mois (Stripe).
 
 Couvre :
-- Le quota gratuit (3 adaptations IA, 5 candidatures actives).
+- Le quota gratuit (10 adaptations IA, 10 candidatures actives).
 - /api/create-checkout-session : 503 si Stripe non configure,
   succes (URL Stripe retournee) sinon.
 - /api/stripe-webhook : checkout.session.completed met le user en Pro ;
@@ -42,14 +42,14 @@ class _FakeRequest:
 class TestFreeQuotas(unittest.TestCase):
     """L'abonnement Pro est obligatoire au-dela de la limite gratuite."""
 
-    def test_free_user_blocked_after_3_adaptations(self):
-        """Au-dela de 3 adaptations IA, le user free est bloque (402)."""
+    def test_free_user_blocked_after_quota(self):
+        """Au-dela de FREE_ADAPTATIONS_LIMIT adaptations IA, le user free est bloque (402)."""
         with (
             patch.object(main, "get_user_plan", return_value="free"),
             patch.object(main, "get_paywall_disabled", return_value=False),
             patch.object(main, "get_free_adaptation_count_anchor", return_value=0),
             patch.object(main, "get_free_adaptation_bonus", return_value=0),
-            patch.object(main, "count_quota_adaptations", return_value=3),
+            patch.object(main, "count_quota_adaptations", return_value=main.FREE_ADAPTATIONS_LIMIT),
         ):
             with self.assertRaises(HTTPException) as ctx:
                 main._enforce_free_adaptations_quota("user_1")
@@ -154,6 +154,55 @@ class TestCreateCheckoutSession(unittest.TestCase):
         self.assertEqual(params["customer"], "cus_123")
         self.assertEqual(params["line_items"], [{"price": "price_pro_monthly_123", "quantity": 1}])
 
+    def _checkout(self, body=None, quarterly_price="price_pro_quarterly_456"):
+        fake_client = MagicMock()
+        fake_client.checkout.sessions.create.return_value = SimpleNamespace(
+            url="https://checkout.stripe.com/c/pay/cs_test_123"
+        )
+        fake_stripe = MagicMock()
+        fake_stripe.StripeClient.return_value = fake_client
+        with (
+            patch.object(main, "_require_user_id", return_value="user_1"),
+            patch.object(main, "STRIPE_SECRET_KEY", "sk_test_xxx"),
+            patch.object(main, "STRIPE_PRICE_ID_PRO_MONTHLY", "price_pro_monthly_123"),
+            patch.object(main, "STRIPE_PRICE_ID_PRO_QUARTERLY", quarterly_price),
+            patch.object(main, "get_user_plan", return_value="free"),
+            patch.object(main, "get_paywall_disabled", return_value=False),
+            patch.object(main, "ensure_stripe_customer", return_value="cus_123"),
+            patch.object(main, "_get_user_email_from_jwt", return_value="a@b.c"),
+            patch.dict("sys.modules", {"stripe": fake_stripe}),
+        ):
+            main.api_create_checkout_session(_FakeRequest(), body)
+        return fake_client.checkout.sessions.create
+
+    def test_checkout_defaults_to_monthly(self):
+        """AXE-1510 : sans choix (ancien front), on reste au mensuel."""
+        for body in (None, main.CheckoutBody()):
+            with self.subTest(body=body):
+                params = self._checkout(body).call_args.kwargs["params"]
+                self.assertEqual(
+                    params["line_items"], [{"price": "price_pro_monthly_123", "quantity": 1}]
+                )
+
+    def test_checkout_quarterly_uses_quarterly_price(self):
+        params = self._checkout(main.CheckoutBody(period="quarterly")).call_args.kwargs["params"]
+        self.assertEqual(
+            params["line_items"], [{"price": "price_pro_quarterly_456", "quantity": 1}]
+        )
+        self.assertEqual(params["mode"], "subscription")
+        self.assertEqual(params["subscription_data"], {"metadata": {"user_id": "user_1"}})
+
+    def test_checkout_quarterly_refused_when_not_configured(self):
+        with self.assertRaises(HTTPException) as ctx:
+            self._checkout(main.CheckoutBody(period="quarterly"), quarterly_price="")
+        self.assertEqual(ctx.exception.status_code, 400)
+
+    def test_checkout_rejects_unknown_period(self):
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError):
+            main.CheckoutBody(period="yearly")
+
     def test_create_checkout_session_returns_409_when_already_pro(self):
         """AXE-1106 : un compte Pro (ou paywall_disabled) ne peut pas ouvrir un second paiement."""
         for plan, no_paywall in (("pro", False), ("free", True)):
@@ -250,6 +299,43 @@ class TestStripeWebhook(unittest.TestCase):
             stripe_subscription_id="sub_456",
         )
         cancel_free.assert_called_once_with("cus_123", "sub_456")
+
+    def test_quarterly_checkout_completed_marks_user_pro(self):
+        """AXE-1510 : le webhook ne regarde pas le prix, un trimestriel passe en Pro pareil."""
+        event = {
+            "type": "checkout.session.completed",
+            "id": "evt_test_q",
+            "data": {
+                "object": {
+                    "client_reference_id": "user_1",
+                    "customer": "cus_123",
+                    "subscription": "sub_quarterly",
+                    "line_items": {"data": [{"price": {"id": "price_pro_quarterly_456"}}]},
+                }
+            },
+        }
+        req = _FakeRequest(body=json.dumps(event).encode())
+        fake_stripe = MagicMock()
+        fake_stripe.Webhook.construct_event.return_value = event
+        with (
+            patch.object(main, "STRIPE_WEBHOOK_SECRET", "whsec_test"),
+            patch.object(main, "STRIPE_SECRET_KEY", "sk_test"),
+            patch.object(main, "STRIPE_PRICE_ID_PRO_QUARTERLY", "price_pro_quarterly_456"),
+            patch.dict("sys.modules", {"stripe": fake_stripe}),
+            patch.object(main, "set_user_plan") as fake_set,
+            patch.object(main, "cancel_free_subscriptions"),
+            patch.object(main, "_invalidate_stripe_caches_for_user"),
+            patch.object(main, "_invalidate_usage_cache"),
+        ):
+            out = self._run(main.api_stripe_webhook(req))
+        self.assertEqual(out, {"received": True})
+        fake_set.assert_called_once_with(
+            "user_1",
+            "pro",
+            stripe_customer_id="cus_123",
+            stripe_subscription_id="sub_quarterly",
+        )
+        fake_stripe.StripeClient.assert_not_called()
 
     def test_subscription_deleted_reverts_to_free(self):
         """customer.subscription.deleted -> set_user_plan(user_id, 'free')."""
@@ -530,10 +616,31 @@ class TestUsageEndpoint(unittest.TestCase):
         self.assertEqual(out["plan"], "free")
         self.assertFalse(out["paywall_disabled"])
         self.assertEqual(out["adaptations_used"], 1)
-        self.assertEqual(out["adaptations_limit"], 3)
+        self.assertEqual(out["adaptations_limit"], 10)
         self.assertEqual(out["applications_count"], 2)
-        self.assertEqual(out["applications_limit"], 5)
+        self.assertEqual(out["applications_limit"], 10)
         self.assertIsNone(out["stripe_subscription"])
+        self.assertFalse(out["pro_quarterly_available"])
+
+    def test_usage_says_when_quarterly_is_available(self):
+        """AXE-1510 : le front n'affiche le trimestriel que si le prix est configuré."""
+        with (
+            patch.object(main, "_get_user_id", return_value="user_1"),
+            patch.object(main, "ensure_implicit_free_adaptation_anchor"),
+            patch.object(main, "ensure_stripe_customer"),
+            patch.object(main, "get_user_plan", return_value="free"),
+            patch.object(main, "get_paywall_disabled", return_value=False),
+            patch.object(main, "count_quota_adaptations", return_value=0),
+            patch.object(main, "count_active_applications", return_value=0),
+            patch.object(main, "get_free_adaptation_count_anchor", return_value=0),
+            patch.object(main, "get_free_adaptation_bonus", return_value=0),
+            patch.object(main, "_get_user_email_from_jwt", return_value=""),
+            patch.object(main, "_is_support_admin", return_value=False),
+            patch.object(main, "STRIPE_SECRET_KEY", "sk_test"),
+            patch.object(main, "STRIPE_PRICE_ID_PRO_QUARTERLY", "price_q"),
+        ):
+            out = main.api_usage(_FakeRequest())
+        self.assertTrue(out["pro_quarterly_available"])
 
     def test_pro_user_reports_pro_plan_and_unlimited(self):
         req = _FakeRequest()
@@ -644,6 +751,52 @@ class TestStripePeriodEndOnItems(unittest.TestCase):
         self.assertEqual(snap["current_period_end"], 1_800_000_000)
         self.assertTrue(snap["current_period_end_label"])
 
+    def test_snapshot_reads_the_quarterly_period(self):
+        """AXE-1510 : 25 EUR tous les 3 mois -> period_months = 3."""
+        price = {"recurring": {"interval": "month", "interval_count": 3}}
+        sub = SimpleNamespace(
+            current_period_end=1_800_000_000,
+            cancel_at_period_end=False,
+            status="active",
+            items={"data": [{"price": price}]},
+        )
+        client = MagicMock()
+        client.subscriptions.retrieve.return_value = sub
+        snap = main._stripe_subscription_snapshot_dict(client, "sub_quarterly")
+        self.assertEqual(snap["period_months"], 3)
+
+    def test_quarterly_reminder_waits_for_the_renewal(self):
+        """AXE-1510 : trimestriel loin du renouvellement exclu, mensuel gardé."""
+        now = main.datetime.now(main.timezone.utc).timestamp()
+        snaps = {
+            "sub_m": {
+                "cancel_at_period_end": False,
+                "period_months": 1,
+                "current_period_end": int(now + 60 * 86400),
+            },
+            "sub_q_far": {
+                "cancel_at_period_end": False,
+                "period_months": 3,
+                "current_period_end": int(now + 60 * 86400),
+            },
+            "sub_q_near": {
+                "cancel_at_period_end": False,
+                "period_months": 3,
+                "current_period_end": int(now + 10 * 86400),
+            },
+        }
+        ids = {"u_m": "sub_m", "u_q_far": "sub_q_far", "u_q_near": "sub_q_near"}
+        with (
+            patch.object(main, "STRIPE_SECRET_KEY", "sk_test"),
+            patch.dict("sys.modules", {"stripe": MagicMock()}),
+            patch("backend.db.get_user_stripe_ids", side_effect=lambda uid: ("cus", ids[uid])),
+            patch.object(
+                main, "_stripe_subscription_snapshot_dict", side_effect=lambda _c, sid: snaps[sid]
+            ),
+        ):
+            kept = main._without_scheduled_cancel(["u_m", "u_q_far", "u_q_near"])
+        self.assertEqual(kept, ["u_m", "u_q_near"])
+
     def test_reminder_targets_stop_stripe_work_at_the_send_cap(self):
         raw = [str(i) for i in range(150)]
         seen: list[str] = []
@@ -696,7 +849,7 @@ class TestEnforceFreeLimits(unittest.TestCase):
 
     def test_free_at_quota_gets_402(self):
         with self.assertRaises(HTTPException) as ctx:
-            self._call(self._limits(quota_count=3), "u1", "adapt_x")
+            self._call(self._limits(quota_count=main.FREE_ADAPTATIONS_LIMIT), "u1", "adapt_x")
         self.assertEqual(ctx.exception.status_code, 402)
 
     def test_free_at_applications_cap_gets_403(self):
