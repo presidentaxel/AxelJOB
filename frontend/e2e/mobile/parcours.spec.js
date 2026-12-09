@@ -147,3 +147,12 @@ test('candidatures : « Ajouter » à droite, menu dans l’écran, barre rédui
   expect(banner.x + banner.width).toBeLessThanOrEqual(350);
   await expectNoHorizontalScroll(page);
 });
+
+test('candidatures vides : seul l’état vide s’affiche, pas la liste par statut', async ({ page }) => {
+  await mockSupabase(page);
+  await signInWithStoredSession(page);
+  await mockApi(page, { ...BASE_API, 'GET /api/applications': [] });
+  await page.goto('/app/postule');
+  await expect(page.locator('.view-candidatures .applications-empty-state')).toBeVisible();
+  await expect(page.locator('.candidatures-list-mobile')).toHaveCount(0);
+});

@@ -4837,6 +4837,8 @@ export default function App() {
                     );
                   })}
                 </div>
+                {/* Rien à lister : l'état vide suffit, pas de sections vides par statut. */}
+                {(applications.some((a) => !a.archived) || showArchived) && (
                 <div
                   className="candidatures-list-mobile"
                   data-section="candidatures-list-mobile"
@@ -4879,6 +4881,7 @@ export default function App() {
                     );
                   })}
                 </div>
+                )}
               </div>
             {applications.filter((a) => !a.archived).length === 0 && !showArchived && (
               <div className="applications-empty-state">
