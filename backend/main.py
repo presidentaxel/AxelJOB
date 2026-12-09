@@ -87,6 +87,7 @@ from backend.db import (
     count_active_applications,
     count_quota_adaptations,
     download_application_doc_bytes,
+    download_cv_photo_bytes,
     ensure_implicit_free_adaptation_anchor,
     find_user_id_by_stripe_subscription_id,
     get_adaptation,
@@ -501,6 +502,34 @@ class LinkedInChangeItem(BaseModel):
 
 class ApplyLinkedInBody(BaseModel):
     changes: list[LinkedInChangeItem] = []
+
+
+def _cv_photo_bytes_for_docx(cv: dict, user_id: str | None) -> bytes | None:
+    """Photo du DOCX : même source que le PDF (_apply_user_photo_for_pdf), lue côté serveur.
+
+    Une URL externe n'est téléchargée que depuis le CDN d'images LinkedIn (photo importée
+    restée en URL) : jamais une adresse quelconque fournie par le client.
+    """
+    if cv.get("__example__"):
+        return None
+    photo_url = (cv.get("photo_url") or "").strip()
+    is_supabase_photo = "supabase.co/storage" in photo_url and "/object/sign" in photo_url
+    if USE_SUPABASE and user_id and (not photo_url or is_supabase_photo):
+        data = download_cv_photo_bytes(user_id)
+        if data:
+            return data
+    if photo_url.startswith("https://") and not is_supabase_photo:
+        from backend.services.docx_photo import fetch_linkedin_photo
+
+        return fetch_linkedin_photo(photo_url)
+    if photo_url.startswith("assets/"):
+        from backend.path_safety import resolve_relative_under
+
+        # Seulement le dossier assets/ (photo locale hors Supabase), jamais le reste du dépôt.
+        path = resolve_relative_under(BASE_DIR / "assets", photo_url[len("assets/") :])
+        if path is not None and path.is_file():
+            return path.read_bytes()
+    return None
 
 
 STATUTS_CANDIDATURE = (
@@ -4817,6 +4846,7 @@ def api_cv_export(request: Request, body: CvExportBody):
                     template_id=body.template_id,
                     template_options=body.template_options,
                     selection_a4=body.selection_a4,
+                    photo=_cv_photo_bytes_for_docx(cv, user_id),
                 )
             except ValueError:
                 raise HTTPException(

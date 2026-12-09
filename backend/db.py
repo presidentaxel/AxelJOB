@@ -554,6 +554,17 @@ def get_cv_photo_public_url_for_user(user_id: str | None) -> str | None:
     return url or None
 
 
+def download_cv_photo_bytes(user_id: str | None) -> bytes | None:
+    """Octets de la photo CV de l'utilisateur (Storage), ou None si absente / erreur."""
+    sb = _get_supabase()
+    if not user_id or not sb:
+        return None
+    try:
+        return sb.storage.from_(CV_PHOTOS_BUCKET).download(_user_photo_path(user_id)) or None
+    except Exception:
+        return None
+
+
 def invalidate_cv_photo_url_cache(user_id: str | None) -> None:
     """À appeler après upload/changement de photo pour forcer une nouvelle signed URL."""
     if user_id:
