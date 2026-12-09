@@ -50,7 +50,7 @@ export const BENEFITS = [
 ];
 
 export const FREE_FEATURES = [
-  '3 adaptations de CV',
+  '10 adaptations de CV',
   'Import PDF  / LinkedIn',
   'Suivi de candidatures',
   'Export PDF',
@@ -98,7 +98,7 @@ export const landingText = {
   heroTitle: `${HERO_TITLE_BEFORE}${HERO_TITLE_HIGHLIGHT}${HERO_TITLE_AFTER}`,
   heroSubtitle:
     "L'IA analyse l'offre d'emploi et adapte instantanément ton CV pour passer les filtres (ATS) et taper dans l'œil des recruteurs.",
-  heroHint: '3 adaptations offertes',
+  heroHint: '10 adaptations offertes',
   mockupTitle: 'Adapter un CV',
   mockupUser: 'Adapte mon CV pour ce poste de Chef de projet digital',
   mockupAi: 'CV adapté (score ATS 92/100). Titre, résumé et expériences optimisés.',
@@ -128,7 +128,7 @@ export const landingText = {
   faqTitle: 'CV, ATS et IA',
   faqAll: 'Toutes les questions',
   finalTitle: 'Prêt à décrocher le job de tes rêves\u00a0?',
-  finalSubtitle: 'Crée ton compte gratuit et teste 3 adaptations de CV.',
+  finalSubtitle: 'Crée ton compte gratuit et teste 10 adaptations de CV.',
   footerColGuides: 'Guides',
   footerColHelp: 'Aide',
   footerBefore:

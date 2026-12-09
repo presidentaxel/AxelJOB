@@ -20,7 +20,7 @@ function shortId(userId) {
  * Rappels de résiliation. L'admin voit des identifiants et des dates, pas les adresses.
  */
 export default function InactivityReminders() {
-  const [days, setDays] = useState(90);
+  const [days, setDays] = useState(30);
   const [preview, setPreview] = useState(null);
   const [journal, setJournal] = useState([]);
   const [error, setError] = useState('');
@@ -111,8 +111,9 @@ export default function InactivityReminders() {
             setPreview(null);
           }}
         >
-          <option value={90}>90 jours</option>
+          <option value={30}>30 jours</option>
           <option value={60}>60 jours</option>
+          <option value={90}>90 jours</option>
         </select>
       </label>
       <div className="monitoring-toolbar">

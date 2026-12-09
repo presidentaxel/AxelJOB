@@ -23,7 +23,7 @@ from backend.supabase_metrics import inc_pg_fallback
 logger = logging.getLogger(__name__)
 
 # Aligné sur main.FREE_ADAPTATIONS_LIMIT : au-delà, ancrage implicite possible.
-_FREE_ADAPTATIONS_BASE_LIMIT = 3
+_FREE_ADAPTATIONS_BASE_LIMIT = 10
 
 _user_plan_lock = threading.Lock()
 # uid -> (plan, paywall_disabled, free_adaptation_bonus, free_adaptation_count_anchor, expire_monotonic)
@@ -1152,8 +1152,8 @@ def get_free_adaptation_count_anchor(user_id: str | None = None) -> int:
 
 def ensure_implicit_free_adaptation_anchor(user_id: str | None = None) -> None:
     """
-    Si l'utilisateur a déjà plus de 3 candidatures et que anchor/bonus sont encore à 0,
-    fixe free_adaptation_count_anchor sur le count actuel : jauge 0/3 + 3 essais sans SQL manuel.
+    Si l'utilisateur a déjà plus de 10 candidatures et que anchor/bonus sont encore à 0,
+    fixe free_adaptation_count_anchor sur le count actuel : jauge 0/10 + 10 essais sans SQL manuel.
     Ne s'applique pas au user_id fictif « default », ni pro / paywall_disabled.
     """
     uid = (user_id or "default").strip() or "default"

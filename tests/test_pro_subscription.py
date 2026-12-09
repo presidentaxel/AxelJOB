@@ -1,7 +1,7 @@
 """Tests pour le flow d'abonnement Pro 10EUR/mois (Stripe).
 
 Couvre :
-- Le quota gratuit (3 adaptations IA, 5 candidatures actives).
+- Le quota gratuit (10 adaptations IA, 10 candidatures actives).
 - /api/create-checkout-session : 503 si Stripe non configure,
   succes (URL Stripe retournee) sinon.
 - /api/stripe-webhook : checkout.session.completed met le user en Pro ;
@@ -42,14 +42,14 @@ class _FakeRequest:
 class TestFreeQuotas(unittest.TestCase):
     """L'abonnement Pro est obligatoire au-dela de la limite gratuite."""
 
-    def test_free_user_blocked_after_3_adaptations(self):
-        """Au-dela de 3 adaptations IA, le user free est bloque (402)."""
+    def test_free_user_blocked_after_quota(self):
+        """Au-dela de FREE_ADAPTATIONS_LIMIT adaptations IA, le user free est bloque (402)."""
         with (
             patch.object(main, "get_user_plan", return_value="free"),
             patch.object(main, "get_paywall_disabled", return_value=False),
             patch.object(main, "get_free_adaptation_count_anchor", return_value=0),
             patch.object(main, "get_free_adaptation_bonus", return_value=0),
-            patch.object(main, "count_quota_adaptations", return_value=3),
+            patch.object(main, "count_quota_adaptations", return_value=main.FREE_ADAPTATIONS_LIMIT),
         ):
             with self.assertRaises(HTTPException) as ctx:
                 main._enforce_free_adaptations_quota("user_1")
@@ -616,9 +616,9 @@ class TestUsageEndpoint(unittest.TestCase):
         self.assertEqual(out["plan"], "free")
         self.assertFalse(out["paywall_disabled"])
         self.assertEqual(out["adaptations_used"], 1)
-        self.assertEqual(out["adaptations_limit"], 3)
+        self.assertEqual(out["adaptations_limit"], 10)
         self.assertEqual(out["applications_count"], 2)
-        self.assertEqual(out["applications_limit"], 5)
+        self.assertEqual(out["applications_limit"], 10)
         self.assertIsNone(out["stripe_subscription"])
         self.assertFalse(out["pro_quarterly_available"])
 
@@ -849,7 +849,7 @@ class TestEnforceFreeLimits(unittest.TestCase):
 
     def test_free_at_quota_gets_402(self):
         with self.assertRaises(HTTPException) as ctx:
-            self._call(self._limits(quota_count=3), "u1", "adapt_x")
+            self._call(self._limits(quota_count=main.FREE_ADAPTATIONS_LIMIT), "u1", "adapt_x")
         self.assertEqual(ctx.exception.status_code, 402)
 
     def test_free_at_applications_cap_gets_403(self):

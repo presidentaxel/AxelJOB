@@ -42,7 +42,7 @@ test('passer Pro : paiement Stripe dans le même onglet', async ({ page, context
   await page.goto('/app/compte/parametres');
   await expectFitsScreen(page);
   await page.locator('#viewSettings').getByRole('button', { name: 'Passer Pro' }).tap();
-  const cta = page.getByRole('button', { name: /Passer en Pro - 10€\/mois/ });
+  const cta = page.getByRole('button', { name: 'Mensuel - 10 €/mois' });
   const box = await cta.boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(360);
   await cta.tap();
