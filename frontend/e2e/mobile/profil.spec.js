@@ -96,7 +96,7 @@ test('nouvel inscrit : importe son CV, corrige une expérience, ajoute une comp�
   await expect(sheet).toBeHidden();
   const monter = page.getByRole('button', { name: 'Monter cette expérience' }).nth(1);
   const box = await monter.boundingBox();
-  expect(box.width).toBeGreaterThanOrEqual(28); // étroit pour laisser la place au texte, hauteur tactile gardée
+  expect(box.width).toBeGreaterThanOrEqual(24); // étroit pour laisser la place au texte, hauteur tactile gardée
   expect(box.height).toBeGreaterThanOrEqual(44);
   await monter.tap();
   await expect(page.locator('.profile-exp-row-title').first()).toHaveText('Assistante');

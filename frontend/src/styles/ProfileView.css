@@ -1677,8 +1677,8 @@
   /* Hauteur tactile gardée, largeur réduite : flèches et croix serrées à droite de la ligne. */
   .profile-card-move,
   .profile-form-pane .btn-remove {
-    width: 1.75rem;
-    min-width: 1.75rem;
+    width: 1.5rem;
+    min-width: 1.5rem;
     height: var(--ds-size-touch-min);
     padding: 0;
   }
@@ -1833,6 +1833,16 @@
   }
   .profile-bullet-row .profile-inline-line {
     margin-left: 0;
+  }
+  /* Flèches et croix collées entre elles, à droite du champ. */
+  .profile-bullet-row,
+  .profile-comp-row,
+  .profile-card-actions {
+    gap: 0;
+  }
+  .profile-bullet-row .profile-inline,
+  .profile-comp-row .profile-inline {
+    margin-right: var(--ds-space-xs);
   }
   .profile-exp-sheet-body {
     padding: var(--ds-space-md) var(--ds-space-md) var(--ds-space-xl);

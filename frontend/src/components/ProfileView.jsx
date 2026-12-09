@@ -1282,13 +1282,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
         {mobileExp && (
           <div className="profile-exp-sheet" role="dialog" aria-modal="true" aria-label="Modifier l’expérience">
             <div className="cv-mobile-preview-bar">
-              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Retour aux expériences" onClick={() => setMobileExpIndex(null)}>
+              <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Retour aux expériences" onClick={() => { flushPendingAutoSave(); setMobileExpIndex(null); }}>
                 <HiArrowLeft size={20} aria-hidden="true" />
               </Button>
+              {/* Pas de bouton Enregistrer : chaque modification est enregistrée automatiquement, Retour envoie la dernière. */}
               <span className="cv-mobile-preview-title">{mobileExp.poste || mobileExp.entreprise || 'Expérience'}</span>
-              <Button type="button" variant="primary" size="sm" className="profile-exp-sheet-save" onClick={handleSave} disabled={saving} loading={saving}>
-                {saving ? 'Enregistrement…' : 'Enregistrer'}
-              </Button>
             </div>
             <div className="profile-exp-sheet-body">
               {renderExpFields(mobileExp, mobileExpIndex)}

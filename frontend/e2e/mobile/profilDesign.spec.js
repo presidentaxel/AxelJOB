@@ -91,9 +91,10 @@ test('Profil à 360 px : rubriques sur une ligne, aperçu à la demande, expéri
   await poste.tap();
   await poste.fill('Assistante communication');
   await expectFitsScreen(page);
-  await sheet.getByRole('button', { name: 'Enregistrer' }).tap();
-  await expect.poll(() => puts.at(-1)?.experiences?.[1]?.poste).toBe('Assistante communication');
+  // Pas de bouton Enregistrer : Retour envoie la modification tout de suite.
+  await expect(sheet.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Retour aux expériences' }).tap();
+  await expect.poll(() => puts.at(-1)?.experiences?.[1]?.poste).toBe('Assistante communication');
   await expect(sheet).toBeHidden();
 
   // Ordre modifiable au doigt (expériences et compétences), rien n'est perdu à l'enregistrement.
