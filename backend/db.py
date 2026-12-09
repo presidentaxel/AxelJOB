@@ -23,7 +23,7 @@ from backend.supabase_metrics import inc_pg_fallback
 logger = logging.getLogger(__name__)
 
 # Aligné sur main.FREE_ADAPTATIONS_LIMIT : au-delà, ancrage implicite possible.
-_FREE_ADAPTATIONS_BASE_LIMIT = 3
+_FREE_ADAPTATIONS_BASE_LIMIT = 10
 
 _user_plan_lock = threading.Lock()
 # uid -> (plan, paywall_disabled, free_adaptation_bonus, free_adaptation_count_anchor, expire_monotonic)
@@ -554,6 +554,17 @@ def get_cv_photo_public_url_for_user(user_id: str | None) -> str | None:
     return url or None
 
 
+def download_cv_photo_bytes(user_id: str | None) -> bytes | None:
+    """Octets de la photo CV de l'utilisateur (Storage), ou None si absente / erreur."""
+    sb = _get_supabase()
+    if not user_id or not sb:
+        return None
+    try:
+        return sb.storage.from_(CV_PHOTOS_BUCKET).download(_user_photo_path(user_id)) or None
+    except Exception:
+        return None
+
+
 def invalidate_cv_photo_url_cache(user_id: str | None) -> None:
     """À appeler après upload/changement de photo pour forcer une nouvelle signed URL."""
     if user_id:
@@ -713,6 +724,10 @@ def save_adaptation(adaptation_id: str, payload: dict, user_id: str | None = Non
     if payload.get("statut") == "candidature_envoyee" and not payload.get("date_envoi"):
         payload["date_envoi"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
 
+    # Entretiens (AXE-1317) : colonne `interviews`, hors payload. Absents = colonne inchangée.
+    interviews = payload.get("interviews")
+    row_payload = {k: v for k, v in payload.items() if k != "interviews"}
+
     sb = _get_supabase()
     if sb:
         ts = datetime.now(timezone.utc).isoformat()
@@ -720,20 +735,20 @@ def save_adaptation(adaptation_id: str, payload: dict, user_id: str | None = Non
             try:
                 from backend import supabase_pg as spg
 
-                spg.upsert_application(adaptation_id, uid, payload, ts)
+                spg.upsert_application(adaptation_id, uid, row_payload, ts, interviews)
                 return
             except Exception as e:
                 _warn_pg_fallback("save_adaptation", e)
         try:
-            sb.table("applications").upsert(
-                {
-                    "id": adaptation_id,
-                    "user_id": uid,
-                    "payload": payload,
-                    "updated_at": ts,
-                },
-                on_conflict="id",
-            ).execute()
+            row = {
+                "id": adaptation_id,
+                "user_id": uid,
+                "payload": row_payload,
+                "updated_at": ts,
+            }
+            if interviews is not None:
+                row["interviews"] = interviews
+            sb.table("applications").upsert(row, on_conflict="id").execute()
             return
         except Exception:
             raise
@@ -745,8 +760,23 @@ def save_adaptation(adaptation_id: str, payload: dict, user_id: str | None = Non
         path = adaptation_json_path(ADAPTATIONS_DIR, adaptation_id)
     except ValueError:
         return
+    if interviews is None and path.is_file():
+        try:
+            with open(path, encoding="utf-8") as f:
+                prev = json.load(f)
+            if prev.get("interviews"):
+                payload = {**payload, "interviews": prev["interviews"]}
+        except (json.JSONDecodeError, OSError):
+            pass
     with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
+def _payload_with_interviews(row: dict) -> dict:
+    """Payload d'une ligne applications + colonne `interviews` (AXE-1317)."""
+    payload = dict(row.get("payload") or {})
+    payload["interviews"] = row.get("interviews") or []
+    return payload
 
 
 def list_applications(include_archived: bool = False, user_id: str | None = None) -> list:
@@ -761,7 +791,7 @@ def list_applications(include_archived: bool = False, user_id: str | None = None
                 rows = spg.list_application_rows(uid)
                 out = []
                 for row in rows:
-                    p = row.get("payload") or {}
+                    p = _payload_with_interviews(row)
                     if p.get("archived") and not include_archived:
                         continue
                     out.append(_application_row(row["id"], p, row.get("updated_at")))
@@ -771,14 +801,14 @@ def list_applications(include_archived: bool = False, user_id: str | None = None
         try:
             r = (
                 sb.table("applications")
-                .select("id, payload, updated_at, user_id")
+                .select("id, payload, interviews, updated_at, user_id")
                 .eq("user_id", uid)
                 .order("updated_at", desc=True)
                 .execute()
             )
             out = []
             for row in r.data or []:
-                p = row.get("payload") or {}
+                p = _payload_with_interviews(row)
                 if p.get("archived") and not include_archived:
                     continue
                 out.append(_application_row(row["id"], p, row.get("updated_at")))
@@ -844,9 +874,7 @@ def _application_row(aid: str, data: dict, updated_at: str | None = None) -> dic
         "created_at": created,
         "refus_raison": data.get("refus_raison", ""),
         "refus_raison_type": data.get("refus_raison_type", ""),
-        "interview_type": data.get("interview_type", ""),
-        "interview_feedback": data.get("interview_feedback", ""),
-        "interview_date": data.get("interview_date", ""),
+        "interviews": data.get("interviews") or [],
         "source_offre": data.get("source_offre", ""),
         "pdf_lettre_url": data.get("pdf_lettre_url", ""),
         "pdf_cv_url": data.get("pdf_cv_url", ""),
@@ -895,13 +923,13 @@ def get_adaptation(adaptation_id: str, user_id: str | None = None) -> dict | Non
                 if row:
                     if row.get("user_id") != uid:
                         return None
-                    return row.get("payload")
+                    return _payload_with_interviews(row)
             except Exception as e:
                 _warn_pg_fallback("get_adaptation", e)
         try:
             r = (
                 sb.table("applications")
-                .select("payload, user_id")
+                .select("payload, interviews, user_id")
                 .eq("id", adaptation_id)
                 .limit(1)
                 .execute()
@@ -910,7 +938,7 @@ def get_adaptation(adaptation_id: str, user_id: str | None = None) -> dict | Non
                 row = r.data[0]
                 if row.get("user_id") != uid:
                     return None
-                return row.get("payload")
+                return _payload_with_interviews(row)
         except Exception:
             pass
     from backend.path_safety import adaptation_json_path
@@ -1017,13 +1045,14 @@ def count_quota_adaptations(user_id: str | None = None) -> int:
 
 
 def _application_is_active_non_archived(payload: dict | None) -> bool:
+    """Compte dans le plafond gratuit : non archivée et pas « À postuler » (AXE-1319)."""
     if not isinstance(payload, dict):
         return True
-    return not bool(payload.get("archived"))
+    return not bool(payload.get("archived")) and payload.get("statut") != "a_postuler"
 
 
 def count_active_applications(user_id: str | None = None) -> int:
-    """Candidatures non archivées (Kanban actif), pour le plafond FREE_APPLICATIONS_LIMIT."""
+    """Candidatures non archivées hors « À postuler », pour le plafond FREE_APPLICATIONS_LIMIT."""
     uid = (user_id or "default").strip() or "default"
     sb = _get_supabase()
     if sb:
@@ -1080,6 +1109,40 @@ def get_paywall_disabled(user_id: str | None = None) -> bool:
     return pw
 
 
+def get_application_goal(user_id: str) -> dict | None:
+    """Objectif de candidatures (user_plans.application_goal, AXE-1321), None si aucun."""
+    sb = _get_supabase()
+    if not sb:
+        return None
+    try:
+        r = (
+            sb.table("user_plans")
+            .select("application_goal")
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+    except Exception as e:
+        logger.warning("get_application_goal %s: %s", user_id, e)
+        return None
+    goal = r.data[0].get("application_goal") if r.data else None
+    return goal if isinstance(goal, dict) else None
+
+
+def set_application_goal(user_id: str, goal: dict | None) -> None:
+    """Enregistre (ou retire avec None) l'objectif sur la ligne user_plans, créée en free si absente."""
+    sb = _get_supabase()
+    if not sb:
+        raise RuntimeError("Supabase indisponible")
+    ex = sb.table("user_plans").select("user_id").eq("user_id", user_id).limit(1).execute()
+    if ex.data:
+        sb.table("user_plans").update({"application_goal": goal}).eq("user_id", user_id).execute()
+    else:
+        sb.table("user_plans").insert(
+            {"user_id": user_id, "plan": "free", "application_goal": goal}
+        ).execute()
+
+
 def get_free_adaptation_bonus(user_id: str | None = None) -> int:
     """Crédits gratuits supplémentaires (user_plans.free_adaptation_bonus), 0 si pas de ligne ou sans Supabase."""
     uid = (user_id or "default").strip() or "default"
@@ -1100,8 +1163,8 @@ def get_free_adaptation_count_anchor(user_id: str | None = None) -> int:
 
 def ensure_implicit_free_adaptation_anchor(user_id: str | None = None) -> None:
     """
-    Si l'utilisateur a déjà plus de 3 candidatures et que anchor/bonus sont encore à 0,
-    fixe free_adaptation_count_anchor sur le count actuel : jauge 0/3 + 3 essais sans SQL manuel.
+    Si l'utilisateur a déjà plus de 10 candidatures et que anchor/bonus sont encore à 0,
+    fixe free_adaptation_count_anchor sur le count actuel : jauge 0/10 + 10 essais sans SQL manuel.
     Ne s'applique pas au user_id fictif « default », ni pro / paywall_disabled.
     """
     uid = (user_id or "default").strip() or "default"
@@ -1318,6 +1381,9 @@ def attach_user_stripe_ids(
         raise
 
 
+DESISTEMENT_RAISON = "J'ai quitté le processus"
+
+
 def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = None) -> dict | None:
     """Met à jour statut/archived/poste/entreprise et champs quali d'une candidature. Retourne le payload mis à jour."""
     current = get_adaptation(adaptation_id, user_id)
@@ -1331,7 +1397,13 @@ def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = N
             current["date_envoi"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
         # Première réponse employeur (métrique délai moyen AXE-378)
         _response_statuts = frozenset({"reponse_recue", "interview", "offre", "refus"})
-        if updates["statut"] in _response_statuts and not current.get("date_reponse"):
+        # Désistement (AXE-1318) : pas une réponse employeur, pas de date_reponse.
+        desistement = updates.get("refus_raison_type") == DESISTEMENT_RAISON
+        if (
+            updates["statut"] in _response_statuts
+            and not desistement
+            and not current.get("date_reponse")
+        ):
             current["date_reponse"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     if "archived" in updates:
         current["archived"] = bool(updates["archived"])
@@ -1342,6 +1414,10 @@ def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = N
     if "full_cv" in updates and updates["full_cv"] is not None:
         if isinstance(updates["full_cv"], dict):
             current["full_cv"] = updates["full_cv"]
+    if isinstance(updates.get("interviews"), list):
+        current["interviews"] = updates["interviews"]
+    if isinstance(updates.get("cv_versions"), list):
+        current["cv_versions"] = updates["cv_versions"]
     if "selection_a4" in updates:
         if updates["selection_a4"] is None:
             current.pop("selection_a4", None)
@@ -1350,9 +1426,6 @@ def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = N
     for key in (
         "refus_raison",
         "refus_raison_type",
-        "interview_type",
-        "interview_feedback",
-        "interview_date",
         "source_offre",
     ):
         if key in updates:

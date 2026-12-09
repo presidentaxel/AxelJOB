@@ -6,8 +6,10 @@ import CompanyLogo from './CompanyLogo';
 import { formatApplicationDateLabel } from '../lib/applicationDates';
 import Button from './ui/Button.jsx';
 import Input from './ui/Input.jsx';
+import ApplicationInterviews from './ApplicationInterviews.jsx';
 import DocxExportNoticeModal from './editor/DocxExportNoticeModal.jsx';
 import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from '../lib/canvasExportFormats.js';
+import { betaCanvasRenderFields } from '../lib/betaCanvasTemplate.js';
 
 const DOC_LABELS = { lettre: 'Lettre de motivation', cv: 'CV', fiche: 'Fiche de poste' };
 
@@ -103,6 +105,8 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
         template_id: applicationDetail.template_id || undefined,
         template_options: applicationDetail.template_options || undefined,
         selection_a4: applicationDetail.selection_a4 || undefined,
+        // Nouvel éditeur : mise en page libre enregistrée avec le CV de la candidature.
+        ...betaCanvasRenderFields(applicationDetail.template_id, applicationDetail.full_cv.layout),
       });
       await saveBlobWithPreferredMethod(blob, filename || 'cv.docx', { preopenedWindow });
     } catch (e) {
@@ -159,6 +163,18 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
       setError(e.message || 'Impossible d’enregistrer l’intitulé.');
     } finally {
       setPosteSaving(false);
+    }
+  };
+
+  const saveInterviews = async (interviews) => {
+    setError('');
+    try {
+      const payload = await apiPatch(`/api/applications/${encodeURIComponent(applicationDetailId)}`, { interviews });
+      setApplicationDetail((prev) => (prev ? { ...prev, interviews: payload?.interviews || interviews } : null));
+      onPosteUpdated?.();
+    } catch (e) {
+      setError(e.message || 'Impossible d’enregistrer les entretiens.');
+      throw e;
     }
   };
 
@@ -263,6 +279,9 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
           <button type="button" className={detailTab === 'cv' ? 'active' : ''} onClick={() => setDetailTab('cv')}>CV</button>
           <button type="button" className={detailTab === 'lettre' ? 'active' : ''} onClick={() => setDetailTab('lettre')}>Lettre</button>
           <button type="button" className={detailTab === 'fiche' ? 'active' : ''} onClick={() => setDetailTab('fiche')}>Fiche de poste</button>
+          <button type="button" className={detailTab === 'entretiens' ? 'active' : ''} onClick={() => setDetailTab('entretiens')}>
+            Entretiens{applicationDetail.interviews?.length ? ` (${applicationDetail.interviews.length})` : ''}
+          </button>
         </div>
         <div className="application-detail-downloads">
           <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('cv')} disabled={!applicationDetail.full_cv || detailDownloading}>
@@ -374,6 +393,9 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
                 </div>
               )}
             </div>
+          )}
+          {detailTab === 'entretiens' && (
+            <ApplicationInterviews interviews={applicationDetail.interviews} applications={applications} onSave={saveInterviews} />
           )}
           {detailTab === 'fiche' && (
             <div className="detail-pane detail-fiche">

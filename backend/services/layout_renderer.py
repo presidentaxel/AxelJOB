@@ -1362,6 +1362,9 @@ def _style_attr(declarations: list[str]) -> str:
     return f' style="{";".join(declarations)}"'
 
 
+IMAGE_BORDER_ACCENT = "var(--layout-accent, #1e293b)"
+
+
 def _image_radius(style: dict[str, Any]) -> str:
     radius_mm = style.get("border_radius_mm")
     if radius_mm is not None and _num(radius_mm) > 0:
@@ -1421,37 +1424,40 @@ def _image_frame_html(
     )
 
 
-def _image_border_css(style: dict[str, Any]) -> str:
-    """Bordure photo / image : mm numériques ou presets twin (`light`, `accent`, …)."""
+def _image_border_spec(style: dict[str, Any]) -> tuple[float, str] | None:
+    """Bordure photo / image (mm, couleur CSS) : mm numériques ou presets twin (`light`, …)."""
     raw = style.get("photo_border")
     if raw is None:
         raw = style.get("image_border_mm")
     if raw is None:
-        return ""
+        return None
 
     preset = str(raw).strip().lower() if not isinstance(raw, int | float) else ""
-    accent_border = "var(--layout-accent, #1e293b)"
     presets: dict[str, tuple[float, str]] = {
         # Canvas : light 3px, accent/thick Bold 0.8mm, thin ~2px, Exec 2.5px.
         "light": (0.79, "rgba(255, 255, 255, 0.3)"),
-        "accent": (0.8, accent_border),
-        "accent-thick": (0.8, accent_border),
-        "accent-thin": (0.53, accent_border),
+        "accent": (0.8, IMAGE_BORDER_ACCENT),
+        "accent-thick": (0.8, IMAGE_BORDER_ACCENT),
+        "accent-thin": (0.53, IMAGE_BORDER_ACCENT),
     }
     if preset in presets:
         mm, color = presets[preset]
         override = style.get("image_border_color") or style.get("photo_border_color")
         if isinstance(override, str) and override.strip() and preset != "light":
             color = _css_color(override)
-        return f"border:{mm}mm solid {color};box-sizing:border-box;"
+        return (mm, color)
 
     if _num(raw) <= 0:
-        return ""
+        return None
     border_color = style.get("image_border_color") or style.get("photo_border_color") or "#1e293b"
-    return (
-        f"border:{_pdf_hairline_mm(_num(raw))}mm solid {_css_color(border_color)};"
-        "box-sizing:border-box;"
-    )
+    return (_pdf_hairline_mm(_num(raw)), _css_color(border_color))
+
+
+def _image_border_css(style: dict[str, Any]) -> str:
+    spec = _image_border_spec(style)
+    if spec is None:
+        return ""
+    return f"border:{spec[0]}mm solid {spec[1]};box-sizing:border-box;"
 
 
 # Paths SVG alignés sur frontend/src/lib/canvasShapePresets.js (viewBox 0 0 100 100).

@@ -3,10 +3,15 @@
 - Sans layout : document sémantique mono-colonne (ATS).
 - Avec layout free-canvas : flux design-aware (ordre de lecture, 1–2 colonnes,
   typo / accents du thème). Word ne peut pas reproduire le placement absolu mm.
+
+Styles Word natifs (AXE-1300) : rubriques en « Titre 1 », texte en « Normal »,
+puces en « Liste à puces ». Les polices du thème sont portées par les styles,
+pas par les runs : changer la police de « Normal » change tout le CV.
 """
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from io import BytesIO
 from typing import Any
 
@@ -34,8 +39,10 @@ CONTENT_TYPES = frozenset(
         "languages",
         "text",
         "title",
+        "photo",
     }
 )
+MM_TO_PT = 72 / 25.4
 
 
 def _has_content(cv: dict) -> bool:
@@ -115,7 +122,8 @@ def _split_header_and_columns(
     blocks: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Sépare bandeau pleine largeur vs colonnes gauche/droite."""
-    clusters = _cluster_column_xs(blocks)
+    # La photo suit les colonnes du texte sans en créer une.
+    clusters = _cluster_column_xs([b for b in blocks if b.get("type") != "photo"] or blocks)
     if len(clusters) < 2:
         return ([], sorted(blocks, key=_reading_key), [])
 
@@ -213,10 +221,11 @@ def _add_para(
     color_hex: str | None = None,
     font_name: str | None = None,
     space_after_pt: float = 4,
+    style: str | None = None,
 ) -> Any:
     from docx.shared import Pt
 
-    p = container.add_paragraph()
+    p = container.add_paragraph(style=style)
     p.paragraph_format.space_after = Pt(space_after_pt)
     p.paragraph_format.space_before = Pt(0)
     run = p.add_run(text)
@@ -250,7 +259,7 @@ def _emit_section_heading(
     if not title:
         return
     accent = str(style.get("color") or theme.get("color_accent") or "#1e293b").strip() or "#1e293b"
-    font = str(style.get("font_family") or theme.get("font_heading") or "").strip() or None
+    font = str(style.get("font_family") or "").strip() or None
     size = _num(style.get("font_size"), 11) if style.get("font_size") is not None else 11.0
     p = _add_para(
         container,
@@ -260,6 +269,7 @@ def _emit_section_heading(
         color_hex=accent,
         font_name=font,
         space_after_pt=2,
+        style="Heading 1",
     )
     # Soulignement discret via bordure bas (approx title_style underline).
     title_style = str(style.get("title_style") or "")
@@ -283,15 +293,68 @@ def _emit_section_heading(
 
 
 def _body_font(theme: dict[str, Any], style: dict[str, Any]) -> str | None:
-    name = str(
-        style.get("font_family") or theme.get("font_body") or theme.get("font_heading") or ""
+    # Police du thème portée par le style « Normal » (voir _setup_styles) ; ici, seulement
+    # la surcharge propre au bloc.
+    return str(style.get("font_family") or "").strip() or None
+
+
+def _emit_photo(
+    container: Any, block: dict[str, Any], style: dict[str, Any], theme: dict, photo: bytes
+) -> None:
+    """Bloc photo : même cadre que layout_renderer._image_frame_html (AXE-1299)."""
+    from backend.services.docx_photo import add_photo_run, framed_photo_png
+    from backend.services.layout_renderer import (
+        IMAGE_BORDER_ACCENT,
+        _css_color,
+        _image_border_spec,
     )
-    return name.strip() or None
+
+    w, h = _num(block.get("w")), _num(block.get("h"))
+    if w <= 0 or h <= 0:
+        return
+    shape = str(style.get("shape") or "rect")
+    circle = shape == "circle"
+    if circle:
+        w = h = min(w, h)
+    radius_pt = 0.0
+    if _num(style.get("border_radius_mm")) > 0:
+        radius_pt = _num(style.get("border_radius_mm")) * MM_TO_PT
+    elif shape == "rounded":
+        radius_pt = 9.0  # 12px
+    border = _image_border_spec(style)
+    if border is not None:
+        color = border[1]
+        if color == IMAGE_BORDER_ACCENT:
+            color = _css_color(theme.get("color_accent") or "#1e293b")
+        border = (border[0] * MM_TO_PT, color)
+    png = framed_photo_png(
+        photo,
+        w * MM_TO_PT,
+        h * MM_TO_PT,
+        circle=circle,
+        radius_pt=radius_pt,
+        border=border,
+        focal=(_num(style.get("focal_x"), 50), _num(style.get("focal_y"), 50)),
+        zoom=_num(style.get("image_zoom"), 1),
+        opacity=_num(style.get("opacity"), 1),
+    )
+    if png:
+        add_photo_run(container.add_paragraph(), png, w * MM_TO_PT, h * MM_TO_PT)
 
 
-def _emit_block(container: Any, cv: dict, block: dict[str, Any], theme: dict[str, Any]) -> None:
+def _emit_block(
+    container: Any,
+    cv: dict,
+    block: dict[str, Any],
+    theme: dict[str, Any],
+    photo: bytes | None = None,
+) -> None:
     btype = str(block.get("type") or "")
     style = block.get("style") if isinstance(block.get("style"), dict) else {}
+    if btype == "photo":
+        if photo:
+            _emit_photo(container, block, style, theme, photo)
+        return
     binding = block.get("bind")
     limit = block.get("limit")
     body_font = _body_font(theme, style)
@@ -301,8 +364,12 @@ def _emit_block(container: Any, cv: dict, block: dict[str, Any], theme: dict[str
     if btype == "identity":
         name = bind.resolve_bound_text(cv, ["prenom", "nom"])
         title = bind.resolve_bound_text(cv, "titre_professionnel")
-        heading_font = (
-            str(style.get("font_family") or theme.get("font_heading") or "").strip() or None
+        # Le nom garde la police de titre du thème quand elle diffère du corps.
+        theme_heading = str(theme.get("font_heading") or "").strip()
+        heading_font = body_font or (
+            theme_heading
+            if theme_heading and theme_heading != str(theme.get("font_body") or "").strip()
+            else None
         )
         if name:
             _add_para(
@@ -416,11 +483,12 @@ def _emit_block(container: Any, cv: dict, block: dict[str, Any], theme: dict[str
                 if s:
                     _add_para(
                         container,
-                        f"• {s}",
+                        s,
                         size_pt=max(8.0, body_size - 1),
                         color_hex=body_color,
                         font_name=body_font,
                         space_after_pt=1,
+                        style="List Bullet",
                     )
         return
 
@@ -537,16 +605,67 @@ def _set_cell_shading(cell: Any, hex_color: str) -> None:
     cell._tc.get_or_add_tcPr().append(shading)
 
 
+def _setup_styles(
+    doc: Any,
+    *,
+    body_font: str | None = None,
+    heading_font: str | None = None,
+    heading_color: str = "#1e293b",
+) -> None:
+    """Normal 10 pt + Titre 1 sobre, qui hérite de la police de Normal sauf police de titre."""
+    from docx.oxml.ns import qn
+    from docx.shared import Pt
+
+    normal = doc.styles["Normal"]
+    normal.font.size = Pt(10)
+    if body_font:
+        normal.font.name = body_font
+
+    h1 = doc.styles["Heading 1"]
+    rpr = h1.element.rPr
+    if rpr is not None:
+        # Le gabarit par défaut force la police « titres » du thème Office (Calibri Light).
+        for fonts in rpr.findall(qn("w:rFonts")):
+            rpr.remove(fonts)
+    if heading_font and heading_font != body_font:
+        h1.font.name = heading_font
+    h1.font.size = Pt(11)
+    h1.font.bold = True
+    rgb = _parse_hex_color(heading_color)
+    if rgb is not None:
+        h1.font.color.rgb = rgb
+    h1.paragraph_format.space_before = Pt(10)
+    h1.paragraph_format.space_after = Pt(2)
+
+
+def _set_core_properties(doc: Any, cv: dict, title: str | None) -> None:
+    """Propriétés lues par Word et les ATS : titre « CV - Prénom Nom - Poste » et auteur."""
+    identity = _join_nonempty([_as_str(cv.get("prenom")), _as_str(cv.get("nom"))], sep=" ")
+    props = doc.core_properties
+    props.title = title or _join_nonempty(["CV", identity], sep=" - ")
+    props.author = identity
+    props.last_modified_by = identity
+    props.comments = ""
+    # Le gabarit python-docx date de 2013.
+    props.created = props.modified = datetime.now(timezone.utc)
+
+
 def _emit_blocks(
-    container: Any, cv: dict, blocks: list[dict[str, Any]], theme: dict[str, Any]
+    container: Any,
+    cv: dict,
+    blocks: list[dict[str, Any]],
+    theme: dict[str, Any],
+    photo: bytes | None = None,
 ) -> None:
     for block in blocks:
-        _emit_block(container, cv, block, theme)
+        _emit_block(container, cv, block, theme, photo)
 
 
-def _build_layout_docx(cv: dict, layout: dict[str, Any]) -> bytes:
+def _build_layout_docx(
+    cv: dict, layout: dict[str, Any], title: str | None = None, photo: bytes | None = None
+) -> bytes:
     from docx import Document
-    from docx.shared import Cm, Pt
+    from docx.shared import Cm
 
     doc = Document()
     # Marges un peu plus serrées pour coller au canvas.
@@ -562,8 +681,16 @@ def _build_layout_docx(cv: dict, layout: dict[str, Any]) -> bytes:
         # Layout vide → fallback sémantique via même document path.
         raise ValueError("empty_layout")
 
+    _setup_styles(
+        doc,
+        body_font=str(theme.get("font_body") or theme.get("font_heading") or "").strip() or None,
+        heading_font=str(theme.get("font_heading") or "").strip() or None,
+        heading_color=str(theme.get("color_accent") or "#1e293b"),
+    )
+    _set_core_properties(doc, cv, title)
+
     header, left, right = _split_header_and_columns(blocks)
-    _emit_blocks(doc, cv, header, theme)
+    _emit_blocks(doc, cv, header, theme, photo)
 
     if left and right:
         table = doc.add_table(rows=1, cols=2)
@@ -589,28 +716,26 @@ def _build_layout_docx(cv: dict, layout: dict[str, Any]) -> bytes:
 
         left_cell.text = ""
         right_cell.text = ""
-        _emit_blocks(left_cell, cv, left, theme)
-        _emit_blocks(right_cell, cv, right, theme)
+        _emit_blocks(left_cell, cv, left, theme, photo)
+        _emit_blocks(right_cell, cv, right, theme, photo)
     else:
         single = left or right
-        _emit_blocks(doc, cv, single, theme)
-
-    # Évite un paragraphe vide orphelin excessif.
-    style = doc.styles["Normal"]
-    style.font.size = Pt(10)
-    body_name = str(theme.get("font_body") or theme.get("font_heading") or "").strip()
-    if body_name:
-        style.font.name = body_name
+        _emit_blocks(doc, cv, single, theme, photo)
 
     buf = BytesIO()
     doc.save(buf)
     return buf.getvalue()
 
 
-def _build_semantic_docx(cv: dict) -> bytes:
+def _build_semantic_docx(cv: dict, title: str | None = None) -> bytes:
     from docx import Document
 
     doc = Document()
+    _setup_styles(doc)
+    _set_core_properties(doc, cv, title)
+
+    def heading(text: str) -> None:
+        doc.add_paragraph(text, style="Heading 1")
 
     identity = _join_nonempty(
         [_as_str(cv.get("prenom")), _as_str(cv.get("nom"))],
@@ -635,28 +760,34 @@ def _build_semantic_docx(cv: dict) -> bytes:
 
     resume = _as_str(cv.get("resume"))
     if resume:
-        _add_para(doc, "PROFIL", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2)
+        heading("PROFIL")
         _add_para(doc, resume, size_pt=10)
 
     experiences = [r for r in (cv.get("experiences") or []) if isinstance(r, dict)]
     if experiences:
-        _add_para(doc, "EXPÉRIENCES", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2)
+        heading("EXPÉRIENCES")
         for row in experiences:
             head = _join_nonempty([_as_str(row.get("poste")), _as_str(row.get("entreprise"))])
             dates = _join_nonempty(
                 [_as_str(row.get("date_debut")), _as_str(row.get("date_fin"))],
                 sep=" – ",
             )
+            meta = _join_nonempty([dates, _as_str(row.get("lieu"))])
             if head:
-                line = head if not dates else f"{head} ({dates})"
+                line = head if not meta else f"{head} ({meta})"
                 _add_para(doc, line, bold=True, size_pt=10, space_after_pt=1)
             desc = _as_str(row.get("description") or row.get("missions"))
             if desc:
                 _add_para(doc, desc, size_pt=9)
+            for bullet in row.get("bullet_points") or []:
+                if _as_str(bullet):
+                    _add_para(
+                        doc, _as_str(bullet), size_pt=9, space_after_pt=1, style="List Bullet"
+                    )
 
     formations = [r for r in (cv.get("formations") or []) if isinstance(r, dict)]
     if formations:
-        _add_para(doc, "FORMATIONS", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2)
+        heading("FORMATIONS")
         for row in formations:
             head = _join_nonempty([_as_str(row.get("diplome")), _as_str(row.get("etablissement"))])
             date = _as_str(row.get("date"))
@@ -669,7 +800,7 @@ def _build_semantic_docx(cv: dict) -> bytes:
     soft = _list_skills(competences.get("logiciels") or competences.get("outils"))
     autres = _list_skills(competences.get("autres"))
     if tech or soft or autres:
-        _add_para(doc, "COMPÉTENCES", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2)
+        heading("COMPÉTENCES")
         if tech:
             _add_para(doc, "Techniques : " + ", ".join(tech), size_pt=10)
         if soft:
@@ -689,7 +820,7 @@ def _build_semantic_docx(cv: dict) -> bytes:
             if s:
                 lang_lines.append(s)
     if lang_lines:
-        _add_para(doc, "LANGUES", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2)
+        heading("LANGUES")
         for line in lang_lines:
             _add_para(doc, line, size_pt=10)
 
@@ -703,15 +834,13 @@ def _build_semantic_docx(cv: dict) -> bytes:
         if s:
             cert_lines.append(s)
     if cert_lines:
-        _add_para(
-            doc, "CERTIFICATIONS", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2
-        )
+        heading("CERTIFICATIONS")
         for line in cert_lines:
             _add_para(doc, line, size_pt=10)
 
     projets = [r for r in (cv.get("projets") or []) if isinstance(r, dict)]
     if projets:
-        _add_para(doc, "PROJETS", bold=True, size_pt=11, color_hex="#1e293b", space_after_pt=2)
+        heading("PROJETS")
         for row in projets:
             head = _as_str(row.get("nom"))
             desc = _as_str(row.get("description"))
@@ -725,21 +854,41 @@ def _build_semantic_docx(cv: dict) -> bytes:
     return buf.getvalue()
 
 
-def cv_to_docx_bytes(cv: dict | None, layout: dict | None = None) -> bytes:
+def cv_to_docx_bytes(
+    cv: dict | None,
+    layout: dict | None = None,
+    *,
+    title: str | None = None,
+    template_id: str | None = None,
+    template_options: dict | None = None,
+    selection_a4: dict | None = None,
+    photo: bytes | None = None,
+) -> bytes:
     """
     Sérialise le CV en .docx.
 
     Si ``layout`` free-canvas est fourni, produit un document design-aware
     (ordre spatial, 2 colonnes, thème). Sinon, export sémantique simple.
+    ``title`` : propriété « Titre » du document (même libellé que le nom du fichier).
+    Sans layout, un des 7 modèles classiques (``template_id``, défaut du registre comme le
+    PDF) donne un DOCX fidèle au modèle (AXE-1298) ; un modèle personnalisé garde l'export
+    sémantique.
+    ``photo`` : octets de la photo de l'utilisateur (AXE-1299), placée comme dans le PDF.
     Lève ValueError si le CV (et le layout) ne permettent aucun contenu.
     """
     data = cv if isinstance(cv, dict) else {}
     if _layout_has_pages(layout):
         assert isinstance(layout, dict)
         try:
-            return _build_layout_docx(data, layout)
+            return _build_layout_docx(data, layout, title, photo)
         except ValueError:
             pass
     if not _has_content(data):
         raise ValueError("empty_cv")
-    return _build_semantic_docx(data)
+    from backend.services.cv_docx_templates import TEMPLATE_IDS, build_template_docx
+    from backend.template_registry import DEFAULT_TEMPLATE_ID
+
+    tid = (template_id or "").strip() or DEFAULT_TEMPLATE_ID
+    if tid in TEMPLATE_IDS:
+        return build_template_docx(data, tid, template_options, selection_a4, title, photo)
+    return _build_semantic_docx(data, title)
