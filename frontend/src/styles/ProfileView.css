@@ -1674,10 +1674,13 @@
   .profile-inline--multi .profile-inline-pencil-btn {
     height: var(--ds-size-touch-min);
   }
+  /* Hauteur tactile gardée, largeur réduite : flèches et croix serrées à droite de la ligne. */
   .profile-card-move,
   .profile-form-pane .btn-remove {
-    min-width: var(--ds-size-touch-min);
+    width: 1.75rem;
+    min-width: 1.75rem;
     height: var(--ds-size-touch-min);
+    padding: 0;
   }
   .profile-comp-handle {
     display: none;
