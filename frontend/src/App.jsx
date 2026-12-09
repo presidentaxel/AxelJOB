@@ -3951,7 +3951,7 @@ export default function App() {
                         <p className="cv-chat-placeholder-title">Adapte ton CV à une offre en 3 étapes</p>
                         <ol className="cv-chat-steps">
                           <li><strong>Colle l&apos;annonce</strong> (texte ou lien) dans le champ en bas, puis envoie.</li>
-                          <li><strong>L&apos;IA adapte ton CV</strong> à partir de ton profil. L&apos;aperçu s&apos;affiche à côté.</li>
+                          <li><strong>L&apos;IA adapte ton CV</strong> à partir de ton profil. {mobileViewportTooNarrow ? 'Ton CV s’ouvre ensuite depuis le chat.' : 'L’aperçu s’affiche à côté.'}</li>
                           <li><strong>Affine par message</strong> si besoin, puis télécharge le PDF.</li>
                         </ol>
                       </>
@@ -4252,17 +4252,6 @@ export default function App() {
                     )}
                   </div>
                 )}
-                <ChatAttachMenu
-                  isMobile={mobileViewportTooNarrow}
-                  disabled={adapting || adaptPlanLoading || contextDocStatus === 'uploading' || (!!adaptTodoPlan && !lastAdaptedCv)}
-                  loading={contextDocStatus === 'uploading'}
-                  canAdd={() => {
-                    if (contextFilesRef.current.length < ADAPT_CONTEXT_MAX_FILES) return true;
-                    setContextDocError('3 documents maximum.');
-                    return false;
-                  }}
-                  onPick={addContextFiles}
-                />
                 <CvChatComposer
                   ref={cvChatComposerRef}
                   storageKey={getAdaptDraftStorageKey()}
@@ -4279,6 +4268,19 @@ export default function App() {
                   sendBlocked={contextDocStatus === 'uploading'}
                   onSend={handleChatSend}
                   onSaveForLater={!lastAdaptedCv && !adaptTodoPlan ? handleSaveOfferForLater : null}
+                  attach={(
+                    <ChatAttachMenu
+                      isMobile={mobileViewportTooNarrow}
+                      disabled={adapting || adaptPlanLoading || contextDocStatus === 'uploading' || (!!adaptTodoPlan && !lastAdaptedCv)}
+                      loading={contextDocStatus === 'uploading'}
+                      canAdd={() => {
+                        if (contextFilesRef.current.length < ADAPT_CONTEXT_MAX_FILES) return true;
+                        setContextDocError('3 documents maximum.');
+                        return false;
+                      }}
+                      onPick={addContextFiles}
+                    />
+                  )}
                 />
               </div>
             </div>

@@ -1631,3 +1631,69 @@ textarea::placeholder {
 .cv-mobile-preview-bar {
   display: none;
 }
+
+/* Un seul champ (AXE-1303) : vide, « + · texte · envoyer » sur une ligne ; dès qu'on écrit,
+   le texte en haut et « + · Garder pour plus tard · envoyer » sur la ligne du dessous. */
+.cv-chat-composer {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'attach text save send';
+  align-items: center;
+  column-gap: var(--ds-space-xxs);
+  padding: var(--ds-space-xxs);
+  background: var(--ds-color-bg-default);
+  border: 1px solid var(--ds-color-border-input);
+  border-radius: 24px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cv-chat-composer:focus-within {
+  border-color: var(--ds-color-border-input-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+.cv-chat-composer.is-disabled {
+  background: var(--ds-color-bg-subtle);
+}
+
+.cv-chat-composer-attach {
+  grid-area: attach;
+}
+
+.cv-chat-composer .cv-chat-input,
+.cv-chat-composer .cv-chat-input:focus {
+  grid-area: text;
+  min-height: 40px;
+  padding: 0.55rem 0.25rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cv-chat-composer .cv-chat-save-later {
+  grid-area: save;
+}
+
+.cv-chat-composer .cv-chat-input-send {
+  grid-area: send;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius-full);
+}
+
+.cv-chat-composer--expanded {
+  grid-template-areas:
+    'text text text text'
+    'attach . save send';
+  row-gap: var(--ds-space-xxs);
+  border-radius: 20px;
+}
+
+.cv-chat-composer--expanded .cv-chat-input,
+.cv-chat-composer--expanded .cv-chat-input:focus {
+  min-height: 3.3em;
+  padding: 0.5rem 0.65rem 0;
+}

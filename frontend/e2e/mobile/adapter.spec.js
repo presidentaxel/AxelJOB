@@ -155,6 +155,23 @@ test.describe('Conversation à 390 px', () => {
     await signInWithStoredSession(page);
   });
 
+  test('un seul champ : une ligne vide, deux lignes en écrivant, sans les onglets', async ({ page }) => {
+    await mockApi(page, API);
+    await page.goto('/app/cv');
+    const composer = page.locator('.cv-chat-composer');
+    await expect(composer.getByRole('button', { name: 'Ajouter une photo ou un fichier' })).toBeVisible();
+    await expect(composer.getByRole('button', { name: 'Envoyer' })).toBeVisible();
+    await expect(page.locator('.app-tabbar')).toBeVisible();
+    const input = page.getByRole('textbox').last();
+    await input.fill('Chargé de communication chez Acme.');
+    // Clavier ouvert : les onglets disparaissent, « Garder pour plus tard » sous le texte.
+    await expect(page.locator('.app-tabbar')).toBeHidden();
+    await expect(composer).toHaveClass(/cv-chat-composer--expanded/);
+    const text = await input.boundingBox();
+    const save = await composer.getByRole('button', { name: 'Garder pour plus tard' }).boundingBox();
+    expect(save.y).toBeGreaterThanOrEqual(text.y + text.height - 1);
+  });
+
   test('le + propose Appareil photo, Photos et Fichiers', async ({ page }) => {
     await mockApi(page, API);
     await page.goto('/app/cv');

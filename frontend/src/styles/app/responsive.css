@@ -137,11 +137,6 @@
     min-height: 44px;
   }
 
-  .cv-chat-input-send {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-  }
 
   /* Mobile : sous-titre déjà masqué via @container ; actions sous le titre si besoin */
   .page-title-row {
