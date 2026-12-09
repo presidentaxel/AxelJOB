@@ -93,11 +93,11 @@ a.btn {
 
 /*
  * Cible tactile WCAG : size.touch.min (44px).
- * @media ne peut pas lire une custom property ; 767px = sous layout.breakpoint.large-mobile (768px).
+ * @media ne peut pas lire une custom property ; 768px = layout.breakpoint.large-mobile, seuil téléphone de l’app (AXE-1306).
  * sm ET md : sinon sm (44) dépasserait md (40) sur mobile.
  * ghost / link gardent min-height: auto (actions texte, pas CTA).
  */
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .ds-button--sm:not(.ds-button--ghost):not(.ds-button--link),
   .ds-button--md:not(.ds-button--ghost):not(.ds-button--link),
   .btn:not(.btn-ghost):not(.btn-link):not(.btn-lg) {

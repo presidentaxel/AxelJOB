@@ -19,17 +19,16 @@ export const STATUT_LABELS = {
   reponse_recue: 'Réponse reçue',
   interview: 'Entretien',
   offre: 'Offre !',
-  refus: 'Refusé',
+  refus: 'Sans suite',
 };
 
-/** Colonnes board = tous les statuts de STATUT_LABELS (ordre funnel). */
+/** Colonnes board (ordre funnel). « À postuler » est rangé dans Candidatures avec un badge (AXE-1319). */
 export const KANBAN_COLUMNS = [
-  { id: 'a_postuler', label: 'À postuler' },
-  { id: 'candidature_envoyee', label: 'Candidature envoyée' },
+  { id: 'candidature_envoyee', label: 'Candidatures' },
   { id: 'reponse_recue', label: 'Réponse reçue' },
   { id: 'interview', label: 'Entretien' },
   { id: 'offre', label: 'Offre !' },
-  { id: 'refus', label: 'Refusé' },
+  { id: 'refus', label: 'Sans suite' },
 ];
 
 export function getExportFolderName(entreprise, poste) {

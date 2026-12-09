@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from 'react';
+import { measureSpotlight, sameSpotlight } from '../lib/spotlight.js';
 
 const MARGIN = 12;
 const TOOLTIP_W = 320;
@@ -81,25 +82,8 @@ export default function SupportHighlight({ selector, title, content, position = 
   const tooltipRef = useRef(null);
 
   const updateSpotlight = useCallback(() => {
-    if (!selector) {
-      setSpotlightRect(null);
-      return;
-    }
-    const el = document.querySelector(selector);
-    if (!el) {
-      setSpotlightRect(null);
-      return;
-    }
-    const rect = el.getBoundingClientRect();
-    const pad = 6;
-    setSpotlightRect({
-      top: rect.top - pad,
-      left: rect.left - pad,
-      width: rect.width + pad * 2,
-      height: rect.height + pad * 2,
-      elRect: rect,
-    });
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const next = measureSpotlight(selector);
+    setSpotlightRect((prev) => (sameSpotlight(prev, next) ? prev : next));
   }, [selector]);
 
   useEffect(() => {
@@ -110,15 +94,19 @@ export default function SupportHighlight({ selector, title, content, position = 
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted) return undefined;
     updateSpotlight();
+    measureSpotlight(selector)?.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // La cible peut bouger ou apparaître après coup (aperçu plein écran, fenêtre qui s'ouvre) : on la suit.
+    const follow = setInterval(updateSpotlight, 250);
     window.addEventListener('resize', updateSpotlight);
     window.addEventListener('scroll', updateSpotlight, true);
     return () => {
+      clearInterval(follow);
       window.removeEventListener('resize', updateSpotlight);
       window.removeEventListener('scroll', updateSpotlight, true);
     };
-  }, [mounted, updateSpotlight]);
+  }, [mounted, updateSpotlight, selector]);
 
   const baseTooltipStyle = useMemo(() => {
     if (!spotlightRect?.elRect) {
@@ -159,6 +147,7 @@ export default function SupportHighlight({ selector, title, content, position = 
             left: spotlightRect.left,
             width: spotlightRect.width,
             height: spotlightRect.height,
+            ...(spotlightRect.radius ? { borderRadius: spotlightRect.radius } : {}),
           }}
         />
       )}

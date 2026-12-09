@@ -220,6 +220,7 @@ export default function LandingPage({ onCtaClick, onSignupClick, onProClick }) {
                   <span className="pricing-amount">{landingText.pricePro}</span>
                   <span className="pricing-period">{landingText.periodPro}</span>
                 </div>
+                <p className="pricing-period">{landingText.priceProQuarterly}</p>
               </div>
               <ul className="pricing-features">
                 {PRO_FEATURES.map((f) => (

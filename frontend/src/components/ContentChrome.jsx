@@ -117,7 +117,7 @@ export function ContentToc({ items }) {
 export function ContentCta({
   signupId,
   title = 'Un CV adapté à chaque offre, en un clic',
-  text = 'Essaie AxeL Job gratuitement. 3 adaptations offertes, sans carte bancaire.',
+  text = 'Essaie AxeL Job gratuitement. 10 adaptations offertes, sans carte bancaire.',
   label = 'Essayer gratuitement',
 }) {
   return (

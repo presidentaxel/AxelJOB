@@ -33,7 +33,7 @@ AxeL Job est une application web full-stack qui permet de maintenir un CV de bas
 | Import CV | Import PDF/Word existant, l'IA le structure automatiquement |
 | Suivi candidatures | Kanban avec statuts, questionnaires refus/entretien, export CSV |
 | Export dossier | ZIP ou dossier local avec CV + lettre + fiche de poste |
-| Stripe | Plan gratuit (3 adaptations) et plan Pro illimite |
+| Stripe | Plan gratuit (10 adaptations) et plan Pro illimite |
 
 ---
 
@@ -178,6 +178,7 @@ Secrets minimum pour un local utile : `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABAS
 | `ENVIRONMENT` | `development` ou `production` | Non (default: development) |
 | `STRIPE_SECRET_KEY` | Cle secrete Stripe | Non |
 | `STRIPE_PRICE_ID_PRO_MONTHLY` | Price ID Stripe pour l'abo Pro | Non |
+| `STRIPE_PRICE_ID_PRO_QUARTERLY` | Price ID Stripe du Pro au trimestre (25 € / 3 mois) ; vide = non proposé | Non |
 | `STRIPE_WEBHOOK_SECRET` | Secret webhook Stripe | Non |
 | `METRICS_AUTH_TOKEN` | Token pour proteger `/metrics` | Non |
 | `MONITORING_ALERT_SPIKE_REQUIRED_TICKS` | Relevés CPU d'affilée avant le mail « Pic CPU suspect ». Défaut `2`, plancher `1`. Avec `1`, un seul relevé envoie le mail : plus de protection contre un pic isolé. Pas un secret. | Non |
