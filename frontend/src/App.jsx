@@ -36,6 +36,7 @@ import TopbarPartnerCode from './components/TopbarPartnerCode';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
+import UpgradeScreen from './components/UpgradeScreen.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
@@ -2397,6 +2398,7 @@ export default function App() {
       if (regenerate && e.status === 402) {
         // Relances gratuites épuisées pour cette offre (AXE-1303) : ce n'est ni une panne ni le quota.
         setChatMessages((prev) => [...prev, { role: 'assistant', content: REGENERATE_FREE_CAP_MESSAGE }]);
+        setUpgradeModalVisible(true);
         setAdapting(false);
         return;
       }
@@ -3012,10 +3014,10 @@ export default function App() {
     setProModalVisible(true);
   };
 
-  const handleStartCheckout = async () => {
+  const handleStartCheckout = async (period) => {
     setCheckoutLoading(true);
     try {
-      const { url } = await apiPost('/api/create-checkout-session', {});
+      const { url } = await apiPost('/api/create-checkout-session', period ? { period } : {});
       if (url) window.location.href = url;
       else setError('Impossible de créer la session de paiement.');
     } catch (e) {
@@ -3024,6 +3026,13 @@ export default function App() {
       setCheckoutLoading(false);
     }
   };
+
+  // Écran Passer en Pro (AXE-1509) : quota, plafond, relance, menu compte et Paramètres.
+  const upgradeScreenOpen = upgradeModalVisible || (proModalVisible && usage?.plan !== 'pro');
+  const closeUpgradeScreen = useCallback(() => {
+    setUpgradeModalVisible(false);
+    setProModalVisible(false);
+  }, []);
 
   const handleManageSubscriptionClick = () => {
     setManageSubscriptionModalOpen(true);
@@ -5475,89 +5484,35 @@ export default function App() {
           onUseOffer={(opts) => applyAdaptLanguageChoice('offer', opts)}
         />
 
-        {upgradeModalVisible && (
-          <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => setUpgradeModalVisible(false)} role="dialog" aria-modal="true" aria-labelledby="upgrade-modal-title">
-            <div className="linkedin-sync-modal upgrade-modal" onClick={(e) => e.stopPropagation()}>
-              <h3 id="upgrade-modal-title">Crédits gratuits épuisés</h3>
-              <p className="profile-subtitle" style={{ marginTop: 0 }}>
-                Passe en Pro pour continuer à adapter tes CV sans limite.
-              </p>
-              <ul style={{ textAlign: 'left', margin: '1rem 0', paddingLeft: '1.25rem', color: 'var(--text)' }}>
-                <li>Adaptations IA illimitées</li>
-                <li>Suivi de candidatures illimité</li>
-                <li>Lettre de motivation ciblée</li>
-              </ul>
-              <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                <Button type="button" variant="primary" onClick={() => { setUpgradeModalVisible(false); handleStartCheckout(); }} disabled={checkoutLoading} loading={checkoutLoading}>
-                  {checkoutLoading ? 'Redirection…' : 'Passer en Pro - 10€/mois'}
-                </Button>
-                <Button type="button" variant="secondary" onClick={() => setUpgradeModalVisible(false)}>
-                  Plus tard
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+        <UpgradeScreen
+          open={upgradeScreenOpen}
+          onClose={closeUpgradeScreen}
+          onCheckout={(period) => { closeUpgradeScreen(); handleStartCheckout(period); }}
+          checkoutLoading={checkoutLoading}
+          quarterlyAvailable={Boolean(usage?.pro_quarterly_available)}
+        />
 
-        {proModalVisible && (
+        {proModalVisible && usage?.plan === 'pro' && (
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => setProModalVisible(false)} role="dialog" aria-modal="true">
             <div className="linkedin-sync-modal upgrade-modal pro-details-modal" onClick={(e) => e.stopPropagation()}>
-              {usage?.plan === 'pro' ? (
-                <>
-                  <div className="pro-badge-big">Pro</div>
-                  <h3>Tu es abonné Pro</h3>
-                  <p className="profile-subtitle" style={{ marginTop: 0 }}>
-                    Tu profites de tous les avantages du forfait Pro.
-                  </p>
-                  <ul className="pro-features-list">
-                    <li><span className="pro-check"><HiCheck size={14} strokeWidth={2.5} /></span>Adaptations IA illimitées</li>
-                    <li><span className="pro-check"><HiCheck size={14} strokeWidth={2.5} /></span>Suivi de candidatures illimité</li>
-                    <li><span className="pro-check"><HiCheck size={14} strokeWidth={2.5} /></span>Lettre de motivation ciblée</li>
-                  </ul>
-                  <div className="linkedin-sync-actions" style={{ marginTop: '1rem', flexDirection: 'column', gap: '0.5rem' }}>
-                    <Button type="button" variant="secondary" onClick={() => { setProModalVisible(false); handleManageSubscriptionClick(); }} disabled={checkoutLoading} loading={checkoutLoading}>
-                      {checkoutLoading ? 'Redirection…' : 'Gérer mon abonnement / Annuler'}
-                    </Button>
-                    <Button type="button" variant="ghost" onClick={() => setProModalVisible(false)}>
-                      Fermer
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h3>Passer en Pro</h3>
-                  <p className="profile-subtitle" style={{ marginTop: 0 }}>
-                    Débloque tout le potentiel d'AxeL Job pour décrocher le poste idéal.
-                  </p>
-                  <div className="pro-comparison">
-                    <div className="pro-comparison-col">
-                      <h4>Gratuit</h4>
-                      <ul>
-                        <li>3 adaptations IA</li>
-                        <li>5 candidatures suivies</li>
-                        <li>Tous les templates</li>
-                      </ul>
-                    </div>
-                    <div className="pro-comparison-col pro-comparison-col--pro">
-                      <h4>Pro - 10€/mois</h4>
-                      <ul>
-                        <li><strong>Illimité</strong> - adaptations IA</li>
-                        <li><strong>Illimité</strong> - candidatures</li>
-                        <li>Lettre de motivation ciblée</li>
-                        <li>Tous les templates</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                    <Button type="button" variant="primary" onClick={() => { setProModalVisible(false); handleStartCheckout(); }} disabled={checkoutLoading} loading={checkoutLoading}>
-                      {checkoutLoading ? 'Redirection…' : 'Passer en Pro - 10€/mois'}
-                    </Button>
-                    <Button type="button" variant="secondary" onClick={() => setProModalVisible(false)}>
-                      Plus tard
-                    </Button>
-                  </div>
-                </>
-              )}
+              <div className="pro-badge-big">Pro</div>
+              <h3>Tu es abonné Pro</h3>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>
+                Tu profites de tous les avantages du forfait Pro.
+              </p>
+              <ul className="pro-features-list">
+                <li><span className="pro-check"><HiCheck size={14} strokeWidth={2.5} /></span>Adaptations IA illimitées</li>
+                <li><span className="pro-check"><HiCheck size={14} strokeWidth={2.5} /></span>Suivi de candidatures illimité</li>
+                <li><span className="pro-check"><HiCheck size={14} strokeWidth={2.5} /></span>Lettre de motivation ciblée</li>
+              </ul>
+              <div className="linkedin-sync-actions" style={{ marginTop: '1rem', flexDirection: 'column', gap: '0.5rem' }}>
+                <Button type="button" variant="secondary" onClick={() => { setProModalVisible(false); handleManageSubscriptionClick(); }} disabled={checkoutLoading} loading={checkoutLoading}>
+                  {checkoutLoading ? 'Redirection…' : 'Gérer mon abonnement / Annuler'}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setProModalVisible(false)}>
+                  Fermer
+                </Button>
+              </div>
             </div>
           </div>
         )}
@@ -5575,7 +5530,7 @@ export default function App() {
           </div>
         )}
 
-        {firstOfferNudgeOpen && session?.user?.id && usage?.adaptations_used === 0 && (
+        {firstOfferNudgeOpen && !upgradeScreenOpen && session?.user?.id && usage?.adaptations_used === 0 && (
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => setFirstOfferNudgeOpen(false)} role="dialog" aria-modal="true" aria-labelledby="first-offer-nudge-title">
             <div className="linkedin-sync-modal" onClick={(e) => e.stopPropagation()}>
               <h3 id="first-offer-nudge-title">Colle une première offre</h3>
@@ -5661,7 +5616,7 @@ export default function App() {
 
         {session && onboardingChecked && !needsOnboarding && isCvView && (
           <>
-            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeModalVisible || manageSubscriptionModalOpen} />
+            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeScreenOpen || manageSubscriptionModalOpen} />
             <GuidedTour
               key={`tour-p2-${guidedTourUid}-${tourRestartKey}`}
               steps={TOUR_STEPS_PHASE2}
@@ -5669,7 +5624,7 @@ export default function App() {
               enableAutoOpen={false}
               openTrigger={phase2TourOpenTrigger}
               onStepChange={handleTourPhase2StepChange}
-              paused={upgradeModalVisible || manageSubscriptionModalOpen}
+              paused={upgradeScreenOpen || manageSubscriptionModalOpen}
             />
           </>
         )}
