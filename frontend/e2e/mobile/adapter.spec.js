@@ -5,7 +5,7 @@
  * Supabase et backend simulés (mockApp.js) : rien de réel.
  */
 import { test, expect } from '@playwright/test';
-import { mockSupabase, signInWithStoredSession, mockApi, PROFILE_CV, TEMPLATES } from './mockApp.js';
+import { mockSupabase, signInWithStoredSession, mockApi, PROFILE_CV, TEMPLATES, USER } from './mockApp.js';
 
 const ADAPT_STREAM = [
   // Trois étapes comme un vrai plan : avec une seule, l'affinage qui suit ne se bloquait pas.
@@ -142,7 +142,7 @@ test.describe('390 px de large', () => {
   });
 
   test('choix du modèle sans « Nouvel éditeur », même si Beta est activé', async ({ page }) => {
-    await page.addInitScript(() => window.localStorage.setItem('cv_bot_beta_mode_v1', '1'));
+    await page.addInitScript((id) => window.localStorage.setItem(`cv_bot_beta_mode_v1_${id}`, '1'), USER.id);
     await mockApi(page, API);
     await adapt(page);
     await openCv(page);
