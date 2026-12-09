@@ -34,6 +34,8 @@ export default function GuidedTour({
   const [currentStep, setCurrentStep] = useState(0);
   const [visible, setVisible] = useState(false);
   const [spotlightRect, setSpotlightRect] = useState(null);
+  const [tipHeight, setTipHeight] = useState(200);
+  const [otherWindowOpen, setOtherWindowOpen] = useState(false);
   const tooltipRef = useRef(null);
   const prevOpenTriggerRef = useRef(0);
 
@@ -59,23 +61,39 @@ export default function GuidedTour({
     setVisible(true);
   }, [openTrigger, tourKey, enableAutoOpen]);
 
+  // Une autre fenêtre est ouverte (Personnaliser, Modèle, export, première offre…) : le tour attend.
+  useEffect(() => {
+    if (!visible) return undefined;
+    // Les <dialog> fermés restent dans la page : seule une fenêtre affichée compte.
+    const check = () => setOtherWindowOpen(
+      Array.from(document.querySelectorAll('[aria-modal="true"]')).some((el) => el.getClientRects().length > 0),
+    );
+    check();
+    const t = setInterval(check, 250);
+    return () => clearInterval(t);
+  }, [visible]);
+  const waiting = paused || otherWindowOpen;
+
   const updateSpotlight = useCallback(() => {
     if (!visible || currentStep >= steps.length) return;
     const next = measureSpotlight(steps[currentStep].selector);
     setSpotlightRect((prev) => (sameSpotlight(prev, next) ? prev : next));
+    // Hauteur réelle de la bulle : sert à la placer sans cacher la cible sur téléphone.
+    const h = tooltipRef.current?.offsetHeight;
+    if (h) setTipHeight(h);
   }, [visible, currentStep, steps]);
 
   // Nouvelle étape : on amène la cible à l'écran (une fois, pas à chaque mesure).
   useEffect(() => {
-    if (!visible || paused || currentStep >= steps.length) return undefined;
+    if (!visible || waiting || currentStep >= steps.length) return undefined;
     const t = setTimeout(() => {
       measureSpotlight(steps[currentStep].selector)?.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 80);
     return () => clearTimeout(t);
-  }, [visible, paused, currentStep, steps]);
+  }, [visible, waiting, currentStep, steps]);
 
   useEffect(() => {
-    if (!visible || paused) return undefined;
+    if (!visible || waiting) return undefined;
     updateSpotlight();
     // La page bouge sans événement (chargement des données, aperçu qui s'ouvre, polices) : on suit la cible.
     const follow = setInterval(updateSpotlight, 250);
@@ -86,7 +104,7 @@ export default function GuidedTour({
       window.removeEventListener('resize', updateSpotlight);
       window.removeEventListener('scroll', updateSpotlight, true);
     };
-  }, [visible, paused, updateSpotlight]);
+  }, [visible, waiting, updateSpotlight]);
 
   useEffect(() => {
     if (!visible || paused) {
@@ -108,16 +126,20 @@ export default function GuidedTour({
     setCurrentStep(currentStep + 1);
   };
 
-  if (!visible || paused || currentStep >= steps.length) return null;
+  if (!visible || waiting || currentStep >= steps.length) return null;
 
   const step = steps[currentStep];
   let pos = step.position || 'bottom';
-  // Téléphone : pas de place à gauche ou à droite, la bulle va dessous, dessus, ou en bas de l'écran.
-  if (spotlightRect && window.innerWidth <= 768 && (pos === 'left' || pos === 'right')) {
-    const { elRect } = spotlightRect;
-    const room = 240;
-    if (window.innerHeight - elRect.bottom > room) pos = 'bottom';
-    else if (elRect.top > room) pos = 'top';
+  // Téléphone : pas de place à gauche ou à droite. La bulle va du côté demandé s'il y a la place,
+  // sinon de l'autre côté, sinon en bas de l'écran : elle ne recouvre jamais la cible.
+  if (spotlightRect && window.innerWidth <= 768) {
+    const { top, height } = spotlightRect;
+    const room = tipHeight + 2 * MARGIN;
+    const below = window.innerHeight - (top + height) >= room;
+    const above = top >= room;
+    if (pos === 'top' && above) pos = 'top';
+    else if (below) pos = 'bottom';
+    else if (above) pos = 'top';
     else pos = 'screen-bottom';
   }
 
@@ -150,7 +172,7 @@ export default function GuidedTour({
   }
 
   return (
-    <div className="guided-tour-overlay" onClick={(e) => { if (e.target === e.currentTarget) finish(); }}>
+    <div className={`guided-tour-overlay${spotlightRect ? ' guided-tour-overlay--spot' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) finish(); }}>
       {spotlightRect && (
         <div
           className="guided-tour-spotlight"
