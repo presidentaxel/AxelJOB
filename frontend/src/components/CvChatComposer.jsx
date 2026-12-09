@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
+import Button from './ui/Button.jsx';
 
 /**
  * Saisie de l'offre. L'état reste ici pour ne pas reconstruire
@@ -13,9 +14,11 @@ const CvChatComposer = forwardRef(function CvChatComposer({
   placeholder = '',
   sendBlocked = false,
   onSend,
+  onSaveForLater = null,
 }, ref) {
   const inputRef = useRef(null);
   const [value, setValue] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const resize = (el) => {
     if (!el) return;
@@ -30,6 +33,10 @@ const CvChatComposer = forwardRef(function CvChatComposer({
   useImperativeHandle(ref, () => ({
     focus() {
       inputRef.current?.focus();
+    },
+    setValue(next) {
+      setValue(next || '');
+      requestAnimationFrame(() => resize(inputRef.current));
     },
     clear() {
       setValue('');
@@ -76,6 +83,21 @@ const CvChatComposer = forwardRef(function CvChatComposer({
     onSend(text);
   };
 
+  const saveForLater = async () => {
+    const text = value.trim();
+    if (!text || disabled || saving) return;
+    setSaving(true);
+    try {
+      if (await onSaveForLater(text)) {
+        setValue('');
+        persist('');
+        requestAnimationFrame(() => resize(inputRef.current));
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <>
       <textarea
@@ -99,6 +121,21 @@ const CvChatComposer = forwardRef(function CvChatComposer({
         disabled={disabled}
         {...analyticsAttrs('cv-chat-input-offer', 'chat', 'tertiary', 'input')}
       />
+      {onSaveForLater && value.trim() ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="cv-chat-save-later"
+          onClick={saveForLater}
+          disabled={disabled || saving}
+          loading={saving}
+          title="Enregistrer l'offre dans Mes candidatures (À postuler), sans adapter le CV"
+          {...analyticsAttrs('cv-chat-cta-save-later', 'chat', 'secondary', 'cta')}
+        >
+          Garder pour plus tard
+        </Button>
+      ) : null}
       <button
         type="button"
         className="cv-chat-input-send"

@@ -302,54 +302,28 @@
   background: var(--border);
 }
 
-@media (max-width: 600px) {
-  .topbar {
-    padding: 0 0.5rem;
-    gap: 0.25rem;
-  }
-
+/* Barre ordinateur compacte entre le téléphone (≤ 768 px, barre mobile) et 1024 px :
+   sans le nom de l'app, pour que liens et actions ne se chevauchent pas (AXE-1302).
+   Les liens gardent leur texte ; l'interrupteur Beta perd ses libellés sous 1100 px. */
+@media (max-width: 1024px) {
   .topbar-brand {
     display: none;
   }
+}
 
+/* Sous 900 px : « Adapter mon CV » devient « Adapter » (comme l'onglet mobile) et les liens
+   se resserrent, pour garder le libellé « Nouvel éditeur » de l'interrupteur. */
+@media (max-width: 900px) {
   .topbar-nav {
-    margin-left: 0.5rem;
-    gap: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    min-width: 0;
-  }
-
-  .topbar-nav::-webkit-scrollbar {
-    display: none;
+    margin-left: var(--space-sm, 8px);
   }
 
   .topbar-link {
-    padding: 0.35rem 0.45rem;
-    font-size: 0.75rem;
-    flex-shrink: 0;
+    padding: 0.4rem 0.5rem;
   }
 
-  .topbar-link span {
+  .topbar-link-long {
     display: none;
-  }
-
-  .topbar-upgrade-btn {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.65rem;
-  }
-
-  .topbar-pro-badge {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.7rem;
-  }
-
-  .topbar-user-btn {
-    width: 36px;
-    height: 36px;
   }
 }
 

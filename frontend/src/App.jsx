@@ -7,6 +7,7 @@ import {
   apiPost,
   apiPostStream,
   apiPatch,
+  apiPut,
   apiPostBlob,
   apiPostFormData,
   getDownloadPermissionHint,
@@ -37,6 +38,9 @@ import Button from './components/ui/Button.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
+import InterviewFields from './components/InterviewFields.jsx';
+import Combobox from './components/ui/Combobox.jsx';
+import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
 import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
@@ -62,7 +66,7 @@ import {
   setAdaptLanguagePreference,
 } from './lib/adaptLanguagePreference.js';
 import { localizationSourceFingerprint } from './lib/localizationSourceFingerprint.js';
-import { computeApplicationMetrics, isApplicationToFollowUp } from './lib/applicationStats.js';
+import { DESISTEMENT_RAISON, GOAL_PERIOD_LABELS, getRefusRaisonOptions, computeApplicationMetrics, countSentInGoalPeriod, isApplicationToFollowUp } from './lib/applicationStats.js';
 import { applyA4PageFramesToDocument, syncCvPreviewIframeHeight } from './lib/cvPreviewA4Pages';
 import {
   betaCanvasRenderFieldsForCv,
@@ -794,6 +798,12 @@ export default function App() {
   const [entrepriseNom, setEntrepriseNom] = useState('');
   const [posteNom, setPosteNom] = useState('');
   const [applications, setApplications] = useState([]);
+  /** Toutes les candidatures, archivées comprises : progression de l'objectif (AXE-1321). */
+  const [allApplications, setAllApplications] = useState([]);
+  const [applicationGoal, setApplicationGoal] = useState(null);
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
+  const [goalDraft, setGoalDraft] = useState({ target: '5', period: 'week' });
+  const [goalSaving, setGoalSaving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [applicationSearchQuery, setApplicationSearchQuery] = useState('');
   const [applicationSearchDebounced, setApplicationSearchDebounced] = useState('');
@@ -820,9 +830,7 @@ export default function App() {
   const [statutModalApp, setStatutModalApp] = useState(null);
   const [refusRaisonType, setRefusRaisonType] = useState('');
   const [refusRaison, setRefusRaison] = useState('');
-  const [interviewType, setInterviewType] = useState('');
-  const [interviewFeedback, setInterviewFeedback] = useState('');
-  const [interviewDate, setInterviewDate] = useState('');
+  const [interviewDraft, setInterviewDraft] = useState(EMPTY_INTERVIEW);
   const [sourceOffreValue, setSourceOffreValue] = useState('');
   const [statutModalSubmitting, setStatutModalSubmitting] = useState(false);
   const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
@@ -1727,11 +1735,44 @@ export default function App() {
 
   const loadApplications = async () => {
     try {
-      const list = await apiGet('/api/applications' + (showArchived ? '?archived=1' : ''));
-      setApplications(list);
+      const list = await apiGet('/api/applications?archived=1');
+      setAllApplications(list);
+      setApplications(showArchived ? list : list.filter((a) => !a.archived));
     } catch {
+      setAllApplications([]);
       setApplications([]);
     }
+  };
+
+  const loadApplicationGoal = async () => {
+    try {
+      const data = await apiGet('/api/applications/goal');
+      setApplicationGoal(data?.goal || null);
+    } catch {
+      setApplicationGoal(null);
+    }
+  };
+
+  const saveApplicationGoal = async (goal) => {
+    setGoalSaving(true);
+    try {
+      const data = await apiPut('/api/applications/goal', { goal });
+      setApplicationGoal(data?.goal || null);
+      setGoalModalOpen(false);
+      setCandidaturesError('');
+    } catch (e) {
+      setCandidaturesError(e?.message || 'Impossible d’enregistrer l’objectif.');
+    } finally {
+      setGoalSaving(false);
+    }
+  };
+
+  const openGoalModal = () => {
+    setGoalDraft({
+      target: String(applicationGoal?.target || 5),
+      period: applicationGoal?.period || 'week',
+    });
+    setGoalModalOpen(true);
   };
 
   /** Réinitialise l’espace « Adapter un CV » : nouveau fil de chat, nouvel adapt (sans toucher aux candidatures déjà enregistrées). */
@@ -1981,6 +2022,7 @@ export default function App() {
   useEffect(() => {
     if (supabase && !session) return;
     loadApplications();
+    loadApplicationGoal();
   }, [showArchived, session?.user?.id]);
 
   const loadUsage = async () => {
@@ -3356,9 +3398,7 @@ export default function App() {
       setStatutModalType('interview');
       setStatutModalAppId(app.id);
       setStatutModalApp(app);
-      setInterviewType(app.interview_type || '');
-      setInterviewFeedback(app.interview_feedback || '');
-      setInterviewDate(app.interview_date || '');
+      setInterviewDraft(EMPTY_INTERVIEW);
       return;
     }
     handleStatutChange(app.id, newStatut);
@@ -3370,7 +3410,7 @@ export default function App() {
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(statutModalAppId)}`, {
         statut: 'refus',
-        ...(skipFeedback ? {} : { refus_raison_type: refusRaisonType || undefined, refus_raison: refusRaison || undefined }),
+        ...(skipFeedback ? {} : { refus_raison_type: refusRaisonType.trim() || undefined, refus_raison: refusRaison || undefined }),
       });
       loadApplications();
       setStatutModalType(null);
@@ -3384,15 +3424,14 @@ export default function App() {
     }
   };
 
-  const submitInterviewModal = async () => {
+  /** Passage en Entretien : ajoute l'entretien saisi à la liste ; « Passer » change seulement le statut. */
+  const submitInterviewModal = async (skipInterview) => {
     if (!statutModalAppId) return;
     setStatutModalSubmitting(true);
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(statutModalAppId)}`, {
         statut: 'interview',
-        interview_type: interviewType || undefined,
-        interview_feedback: interviewFeedback || undefined,
-        interview_date: interviewDate || undefined,
+        ...(skipInterview ? {} : { interviews: [...(statutModalApp?.interviews || []), interviewDraft] }),
       });
       loadApplications();
       setStatutModalType(null);
@@ -3409,6 +3448,8 @@ export default function App() {
   const handleKanbanDrop = (targetStatut, app) => {
     setKanbanDraggedId(null);
     setKanbanDragOverColumn(null);
+    // « À postuler » est dans la colonne Candidatures : la lâcher sur sa propre colonne ne l'envoie pas.
+    if (targetStatut === 'candidature_envoyee' && app.statut === 'a_postuler') return;
     if (targetStatut === 'refus') {
       handleStatutSelect(app, 'refus');
       return;
@@ -3418,6 +3459,38 @@ export default function App() {
       return;
     }
     handleStatutChange(app.id, targetStatut);
+  };
+
+  /** Offre collée gardée pour plus tard : carte « À postuler » sans adaptation (AXE-1319). */
+  const handleSaveOfferForLater = async (text) => {
+    hideError();
+    try {
+      await apiPost('/api/applications/save-for-later', { description: text }, { timeoutMs: ADAPT_PLAN_TIMEOUT_MS });
+      loadApplications();
+      setChatMessages((prev) => [...prev, {
+        role: 'assistant',
+        content: 'Offre gardée dans Mes candidatures, avec le badge « À postuler ». Tu pourras adapter ton CV depuis sa carte.',
+      }]);
+      return true;
+    } catch (e) {
+      showError(e?.message || 'Impossible de garder cette offre.');
+      return false;
+    }
+  };
+
+  /** « Adapter mon CV » depuis une carte « À postuler » : même texte d'offre = même carte, qui passe en envoyée. */
+  const adaptSavedOffer = async (app) => {
+    try {
+      const full = await apiGet(`/api/applications/${encodeURIComponent(app.id)}`);
+      navigate('/app/cv');
+      resetAdaptationWorkspace();
+      setPosteNom(full?.poste || '');
+      setEntrepriseNom(full?.entreprise || '');
+      setSourceOffreValue(full?.source_offre || '');
+      cvChatComposerRef.current?.setValue((full?.description_full || '').trim());
+    } catch (e) {
+      setCandidaturesError(e?.message || 'Impossible d’ouvrir cette offre.');
+    }
   };
 
   const handleArchive = async (id, isArchived) => {
@@ -3576,6 +3649,10 @@ export default function App() {
   );
 
   const applicationStats = useMemo(() => computeApplicationMetrics(applications), [applications]);
+  const goalProgress = useMemo(
+    () => (applicationGoal ? countSentInGoalPeriod(allApplications, applicationGoal.period) : 0),
+    [allApplications, applicationGoal],
+  );
 
   /* Mode full Supabase : sans config Supabase, on n'affiche que l'écran de configuration */
   if (!supabase) {
@@ -4167,6 +4244,7 @@ export default function App() {
                   disabled={adapting || adaptPlanLoading || (!!adaptTodoPlan && !lastAdaptedCv)}
                   sendBlocked={contextDocStatus === 'uploading'}
                   onSend={handleChatSend}
+                  onSaveForLater={!lastAdaptedCv && !adaptTodoPlan ? handleSaveOfferForLater : null}
                 />
               </div>
             </div>
@@ -4627,7 +4705,7 @@ export default function App() {
                   </Button>
                   <div
                     className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus)"
+                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
                   >
                     <span className="candidatures-metric-chip-label">Taux de réponse</span>
                     <span className="candidatures-metric-chip-value">
@@ -4636,7 +4714,25 @@ export default function App() {
                   </div>
                   <div
                     className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse)"
+                    title="Part des candidatures envoyées refusées par l'employeur (hors désistements)"
+                  >
+                    <span className="candidatures-metric-chip-label">Taux de refus</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct}%`}
+                    </span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Part des candidatures envoyées dont tu as quitté le processus"
+                  >
+                    <span className="candidatures-metric-chip-label">Taux de désistement</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct}%`}
+                    </span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
                   >
                     <span className="candidatures-metric-chip-label">Délai moyen</span>
                     <span className="candidatures-metric-chip-value">
@@ -4645,6 +4741,43 @@ export default function App() {
                         : `${applicationStats.avgResponseDays} j`}
                     </span>
                   </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)"
+                  >
+                    <span className="candidatures-metric-chip-label">Envoyées aujourd&apos;hui</span>
+                    <span className="candidatures-metric-chip-value">{applicationStats.sentToday}</span>
+                  </div>
+                  <div
+                    className="candidatures-metric-chip candidatures-metric-chip--static"
+                    title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris"
+                  >
+                    <span className="candidatures-metric-chip-label">Moyenne / jour (7 j)</span>
+                    <span className="candidatures-metric-chip-value">
+                      {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}
+                    </span>
+                  </div>
+                  {applicationGoal ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="candidatures-metric-chip candidatures-goal-chip"
+                      title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
+                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
+                      onClick={openGoalModal}
+                    >
+                      <span className="candidatures-metric-chip-label">Objectif</span>
+                      <span className="candidatures-metric-chip-value">
+                        {goalProgress} / {applicationGoal.target} {GOAL_PERIOD_LABELS[applicationGoal.period]}
+                      </span>
+                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="link" size="sm" onClick={openGoalModal}>
+                      Me fixer un objectif
+                    </Button>
+                  )}
                   <span className="candidatures-metric-total" title="Candidatures non archivées">
                     {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
                   </span>
@@ -4692,7 +4825,7 @@ export default function App() {
                     const columnApps = filteredApplications.filter((app) => {
                       if (app.archived) return false;
                       const s = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                      return s === col.id;
+                      return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     return (
                       <div
@@ -4722,6 +4855,8 @@ export default function App() {
                               justAdded={justAddedAppId === app.id}
                               onView={() => openApplicationDetail(app.id)}
                               onArchive={() => handleArchive(app.id, true)}
+                              onAdapt={() => adaptSavedOffer(app)}
+                              onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
@@ -4750,7 +4885,7 @@ export default function App() {
                     const sectionApps = filteredApplications.filter((app) => {
                       if (app.archived) return false;
                       const s = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                      return s === col.id;
+                      return (s === 'a_postuler' ? 'candidature_envoyee' : s) === col.id;
                     });
                     if (sectionApps.length === 0) return null;
                     return (
@@ -4772,6 +4907,8 @@ export default function App() {
                               justAdded={justAddedAppId === app.id}
                               onView={() => openApplicationDetail(app.id)}
                               onArchive={() => handleArchive(app.id, true)}
+                              onAdapt={() => adaptSavedOffer(app)}
+                              onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
                               onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                             />
                           ))}
@@ -4854,6 +4991,44 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {goalModalOpen && (
+          <div className="application-detail-overlay setup-modal-overlay" onClick={() => setGoalModalOpen(false)} role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+            <div className="setup-modal" onClick={(e) => e.stopPropagation()}>
+              <h2 id="goal-modal-title">Mon objectif de candidatures</h2>
+              <p className="setup-modal-intro">La progression compte les candidatures envoyées sur la période en cours.</p>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const target = parseInt(goalDraft.target, 10);
+                if (!Number.isInteger(target) || target < 1 || target > 100) {
+                  setCandidaturesError('Choisis un objectif entre 1 et 100 candidatures.');
+                  return;
+                }
+                saveApplicationGoal({ target, period: goalDraft.period });
+              }}>
+                <label className="setup-field">
+                  <span>Nombre de candidatures</span>
+                  <input type="number" min={1} max={100} value={goalDraft.target} onChange={(e) => setGoalDraft((d) => ({ ...d, target: e.target.value }))} />
+                </label>
+                <label className="setup-field">
+                  <span>Période</span>
+                  <select value={goalDraft.period} onChange={(e) => setGoalDraft((d) => ({ ...d, period: e.target.value }))}>
+                    <option value="day">Par jour</option>
+                    <option value="week">Par semaine (lundi à dimanche)</option>
+                    <option value="month">Par mois</option>
+                  </select>
+                </label>
+                <div className="setup-modal-actions">
+                  <Button type="submit" variant="primary" disabled={goalSaving} loading={goalSaving}>Enregistrer</Button>
+                  {applicationGoal ? (
+                    <Button type="button" variant="tertiary" disabled={goalSaving} onClick={() => saveApplicationGoal(null)}>Retirer l’objectif</Button>
+                  ) : null}
+                  <Button type="button" variant="secondary" onClick={() => setGoalModalOpen(false)}>Annuler</Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Popup : Ajouter une candidature hors app */}
         {addManualModalOpen && (
@@ -5168,19 +5343,20 @@ export default function App() {
         {statutModalType === 'refus' && (
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }} role="dialog" aria-modal="true">
             <div className="linkedin-sync-modal quali-modal" onClick={(e) => e.stopPropagation()}>
-              <h3>Raison du refus (optionnel)</h3>
-              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton mémoire / analyse : indique si tu connais la raison du refus.</p>
+              <h3>Pourquoi sans suite ?</h3>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>Refus de l’employeur ou processus que tu as quitté : indique la raison si tu la connais (optionnel).</p>
               {statutModalApp && <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{statutModalApp.entreprise} - {statutModalApp.poste}</p>}
               <label className="input-label">Type de raison</label>
-              <select className="input-field" value={refusRaisonType} onChange={(e) => setRefusRaisonType(e.target.value)}>
-                <option value="">- Choisir -</option>
-                <option value="Profil non retenu">Profil non retenu</option>
-                <option value="Poste pourvu">Poste pourvu</option>
-                <option value="Pas de réponse après relance">Pas de réponse après relance</option>
-                <option value="Autre">Autre</option>
-              </select>
+              <Combobox
+                value={refusRaisonType}
+                onChange={setRefusRaisonType}
+                options={getRefusRaisonOptions(allApplications)}
+                maxLength={60}
+                placeholder="Choisis ou tape une raison"
+                addLabel="Ajouter la raison"
+              />
               <label className="input-label">Précisions (texte libre)</label>
-              <textarea className="input-field" value={refusRaison} onChange={(e) => setRefusRaison(e.target.value)} rows={3} placeholder="Optionnel" />
+              <textarea className="input-field" value={refusRaison} onChange={(e) => setRefusRaison(e.target.value)} rows={3} placeholder={refusRaisonType === DESISTEMENT_RAISON ? 'Pourquoi as-tu quitté le processus ? (optionnel)' : 'Optionnel'} />
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
                 <Button type="button" variant="primary" onClick={() => submitRefusModal(false)} disabled={statutModalSubmitting} loading={statutModalSubmitting}>
                   {statutModalSubmitting ? 'Enregistrement…' : 'Enregistrer'}
@@ -5371,23 +5547,15 @@ export default function App() {
           <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }} role="dialog" aria-modal="true">
             <div className="linkedin-sync-modal quali-modal" onClick={(e) => e.stopPropagation()}>
               <h3>Entretien - quelques infos (optionnel)</h3>
-              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton mémoire : type d’entretien et ressenti.</p>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>Pour ton suivi : étape de l’entretien, mode et ressenti. Tu retrouves tous les entretiens dans le détail de la candidature.</p>
               {statutModalApp && <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{statutModalApp.entreprise} - {statutModalApp.poste}</p>}
-              <label className="input-label">Type d’entretien</label>
-              <select className="input-field" value={interviewType} onChange={(e) => setInterviewType(e.target.value)}>
-                <option value="">- Choisir -</option>
-                <option value="Téléphone">Téléphone</option>
-                <option value="Visio">Visio</option>
-                <option value="Présentiel">Présentiel</option>
-                <option value="Autre">Autre</option>
-              </select>
-              <label className="input-label">Comment s’est passé l’entretien ? (texte libre)</label>
-              <textarea className="input-field" value={interviewFeedback} onChange={(e) => setInterviewFeedback(e.target.value)} rows={3} placeholder="Optionnel" />
-              <label className="input-label">Date de l’entretien (optionnel)</label>
-              <Input type="date" value={interviewDate} onChange={(e) => setInterviewDate(e.target.value)} />
+              <InterviewFields value={interviewDraft} onChange={setInterviewDraft} stageOptions={getInterviewStageOptions(applications)} />
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                <Button type="button" variant="primary" onClick={submitInterviewModal} disabled={statutModalSubmitting} loading={statutModalSubmitting}>
+                <Button type="button" variant="primary" onClick={() => submitInterviewModal(false)} disabled={statutModalSubmitting || !interviewDraft.etape.trim()} loading={statutModalSubmitting} title={interviewDraft.etape.trim() ? undefined : 'Choisis l’étape de l’entretien'}>
                   {statutModalSubmitting ? 'Enregistrement…' : 'Enregistrer'}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => submitInterviewModal(true)} disabled={statutModalSubmitting}>
+                  Passer (entretien sans détail)
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => { setStatutModalType(null); setStatutModalAppId(null); setStatutModalApp(null); }}>
                   Annuler

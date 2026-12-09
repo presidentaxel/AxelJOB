@@ -120,6 +120,24 @@
   line-height: 1.2;
 }
 
+/* Objectif (AXE-1321) : le crayon montre que le chip se modifie. */
+.candidatures-goal-chip {
+  align-items: center;
+}
+
+.candidatures-goal-edit {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  color: var(--ds-color-text-muted);
+  transition: color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.candidatures-goal-chip:hover .candidatures-goal-edit,
+.candidatures-goal-chip:focus-visible .candidatures-goal-edit {
+  color: var(--ds-color-text-default);
+}
+
 .candidatures-metric-chip--alert .candidatures-metric-chip-value {
   color: var(--ds-color-text-danger);
 }
