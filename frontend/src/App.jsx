@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, Suspense } from 'react';
 import DOMPurify from 'dompurify';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -20,6 +20,7 @@ import {
 import { ensureAnalyticsFirstTouch, getStoredAttribution } from './analyticsSession';
 import { consumePlanIntentIfPro, maybeEmitSignUpForSession, wantsProCheckout } from '../public/signupAttribution.js';
 import { maybeEmitProductLogin, clearProductLoginSent } from './lib/productLogin.js';
+import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
@@ -60,7 +61,6 @@ import { syncRobotsMeta } from './lib/seoHead';
 import './App.css';
 import './styles/TemplatePicker.css';
 import './styles/GuidedTour.css';
-import { formatApplicationDateLabel, formatApplicationRelativeLabel } from './lib/applicationDates';
 import { adaptLanguagePreviewCopy, shouldPromptLanguageChoice, withAdaptLanguageNotice } from './lib/adaptLanguageNotice.js';
 import {
   clearAdaptLanguagePreference,
@@ -400,6 +400,85 @@ const TOUR_STEPS_PHASE1 = [TOUR_STEPS_ALL[0], TOUR_STEPS_ALL[1], TOUR_STEPS_ALL[
 const TOUR_STEPS_PHASE2 = [TOUR_STEPS_ALL[2], TOUR_STEPS_ALL[5], TOUR_STEPS_ALL[6]];
 
 const TOUR_STEP_PREVIEW_AI_HIGHLIGHT = 'preview-ai-highlight';
+
+/**
+ * Téléphone (AXE-1511) : l'aperçu ne s'affiche pas à côté du chat, il s'ouvre en plein écran depuis
+ * la bulle du CV. Phase 1 : offre, aperçu (exemple vert lisible), modèle, Personnaliser, téléchargement.
+ */
+const TOUR_STEPS_MOBILE_PHASE1 = [
+  {
+    selector: '.cv-chat-composer',
+    title: 'Colle une offre d\'emploi',
+    content: 'Colle ici l\'annonce (le texte ou le lien) et envoie : l\'IA adapte ton CV à ce poste.',
+    position: 'top',
+  },
+  {
+    id: TOUR_STEP_PREVIEW_AI_HIGHLIGHT,
+    selector: '.tour-cv-excerpt',
+    title: 'Ton CV en plein écran',
+    content: 'Une fois adapté, ton CV s\'ouvre en plein écran. Ce que l\'IA a changé est surligné en vert, comme ici avec ton profil.',
+    position: 'bottom',
+    preview: true,
+  },
+  {
+    selector: '.tpl-btn-open-modal',
+    title: 'Choisis ton modèle',
+    content: '« Modèle » change la mise en page de ton CV (classique, moderne, etc.).',
+    position: 'bottom',
+    preview: true,
+  },
+  {
+    selector: '.tpl-gear',
+    title: 'Personnalise-le',
+    content: '« Couleurs » ouvre la personnalisation : couleurs, police, photo et densité du texte.',
+    position: 'bottom',
+    preview: true,
+  },
+  {
+    selector: '.cv-chat-preview .tpl-btn-bar-extra',
+    title: 'Télécharge ton CV',
+    content: 'Ce bouton télécharge ton CV en PDF. Après une adaptation, « Télécharger le PDF » est sous l\'aperçu.',
+    position: 'bottom',
+    preview: true,
+  },
+];
+
+/** Téléphone, phase 2 (après la 1re adaptation) : la bulle du CV dans le chat, puis candidatures et profil. */
+const TOUR_STEPS_MOBILE_PHASE2 = [
+  {
+    selector: '.cv-chat-cv-file',
+    title: 'Ton CV adapté est prêt',
+    content: 'Touche cette bulle pour ouvrir ton CV en plein écran : le relire, changer de modèle, le télécharger.',
+    position: 'top',
+  },
+  TOUR_STEPS_ALL[5],
+  TOUR_STEPS_ALL[6],
+];
+
+/** Extrait lisible du CV de la personne, surligné en vert (le CV entier réduit à l'écran du téléphone est illisible). */
+function TourCvExcerpt({ cv }) {
+  const base = hasProfilMinContent(cv) ? cv : TOUR_STATIC_DEMO_BASE_CV;
+  const name = [base.prenom, base.nom].filter((v) => (v || '').trim()).join(' ');
+  const title = (base.titre_professionnel || '').trim();
+  const exp = (base.experiences || [])[0];
+  const bullet = (exp?.bullet_points || []).find((b) => (b || '').trim());
+  return (
+    <div className="tour-cv-excerpt">
+      {name && <p className="tour-cv-excerpt-name">{name}</p>}
+      <p className="tour-cv-excerpt-title">
+        {title ? <>{title} <mark className="tour-cv-changed">· aligné sur l&apos;offre</mark></> : <mark className="tour-cv-changed">Profil ciblé pour le poste</mark>}
+      </p>
+      {exp && (
+        <>
+          <p className="tour-cv-excerpt-exp">{[exp.poste, exp.entreprise].filter((v) => (v || '').trim()).join(' · ')}</p>
+          <p className="tour-cv-excerpt-bullet">
+            {bullet ? <>{bullet} <mark className="tour-cv-changed">avec les résultats mis en avant pour l&apos;offre</mark></> : <mark className="tour-cv-changed">Réalisations reformulées pour correspondre au poste</mark>}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
 
 /** Aperçu démo vert instantané (pas d’appel API) si le profil est encore vide à l’étape 3 du tutoriel. */
 const TOUR_INSTANT_GREEN_DEMO_HTML = `<!DOCTYPE html>
@@ -1053,11 +1132,14 @@ export default function App() {
   const handleTourStepChange = useCallback((step) => {
     setTourHighlightStepActive(step?.id === TOUR_STEP_PREVIEW_AI_HIGHLIGHT);
     setTourPreviewStep(Boolean(step?.preview));
+    // Téléphone : une étape sur le chat le remet à l'écran si le CV était ouvert en plein écran.
+    if (step && !step.preview) setMobilePreviewOpen(false);
   }, []);
 
   const handleTourPhase2StepChange = useCallback((step) => {
     setTourHighlightStepActive(false);
     setTourPreviewStep(Boolean(step?.preview));
+    if (step && !step.preview) setMobilePreviewOpen(false);
   }, []);
 
   const bumpPostFirstAdaptTour = useCallback(() => {
@@ -1232,6 +1314,11 @@ export default function App() {
     });
     return () => subscription?.unsubscribe();
   }, []);
+
+  // Choix « Nouvel éditeur » mémorisé par compte (AXE-1506) ; avant l'affichage pour éviter un flash.
+  useLayoutEffect(() => {
+    setBetaModeUser(session?.user?.id);
+  }, [session?.user?.id]);
 
   // Compte supprimé côté Supabase : le JWT peut rester valide un moment - getUser() interroge Auth et déclenche une déconnexion si l’utilisateur n’existe plus.
   useEffect(() => {
@@ -4430,6 +4517,7 @@ export default function App() {
                   </p>
                 );
               })() : null}
+              {mobileViewportTooNarrow && tourHighlightStepActive && <TourCvExcerpt cv={lastBaseCv} />}
               <div className="preview-wrap" ref={previewWrapRef}>
                 <div className="preview-a4-sheet">
                 {(() => {
@@ -4769,104 +4857,91 @@ export default function App() {
                   </Button>
                 </div>
               )}
+              {/* Stats en bande à filets sur une ligne (AXE-1508) : rythme, retours, sans suite. */}
+              <section
+                className="candidatures-stats"
+                data-section="candidatures-stats"
+                data-analytics-section="candidatures_stats"
+                aria-label="Indicateurs candidatures"
+              >
+                <div className="candidatures-stats-col">
+                  <h3 className="candidatures-stats-title">Mon rythme</h3>
+                  {applicationGoal ? (
+                    <button
+                      type="button"
+                      className="candidatures-stats-goal"
+                      title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
+                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
+                      onClick={openGoalModal}
+                    >
+                      <span className="candidatures-stats-value">{goalProgress} / {applicationGoal.target}</span>
+                      <span className="candidatures-stats-label">{GOAL_PERIOD_LABELS[applicationGoal.period]}</span>
+                      <span
+                        className="candidatures-stats-progress"
+                        aria-hidden="true"
+                        style={{ '--goal-progress': `${Math.min(100, Math.round((goalProgress / applicationGoal.target) * 100))}%` }}
+                      />
+                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
+                    </button>
+                  ) : (
+                    <Button type="button" variant="link" size="sm" className="candidatures-stats-goal-empty" onClick={openGoalModal}>
+                      Me fixer un objectif
+                    </Button>
+                  )}
+                  <span className="candidatures-stats-item" title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)">
+                    <span className="candidatures-stats-value">{applicationStats.sentToday}</span>
+                    <span className="candidatures-stats-label">aujourd&apos;hui</span>
+                  </span>
+                  <span className="candidatures-stats-item" title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris">
+                    <span className="candidatures-stats-value">{applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}</span>
+                    <span className="candidatures-stats-label">/ jour sur 7 j</span>
+                  </span>
+                </div>
+                <div className="candidatures-stats-col">
+                  <h3 className="candidatures-stats-title">Retours</h3>
+                  <span
+                    className="candidatures-stats-item"
+                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
+                  >
+                    <span className="candidatures-stats-value">{applicationStats.responseRatePct == null ? '-' : `${applicationStats.responseRatePct} %`}</span>
+                    <span className="candidatures-stats-label">réponse</span>
+                  </span>
+                  <span
+                    className="candidatures-stats-item"
+                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
+                  >
+                    <span className="candidatures-stats-value">
+                      {applicationStats.avgResponseDays == null ? '-' : `${applicationStats.avgResponseDays} j`}
+                    </span>
+                    <span className="candidatures-stats-label">délai</span>
+                  </span>
+                </div>
+                <div className="candidatures-stats-col">
+                  <h3 className="candidatures-stats-title">Sans suite</h3>
+                  <span className="candidatures-stats-item" title="Part des candidatures envoyées refusées par l'employeur (hors désistements)">
+                    <span className="candidatures-stats-value">{applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct} %`}</span>
+                    <span className="candidatures-stats-label">refus</span>
+                  </span>
+                  <span className="candidatures-stats-item" title="Part des candidatures envoyées dont tu as quitté le processus">
+                    <span className="candidatures-stats-value">{applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct} %`}</span>
+                    <span className="candidatures-stats-label">désistements</span>
+                  </span>
+                </div>
+              </section>
               <div className="candidatures-toolbar" data-section="candidatures-toolbar">
-                <div
-                  className="candidatures-metrics candidatures-metrics--compact"
-                  data-section="candidatures-stats"
-                  data-analytics-section="candidatures_stats"
-                  role="group"
-                  aria-label="Indicateurs candidatures"
-                >
+                <div className="candidatures-metrics candidatures-metrics--compact" role="group" aria-label="Filtres rapides">
                   <Button
                     type="button"
                     variant={candidaturesMetricFilter === 'relancer' ? 'secondary' : 'ghost'}
                     size="sm"
                     className={`candidatures-metric-chip${applicationStats.toFollowUp > 0 ? ' candidatures-metric-chip--alert' : ''}`}
                     aria-pressed={candidaturesMetricFilter === 'relancer'}
-                    title="À postuler ou envoyée depuis 14 jours ou plus — clic pour filtrer"
+                    title="À postuler ou envoyée depuis 14 jours ou plus. Clic pour filtrer"
                     onClick={() => setCandidaturesMetricFilter((f) => (f === 'relancer' ? null : 'relancer'))}
                   >
                     <span className="candidatures-metric-chip-label">À relancer</span>
                     <span className="candidatures-metric-chip-value">{applicationStats.toFollowUp}</span>
                   </Button>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
-                  >
-                    <span className="candidatures-metric-chip-label">Taux de réponse</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.responseRatePct == null ? '—' : `${applicationStats.responseRatePct}%`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées refusées par l'employeur (hors désistements)"
-                  >
-                    <span className="candidatures-metric-chip-label">Taux de refus</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct}%`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées dont tu as quitté le processus"
-                  >
-                    <span className="candidatures-metric-chip-label">Taux de désistement</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct}%`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
-                  >
-                    <span className="candidatures-metric-chip-label">Délai moyen</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.avgResponseDays == null
-                        ? '—'
-                        : `${applicationStats.avgResponseDays} j`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)"
-                  >
-                    <span className="candidatures-metric-chip-label">Envoyées aujourd&apos;hui</span>
-                    <span className="candidatures-metric-chip-value">{applicationStats.sentToday}</span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris"
-                  >
-                    <span className="candidatures-metric-chip-label">Moyenne / jour (7 j)</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}
-                    </span>
-                  </div>
-                  {applicationGoal ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="candidatures-metric-chip candidatures-goal-chip"
-                      title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
-                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
-                      onClick={openGoalModal}
-                    >
-                      <span className="candidatures-metric-chip-label">Objectif</span>
-                      <span className="candidatures-metric-chip-value">
-                        {goalProgress} / {applicationGoal.target} {GOAL_PERIOD_LABELS[applicationGoal.period]}
-                      </span>
-                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
-                    </Button>
-                  ) : (
-                    <Button type="button" variant="link" size="sm" onClick={openGoalModal}>
-                      Me fixer un objectif
-                    </Button>
-                  )}
-                  <span className="candidatures-metric-total" title="Candidatures non archivées">
-                    {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
-                  </span>
                   {candidaturesMetricFilter === 'relancer' && (
                     <Button
                       type="button"
@@ -4878,12 +4953,23 @@ export default function App() {
                       Afficher tout
                     </Button>
                   )}
+                  <span className="candidatures-metric-total" title="Candidatures non archivées">
+                    {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
+                  </span>
                 </div>
                 <div className="candidatures-controls" data-section="candidatures-controls">
-                  <label className="applications-toggle">
-                    <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-                    Afficher les archivées
-                  </label>
+                  <Button
+                    type="button"
+                    variant={showArchived ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="candidatures-metric-chip applications-archived-chip"
+                    aria-pressed={showArchived}
+                    title={showArchived ? 'Masquer les candidatures archivées' : 'Afficher les candidatures archivées'}
+                    onClick={() => setShowArchived((v) => !v)}
+                  >
+                    <span className="candidatures-metric-chip-label">Archivées</span>
+                    <span className="candidatures-metric-chip-value">{allApplications.filter((a) => a.archived).length}</span>
+                  </Button>
                   <div className="applications-search-wrap">
                     <input
                       type="search"
@@ -4905,6 +4991,8 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              {/* Rien à lister : l'état vide prend la place, pas de tableau vide au-dessus. */}
+              {(applications.some((a) => !a.archived) || showArchived) && (
               <div className="candidatures-board">
                 <div className="kanban-board" data-section="candidatures-board-desktop" aria-label="Tableau kanban des candidatures">
                   {KANBAN_COLUMNS.map((col) => {
@@ -5004,6 +5092,7 @@ export default function App() {
                   })}
                 </div>
               </div>
+              )}
             {applications.filter((a) => !a.archived).length === 0 && !showArchived && (
               <div className="applications-empty-state">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" style={{ marginBottom: '1rem' }}>
@@ -5044,33 +5133,17 @@ export default function App() {
             {showArchived && filteredArchived.length > 0 && (
               <div className="kanban-archived">
                 <h3 className="kanban-archived-title">Archivées</h3>
-                <div className="applications-list kanban-archived-list">
-                  {filteredArchived.map((app) => {
-                    const titre = app.poste || app.poste_offre || 'Sans intitulé';
-                    const entreprise = (app.entreprise || '').trim();
-                    const statutVal = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                    const dateAbs = formatApplicationDateLabel(app.date);
-                    const dateRel = formatApplicationRelativeLabel(app.date);
-                    return (
-                      <div key={app.id} className="application-card archived">
-                        <div className="app-card-top">
-                          <CompanyLogo companyName={entreprise || app.entreprise} className="app-company-logo" size={32} />
-                          <div className="app-card-text">
-                            <div className="app-title">{titre}</div>
-                            {entreprise ? <div className="app-meta">{entreprise}</div> : null}
-                          </div>
-                          <time className="app-date" title={dateAbs || undefined}>{dateRel}</time>
-                        </div>
-                        <div className="app-actions">
-                          <Button type="button" variant="secondary" size="sm" onClick={() => openApplicationDetail(app.id)}>Voir</Button>
-                          <select className="app-statut" value={statutVal} onChange={(e) => handleStatutChange(app.id, e.target.value)}>
-                            {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                          </select>
-                          <Button type="button" variant="tertiary" size="sm" onClick={() => handleArchive(app.id, false)}>Désarchiver</Button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="kanban-archived-list">
+                  {filteredArchived.map((app) => (
+                    <CandidatureBoardCard
+                      key={app.id}
+                      app={app}
+                      variant="list"
+                      onView={() => openApplicationDetail(app.id)}
+                      onUnarchive={() => handleArchive(app.id, false)}
+                      onStatutChange={(statut) => handleStatutChange(app.id, statut)}
+                    />
+                  ))}
                 </div>
               </div>
             )}
@@ -5661,15 +5734,16 @@ export default function App() {
 
         {session && onboardingChecked && !needsOnboarding && isCvView && (
           <>
-            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeModalVisible || manageSubscriptionModalOpen} />
+            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE1 : TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeModalVisible || manageSubscriptionModalOpen} />
             <GuidedTour
               key={`tour-p2-${guidedTourUid}-${tourRestartKey}`}
-              steps={TOUR_STEPS_PHASE2}
+              steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE2 : TOUR_STEPS_PHASE2}
               tourKey={tourKeyPhase2}
               enableAutoOpen={false}
               openTrigger={phase2TourOpenTrigger}
               onStepChange={handleTourPhase2StepChange}
-              paused={upgradeModalVisible || manageSubscriptionModalOpen}
+              // Jamais pendant un chargement : la 2e partie attend la fin de l'adaptation.
+              paused={upgradeModalVisible || manageSubscriptionModalOpen || adapting || adaptPlanLoading}
             />
           </>
         )}

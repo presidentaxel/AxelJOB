@@ -57,7 +57,6 @@ test('liste en filets : poste, entreprise, statut et date, sans débordement, ci
     ...await page.locator('.candidatures-list-statut-trigger').all(),
     ...await page.locator('.candidatures-list-card .app-to-apply-actions button').all(),
     page.getByRole('searchbox', { name: 'Filtrer les candidatures' }),
-    page.locator('.candidatures-controls .applications-toggle'),
   ];
   for (const t of targets) {
     const b = await t.boundingBox();
@@ -92,7 +91,7 @@ test('ouvrir le détail en un appui, en plein écran', async ({ page }) => {
   await expect(modal).toHaveCount(0);
 });
 
-test('recherche et archives', async ({ page }) => {
+test('recherche, sans archivées sur téléphone', async ({ page }) => {
   await open(page);
   await page.getByRole('searchbox', { name: 'Filtrer les candidatures' }).fill('Hooli');
   await expect(page.locator('.candidatures-list-card').filter({ visible: true })).toHaveCount(1);
@@ -100,8 +99,8 @@ test('recherche et archives', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Filtrer les candidatures' }).fill('');
 
   await expect(page.getByText('Community manager')).toHaveCount(0);
-  await page.getByLabel('Afficher les archivées').check();
-  await expect(page.locator('.kanban-archived')).toContainText('Community manager');
+  // Barre réduite au total et à la recherche sur téléphone (#397) : pas de bouton « Archivées ».
+  await expect(page.getByRole('button', { name: /^Archivées/ })).toBeHidden();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
