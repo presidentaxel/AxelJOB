@@ -4810,7 +4810,7 @@ def api_cv_export(request: Request, body: CvExportBody):
 
             try:
                 layout = body.layout if isinstance(body.layout, dict) else None
-                docx_bytes = cv_to_docx_bytes(cv, layout)
+                docx_bytes = cv_to_docx_bytes(cv, layout, title=basename)
             except ValueError:
                 raise HTTPException(
                     status_code=400,
