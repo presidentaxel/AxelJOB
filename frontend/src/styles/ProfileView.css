@@ -1683,3 +1683,166 @@
     display: none;
   }
 }
+
+/* Téléphone (AXE-1513) : écran natif, comme Adapter. Rubriques sur une ligne qui défile,
+   aperçu et expérience en plein écran, barre Aperçu / Importer / Enregistrer fixée en bas. */
+@media (max-width: 768px) {
+  .profile-view {
+    --profile-actionbar-height: calc(var(--ds-size-touch-min) + 2 * var(--ds-space-sm) + 1px);
+  }
+  .profile-header {
+    margin: 0;
+  }
+  /* Le titre « Profil » est déjà dans l'en-tête de page. */
+  .profile-header h1 {
+    display: none;
+  }
+  .profile-header-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--app-tabbar-height, 0px) + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    display: flex;
+    gap: var(--ds-space-sm);
+    padding: var(--ds-space-sm) max(var(--ds-space-md), env(safe-area-inset-right, 0px)) var(--ds-space-sm) max(var(--ds-space-md), env(safe-area-inset-left, 0px));
+    background: var(--ds-color-bg-default);
+    border-top: 1px solid var(--ds-color-border-default);
+  }
+  .profile-header-actions .ds-button,
+  .profile-header-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--ds-size-touch-min);
+  }
+  /* Le dernier champ n'est jamais caché sous la barre. */
+  .profile-form-pane {
+    padding-bottom: calc(var(--profile-actionbar-height) + var(--ds-space-lg));
+  }
+  .app-shell--tabbar .profile-view .profile-toast {
+    bottom: calc(var(--app-tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--profile-actionbar-height) + 0.75rem);
+  }
+  /* Clavier ouvert : la barre s'efface comme les onglets (AXE-1303). */
+  body:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='button'], [type='submit'])):focus) .profile-header-actions {
+    visibility: hidden;
+  }
+
+  /* Jauge : la barre, le pourcentage et seulement ce qui manque. */
+  .profile-completion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-xs) var(--ds-space-sm);
+  }
+  .profile-completion-bar {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .profile-completion-text {
+    margin: 0;
+  }
+  .profile-check--done {
+    display: none;
+  }
+
+  /* Rubriques : une ligne qui défile au doigt, cibles de 44 px. */
+  .profile-section-nav {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-lg);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-left: calc(-1 * var(--ds-space-md));
+    margin-right: calc(-1 * var(--ds-space-md));
+    padding: 0 var(--ds-space-md);
+    scroll-padding: 0 var(--ds-space-md);
+  }
+  .profile-section-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .profile-section-nav button {
+    flex: none;
+    min-height: var(--ds-size-touch-min);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  /* Expériences : une ligne par poste ; on la touche pour l'éditer en plein écran. */
+  .profile-exp-row {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ds-space-xs);
+  }
+  .profile-exp-row-open {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--ds-size-touch-min);
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-xs);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .profile-exp-row-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .profile-exp-row-title,
+  .profile-exp-row-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-exp-row-title {
+    font-weight: var(--ds-font-weight-medium);
+  }
+  .profile-exp-row-meta {
+    font-size: 0.8125rem;
+    color: var(--ds-color-text-muted);
+  }
+  .profile-exp-row-chevron {
+    flex: none;
+    color: var(--ds-color-text-muted);
+  }
+  .profile-exp-sheet,
+  .profile-view--preview-open .profile-preview-pane {
+    position: fixed;
+    inset: 0;
+    max-height: none;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    background: var(--ds-color-bg-default);
+  }
+  .profile-exp-sheet .cv-mobile-preview-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .profile-bullet-row .profile-inline-line {
+    margin-left: 0;
+  }
+  .profile-exp-sheet-body {
+    padding: var(--ds-space-md) var(--ds-space-md) var(--ds-space-xl);
+  }
+
+  /* Aperçu : caché sous le formulaire, ouvert en plein écran par le bouton Aperçu. */
+  .profile-preview-pane {
+    display: none;
+  }
+  .profile-preview-title {
+    display: none;
+  }
+  .profile-view--preview-open .profile-preview-pane-top {
+    padding: var(--ds-space-sm) var(--ds-space-md) 0;
+  }
+}
