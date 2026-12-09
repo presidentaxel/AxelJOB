@@ -1,6 +1,6 @@
 # AxeL Job - https://job.axelproject.fr
-# /app/ n'est plus bloqué ici : il renvoie X-Robots-Tag noindex, que Google doit pouvoir lire pour
-# sortir ces URL de l'index (AXE-1514). Remettre Disallow: /app/ une fois l'index vidé.
+# /app/ n'est pas bloqué ici : il renvoie X-Robots-Tag noindex, que les robots doivent pouvoir lire
+# pour garder ces URL hors de l'index (AXE-1514). Ne pas remettre de Disallow sur /app/.
 # Zones privées / API exclues. Le sitemap ne liste que les URLs indexables
 # (login, CGU, mentions légales, confidentialité : noindex côté HTML - hors sitemap).
 
