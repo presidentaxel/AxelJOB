@@ -4655,7 +4655,7 @@ export default function App() {
                   </Button>
                 </div>
               )}
-              {/* Stats en bande à filets (AXE-1508) : rythme, retours, sans suite. */}
+              {/* Stats en bande à filets sur une ligne (AXE-1508) : rythme, retours, sans suite. */}
               <section
                 className="candidatures-stats"
                 data-section="candidatures-stats"
@@ -4672,67 +4672,58 @@ export default function App() {
                       aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
                       onClick={openGoalModal}
                     >
-                      <span className="candidatures-stats-row">
-                        <span className="candidatures-stats-value">{goalProgress} / {applicationGoal.target}</span>
-                        <span className="candidatures-stats-label">{GOAL_PERIOD_LABELS[applicationGoal.period]}</span>
-                        <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
-                      </span>
+                      <span className="candidatures-stats-value">{goalProgress} / {applicationGoal.target}</span>
+                      <span className="candidatures-stats-label">{GOAL_PERIOD_LABELS[applicationGoal.period]}</span>
                       <span
                         className="candidatures-stats-progress"
                         aria-hidden="true"
                         style={{ '--goal-progress': `${Math.min(100, Math.round((goalProgress / applicationGoal.target) * 100))}%` }}
                       />
+                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
                     </button>
                   ) : (
                     <Button type="button" variant="link" size="sm" className="candidatures-stats-goal-empty" onClick={openGoalModal}>
                       Me fixer un objectif
                     </Button>
                   )}
-                  <p className="candidatures-stats-sub">
-                    <span title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)">
-                      {applicationStats.sentToday} aujourd&apos;hui
-                    </span>
-                    {' · '}
-                    <span title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris">
-                      {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')} / jour sur 7 j
-                    </span>
-                  </p>
+                  <span className="candidatures-stats-item" title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)">
+                    <span className="candidatures-stats-value">{applicationStats.sentToday}</span>
+                    <span className="candidatures-stats-label">aujourd&apos;hui</span>
+                  </span>
+                  <span className="candidatures-stats-item" title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris">
+                    <span className="candidatures-stats-value">{applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}</span>
+                    <span className="candidatures-stats-label">/ jour sur 7 j</span>
+                  </span>
                 </div>
                 <div className="candidatures-stats-col">
-                  <h3 className="candidatures-stats-title">Les retours</h3>
-                  <p
-                    className="candidatures-stats-row"
+                  <h3 className="candidatures-stats-title">Retours</h3>
+                  <span
+                    className="candidatures-stats-item"
                     title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
                   >
-                    <span className="candidatures-stats-value">
-                      {applicationStats.responseRatePct == null ? '-' : `${applicationStats.responseRatePct} %`}
-                    </span>
-                    <span className="candidatures-stats-label">taux de réponse</span>
-                  </p>
-                  <p
-                    className="candidatures-stats-row"
+                    <span className="candidatures-stats-value">{applicationStats.responseRatePct == null ? '-' : `${applicationStats.responseRatePct} %`}</span>
+                    <span className="candidatures-stats-label">réponse</span>
+                  </span>
+                  <span
+                    className="candidatures-stats-item"
                     title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
                   >
                     <span className="candidatures-stats-value">
                       {applicationStats.avgResponseDays == null ? '-' : `${applicationStats.avgResponseDays} j`}
                     </span>
-                    <span className="candidatures-stats-label">délai moyen de réponse</span>
-                  </p>
+                    <span className="candidatures-stats-label">délai</span>
+                  </span>
                 </div>
                 <div className="candidatures-stats-col">
                   <h3 className="candidatures-stats-title">Sans suite</h3>
-                  <p className="candidatures-stats-row" title="Part des candidatures envoyées refusées par l'employeur (hors désistements)">
-                    <span className="candidatures-stats-value">
-                      {applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct} %`}
-                    </span>
+                  <span className="candidatures-stats-item" title="Part des candidatures envoyées refusées par l'employeur (hors désistements)">
+                    <span className="candidatures-stats-value">{applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct} %`}</span>
                     <span className="candidatures-stats-label">refus</span>
-                  </p>
-                  <p className="candidatures-stats-row" title="Part des candidatures envoyées dont tu as quitté le processus">
-                    <span className="candidatures-stats-value">
-                      {applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct} %`}
-                    </span>
+                  </span>
+                  <span className="candidatures-stats-item" title="Part des candidatures envoyées dont tu as quitté le processus">
+                    <span className="candidatures-stats-value">{applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct} %`}</span>
                     <span className="candidatures-stats-label">désistements</span>
-                  </p>
+                  </span>
                 </div>
               </section>
               <div className="candidatures-toolbar" data-section="candidatures-toolbar">

@@ -61,35 +61,42 @@
 }
 
 /* ── Toolbar unifiée : métriques + contrôles (AXE-382) ── */
-/* Stats en bande à filets (AXE-1508) : sans carte, filet encre en haut,
+/* Stats en bande à filets sur une ligne (AXE-1508) : sans carte, filet encre en haut,
    colonnes séparées par un trait (cf. docs/crm-design-reference.md, axp-steps). */
 .candidatures-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  align-items: stretch;
   flex-shrink: 0;
   margin: 0 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-top: 2px solid var(--ds-color-text-default);
   border-bottom: 1px solid var(--ds-color-border-default);
 }
 
-.candidatures-stats-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-xs);
-  min-width: 0;
-  padding: var(--ds-space-md) var(--ds-space-lg);
+.candidatures-stats::-webkit-scrollbar {
+  display: none;
 }
 
-.candidatures-stats-col + .candidatures-stats-col {
-  border-left: 1px solid var(--ds-color-border-default);
+.candidatures-stats-col {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-md);
+  flex-shrink: 0;
+  padding: var(--ds-space-xs) var(--ds-space-lg);
+  white-space: nowrap;
 }
 
 .candidatures-stats-col:first-child {
   padding-left: 0;
 }
 
+.candidatures-stats-col + .candidatures-stats-col {
+  border-left: 1px solid var(--ds-color-border-default);
+}
+
 .candidatures-stats-title {
-  margin: 0 0 var(--ds-space-xs);
+  margin: 0;
   font-family: var(--ds-font-family-body);
   font-size: var(--ds-font-size-label-sm);
   font-weight: var(--ds-font-weight-semibold);
@@ -98,71 +105,59 @@
   color: var(--ds-color-text-muted);
 }
 
-.candidatures-stats-row {
-  display: flex;
+.candidatures-stats-item {
+  display: inline-flex;
   align-items: baseline;
-  gap: var(--ds-space-sm);
-  margin: 0;
-  min-width: 0;
+  gap: 0.3rem;
 }
 
 .candidatures-stats-value {
-  font-size: var(--ds-font-size-heading-sm);
+  font-size: var(--ds-font-size-body-md);
   font-weight: var(--ds-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   color: var(--ds-color-text-default);
-  white-space: nowrap;
 }
 
 .candidatures-stats-label {
-  font-size: var(--ds-font-size-label-md);
-  color: var(--ds-color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.candidatures-stats-sub {
-  margin: 0;
   font-size: var(--ds-font-size-label-sm);
   color: var(--ds-color-text-muted);
 }
 
 .candidatures-stats-goal {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-xs);
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin: 0;
-  padding: 0;
+  padding: 0.15rem 0.35rem;
+  margin-left: -0.35rem;
   font: inherit;
-  text-align: left;
   background: none;
   border: 0;
+  border-radius: var(--ds-radius-xs);
   cursor: pointer;
+  transition: background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.candidatures-stats-goal:hover {
+  background: var(--ds-color-bg-subtle);
 }
 
 .candidatures-stats-goal:focus-visible {
   outline: 2px solid var(--ds-color-border-focus);
-  outline-offset: 2px;
-  border-radius: var(--ds-radius-xs);
-}
-
-.candidatures-stats-goal .candidatures-goal-edit {
-  align-self: center;
+  outline-offset: 1px;
 }
 
 .candidatures-stats-goal-empty.ds-button {
-  align-self: flex-start;
   padding-left: 0;
+  padding-right: 0;
+  min-height: 0;
 }
 
 .candidatures-stats-progress {
   position: relative;
-  display: block;
-  width: 100%;
-  max-width: 14rem;
+  display: inline-block;
+  width: 3.5rem;
   height: 4px;
   overflow: hidden;
   background: var(--ds-color-bg-subtle-deep);
@@ -789,22 +784,13 @@
 }
 
 @media (max-width: 768px) {
+  /* Téléphone : la ligne défile horizontalement plutôt que de s'empiler. */
   .candidatures-stats {
-    grid-template-columns: minmax(0, 1fr);
     margin: 0 0.75rem;
   }
 
   .candidatures-stats-col {
-    padding: var(--ds-space-sm) 0;
-  }
-
-  .candidatures-stats-col + .candidatures-stats-col {
-    border-left: 0;
-    border-top: 1px solid var(--ds-color-border-default);
-  }
-
-  .candidatures-stats-value {
-    font-size: var(--ds-font-size-body-lg);
+    padding: var(--ds-space-xs) var(--ds-space-md);
   }
 
   .candidatures-toolbar {
