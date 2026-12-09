@@ -29,9 +29,14 @@ def parse_css_color(value: str | None) -> tuple[int, int, int, int] | None:
             return None
         a = int(h[6:8], 16) if len(h) == 8 else 255
         return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
-    m = re.fullmatch(r"rgba?\(([^)]*)\)", raw.lower())
-    if m:
-        parts = [p.strip() for p in m.group(1).split(",")]
+    low = raw.lower()
+    # Sans regex (CodeQL py/polynomial-redos) : « rgb( » ou « rgba( », puis « ) » final unique.
+    head = "rgba(" if low.startswith("rgba(") else "rgb(" if low.startswith("rgb(") else ""
+    if head and low.endswith(")") and len(low) <= 64:
+        inner = low[len(head) : -1]
+        if "(" in inner or ")" in inner:
+            return None
+        parts = [p.strip() for p in inner.split(",")]
         try:
             r, g, b = (int(float(p)) for p in parts[:3])
             a = float(parts[3]) if len(parts) > 3 else 1.0
@@ -129,26 +134,42 @@ def add_photo_run(paragraph, png: bytes, width_pt: float, height_pt: float):
     return run
 
 
-# Photo LinkedIn restée en URL (import vers Storage échoué) : seul le CDN d'images LinkedIn.
-LINKEDIN_IMAGE_DOMAIN = "licdn.com"
+# Photo LinkedIn restée en URL (import vers Storage échoué) : seuls les hôtes d'images de
+# LinkedIn. L'URL appelée part de l'origine écrite ici, jamais de celle du client (anti-SSRF).
+_LINKEDIN_IMAGE_ORIGINS = {
+    host: f"https://{host}"
+    for host in (
+        "media.licdn.com",
+        "media-exp1.licdn.com",
+        "media-exp2.licdn.com",
+        "media-exp3.licdn.com",
+        "static.licdn.com",
+    )
+}
 _MAX_PHOTO_BYTES = 5 * 1024 * 1024  # même plafond que l'import LinkedIn
 _TIMEOUT_S = 8
 _MAX_REDIRECTS = 3
 
 
-def is_linkedin_image_url(url: str) -> bool:
+def _safe_linkedin_url(url: str) -> str | None:
+    """URL à appeler (origine fixe + chemin), ou None si l'adresse n'est pas une image LinkedIn."""
     from urllib.parse import urlsplit
 
     try:
         parts = urlsplit(url)
         host = (parts.hostname or "").lower()
+        port = parts.port
     except ValueError:
-        return False
-    return (
-        parts.scheme == "https"
-        and parts.port in (None, 443)
-        and (host == LINKEDIN_IMAGE_DOMAIN or host.endswith("." + LINKEDIN_IMAGE_DOMAIN))
-    )
+        return None
+    origin = _LINKEDIN_IMAGE_ORIGINS.get(host)
+    if parts.scheme != "https" or port not in (None, 443) or origin is None:
+        return None
+    path = parts.path if parts.path.startswith("/") else "/" + parts.path
+    return origin + path + (f"?{parts.query}" if parts.query else "")
+
+
+def is_linkedin_image_url(url: str) -> bool:
+    return _safe_linkedin_url(url) is not None
 
 
 def fetch_linkedin_photo(url: str) -> bytes | None:
@@ -159,12 +180,13 @@ def fetch_linkedin_photo(url: str) -> bytes | None:
     import requests
 
     for _ in range(_MAX_REDIRECTS + 1):
-        if not is_linkedin_image_url(url):
+        safe = _safe_linkedin_url(url)
+        if safe is None:
             return None
         try:
-            with requests.get(url, timeout=_TIMEOUT_S, stream=True, allow_redirects=False) as r:
+            with requests.get(safe, timeout=_TIMEOUT_S, stream=True, allow_redirects=False) as r:
                 if r.is_redirect:
-                    url = urljoin(url, r.headers.get("Location") or "")
+                    url = urljoin(safe, r.headers.get("Location") or "")
                     continue
                 ctype = (r.headers.get("Content-Type") or "").lower()
                 if r.status_code != 200 or not ctype.startswith("image/"):

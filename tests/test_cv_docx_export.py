@@ -385,6 +385,9 @@ def test_layout_docx_photo_block_uses_block_size_and_shape():
         "https://evil-licdn.com/photo.jpg",
         "http://media.licdn.com/photo.jpg",  # HTTP refusé
         "https://media.licdn.com:8443/photo.jpg",
+        "https://licdn.com/photo.jpg",  # hôte hors liste
+        "https://unknown.licdn.com/photo.jpg",
+        "https://user@media.licdn.com.evil.example/photo.jpg",
     ],
 )
 def test_linkedin_photo_refuses_other_domains_without_request(url):
@@ -425,6 +428,7 @@ def test_linkedin_photo_downloads_image_and_blocks_foreign_redirect():
         "requests.get", return_value=_resp(headers={"Content-Type": "image/jpeg"}, body=b"img")
     ) as get:
         assert fetch_linkedin_photo(url) == b"img"
+    assert get.call_args.args[0] == url
     assert get.call_args.kwargs["allow_redirects"] is False
     assert get.call_args.kwargs["timeout"]
 
@@ -442,3 +446,20 @@ def test_linkedin_photo_downloads_image_and_blocks_foreign_redirect():
         "requests.get", return_value=_resp(headers={"Content-Type": "image/jpeg"}, body=big)
     ):
         assert fetch_linkedin_photo(url) is None
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ("rgb(10, 20, 30)", (10, 20, 30, 255)),
+        ("RGBA(10,20,30,0.5)", (10, 20, 30, 128)),
+        ("#fff", (255, 255, 255, 255)),
+        ("rgb((1,2,3)", None),
+        ("rgb(" + "(" * 5000, None),
+        ("rgb(1,2)", None),
+    ],
+)
+def test_parse_css_color(value, expected):
+    from backend.services.docx_photo import parse_css_color
+
+    assert parse_css_color(value) == expected
