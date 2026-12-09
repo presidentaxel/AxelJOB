@@ -29,9 +29,111 @@
   <link rel="stylesheet" href="/static-pages.css" />
   <link rel="stylesheet" href="/public-header.css" />
   <link rel="stylesheet" href="/consent-banner.css" />
-  <script src="/analytics-config.js"></script>
-  <script src="/consent-gtm.js"></script>
+  <script>window.__AXEL_GTM_ID__ = "%AXEL_GTM_ID%";</script>
+  <script src="/consent-gtm.js" defer></script>
   <script type="module" src="/track.js"></script>
+  <!-- GUIDE-LD:START (généré par scripts/sync-guides-ld.mjs) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://job.axelproject.fr/erreurs-cv#article",
+        "headline": "Les 7 erreurs les plus courantes dans un CV (et comment les corriger)",
+        "description": "Orthographe, CV générique, email non pro, format ATS, chiffres manquants, longueur, résumé vague : les 7 erreurs à corriger tout de suite.",
+        "image": "https://job.axelproject.fr/axel_og_image_v2.jpg",
+        "datePublished": "2026-03-13",
+        "dateModified": "2026-11-30",
+        "inLanguage": "fr-FR",
+        "author": {
+          "@id": "https://axelproject.fr/#organization"
+        },
+        "publisher": {
+          "@id": "https://axelproject.fr/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://job.axelproject.fr/#website"
+        },
+        "mainEntityOfPage": "https://job.axelproject.fr/erreurs-cv"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://job.axelproject.fr/erreurs-cv#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Accueil",
+            "item": "https://job.axelproject.fr/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Erreurs à éviter",
+            "item": "https://job.axelproject.fr/erreurs-cv"
+          }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://axelproject.fr/#organization",
+        "name": "AXEL PROJECT",
+        "url": "https://axelproject.fr",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://job.axelproject.fr/apple-touch-icon.png",
+          "width": 180,
+          "height": 180
+        }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://job.axelproject.fr/erreurs-cv#erreurs",
+        "name": "Les 7 erreurs les plus courantes dans un CV",
+        "numberOfItems": 7,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Les fautes d'orthographe"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Envoyer le même CV partout"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Une adresse email non professionnelle"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Un format illisible par l'ATS"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Ne pas contextualiser ses compétences"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Un CV trop long ou trop court"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Un résumé vague ou absent"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- GUIDE-LD:END -->
 </head>
 <body>
   <div id="root">
@@ -50,12 +152,16 @@
                 <button type="button" class="public-header-menu-toggle is-current" aria-expanded="false" aria-controls="public-header-resources" data-attr="nav-menu-resources" data-track="nav" data-zone="header" data-level="tertiary"><span class="public-header-label" data-label="Ressources">Ressources</span><svg class="public-header-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                 <ul id="public-header-resources" class="public-header-menu-list">
                   <li><a href="/ats" data-attr="nav-link-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+                  <li><a href="/score-ats" data-attr="nav-link-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
                   <li><a href="/faq" data-attr="nav-link-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
                   <li><a href="/modeles-cv" data-attr="nav-link-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
                   <li><a href="/guide-cv" data-attr="nav-link-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
                   <li><a href="/erreurs-cv" aria-current="page" data-attr="nav-link-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
                   <li><a href="/cv-par-metier" data-attr="nav-link-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
                   <li><a href="/cv-adapte-chaque-offre" data-attr="nav-link-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+                  <li><a href="/ats-en-france" data-attr="nav-link-atsfrance" data-track="nav" data-zone="header" data-level="tertiary">ATS en France</a></li>
+                  <li><a href="/lettre-de-motivation" data-attr="nav-link-lettre" data-track="nav" data-zone="header" data-level="tertiary">Lettre de motivation</a></li>
+                  <li><a href="/cv-reconversion-sans-experience" data-attr="nav-link-reconversion" data-track="nav" data-zone="header" data-level="tertiary">CV reconversion et débutant</a></li>
                 </ul>
               </div>
               <a href="/login" class="public-header-login" data-attr="nav-link-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
@@ -68,12 +174,16 @@
             <p class="public-header-panel-title">Ressources</p>
             <ul>
               <li><a href="/ats" data-attr="nav-drawer-ats" data-track="nav" data-zone="header" data-level="tertiary">CV et ATS</a></li>
+              <li><a href="/score-ats" data-attr="nav-drawer-scoreats" data-track="nav" data-zone="header" data-level="tertiary">Calcul du score ATS</a></li>
               <li><a href="/faq" data-attr="nav-drawer-faq" data-track="nav" data-zone="header" data-level="tertiary">FAQ</a></li>
               <li><a href="/modeles-cv" data-attr="nav-drawer-modeles" data-track="nav" data-zone="header" data-level="tertiary">Modèles CV</a></li>
               <li><a href="/guide-cv" data-attr="nav-drawer-guide" data-track="nav" data-zone="header" data-level="tertiary">Guide CV</a></li>
               <li><a href="/erreurs-cv" aria-current="page" data-attr="nav-drawer-erreurs" data-track="nav" data-zone="header" data-level="tertiary">Erreurs à éviter</a></li>
               <li><a href="/cv-par-metier" data-attr="nav-drawer-metier" data-track="nav" data-zone="header" data-level="tertiary">CV par métier</a></li>
               <li><a href="/cv-adapte-chaque-offre" data-attr="nav-drawer-adapte" data-track="nav" data-zone="header" data-level="tertiary">CV adapté à chaque offre</a></li>
+              <li><a href="/ats-en-france" data-attr="nav-drawer-atsfrance" data-track="nav" data-zone="header" data-level="tertiary">ATS en France</a></li>
+              <li><a href="/lettre-de-motivation" data-attr="nav-drawer-lettre" data-track="nav" data-zone="header" data-level="tertiary">Lettre de motivation</a></li>
+              <li><a href="/cv-reconversion-sans-experience" data-attr="nav-drawer-reconversion" data-track="nav" data-zone="header" data-level="tertiary">CV reconversion et débutant</a></li>
             </ul>
             <a href="/login" data-attr="nav-drawer-login" data-track="nav" data-zone="header" data-level="tertiary">Se connecter</a>
             <a href="/inscription?plan=free" class="public-header-panel-cta" data-attr="nav-cta-drawer" data-track="cta" data-zone="drawer" data-level="primary">Essayer gratuitement</a>
@@ -82,12 +192,16 @@
         <nav class="resources-subnav" aria-label="Pages de ressources" data-resources-subnav="static">
           <ul class="resources-subnav-list">
             <li><a href="/ats" data-attr="nav-subnav-ats" data-track="nav" data-zone="subnav" data-level="tertiary">CV et ATS</a></li>
+            <li><a href="/score-ats" data-attr="nav-subnav-scoreats" data-track="nav" data-zone="subnav" data-level="tertiary">Calcul du score ATS</a></li>
             <li><a href="/faq" data-attr="nav-subnav-faq" data-track="nav" data-zone="subnav" data-level="tertiary">FAQ</a></li>
             <li><a href="/modeles-cv" data-attr="nav-subnav-modeles" data-track="nav" data-zone="subnav" data-level="tertiary">Modèles CV</a></li>
             <li><a href="/guide-cv" data-attr="nav-subnav-guide" data-track="nav" data-zone="subnav" data-level="tertiary">Guide CV</a></li>
             <li><a href="/erreurs-cv" aria-current="page" data-attr="nav-subnav-erreurs" data-track="nav" data-zone="subnav" data-level="tertiary">Erreurs à éviter</a></li>
             <li><a href="/cv-par-metier" data-attr="nav-subnav-metier" data-track="nav" data-zone="subnav" data-level="tertiary">CV par métier</a></li>
             <li><a href="/cv-adapte-chaque-offre" data-attr="nav-subnav-adapte" data-track="nav" data-zone="subnav" data-level="tertiary">CV adapté à chaque offre</a></li>
+            <li><a href="/ats-en-france" data-attr="nav-subnav-atsfrance" data-track="nav" data-zone="subnav" data-level="tertiary">ATS en France</a></li>
+            <li><a href="/lettre-de-motivation" data-attr="nav-subnav-lettre" data-track="nav" data-zone="subnav" data-level="tertiary">Lettre de motivation</a></li>
+            <li><a href="/cv-reconversion-sans-experience" data-attr="nav-subnav-reconversion" data-track="nav" data-zone="subnav" data-level="tertiary">CV reconversion et débutant</a></li>
           </ul>
         </nav>
         <!-- PUBLIC-HEADER:END -->
@@ -96,41 +210,44 @@
           <div class="content-hero-inner">
             <p class="content-kicker">Erreurs à éviter</p>
             <h1>Erreurs <em class="ds-highlight">fréquentes</em> dans un CV</h1>
-            <p class="content-lead">Les 7 erreurs les plus courantes - et comment les corriger pour passer le filtre recruteur et ATS.</p>
+            <p class="content-lead">Les sept erreurs les plus courantes dans un CV sont les fautes, le CV identique pour toutes les offres, l'adresse e-mail peu sérieuse, le format illisible, les compétences sans contexte, la mauvaise longueur et le résumé vague. Elles pèsent&nbsp;: 46&nbsp;% des recruteurs interrogés par <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (2024) disent qu'une mise en page négligée les rend moins enclins à recruter.</p>
+            <p class="content-updated">Par <a href="/a-propos" data-attr="content-link-about" data-track="nav" data-zone="content" data-level="tertiary">l'équipe AxeL Job</a> · Mis à jour le <time datetime="2026-11-30">30 novembre 2026</time></p>
           </div>
         </section>
         <section class="content-section">
           <div class="content-section-inner content-prose">
             <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></div>
             <div class="content-section-body">
+              <h2 id="les-7-erreurs-a-corriger">Les 7 erreurs à corriger</h2>
+              <p>Corrige d'abord ce qui se voit en premier&nbsp;: l'orthographe, le format et l'absence de résultats. Ce dernier point est souvent sous-estimé&nbsp;: dans le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 44&nbsp;% des recruteurs disent qu'un CV sans réalisations mesurables les rend moins enclins à recruter.</p>
               <div class="content-error-block content-card">
                 <h3>Erreur n°1&nbsp;: Les fautes d'orthographe</h3>
-                <p>C'est la plus éliminatoire. Selon <a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a>, 77&nbsp;% des recruteurs rejettent immédiatement un CV contenant des fautes ou une mauvaise grammaire. Ce n'est pas de la sévérité&nbsp;: c'est un signal sur ta capacité d'attention dans ton travail. L'étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> confirme le coût réel&nbsp;: les candidats avec moins de 90&nbsp;% de mots correctement orthographiés n'ont que 3&nbsp;% de chances d'être recrutés dans leur premier mois.</p>
+                <p>C'est la plus éliminatoire. Selon le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 42&nbsp;% des recruteurs disent que les fautes de frappe les rendent moins enclins à recruter un candidat. Ce n'est pas de la sévérité&nbsp;: c'est un signal sur ta capacité d'attention dans ton travail. L'étude <a href="https://mitsloan.mit.edu/ideas-made-to-matter/job-seekers-ai-boosted-resumes-more-likely-to-be-hired" class="content-source" target="_blank" rel="noopener noreferrer">MIT Sloan</a> confirme le coût réel&nbsp;: les candidats avec moins de 90&nbsp;% de mots correctement orthographiés n'ont que 3&nbsp;% de chances d'être recrutés dans leur premier mois.</p>
                 <div class="content-solution"><strong>Solution&nbsp;:</strong> relis à voix haute, utilise un correcteur, fais relire par quelqu'un.</div>
               </div>
               <div class="content-error-block content-card">
                 <h3>Erreur n°2&nbsp;: Envoyer le même CV partout</h3>
-                <p>Selon <a href="https://www.jobscan.co/blog/tailor-resume-job-description/" class="content-source" target="_blank" rel="noopener noreferrer">Jobscan</a>, 63&nbsp;% des recruteurs veulent explicitement recevoir un CV personnalisé pour chaque offre, et plus de 55&nbsp;% citent l'absence de personnalisation comme l'une des erreurs les plus fréquentes et les plus dommageables des candidats.</p>
+                <p>Selon le rapport <a href="https://www.jobscan.co/state-of-the-job-search" class="content-source" target="_blank" rel="noopener noreferrer">Jobscan</a> «&nbsp;State of the Job Search&nbsp;» (2025), 55,3&nbsp;% des 384 recruteurs interrogés disent apprécier les CV adaptés à l'offre. Un CV identique pour toutes les candidatures passe à côté des mots-clés de chaque annonce.</p>
               </div>
               <div class="content-error-block content-card">
                 <h3>Erreur n°3&nbsp;: Une adresse email non professionnelle</h3>
-                <p>Selon <a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a>, 35&nbsp;% des recruteurs rejettent un CV avec une adresse email non professionnelle. Utilise une adresse au format prenom.nom@domaine.com.</p>
+                <p>Une adresse fantaisiste donne une mauvaise première impression avant même la lecture du CV. Utilise une adresse au format prenom.nom@domaine.com.</p>
               </div>
               <div class="content-error-block content-card">
                 <h3>Erreur n°4&nbsp;: Un format illisible par l'ATS</h3>
-                <p>Colonnes, tableaux, graphiques, barres de compétences en image&nbsp;: tout ce que tu ne peux pas copier-coller en texte brut, l'ATS ne peut pas le lire non plus. L'analyse <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> montre que 23&nbsp;% des rejections sont liées à des erreurs de parsing - avant même que tes compétences soient évaluées. Et 25&nbsp;% des ATS ignorent les contenus placés en en-tête ou pied de page.</p>
+                <p>Colonnes, tableaux, graphiques, barres de compétences en image&nbsp;: tout ce que tu ne peux pas copier-coller en texte brut, l'ATS ne peut pas le lire non plus. Le guide <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> sur les ATS le rappelle&nbsp;: les tableaux, zones de texte, en-têtes et images scannées rendent les informations plus difficiles à extraire.</p>
               </div>
               <div class="content-error-block content-card">
                 <h3>Erreur n°5&nbsp;: Ne pas contextualiser ses compétences</h3>
-                <p>Selon <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a>, les CV qui listent 20 compétences ou plus de façon isolée ont un taux de rejet de 67&nbsp;%, contre 34&nbsp;% pour ceux qui intègrent ces compétences dans des descriptions d'expérience. Les ATS modernes analysent le contexte, pas seulement la présence d'un mot. Exemple&nbsp;:  «&nbsp;Python, SQL, Tableau&nbsp;» →  «&nbsp;Développé un modèle Python analysant 50&nbsp;000 données clients, réduisant le temps de reporting de 40&nbsp;%&nbsp;».</p>
+                <p>Une liste de compétences isolées ne prouve rien. Le guide <a href="https://www.edligo.net/job-search-tips/i-analyzed-1000-rejected-resumes-heres-what-ats-actually-sees-and-its-not-what-you-think/" class="content-source" target="_blank" rel="noopener noreferrer">EDLIGO</a> sur les ATS conseille de garder une liste courte et d'illustrer chaque compétence dans la section Expérience, pour que le recruteur voie comment tu l'as utilisée. Exemple&nbsp;:  «&nbsp;Python, SQL, Tableau&nbsp;» →  «&nbsp;Développé un modèle Python analysant 50&nbsp;000 données clients, réduisant le temps de reporting de 40&nbsp;%&nbsp;».</p>
               </div>
               <div class="content-error-block content-card">
                 <h3>Erreur n°6&nbsp;: Un CV trop long ou trop court</h3>
-                <p><a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> documente que 54&nbsp;% des recruteurs préfèrent deux pages, et que 70&nbsp;% sont plus enclins à considérer un CV de deux pages plutôt qu'une. À l'inverse, un CV d'une seule page pour un profil de 10 ans d'expérience envoie un signal de sous-qualification.</p>
+                <p>Selon le Hiring Trends Survey 2024 de <a href="https://resumegenius.com/blog/job-hunting/hiring-trends-survey" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> (625 recruteurs interrogés aux États-Unis), 54&nbsp;% des recruteurs s'attendent à recevoir un CV de deux pages. À l'inverse, un CV d'une seule page pour un profil de 10 ans d'expérience envoie un signal de sous-qualification.</p>
               </div>
               <div class="content-error-block content-card">
                 <h3>Erreur n°7&nbsp;: Un résumé vague ou absent</h3>
-                <p>«&nbsp;Professionnel passionné et polyvalent&nbsp;» ne dit rien de toi. <a href="https://resumegenius.com/blog/resume-help/resume-statistics" class="content-source" target="_blank" rel="noopener noreferrer">Resume Genius</a> classe les buzzwords vides parmi les signaux négatifs les plus courants&nbsp;: ils sont perçus comme un manque de direction et d'effort. Un bon résumé répond à trois questions simples&nbsp;: qui tu es professionnellement, quel impact tu as eu, et en quoi tu corresponds à ce que l'entreprise cherche.</p>
+                <p>«&nbsp;Professionnel passionné et polyvalent&nbsp;» ne dit rien de toi. Un bon résumé répond à trois questions simples&nbsp;: qui tu es professionnellement, quel impact tu as eu, et en quoi tu corresponds à ce que l'entreprise cherche.</p>
               </div>
             </div>
           </div>
@@ -140,6 +257,7 @@
             <div class="content-section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
             <div class="content-section-body">
               <h2 id="comment-axel-job-t-aide">Comment AxeL Job t'aide</h2>
+              <p>AxeL Job traite deux erreurs d'un coup&nbsp;: le CV générique et le format illisible. Il adapte ton CV au texte de chaque offre, dans une mise en page lisible par les ATS.</p>
               <p>L'outil génère des CV adaptés à chaque offre, avec une structure claire et des formulations alignées sur l'annonce. Tu gardes le contrôle du contenu tout en limitant les erreurs de format et de ciblage.</p>
             </div>
           </div>
@@ -161,6 +279,7 @@
               <p class="content-footer-title">Guides</p>
               <ul>
                 <li><a href="/ats" data-attr="footer-link-ats" data-track="nav" data-zone="footer" data-level="tertiary">CV et ATS</a></li>
+                <li><a href="/score-ats" data-attr="footer-link-scoreats" data-track="nav" data-zone="footer" data-level="tertiary">Calcul du score ATS</a></li>
                 <li><a href="/faq" data-attr="footer-link-faq" data-track="nav" data-zone="footer" data-level="tertiary">FAQ</a></li>
                 <li><a href="/modeles-cv" data-attr="footer-link-modeles" data-track="nav" data-zone="footer" data-level="tertiary">Modèles de CV</a></li>
                 <li><a href="/guide-cv" data-attr="footer-link-guide" data-track="nav" data-zone="footer" data-level="tertiary">Guide CV</a></li>
@@ -172,11 +291,15 @@
                 <li><a href="/erreurs-cv" data-attr="footer-link-erreurs" data-track="nav" data-zone="footer" data-level="tertiary">Erreurs à éviter</a></li>
                 <li><a href="/cv-par-metier" data-attr="footer-link-metier" data-track="nav" data-zone="footer" data-level="tertiary">CV par métier</a></li>
                 <li><a href="/cv-adapte-chaque-offre" data-attr="footer-link-adapte" data-track="nav" data-zone="footer" data-level="tertiary">CV adapté à chaque offre</a></li>
+                <li><a href="/ats-en-france" data-attr="footer-link-atsfrance" data-track="nav" data-zone="footer" data-level="tertiary">ATS en France</a></li>
+                <li><a href="/lettre-de-motivation" data-attr="footer-link-lettre" data-track="nav" data-zone="footer" data-level="tertiary">Lettre de motivation</a></li>
+                <li><a href="/cv-reconversion-sans-experience" data-attr="footer-link-reconversion" data-track="nav" data-zone="footer" data-level="tertiary">CV reconversion et débutant</a></li>
               </ul>
             </nav>
             <nav class="content-footer-col" aria-label="Aide">
               <p class="content-footer-title">Aide</p>
               <ul>
+                <li><a href="/a-propos" data-attr="footer-link-about" data-track="nav" data-zone="footer" data-level="tertiary">À propos</a></li>
                 <li><a href="mailto:contact@axelproject.fr?subject=Support%20AxeL%20Job" data-attr="footer-link-support" data-track="nav" data-zone="footer" data-level="tertiary">Support</a></li>
                 <li><a href="/login" data-attr="footer-link-login" data-track="nav" data-zone="footer" data-level="tertiary">Se connecter</a></li>
               </ul>

@@ -19,6 +19,12 @@ export default function DocxExportNoticeModal({
     if (!open) return undefined;
     setDontShowAgain(false);
     const t = window.setTimeout(() => primaryRef.current?.focus?.(), 0);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  // Séparé du reset : un onCancel recréé par le parent ne doit pas décocher la case.
+  useEffect(() => {
+    if (!open) return undefined;
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -26,10 +32,7 @@ export default function DocxExportNoticeModal({
       onCancel?.();
     };
     document.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      window.clearTimeout(t);
-      document.removeEventListener('keydown', onKeyDown, true);
-    };
+    return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [open, onCancel]);
 
   if (!open) return null;

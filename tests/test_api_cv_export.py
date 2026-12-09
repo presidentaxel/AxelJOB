@@ -72,6 +72,7 @@ class TestCvExportDocx(unittest.TestCase):
         with (
             patch.object(main, "_get_user_id", return_value="user_test"),
             patch.object(main, "check_rate_limit"),
+            patch.object(main, "_track_analytics"),
         ):
             resp = main.api_cv_export(_FakeRequest(), _body(format="docx"))
         self.assertIsInstance(resp, Response)
@@ -83,10 +84,62 @@ class TestCvExportDocx(unittest.TestCase):
         with (
             patch.object(main, "_get_user_id", return_value="user_test"),
             patch.object(main, "check_rate_limit"),
+            patch.object(main, "_track_analytics") as track,
+            patch.object(main, "DOCX_COUNT") as docx_count,
         ):
             with self.assertRaises(HTTPException) as ctx:
                 main.api_cv_export(_FakeRequest(), _body(cv={}, format="docx"))
         self.assertEqual(ctx.exception.status_code, 400)
+        track.assert_not_called()
+        docx_count.inc.assert_not_called()
+
+    def test_docx_logs_pdf_generated_with_docx_format(self):
+        req = _FakeRequest()
+        with (
+            patch.object(main, "_get_user_id", return_value="user_test"),
+            patch.object(main, "check_rate_limit"),
+            patch.object(main, "_track_analytics") as track,
+            patch.object(main, "DOCX_COUNT") as docx_count,
+            patch.object(main, "PDF_COUNT") as pdf_count,
+        ):
+            main.api_cv_export(
+                req,
+                _body(format="docx", titre="Data analyst", entreprise="Acme", template_id="modern"),
+            )
+        track.assert_called_once_with(
+            req,
+            main.event_log.EVENT_PDF_GENERATED,
+            "user_test",
+            {
+                "titre": "Data analyst",
+                "entreprise": "Acme",
+                "template_id": "modern",
+                "export_format": "docx",
+            },
+        )
+        docx_count.inc.assert_called_once()
+        pdf_count.inc.assert_not_called()
+
+    def test_docx_default_template_id_in_log(self):
+        with (
+            patch.object(main, "_get_user_id", return_value="user_test"),
+            patch.object(main, "check_rate_limit"),
+            patch.object(main, "_track_analytics") as track,
+        ):
+            main.api_cv_export(_FakeRequest(), _body(format="docx"))
+        ctx = track.call_args.args[3]
+        self.assertEqual(ctx["template_id"], main.DEFAULT_TEMPLATE_ID)
+        self.assertEqual(ctx["export_format"], "docx")
+
+    def test_docx_log_failure_does_not_break_export(self):
+        with (
+            patch.object(main, "_get_user_id", return_value="user_test"),
+            patch.object(main, "check_rate_limit"),
+            patch.object(main, "_track_analytics", side_effect=RuntimeError("event log down")),
+        ):
+            resp = main.api_cv_export(_FakeRequest(), _body(format="docx"))
+        self.assertEqual(resp.body[:2], b"PK")
+        self.assertTrue(resp.headers.get("content-disposition", "").endswith('.docx"'))
 
 
 class TestCvExportHtmlPdf(unittest.TestCase):
@@ -152,6 +205,27 @@ class TestCvExportHtmlPdf(unittest.TestCase):
             main.api_cv_export(_FakeRequest(), _body(format="txt", template_id="pro_tpl"))
         premium.assert_not_called()
         custom.assert_not_called()
+
+
+class TestApiPdfTracking(unittest.TestCase):
+    def test_api_pdf_logs_pdf_export_format(self):
+        with (
+            patch.object(main, "_get_user_id", return_value="user_test"),
+            patch.object(main, "check_rate_limit"),
+            patch.object(main, "_check_premium_template"),
+            patch.object(main, "_check_custom_template_access"),
+            patch.object(
+                main,
+                "_cv_pdf_bytes_same_as_download",
+                return_value=(b"%PDF-1.4", "CV-Ada.pdf"),
+            ),
+            patch.object(main, "_track_analytics") as track,
+            patch.object(main, "PDF_COUNT"),
+            patch("backend.cv_pdf_dispatch.cv_pdf_engine", return_value="weasy"),
+        ):
+            main.api_pdf(_FakeRequest(), main.PdfBody(cv={"prenom": "Ada"}))
+        self.assertEqual(track.call_args.args[1], main.event_log.EVENT_PDF_GENERATED)
+        self.assertEqual(track.call_args.args[3]["export_format"], "pdf")
 
 
 if __name__ == "__main__":

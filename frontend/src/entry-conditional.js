@@ -35,15 +35,20 @@ function isChunkLoadError(err) {
 
 const STATIC_PAGES = new Set([
   '/ats',
+  '/score-ats',
   '/faq',
   '/modeles-cv',
   '/guide-cv',
   '/erreurs-cv',
   '/cv-par-metier',
   '/cv-adapte-chaque-offre',
+  '/ats-en-france',
+  '/lettre-de-motivation',
+  '/cv-reconversion-sans-experience',
   '/mentions-legales',
   '/confidentialite',
   '/cgu',
+  '/a-propos',
 ])
 
 const raw = typeof window !== 'undefined' ? window.location.pathname : ''

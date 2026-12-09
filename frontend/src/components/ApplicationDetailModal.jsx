@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import DOMPurify from 'dompurify';
 import { HiPencil, HiCheck, HiChevronDown } from 'react-icons/hi2';
-import { apiGet, apiPost, apiPatch, apiGetBlob, apiPostFormData, prepareAppleDownloadWindow, saveBlobWithPreferredMethod, getDownloadPermissionHint } from '../api';
+import { apiGet, apiPost, apiPatch, apiGetBlob, apiPostBlob, apiPostFormData, prepareAppleDownloadWindow, saveBlobWithPreferredMethod, getDownloadPermissionHint } from '../api';
 import CompanyLogo from './CompanyLogo';
 import { formatApplicationDateLabel } from '../lib/applicationDates';
 import Button from './ui/Button.jsx';
 import Input from './ui/Input.jsx';
+import DocxExportNoticeModal from './editor/DocxExportNoticeModal.jsx';
+import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from '../lib/canvasExportFormats.js';
 
 const DOC_LABELS = { lettre: 'Lettre de motivation', cv: 'CV', fiche: 'Fiche de poste' };
 
@@ -20,6 +22,7 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
   const [detailLetterLoading, setDetailLetterLoading] = useState(false);
   const [detailDownloading, setDetailDownloading] = useState(null);
   const [docUploading, setDocUploading] = useState(null);
+  const [docxNoticeOpen, setDocxNoticeOpen] = useState(false);
   const [docsSectionOpen, setDocsSectionOpen] = useState(false);
   const [error, setError] = useState('');
   const docInputRefs = useRef({ lettre: null, cv: null, fiche: null });
@@ -84,6 +87,44 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
     } finally {
       setDetailDownloading(null);
     }
+  };
+
+  // Word (AXE-1137) : même CV et mêmes options de modèle que le PDF de la candidature, via /api/cv-export.
+  const downloadCvDocx = async () => {
+    if (!applicationDetail?.full_cv) return;
+    const preopenedWindow = prepareAppleDownloadWindow();
+    setDetailDownloading('cv-docx');
+    try {
+      const { blob, filename } = await apiPostBlob('/api/cv-export', {
+        format: 'docx',
+        cv: applicationDetail.full_cv,
+        titre: (applicationDetail.poste || '').trim() || undefined,
+        entreprise: (applicationDetail.entreprise || '').trim() || undefined,
+        template_id: applicationDetail.template_id || undefined,
+        template_options: applicationDetail.template_options || undefined,
+        selection_a4: applicationDetail.selection_a4 || undefined,
+      });
+      await saveBlobWithPreferredMethod(blob, filename || 'cv.docx', { preopenedWindow });
+    } catch (e) {
+      if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
+      setError(`${e.message || 'Téléchargement Word impossible.'}${getDownloadPermissionHint()}`);
+    } finally {
+      setDetailDownloading(null);
+    }
+  };
+
+  const handleCvDocx = () => {
+    if (isDocxFidelityNoticeDismissed()) {
+      void downloadCvDocx();
+    } else {
+      setDocxNoticeOpen(true);
+    }
+  };
+
+  const confirmDocxNotice = ({ dontShowAgain = false } = {}) => {
+    if (dontShowAgain) dismissDocxFidelityNotice();
+    setDocxNoticeOpen(false);
+    void downloadCvDocx();
   };
 
   const posteDisplay = () => {
@@ -159,6 +200,11 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
   return (
     <div className="application-detail-overlay" onClick={onClose} role="dialog" aria-modal="true">
       <div className="application-detail-modal" onClick={(e) => e.stopPropagation()}>
+        {docxNoticeOpen && (
+          <div className="cv-docx-notice-layer">
+            <DocxExportNoticeModal open onConfirm={confirmDocxNotice} onCancel={() => setDocxNoticeOpen(false)} />
+          </div>
+        )}
         <div className="application-detail-header">
           <CompanyLogo companyName={applicationDetail.entreprise} className="detail-company-logo" size={44} />
           <div className="detail-header-text">
@@ -221,6 +267,9 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
         <div className="application-detail-downloads">
           <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('cv')} disabled={!applicationDetail.full_cv || detailDownloading}>
             {detailDownloading === 'cv' ? '…' : 'Télécharger CV PDF'}
+          </button>
+          <button type="button" className="btn btn-download" onClick={handleCvDocx} disabled={!applicationDetail.full_cv || detailDownloading} title="Mise en page approchée : le PDF reste le rendu fidèle">
+            {detailDownloading === 'cv-docx' ? '…' : 'Télécharger CV Word (.docx)'}
           </button>
           <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('lettre')} disabled={!applicationDetail.full_cv || detailDownloading}>
             {detailDownloading === 'lettre' ? '…' : 'Télécharger lettre PDF'}

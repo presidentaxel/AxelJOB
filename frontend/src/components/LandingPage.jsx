@@ -330,6 +330,7 @@ export default function LandingPage({ onCtaClick, onSignupClick, onProClick }) {
               <p className="landing-footer-heading">{landingText.footerColGuides}</p>
               <ul className="landing-footer-list">
                 <li><Link to="/ats" {...analyticsAttrs('footer-link-ats', 'footer', 'tertiary', 'nav')}>{landingText.footerAts}</Link></li>
+                <li><Link to="/score-ats" {...analyticsAttrs('footer-link-scoreats', 'footer', 'tertiary', 'nav')}>{landingText.footerScoreAts}</Link></li>
                 <li><Link to="/faq" {...analyticsAttrs('footer-link-faq', 'footer', 'tertiary', 'nav')}>{landingText.footerFaq}</Link></li>
                 <li><Link to="/modeles-cv" {...analyticsAttrs('footer-link-modeles', 'footer', 'tertiary', 'nav')}>{landingText.footerModeles}</Link></li>
                 <li><Link to="/guide-cv" {...analyticsAttrs('footer-link-guide', 'footer', 'tertiary', 'nav')}>{landingText.footerGuide}</Link></li>
@@ -341,11 +342,15 @@ export default function LandingPage({ onCtaClick, onSignupClick, onProClick }) {
                 <li><Link to="/erreurs-cv" {...analyticsAttrs('footer-link-erreurs', 'footer', 'tertiary', 'nav')}>{landingText.footerErreurs}</Link></li>
                 <li><Link to="/cv-par-metier" {...analyticsAttrs('footer-link-metier', 'footer', 'tertiary', 'nav')}>{landingText.footerMetier}</Link></li>
                 <li><Link to="/cv-adapte-chaque-offre" {...analyticsAttrs('footer-link-adapte', 'footer', 'tertiary', 'nav')}>{landingText.footerAdapte}</Link></li>
+                <li><Link to="/ats-en-france" {...analyticsAttrs('footer-link-atsfrance', 'footer', 'tertiary', 'nav')}>{landingText.footerAtsFrance}</Link></li>
+                <li><Link to="/lettre-de-motivation" {...analyticsAttrs('footer-link-lettre', 'footer', 'tertiary', 'nav')}>{landingText.footerLettre}</Link></li>
+                <li><Link to="/cv-reconversion-sans-experience" {...analyticsAttrs('footer-link-reconversion', 'footer', 'tertiary', 'nav')}>{landingText.footerReconversion}</Link></li>
               </ul>
             </nav>
             <nav aria-label={landingText.footerColHelp}>
               <p className="landing-footer-heading">{landingText.footerColHelp}</p>
               <ul className="landing-footer-list">
+                <li><Link to="/a-propos" {...analyticsAttrs('footer-link-about', 'footer', 'tertiary', 'nav')}>{landingText.footerAbout}</Link></li>
                 <li><a href={`mailto:${CONTACT_EMAIL}?subject=Support%20AxeL%20Job`} {...analyticsAttrs('footer-link-support', 'footer', 'tertiary', 'nav')}>{landingText.footerSupport}</a></li>
                 <li>
                   <a

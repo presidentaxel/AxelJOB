@@ -36,7 +36,7 @@ const LAYOUT_OPTIONS_FALLBACK = [
   { key: 'accent_color', type: 'color', default: '#1e2a3a', label: 'Couleur accent' },
   { key: 'font', type: 'select', choices: ['Plus Jakarta Sans', 'Inter', 'Georgia'], default: 'Plus Jakarta Sans', label: 'Police titres' },
   { key: 'show_photo', type: 'boolean', default: true, label: 'Afficher la photo' },
-  { key: 'show_mots_cles_ats', type: 'boolean', default: true, label: 'Mots-clés ATS' },
+  { key: 'show_mots_cles_ats', type: 'boolean', default: false, label: 'Mots-clés ATS' },
 ];
 
 const TYPO_FIELDS = [
@@ -78,7 +78,7 @@ function getDefaultOptions(options) {
     if (opt.key !== undefined) defaults[opt.key] = opt.default;
   });
   defaults.show_photo = true;
-  defaults.show_mots_cles_ats = true;
+  defaults.show_mots_cles_ats = false;
   return defaults;
 }
 
