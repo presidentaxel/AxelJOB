@@ -234,7 +234,8 @@ export function toggleTextCaseOnBlockContent(content) {
   const raw = String(content ?? '');
   if (!raw.trim()) return raw;
   if (!raw.includes('<')) return flipCase(raw);
-  if (typeof document === 'undefined') return flipCase(raw.replace(/<[^>]+>/g, ''));
+  // Sans DOM (Node) : texte brut, aucun « < » restant (CodeQL js/incomplete-multi-character-sanitization).
+  if (typeof document === 'undefined') return flipCase(raw.replace(/<[^>]*>/g, '').replace(/</g, ''));
   const doc = new DOMParser().parseFromString(raw, 'text/html');
   const walker = document.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
