@@ -187,16 +187,19 @@ def test_docx_is_ats_clean_for_each_template(template_id, layout):
     assert doc.core_properties.title == "CV - Ada Lovelace - Data analyst"
     assert doc.core_properties.author == "Ada Lovelace"
 
-    # Vrais styles Word : rubriques en Titre 1, puces natives, pas de police forcée par run
-    # (hors nom), pour que changer la police de « Normal » change tout le CV.
+    # Vrais styles Word : rubriques en Titre 1, puces natives, polices portées par les styles
+    # (aucune police forcée par run, hors nom en mise en page libre), pour que changer la police
+    # d'un style change tout le CV.
     paragraphs = list(doc.paragraphs)
     for table in doc.tables:
         for cell in table._cells:
             paragraphs.extend(cell.paragraphs)
     styles_used = {p.style.name for p in paragraphs}
     assert {"Heading 1", "List Bullet"} <= styles_used
-    assert doc.styles["Heading 1"].element.rPr.find(qn("w:rFonts")) is None
-    assert all(r.font.name is None for p in paragraphs[1:] for r in p.runs)
+    heading_fonts = doc.styles["Heading 1"].element.rPr.find(qn("w:rFonts"))
+    assert heading_fonts is None or heading_fonts.get(qn("w:asciiTheme")) is None
+    skip = 1 if layout else 0
+    assert all(r.font.name is None for p in paragraphs[skip:] for r in p.runs)
 
     # Ordre de lecture : rien en zone de texte flottante ni dans l'en-tête / pied de page.
     assert not doc.element.body.xpath(".//w:txbxContent")
@@ -208,4 +211,67 @@ def test_docx_is_ats_clean_for_each_template(template_id, layout):
         assert needle in text
     assert text.index("Ada Lovelace") < text.index("Babbage") < text.index("Machine analytique")
     if layout is None:
-        assert text.index("Babbage") < text.index("FORMATIONS") < text.index("COMPÉTENCES")
+        # AXE-1298 : même ordre de lecture que le PDF du modèle (HTML rendu).
+        html_text = _pdf_html_text(template_id)
+        needles = [n for n in ("Pionnière", "Babbage", "Machine analytique", "1835", "Algo")]
+        assert sorted(needles, key=text.index) == sorted(needles, key=html_text.index)
+
+
+def _pdf_html_text(template_id: str) -> str:
+    import re
+
+    from backend.cv_html_render import render_cv_html
+
+    cv = {**_sample_cv(), "experiences": [{**_sample_cv()["experiences"][0], "lieu": "Londres"}]}
+    html = render_cv_html(cv, for_preview=True, for_pdf=True, template_id=template_id)
+    html = re.sub(r"(?s)<(style|head)\b.*?</\1>", " ", html)
+    return re.sub(r"<[^>]+>", " ", html)
+
+
+# --- AXE-1298 : DOCX fidèle au modèle classique choisi ---
+
+
+def _xml(raw: bytes, part: str = "word/document.xml") -> str:
+    import zipfile
+
+    return zipfile.ZipFile(BytesIO(raw)).read(part).decode("utf-8")
+
+
+def test_template_docx_follows_user_options():
+    raw = cv_to_docx_bytes(
+        _sample_cv(),
+        template_id="bold",
+        template_options={"accent_color": "#123456", "header_color": "#654321", "font": "Inter"},
+    )
+    doc_xml = _xml(raw)
+    assert 'w:fill="654321"' in doc_xml  # bandeau
+    assert 'w:color="123456"' in doc_xml or 'w:val="123456"' in doc_xml  # accent
+    styles = Document(BytesIO(raw)).styles
+    # Polices web remplacées par une police de Word : Inter -> Arial, Plus Jakarta Sans -> Calibri.
+    assert styles["Police des titres"].font.name == "Arial"
+    assert styles["Normal"].font.name == "Calibri"
+
+
+def test_template_docx_keeps_georgia_and_uses_template_layout():
+    raw = cv_to_docx_bytes(_sample_cv(), template_id="executive")
+    doc = Document(BytesIO(raw))
+    assert doc.styles["Heading 1"].font.name == "Georgia"
+    assert doc.styles["Normal"].font.name == "Arial"
+    # Bandeau puis colonnes principale / droite, dans des tableaux (pas de zone de texte).
+    assert [len(t.columns) for t in doc.tables] == [1, 2]
+    assert "wps:wsp" in _xml(raw, "word/header1.xml")  # colonne teintée pleine hauteur
+
+
+def test_template_docx_hides_sections_like_the_pdf():
+    cv = {**_sample_cv(), "formations": [{"diplome": "Maths"}, {"diplome": "Physique"}]}
+    raw = cv_to_docx_bytes(cv, template_id="minimal", selection_a4={"formation_indices": [1]})
+    text = extract_text_from_docx_bytes(raw)
+    assert "Physique" in text
+    assert "Maths" in text  # compétence technique
+    assert text.count("Maths") == 1
+
+
+def test_custom_template_keeps_semantic_docx():
+    raw = cv_to_docx_bytes(_sample_cv(), template_id="custom_abc")
+    assert not Document(BytesIO(raw)).tables
+    assert "EXPÉRIENCES" in extract_text_from_docx_bytes(raw)
