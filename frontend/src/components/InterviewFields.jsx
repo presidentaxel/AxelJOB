@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import Combobox from './ui/Combobox.jsx';
 import Input from './ui/Input.jsx';
 import { INTERVIEW_ETAPES, INTERVIEW_MODES } from '../lib/interviews.js';
 
@@ -8,22 +8,18 @@ import { INTERVIEW_ETAPES, INTERVIEW_MODES } from '../lib/interviews.js';
  * et proposée ensuite (`stageOptions`, cf. getInterviewStageOptions).
  */
 export default function InterviewFields({ value, onChange, stageOptions = INTERVIEW_ETAPES }) {
-  const stageListId = useId();
   const set = (key) => (e) => onChange({ ...value, [key]: e.target.value });
   return (
     <>
       <label className="input-label">Étape de l’entretien</label>
-      <Input
-        type="text"
-        list={stageListId}
+      <Combobox
         value={value.etape}
-        onChange={set('etape')}
+        onChange={(etape) => onChange({ ...value, etape })}
+        options={stageOptions}
         maxLength={60}
         placeholder="Choisis ou tape une étape"
+        addLabel="Ajouter l’étape"
       />
-      <datalist id={stageListId}>
-        {stageOptions.map((etape) => <option key={etape} value={etape} />)}
-      </datalist>
       <label className="input-label">Mode (optionnel)</label>
       <select className="input-field" value={value.mode} onChange={set('mode')}>
         <option value="">- Choisir -</option>
