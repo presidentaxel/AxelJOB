@@ -21,6 +21,7 @@ import {
 import BetaModeToggle from './BetaModeToggle.jsx';
 import Button from './ui/Button.jsx';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
+import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 import '../styles/app/settings.css';
 
 const PDF_VARIABLES = ['{prenom}', '{nom}', '{poste}', '{entreprise}'];
@@ -73,6 +74,7 @@ export default function SettingsView({
   onBillingPortalClick,
   onCookieSettingsClick,
 }) {
+  const isMobile = useIsMobileViewport();
   const [profileBasics, setProfileBasics] = useState({ prenom: '', nom: '', titre_professionnel: '' });
   const [profileLoading, setProfileLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -598,13 +600,16 @@ export default function SettingsView({
         title="Éditeur"
         lead="Nouvel éditeur et données locales (non synchronisées entre appareils)."
       >
-        <div className="settings-row">
-          <div className="settings-row__text">
-            <strong>Nouvel éditeur</strong>
-            <p>Canvas libre, score ATS et barre d&apos;outils avancée.</p>
+        {/* Téléphone : pas d'éditeur de mise en page, donc pas de réglage (AXE-1306). */}
+        {!isMobile && (
+          <div className="settings-row">
+            <div className="settings-row__text">
+              <strong>Nouvel éditeur</strong>
+              <p>Canvas libre, score ATS et barre d&apos;outils avancée.</p>
+            </div>
+            <BetaModeToggle />
           </div>
-          <BetaModeToggle />
-        </div>
+        )}
         <h3 className="settings-subsection-title">Données sur cet appareil</h3>
         <div className="settings-list-grid">
           <div className="settings-list-grid__col">

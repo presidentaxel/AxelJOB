@@ -1,6 +1,6 @@
 # AxeL Job
 
-> Outil en ligne pour créer et optimiser son CV pour les logiciels ATS (Applicant Tracking System). CV adapté à chaque offre d'emploi en un clic grâce à l'IA. Score ATS, suivi des candidatures, export PDF (et Word si l'annonce le demande). Offre gratuite (3 adaptations de CV, sans carte bancaire) et offre Pro à 10 €/mois.
+> Outil en ligne pour créer et optimiser son CV pour les logiciels ATS (Applicant Tracking System). CV adapté à chaque offre d'emploi en un clic grâce à l'IA. Score ATS, suivi des candidatures, export PDF (et Word si l'annonce le demande). Offre gratuite (10 adaptations de CV, sans carte bancaire) et offre Pro à 10 €/mois.
 
 ## À propos
 
@@ -37,7 +37,7 @@ Format recommandé : PDF, demandé par la plupart des recruteurs. Un PDF passe l
 
 **Faut-il adapter son CV à chaque offre ?** - Oui. Selon le rapport Jobscan « State of the Job Search » (2025), qui porte sur plus de 2,5 millions de candidatures, les candidats dont le CV reprend l'intitulé du poste de l'offre ont un taux d'entretien 10,6 fois plus élevé (https://www.jobscan.co/state-of-the-job-search). AxeL Job analyse l'annonce et adapte le CV avec l'IA (mots-clés, titre, résumé, expériences). Source : https://job.axelproject.fr/cv-adapte-chaque-offre
 
-**Combien coûte AxeL Job ?** - L'offre Gratuit inclut 3 adaptations de CV, l'import PDF / LinkedIn, le suivi de candidatures et l'export PDF, sans carte bancaire. L'offre Pro coûte 10 €/mois : adaptations illimitées, lettre de motivation IA, export PDF et dossier complet. Source : https://job.axelproject.fr/#tarifs
+**Combien coûte AxeL Job ?** - L'offre Gratuit inclut 10 adaptations de CV, l'import PDF / LinkedIn, le suivi de candidatures et l'export PDF, sans carte bancaire. L'offre Pro coûte 10 €/mois : adaptations illimitées, lettre de motivation IA, export PDF et dossier complet. Source : https://job.axelproject.fr/#tarifs
 
 ## Optional
 

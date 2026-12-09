@@ -99,21 +99,11 @@
   outline-offset: 2px;
 }
 
-/* En dessous de 720px, on cache les labels textuels et ne garde que
- * le toggle + le badge NEW quand actif (la topbar est déjà chargée). */
-@media (max-width: 720px) {
-  .beta-mode-toggle-label-left,
-  .beta-mode-toggle-label-right {
+/* En dessous de 1100px, la barre est plus étroite : on retire « Classique » et on garde
+ * « Nouvel éditeur », qui explique l'interrupteur (et son badge NEW quand il est actif).
+ * Sous 768px, l'interrupteur n'est pas affiché (barre mobile, AXE-1302). */
+@media (max-width: 1100px) {
+  .beta-mode-toggle-label-left {
     display: none;
-  }
-  .beta-mode-toggle--on::after {
-    content: 'NEW';
-    background: var(--ds-color-action-primary-bg);
-    color: white;
-    padding: 0.1rem 0.35rem;
-    border-radius: 0.3rem;
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
   }
 }

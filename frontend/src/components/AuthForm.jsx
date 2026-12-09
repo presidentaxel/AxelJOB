@@ -45,7 +45,7 @@ function LinkedInIcon({ className }) {
   );
 }
 
-const AUTH_ASIDE_POINTS = ['3 adaptations de CV offertes', 'Score ATS sur chaque candidature', 'Sans carte bancaire'];
+const AUTH_ASIDE_POINTS = ['10 adaptations de CV offertes', 'Score ATS sur chaque candidature', 'Sans carte bancaire'];
 
 /** Panneau encre à droite des pages de connexion / inscription (ordre DOM : après le formulaire). */
 export function AuthAside() {

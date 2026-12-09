@@ -3,6 +3,7 @@ import { lazy, Suspense, useLayoutEffect } from 'react';
 import ProfileView from '../ProfileView';
 import { purgeLegacyBetaFullscreenBodyClass } from '../../lib/betaEditorFullscreen.js';
 import { useBetaMode } from '../../lib/useBetaMode.js';
+import { useIsMobileViewport } from '../../lib/useIsMobileViewport.js';
 
 const CvEditorBeta = lazy(() =>
   import('./CvEditorBetaView.jsx').then((mod) => {
@@ -33,6 +34,8 @@ const CvEditorBeta = lazy(() =>
  */
 export default function ProfileViewSwitcher(props) {
   const [betaEnabled] = useBetaMode();
+  // Sur téléphone, l'éditeur de mise en page n'est pas proposé : toujours le mode classique (AXE-1306).
+  const isMobile = useIsMobileViewport();
 
   // Anciennes builds ajoutaient `cv-editor-beta-fullscreen` sur <body> :
   // on nettoie une fois au montage pour ne pas masquer les page-header.
@@ -40,7 +43,7 @@ export default function ProfileViewSwitcher(props) {
     purgeLegacyBetaFullscreenBodyClass();
   }, []);
 
-  if (!betaEnabled) {
+  if (!betaEnabled || isMobile) {
     return <ProfileView {...props} />;
   }
   return (

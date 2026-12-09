@@ -60,7 +60,9 @@ export function useViewAnalytics({ view, pathname, session }) {
       sections: new Set(),
     };
 
-    const payload = { view, path: pathname || '' };
+    // Type d'écran (AXE-1306) : même seuil que le blocage mobile de /app (768 px).
+    const device = window.matchMedia('(max-width: 768px)').matches ? 'mobile' : 'desktop';
+    const payload = { view, path: pathname || '', device };
     try {
       if (sessionStorage.getItem(ATTRIB_SENT_KEY) !== '1') {
         const attr = getStoredAttribution();

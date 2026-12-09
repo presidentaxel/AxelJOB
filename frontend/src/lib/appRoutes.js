@@ -56,3 +56,25 @@ export function accountRedirectFor(pathname) {
   if (pathname === APP_ROUTES.compte || pathname === `${APP_ROUTES.compte}/`) return APP_ROUTES.compteParametres;
   return null;
 }
+
+/**
+ * Écrans /app ouverts sur téléphone (epic AXE-1301). Les autres affichent
+ * « Cet écran n'est pas encore disponible sur téléphone ». Chaque ticket de l'epic ajoute le sien.
+ */
+export const MOBILE_READY_APP_ROUTES = [
+  APP_ROUTES.postule,
+  APP_ROUTES.cv,
+  // AXE-1305 : page Compte (Paramètres, Support) et ses anciennes URL redirigées.
+  APP_ROUTES.compte,
+  APP_ROUTES.settings,
+  APP_ROUTES.support,
+  // AXE-1304 : premiers pas, profil et import LinkedIn (/app/linkedin affiche le profil).
+  APP_ROUTES.bienvenue,
+  APP_ROUTES.profil,
+  APP_ROUTES.linkedin,
+];
+
+export function isMobileReadyAppPathname(pathname) {
+  if (!pathname) return false;
+  return MOBILE_READY_APP_ROUTES.some((route) => pathname.startsWith(route));
+}
