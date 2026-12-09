@@ -2978,6 +2978,7 @@ export default function App() {
   };
 
   const [proModalVisible, setProModalVisible] = useState(false);
+  const [planChoiceOpen, setPlanChoiceOpen] = useState(false);
 
   // Retour Stripe (abo Pro) : URL nettoyée + rafraîchissement plan (webhook peut prendre quelques secondes)
   useEffect(() => {
@@ -3012,10 +3013,15 @@ export default function App() {
     setProModalVisible(true);
   };
 
-  const handleStartCheckout = async () => {
+  const handleStartCheckout = async (period) => {
     setCheckoutLoading(true);
+    if (!period && usage?.pro_quarterly_available) {
+      // Sans formule choisie (petite fenêtre Pro) : choix mensuel / trimestriel d'abord.
+      setCheckoutLoading(false);
+      return setPlanChoiceOpen(true);
+    }
     try {
-      const { url } = await apiPost('/api/create-checkout-session', {});
+      const { url } = await apiPost('/api/create-checkout-session', period ? { period } : {});
       if (url) window.location.href = url;
       else setError('Impossible de créer la session de paiement.');
     } catch (e) {
@@ -5632,6 +5638,28 @@ export default function App() {
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
                 <Button type="button" variant="primary" onClick={handleManageSubscriptionConfirm} disabled={checkoutLoading} loading={checkoutLoading}>{checkoutLoading ? 'Redirection…' : 'Accéder au portail'}</Button>
                 <Button type="button" variant="secondary" onClick={() => setManageSubscriptionModalOpen(false)}>Annuler</Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {planChoiceOpen && (
+          <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => setPlanChoiceOpen(false)} role="dialog" aria-modal="true" aria-labelledby="plan-choice-title">
+            <div className="linkedin-sync-modal" onClick={(e) => e.stopPropagation()}>
+              <h3 id="plan-choice-title">Choisis ta formule Pro</h3>
+              <p className="profile-subtitle" style={{ marginTop: 0 }}>
+                Même contenu Pro. Au trimestre, tu paies 25 € tous les 3 mois, soit 8,33 €/mois (-17 %).
+              </p>
+              <div className="linkedin-sync-actions" style={{ marginTop: '1rem', flexDirection: 'column', gap: '0.5rem' }}>
+                <Button type="button" variant="primary" onClick={() => { setPlanChoiceOpen(false); handleStartCheckout('quarterly'); }} {...analyticsAttrs('upgrade-plan-quarterly', 'upgrade', 'primary', 'cta')}>
+                  Trimestriel - 25 € / 3 mois
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => { setPlanChoiceOpen(false); handleStartCheckout('monthly'); }} {...analyticsAttrs('upgrade-plan-monthly', 'upgrade', 'secondary', 'cta')}>
+                  Mensuel - 10 €/mois
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setPlanChoiceOpen(false)}>
+                  Annuler
+                </Button>
               </div>
             </div>
           </div>

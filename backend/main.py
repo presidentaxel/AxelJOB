@@ -47,6 +47,7 @@ from backend.config import (
     RESEND_API_KEY,
     RESEND_FROM_EMAIL,
     STRIPE_PRICE_ID_PRO_MONTHLY,
+    STRIPE_PRICE_ID_PRO_QUARTERLY,
     STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET,
     SUPPORT_ADMIN_EMAILS,
@@ -2326,15 +2327,27 @@ def _check_custom_template_access(user_id: str | None, template_id: str | None):
     )
 
 
+class CheckoutBody(BaseModel):
+    period: Literal["monthly", "quarterly"] = "monthly"
+
+
 @app.post("/api/create-checkout-session")
-def api_create_checkout_session(request: Request):
-    """Crée une session Stripe Checkout pour le plan Pro. Redirection vers Stripe."""
+def api_create_checkout_session(request: Request, body: CheckoutBody | None = None):
+    """Crée une session Stripe Checkout pour le plan Pro (mensuel ou trimestriel)."""
     user_id = _require_user_id(request)
     # Évite un second abonnement payé (deux onglets). Cache plan de 30 s : acceptable ici.
     if get_user_plan(user_id) == "pro" or get_paywall_disabled(user_id):
         raise HTTPException(status_code=409, detail="Tu es déjà abonné au plan Pro.")
     if not STRIPE_SECRET_KEY or not STRIPE_PRICE_ID_PRO_MONTHLY:
         raise HTTPException(status_code=503, detail="Paiement non configuré.")
+    period = body.period if body else "monthly"
+    price_id = STRIPE_PRICE_ID_PRO_MONTHLY
+    if period == "quarterly":
+        if not STRIPE_PRICE_ID_PRO_QUARTERLY:
+            raise HTTPException(
+                status_code=400, detail="Le forfait au trimestre n'est pas disponible."
+            )
+        price_id = STRIPE_PRICE_ID_PRO_QUARTERLY
     try:
         import stripe
 
@@ -2345,7 +2358,7 @@ def api_create_checkout_session(request: Request):
             "mode": "subscription",
             "client_reference_id": user_id,
             "allow_promotion_codes": True,
-            "line_items": [{"price": STRIPE_PRICE_ID_PRO_MONTHLY, "quantity": 1}],
+            "line_items": [{"price": price_id, "quantity": 1}],
             "subscription_data": {"metadata": {"user_id": user_id}},
             "success_url": f"{base}/app?success=pro",
             "cancel_url": f"{base}/app?cancel=checkout",
@@ -2437,6 +2450,19 @@ def _subscription_period_end(sub) -> int | None:
     return min(ends) if ends else None
 
 
+def _subscription_period_months(sub) -> int | None:
+    """Durée facturée en mois (1 = mensuel, 3 = trimestriel), lue sur le prix de l'article."""
+    for item in _stripe_attr(_stripe_attr(sub, "items"), "data") or []:
+        recurring = _stripe_attr(_stripe_attr(item, "price"), "recurring")
+        interval = _stripe_attr(recurring, "interval")
+        count = int(_stripe_attr(recurring, "interval_count") or 1)
+        if interval == "month":
+            return count
+        if interval == "year":
+            return 12 * count
+    return None
+
+
 def _stripe_subscription_snapshot_dict(client, subscription_id: str) -> dict | None:
     """Lecture seule : état affichage (fin de période, résiliation programmée). Cache TTL 90s."""
     cached = _STRIPE_SNAPSHOT_CACHE.get(subscription_id)
@@ -2450,6 +2476,7 @@ def _stripe_subscription_snapshot_dict(client, subscription_id: str) -> dict | N
         snap = {
             "status": st,
             "cancel_at_period_end": catp,
+            "period_months": _subscription_period_months(sub),
         }
         if cpe is not None:
             snap["current_period_end"] = cpe
@@ -3088,6 +3115,7 @@ def api_usage(request: Request):
         "applications_limit": applications_limit,
         "is_support": is_support,
         "stripe_subscription": stripe_subscription,
+        "pro_quarterly_available": bool(STRIPE_SECRET_KEY and STRIPE_PRICE_ID_PRO_QUARTERLY),
     }
     if plan == "free" and not no_paywall:
         free_cap = anchor + FREE_ADAPTATIONS_LIMIT + bonus
@@ -3328,12 +3356,19 @@ def api_admin_monitoring_account_sign_ins(request: Request, user_id: str):
 
 
 def _without_scheduled_cancel(user_ids: list[str]) -> list[str]:
-    """Un abonnement déjà en fin de période ne reçoit pas le rappel."""
+    """Un abonnement déjà en fin de période ne reçoit pas le rappel.
+
+    Trimestriel (AXE-1510) : le rappel attend l'approche du renouvellement, sinon il
+    arriverait juste après un prélèvement de 3 mois et ne servirait à rien.
+    """
     if not user_ids or not STRIPE_SECRET_KEY:
         return user_ids
     import stripe
 
     from backend.db import get_user_stripe_ids
+    from backend.services.inactivity_reminders import renewal_allows_reminder
+
+    now = datetime.now(timezone.utc)
 
     client = stripe.StripeClient(STRIPE_SECRET_KEY)
     kept: list[str] = []
@@ -3344,6 +3379,12 @@ def _without_scheduled_cancel(user_ids: list[str]) -> list[str]:
             continue
         snap = _stripe_subscription_snapshot_dict(client, subscription_id)
         if snap and snap.get("cancel_at_period_end"):
+            continue
+        if snap and not renewal_allows_reminder(
+            period_months=snap.get("period_months"),
+            period_end=snap.get("current_period_end"),
+            now=now,
+        ):
             continue
         kept.append(user_id)
     return kept
