@@ -302,53 +302,109 @@
   background: var(--border);
 }
 
-@media (max-width: 600px) {
-  .topbar {
-    padding: 0 0.5rem;
-    gap: 0.25rem;
-  }
-
+/* Barre ordinateur compacte entre le téléphone (≤ 768 px, barre mobile) et 1024 px :
+   sans le nom de l'app, pour que liens et actions ne se chevauchent pas (AXE-1302).
+   Les liens gardent leur texte ; l'interrupteur Beta perd ses libellés sous 1100 px. */
+@media (max-width: 1024px) {
   .topbar-brand {
     display: none;
   }
+}
 
+/* Sous 900 px : « Adapter mon CV » devient « Adapter » (comme l'onglet mobile) et les liens
+   se resserrent, pour garder le libellé « Nouvel éditeur » de l'interrupteur. */
+@media (max-width: 900px) {
   .topbar-nav {
-    margin-left: 0.5rem;
-    gap: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    min-width: 0;
-  }
-
-  .topbar-nav::-webkit-scrollbar {
-    display: none;
+    margin-left: var(--space-sm, 8px);
   }
 
   .topbar-link {
-    padding: 0.35rem 0.45rem;
-    font-size: 0.75rem;
-    flex-shrink: 0;
+    padding: 0.4rem 0.5rem;
   }
 
-  .topbar-link span {
+  .topbar-link-long {
     display: none;
   }
+}
 
-  .topbar-upgrade-btn {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.65rem;
-  }
+/* ============================================
+   Téléphone (AXE-1302) : barre du haut réduite + onglets en bas
+   ============================================ */
+.app-shell--tabbar {
+  --app-tabbar-height: 60px;
+  /* Le contenu ne passe jamais sous les onglets (ni sous la barre d'accueil iPhone). */
+  padding-bottom: calc(var(--app-tabbar-height) + env(safe-area-inset-bottom, 0px));
+}
 
-  .topbar-pro-badge {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.7rem;
-  }
+.topbar--mobile {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(var(--space-lg, 16px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-lg, 16px), env(safe-area-inset-right, 0px));
+  height: calc(var(--app-topbar-height) + env(safe-area-inset-top, 0px));
+}
 
-  .topbar-user-btn {
-    width: 36px;
-    height: 36px;
-  }
+.topbar-usage-count {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink);
+  background: var(--color-soft-stone);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.app-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--app-tabbar-height) + env(safe-area-inset-bottom, 0px));
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.app-tabbar-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--ds-size-touch-min);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-tabbar-link span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-tabbar-link.active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.app-tabbar-link:focus-visible {
+  outline: 2px solid var(--color-focus-blue);
+  outline-offset: -2px;
+}
+
+/* Toasts fixés en bas : au-dessus des onglets. */
+.app-shell--tabbar .profile-toast,
+.app-shell--tabbar .settings-toast {
+  bottom: calc(var(--app-tabbar-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+}
+
+.account-mobile-signout {
+  margin-top: var(--ds-space-xl);
 }
