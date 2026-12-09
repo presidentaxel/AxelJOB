@@ -311,6 +311,22 @@
   }
 }
 
+/* Sous 900 px : « Adapter mon CV » devient « Adapter » (comme l'onglet mobile) et les liens
+   se resserrent, pour garder le libellé « Nouvel éditeur » de l'interrupteur. */
+@media (max-width: 900px) {
+  .topbar-nav {
+    margin-left: var(--space-sm, 8px);
+  }
+
+  .topbar-link {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .topbar-link-long {
+    display: none;
+  }
+}
+
 /* ============================================
    Téléphone (AXE-1302) : barre du haut réduite + onglets en bas
    ============================================ */
