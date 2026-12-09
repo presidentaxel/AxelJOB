@@ -111,27 +111,6 @@
   margin-bottom: 0;
 }
 
-.kanban-archived {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-
-.kanban-archived-title {
-  margin: 0 0 0.5rem 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.kanban-archived-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
 @media (max-width: 1100px) {
   .kanban-board {
     grid-template-columns: repeat(3, minmax(140px, 1fr));
@@ -366,6 +345,13 @@
   transition: opacity 0.15s;
 }
 
+/* Écran tactile : pas de survol, les icônes restent visibles. */
+@media (hover: none) {
+  .app-card-actions-icons {
+    opacity: 1;
+  }
+}
+
 .btn-icon {
   width: 32px;
   height: 32px;
@@ -457,7 +443,8 @@
 }
 
 .application-card .app-interview-stage,
-.application-card .app-to-apply-badge {
+.application-card .app-to-apply-badge,
+.application-card .app-archived-badge {
   display: inline-flex;
   margin-top: 0.25rem;
   padding: 0.05rem 0.45rem;
@@ -468,8 +455,17 @@
   font-weight: 500;
 }
 
+/* Repère « Archivée » (AXE-1507) : cerné pour rester visible sur le fond grisé de la carte. */
+.application-card .app-archived-badge {
+  align-self: flex-start;
+  border: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-bg-default);
+  color: var(--ds-color-text-muted);
+}
+
 .application-card .app-sans-suite-badge {
   display: inline-flex;
+  align-self: flex-start;
   margin-top: 0.25rem;
   margin-left: 0.25rem;
   padding: 0.05rem 0.45rem;
