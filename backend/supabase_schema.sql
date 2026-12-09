@@ -13,6 +13,7 @@
     id text primary key,
     user_id text not null default 'default',
     payload jsonb not null,
+    interviews jsonb not null default '[]'::jsonb,
     updated_at timestamptz default now()
   );
 

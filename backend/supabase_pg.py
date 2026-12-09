@@ -611,7 +611,14 @@ def upsert_cv_base(row_id: str, data: dict, updated_at_iso: str) -> None:
 # --- applications ---
 
 
-def upsert_application(adaptation_id: str, uid: str, payload: dict, updated_at_iso: str) -> None:
+def upsert_application(
+    adaptation_id: str,
+    uid: str,
+    payload: dict,
+    updated_at_iso: str,
+    interviews: list | None = None,
+) -> None:
+    """``interviews`` None : colonne inchangée (les sauvegardes du payload seul ne l'effacent pas)."""
     from psycopg.types.json import Json
 
     pool = get_pool()
@@ -619,6 +626,20 @@ def upsert_application(adaptation_id: str, uid: str, payload: dict, updated_at_i
         raise RuntimeError("Pool PG indisponible")
 
     with pool.connection() as conn, conn.cursor() as cur:
+        if interviews is not None:
+            cur.execute(
+                """
+                INSERT INTO public.applications (id, user_id, payload, interviews, updated_at)
+                VALUES (%s, %s, %s::jsonb, %s::jsonb, %s::timestamptz)
+                ON CONFLICT (id) DO UPDATE SET
+                    user_id = EXCLUDED.user_id,
+                    payload = EXCLUDED.payload,
+                    interviews = EXCLUDED.interviews,
+                    updated_at = EXCLUDED.updated_at
+                """,
+                (adaptation_id, uid, Json(payload), Json(interviews), updated_at_iso),
+            )
+            return
         cur.execute(
             """
                 INSERT INTO public.applications (id, user_id, payload, updated_at)
@@ -641,7 +662,7 @@ def list_application_rows(uid: str) -> list[dict]:
     with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
-                SELECT id, payload, updated_at, user_id
+                SELECT id, payload, interviews, updated_at, user_id
                 FROM public.applications
                 WHERE user_id = %s
                 ORDER BY updated_at DESC
@@ -660,7 +681,7 @@ def get_application_row(adaptation_id: str) -> dict | None:
     with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
-                SELECT payload, user_id
+                SELECT payload, interviews, user_id
                 FROM public.applications
                 WHERE id = %s
                 LIMIT 1
@@ -706,7 +727,7 @@ def count_quota_adaptations_for_user(uid: str) -> int:
 
 
 def count_active_applications_for_user(uid: str) -> int:
-    """Candidatures non archivées (manuel + IA), pour le plafond FREE_APPLICATIONS_LIMIT."""
+    """Candidatures non archivées (manuel + IA) hors « À postuler », pour le plafond FREE_APPLICATIONS_LIMIT."""
     pool = get_pool()
     if not pool:
         return 0
@@ -717,6 +738,7 @@ def count_active_applications_for_user(uid: str) -> int:
             SELECT COUNT(*)::int FROM public.applications
             WHERE user_id = %s
               AND COALESCE((payload->>'archived')::boolean, false) = false
+              AND COALESCE(payload->>'statut', '') <> 'a_postuler'
             """,
             (uid,),
         )

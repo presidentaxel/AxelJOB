@@ -63,6 +63,7 @@ export function accountRedirectFor(pathname) {
  */
 export const MOBILE_READY_APP_ROUTES = [
   APP_ROUTES.postule,
+  APP_ROUTES.cv,
   // AXE-1305 : page Compte (Paramètres, Support) et ses anciennes URL redirigées.
   APP_ROUTES.compte,
   APP_ROUTES.settings,

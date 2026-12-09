@@ -71,7 +71,7 @@ export default function AppTopbar({
       <nav className="topbar-nav">
         <NavLink to="/app/cv" className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`} {...analyticsAttrs('app-nav-link-cv', 'nav', 'tertiary', 'nav')}>
           <HiDocumentText size={18} />
-          <span>Adapter mon CV</span>
+          <span>Adapter<span className="topbar-link-long"> mon CV</span></span>
         </NavLink>
         <NavLink to="/app/postule" className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`} {...analyticsAttrs('app-nav-link-candidatures', 'nav', 'tertiary', 'nav')}>
           <HiClipboardDocumentList size={18} />
