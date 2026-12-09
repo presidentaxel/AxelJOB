@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { measureSpotlight, sameSpotlight } from '../lib/spotlight.js';
 
 const TOUR_STORAGE_KEY = 'cv_bot_tour_done';
 const MARGIN = 12;
@@ -60,38 +61,32 @@ export default function GuidedTour({
 
   const updateSpotlight = useCallback(() => {
     if (!visible || currentStep >= steps.length) return;
-    const step = steps[currentStep];
-    // Premier élément visible : sur téléphone, un même lien existe dans la barre du haut (cachée) et les onglets.
-    const el = Array.from(document.querySelectorAll(step.selector))
-      .find((node) => node.getClientRects().length > 0);
-    if (!el) { setSpotlightRect(null); return; }
-    const rect = el.getBoundingClientRect();
-    const pad = 6;
-    // Même forme que l'élément (ex. champ du chat en pilule), agrandie de la marge.
-    const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-    setSpotlightRect({
-      top: rect.top - pad,
-      left: rect.left - pad,
-      width: rect.width + pad * 2,
-      height: rect.height + pad * 2,
-      radius: radius ? radius + pad : null,
-      elRect: rect,
-    });
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const next = measureSpotlight(steps[currentStep].selector);
+    setSpotlightRect((prev) => (sameSpotlight(prev, next) ? prev : next));
   }, [visible, currentStep, steps]);
 
+  // Nouvelle étape : on amène la cible à l'écran (une fois, pas à chaque mesure).
   useEffect(() => {
+    if (!visible || paused || currentStep >= steps.length) return undefined;
+    const t = setTimeout(() => {
+      measureSpotlight(steps[currentStep].selector)?.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [visible, paused, currentStep, steps]);
+
+  useEffect(() => {
+    if (!visible || paused) return undefined;
     updateSpotlight();
-    // L'étape peut afficher sa cible juste après (ex. aperçu plein écran sur téléphone) : on remesure.
-    const remeasure = setTimeout(updateSpotlight, 80);
+    // La page bouge sans événement (chargement des données, aperçu qui s'ouvre, polices) : on suit la cible.
+    const follow = setInterval(updateSpotlight, 250);
     window.addEventListener('resize', updateSpotlight);
     window.addEventListener('scroll', updateSpotlight, true);
     return () => {
-      clearTimeout(remeasure);
+      clearInterval(follow);
       window.removeEventListener('resize', updateSpotlight);
       window.removeEventListener('scroll', updateSpotlight, true);
     };
-  }, [updateSpotlight]);
+  }, [visible, paused, updateSpotlight]);
 
   useEffect(() => {
     if (!visible || paused) {

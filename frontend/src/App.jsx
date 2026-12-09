@@ -504,7 +504,7 @@ const SUPPORT_TOPICS = [
   {
     id: 'adapter-cv',
     route: '/app/cv',
-    selector: '.cv-chat-input',
+    selector: '.cv-chat-composer',
     title: 'Adapter mon CV à une offre',
     description: 'Colle l\'annonce dans « Adapter mon CV », envoie. L\'IA adapte ton CV. Tu peux affiner par message ou modifier le texte à la main.',
     bubbleTitle: 'Colle une offre ici',
@@ -522,17 +522,27 @@ const SUPPORT_TOPICS = [
     bubbleContent: 'Après avoir adapté ton CV, la zone d\'export avec le bouton « Télécharger le PDF » apparaît juste en dessous de l\'aperçu. Tu peux renseigner entreprise et intitulé pour le nom du fichier.',
     position: 'left',
     icon: HiArrowDownTray,
+    // Téléphone : l'aperçu s'ouvre en plein écran, on montre le bouton d'export.
+    mobile: {
+      selector: '.cv-chat-preview .tpl-btn-bar-extra',
+      bubbleContent: 'Après avoir adapté ton CV, ouvre-le depuis la bulle du chat : ce bouton télécharge le PDF. Tu peux renseigner entreprise et intitulé pour le nom du fichier.',
+      position: 'bottom',
+      preview: true,
+    },
   },
   {
     id: 'suivre-candidatures',
     route: '/app/postule',
-    selector: '.kanban-board',
+    selector: '.applications-empty-state, .kanban-board, .candidatures-list-mobile',
     title: 'Suivre mes candidatures',
     description: 'Les candidatures sont dans « Mes candidatures ». Glisse les cartes pour changer le statut (à postuler, envoyée, entretien, refus…).',
     bubbleTitle: 'Suivi des candidatures',
     bubbleContent: 'Les candidatures s\'affichent ici. Glisse les cartes entre les colonnes pour changer le statut (à postuler, envoyée, entretien, refus…).',
     position: 'top',
     icon: HiClipboardDocumentList,
+    mobile: {
+      bubbleContent: 'Tes candidatures s\'affichent ici, rangées par statut. Change le statut depuis chaque candidature (à postuler, envoyée, entretien, refus…).',
+    },
   },
   {
     id: 'modifier-texte-cv',
@@ -544,6 +554,12 @@ const SUPPORT_TOPICS = [
     bubbleContent: 'En vue « Modifié », clique sur n\'importe quel texte dans l\'aperçu pour l\'éditer directement. Les changements sont pris en compte à la sortie du champ.',
     position: 'left',
     icon: HiPencilSquare,
+    mobile: {
+      selector: '.cv-chat-preview .preview-wrap',
+      bubbleContent: 'Ouvre ton CV depuis la bulle du chat. En vue « Modifié », touche un texte de l\'aperçu pour le modifier ; c\'est pris en compte quand tu en sors.',
+      position: 'top',
+      preview: true,
+    },
   },
   {
     id: 'personnaliser-couleurs',
@@ -556,6 +572,12 @@ const SUPPORT_TOPICS = [
     position: 'left',
     icon: HiSwatch,
     openTemplateOptions: true,
+    mobile: {
+      selector: '.tpl-options-modal-header',
+      bubbleTitle: 'Personnalisation',
+      bubbleContent: 'En-tête, accent, police, photo, densité : tout se règle dans cette fenêtre. Sur téléphone, le résultat se voit en la fermant.',
+      position: 'bottom',
+    },
   },
 ];
 
@@ -3959,7 +3981,7 @@ export default function App() {
               </span>
             </div>
           )}
-          <div className={`cv-chat-layout${mobileViewportTooNarrow && ((mobilePreviewOpen && lastAdaptedCv) || tourPreviewStep) ? ' cv-chat-layout--preview-open' : ''}`} data-analytics-section="cv_workspace">
+          <div className={`cv-chat-layout${mobileViewportTooNarrow && ((mobilePreviewOpen && lastAdaptedCv) || tourPreviewStep || location.state?.supportHighlight?.preview) ? ' cv-chat-layout--preview-open' : ''}`} data-analytics-section="cv_workspace">
             <div className="cv-chat-area" data-analytics-section="chat">
               <div className="cv-chat-messages" role="log">
                 {chatMessages.length === 0 && (
@@ -5371,7 +5393,10 @@ export default function App() {
                       key={topic.id}
                       type="button"
                       className="support-usecase-card support-usecase-card--clickable"
-                      onClick={() => navigate(topic.route, { state: { supportHighlight: { route: topic.route, selector: topic.selector, title: topic.bubbleTitle, content: topic.bubbleContent, position: topic.position, ...(topic.openTemplateOptions && { openTemplateOptions: true }) } } })}
+                      onClick={() => {
+                        const t = mobileViewportTooNarrow && topic.mobile ? { ...topic, ...topic.mobile } : topic;
+                        navigate(t.route, { state: { supportHighlight: { route: t.route, selector: t.selector, title: t.bubbleTitle, content: t.bubbleContent, position: t.position, ...(t.preview && { preview: true }), ...(t.openTemplateOptions && { openTemplateOptions: true }) } } });
+                      }}
                       {...analyticsAttrs(`support-topic-${topic.id}`, 'topic', 'tertiary', 'nav')}
                     >
                       <div className="support-usecase-icon-wrap">
