@@ -934,7 +934,6 @@ button.ats-score-trigger {
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   background: var(--bg);
-  border-top: 1px solid var(--border);
 }
 
 .cv-chat-docs {
@@ -1679,9 +1678,16 @@ textarea::placeholder {
 
 .cv-chat-composer .cv-chat-input-send {
   grid-area: send;
+  padding: 0;
   width: 40px;
   height: 40px;
   border-radius: var(--ds-radius-full);
+}
+
+/* L'avion en papier pointe en haut à droite : recentré à l'œil dans le cercle. */
+.cv-chat-composer .cv-chat-input-send svg {
+  flex-shrink: 0;
+  transform: translate(-1px, 1px);
 }
 
 .cv-chat-composer--expanded {
