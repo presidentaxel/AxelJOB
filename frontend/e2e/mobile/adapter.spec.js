@@ -213,3 +213,30 @@ test.describe('Conversation à 390 px', () => {
     expect(restore.full_cv.title).toBe('Chargée de communication digitale');
   });
 });
+
+test.describe('Plan à 390 px', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockSupabase(page);
+    await signInWithStoredSession(page);
+  });
+
+  test('pendant l’adaptation, les étapes ne s’affichent qu’une fois (dans le plan)', async ({ page }) => {
+    await mockApi(page, {
+      ...API,
+      'POST /api/adapt-run-stream': async (route) => {
+        await new Promise((r) => setTimeout(r, 1500));
+        return API['POST /api/adapt-run-stream'](route);
+      },
+    });
+    await page.goto('/app/cv');
+    const annonce = page.getByRole('textbox').last();
+    await annonce.fill('Chargé de communication chez Acme.');
+    await annonce.press('Enter');
+    await page.getByRole('button', { name: 'Valider et lancer' }).click();
+    // Adaptation en cours (réponse simulée retardée) : un seul suivi des étapes, celui du plan.
+    await expect(page.locator('.cv-chat-msg--plan [aria-busy="true"], .cv-chat-plan-progress')).toHaveCount(1);
+    expect(await page.locator('.cv-adapt-steps').count()).toBe(0);
+    expect(await page.locator('.cv-chat-todo-list').count()).toBe(1);
+    await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.')).toHaveCount(2);
+  });
+});

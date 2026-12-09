@@ -3554,6 +3554,8 @@ export default function App() {
     import.meta.env.VITE_ALLOW_MOBILE_APP !== 'true' &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
   const mobileViewportTooNarrow = useIsMobileViewport();
+  // Adaptation lancée depuis le plan (dernier message) : le plan suit déjà les étapes, pas de second bloc.
+  const planRunInChat = adapting && chatMessages[chatMessages.length - 1]?.kind === 'todo_plan';
 
   // Téléphone (AXE-1303) : la feuille A4 de l'aperçu est mise à l'échelle de l'écran (--cv-preview-scale) ;
   // on lit le détail en pinçant (zoom natif du navigateur).
@@ -4099,6 +4101,9 @@ export default function App() {
                               </Button>
                             </div>
                           )}
+                          {planRunInChat ? (
+                            <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                          ) : null}
                           {adaptTodoLastAction ? <p className="cv-chat-todo-last-action">{adaptTodoLastAction}</p> : null}
                         </div>
                       ) : (
@@ -4192,7 +4197,7 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {adapting && (
+                {adapting && !planRunInChat && (
                   <div className="cv-chat-msg cv-chat-msg--assistant">
                     <div className="cv-chat-msg-content cv-adapt-steps-wrap">
                       <p className="cv-adapt-steps-title">Adaptation du CV en cours…</p>

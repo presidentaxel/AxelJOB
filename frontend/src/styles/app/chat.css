@@ -1711,3 +1711,9 @@ textarea::placeholder {
   min-height: 3.3em;
   padding: 0.4rem 0.5rem 0;
 }
+
+.cv-chat-plan-progress {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-color-text-muted);
+}
