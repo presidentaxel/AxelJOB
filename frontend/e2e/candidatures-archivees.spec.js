@@ -61,8 +61,15 @@ test('ordinateur : carte archivée au rendu du tableau, puis désarchiver', asyn
 test.describe('téléphone', () => {
   test.use({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
 
-  test('téléphone : carte archivée au rendu de la liste, puis désarchiver', async ({ page }) => {
-    await checkArchivedCard(page);
+  // Sur téléphone, la barre se limite au total et à la recherche : pas d'archivées.
+  test('téléphone : pas de bouton « Archivées » ni de carte archivée', async ({ page }) => {
+    await mockSupabase(page);
+    await signInWithStoredSession(page);
+    await mockApi(page, { 'GET /api/cv': PROFILE_CV, 'GET /api/templates': TEMPLATES, 'GET /api/applications': [ARCHIVED] });
+    await page.goto('/app/postule');
+    await expect(page.getByPlaceholder(/Rechercher/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Archivées/ })).toBeHidden();
+    await expect(page.getByText('Community manager')).toBeHidden();
   });
 });
 

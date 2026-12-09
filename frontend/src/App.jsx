@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, Suspense } from 'react';
 import DOMPurify from 'dompurify';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -20,6 +20,7 @@ import {
 import { ensureAnalyticsFirstTouch, getStoredAttribution } from './analyticsSession';
 import { consumePlanIntentIfPro, maybeEmitSignUpForSession, wantsProCheckout } from '../public/signupAttribution.js';
 import { maybeEmitProductLogin, clearProductLoginSent } from './lib/productLogin.js';
+import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
@@ -1231,6 +1232,11 @@ export default function App() {
     });
     return () => subscription?.unsubscribe();
   }, []);
+
+  // Choix « Nouvel éditeur » mémorisé par compte (AXE-1506) ; avant l'affichage pour éviter un flash.
+  useLayoutEffect(() => {
+    setBetaModeUser(session?.user?.id);
+  }, [session?.user?.id]);
 
   // Compte supprimé côté Supabase : le JWT peut rester valide un moment - getUser() interroge Auth et déclenche une déconnexion si l’utilisateur n’existe plus.
   useEffect(() => {
@@ -4768,104 +4774,91 @@ export default function App() {
                   </Button>
                 </div>
               )}
+              {/* Stats en bande à filets sur une ligne (AXE-1508) : rythme, retours, sans suite. */}
+              <section
+                className="candidatures-stats"
+                data-section="candidatures-stats"
+                data-analytics-section="candidatures_stats"
+                aria-label="Indicateurs candidatures"
+              >
+                <div className="candidatures-stats-col">
+                  <h3 className="candidatures-stats-title">Mon rythme</h3>
+                  {applicationGoal ? (
+                    <button
+                      type="button"
+                      className="candidatures-stats-goal"
+                      title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
+                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
+                      onClick={openGoalModal}
+                    >
+                      <span className="candidatures-stats-value">{goalProgress} / {applicationGoal.target}</span>
+                      <span className="candidatures-stats-label">{GOAL_PERIOD_LABELS[applicationGoal.period]}</span>
+                      <span
+                        className="candidatures-stats-progress"
+                        aria-hidden="true"
+                        style={{ '--goal-progress': `${Math.min(100, Math.round((goalProgress / applicationGoal.target) * 100))}%` }}
+                      />
+                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
+                    </button>
+                  ) : (
+                    <Button type="button" variant="link" size="sm" className="candidatures-stats-goal-empty" onClick={openGoalModal}>
+                      Me fixer un objectif
+                    </Button>
+                  )}
+                  <span className="candidatures-stats-item" title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)">
+                    <span className="candidatures-stats-value">{applicationStats.sentToday}</span>
+                    <span className="candidatures-stats-label">aujourd&apos;hui</span>
+                  </span>
+                  <span className="candidatures-stats-item" title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris">
+                    <span className="candidatures-stats-value">{applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}</span>
+                    <span className="candidatures-stats-label">/ jour sur 7 j</span>
+                  </span>
+                </div>
+                <div className="candidatures-stats-col">
+                  <h3 className="candidatures-stats-title">Retours</h3>
+                  <span
+                    className="candidatures-stats-item"
+                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
+                  >
+                    <span className="candidatures-stats-value">{applicationStats.responseRatePct == null ? '-' : `${applicationStats.responseRatePct} %`}</span>
+                    <span className="candidatures-stats-label">réponse</span>
+                  </span>
+                  <span
+                    className="candidatures-stats-item"
+                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
+                  >
+                    <span className="candidatures-stats-value">
+                      {applicationStats.avgResponseDays == null ? '-' : `${applicationStats.avgResponseDays} j`}
+                    </span>
+                    <span className="candidatures-stats-label">délai</span>
+                  </span>
+                </div>
+                <div className="candidatures-stats-col">
+                  <h3 className="candidatures-stats-title">Sans suite</h3>
+                  <span className="candidatures-stats-item" title="Part des candidatures envoyées refusées par l'employeur (hors désistements)">
+                    <span className="candidatures-stats-value">{applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct} %`}</span>
+                    <span className="candidatures-stats-label">refus</span>
+                  </span>
+                  <span className="candidatures-stats-item" title="Part des candidatures envoyées dont tu as quitté le processus">
+                    <span className="candidatures-stats-value">{applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct} %`}</span>
+                    <span className="candidatures-stats-label">désistements</span>
+                  </span>
+                </div>
+              </section>
               <div className="candidatures-toolbar" data-section="candidatures-toolbar">
-                <div
-                  className="candidatures-metrics candidatures-metrics--compact"
-                  data-section="candidatures-stats"
-                  data-analytics-section="candidatures_stats"
-                  role="group"
-                  aria-label="Indicateurs candidatures"
-                >
+                <div className="candidatures-metrics candidatures-metrics--compact" role="group" aria-label="Filtres rapides">
                   <Button
                     type="button"
                     variant={candidaturesMetricFilter === 'relancer' ? 'secondary' : 'ghost'}
                     size="sm"
                     className={`candidatures-metric-chip${applicationStats.toFollowUp > 0 ? ' candidatures-metric-chip--alert' : ''}`}
                     aria-pressed={candidaturesMetricFilter === 'relancer'}
-                    title="À postuler ou envoyée depuis 14 jours ou plus — clic pour filtrer"
+                    title="À postuler ou envoyée depuis 14 jours ou plus. Clic pour filtrer"
                     onClick={() => setCandidaturesMetricFilter((f) => (f === 'relancer' ? null : 'relancer'))}
                   >
                     <span className="candidatures-metric-chip-label">À relancer</span>
                     <span className="candidatures-metric-chip-value">{applicationStats.toFollowUp}</span>
                   </Button>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées ayant reçu une réponse (réponse, entretien, offre ou refus), hors désistements"
-                  >
-                    <span className="candidatures-metric-chip-label">Taux de réponse</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.responseRatePct == null ? '—' : `${applicationStats.responseRatePct}%`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées refusées par l'employeur (hors désistements)"
-                  >
-                    <span className="candidatures-metric-chip-label">Taux de refus</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.refusalRatePct == null ? '-' : `${applicationStats.refusalRatePct}%`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Part des candidatures envoyées dont tu as quitté le processus"
-                  >
-                    <span className="candidatures-metric-chip-label">Taux de désistement</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.desistementRatePct == null ? '-' : `${applicationStats.desistementRatePct}%`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Moyenne des jours entre envoi et première réponse employeur (nécessite date_reponse, hors désistements)"
-                  >
-                    <span className="candidatures-metric-chip-label">Délai moyen</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.avgResponseDays == null
-                        ? '—'
-                        : `${applicationStats.avgResponseDays} j`}
-                    </span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Candidatures envoyées aujourd'hui (date d'envoi, hors « À postuler »)"
-                  >
-                    <span className="candidatures-metric-chip-label">Envoyées aujourd&apos;hui</span>
-                    <span className="candidatures-metric-chip-value">{applicationStats.sentToday}</span>
-                  </div>
-                  <div
-                    className="candidatures-metric-chip candidatures-metric-chip--static"
-                    title="Moyenne des candidatures envoyées par jour sur les 7 derniers jours, aujourd'hui compris"
-                  >
-                    <span className="candidatures-metric-chip-label">Moyenne / jour (7 j)</span>
-                    <span className="candidatures-metric-chip-value">
-                      {applicationStats.sentPerDayLast7Days.toLocaleString('fr-FR')}
-                    </span>
-                  </div>
-                  {applicationGoal ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="candidatures-metric-chip candidatures-goal-chip"
-                      title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
-                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
-                      onClick={openGoalModal}
-                    >
-                      <span className="candidatures-metric-chip-label">Objectif</span>
-                      <span className="candidatures-metric-chip-value">
-                        {goalProgress} / {applicationGoal.target} {GOAL_PERIOD_LABELS[applicationGoal.period]}
-                      </span>
-                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
-                    </Button>
-                  ) : (
-                    <Button type="button" variant="link" size="sm" onClick={openGoalModal}>
-                      Me fixer un objectif
-                    </Button>
-                  )}
-                  <span className="candidatures-metric-total" title="Candidatures non archivées">
-                    {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
-                  </span>
                   {candidaturesMetricFilter === 'relancer' && (
                     <Button
                       type="button"
@@ -4877,6 +4870,9 @@ export default function App() {
                       Afficher tout
                     </Button>
                   )}
+                  <span className="candidatures-metric-total" title="Candidatures non archivées">
+                    {applicationStats.total} candidature{applicationStats.total !== 1 ? 's' : ''}
+                  </span>
                 </div>
                 <div className="candidatures-controls" data-section="candidatures-controls">
                   <Button
@@ -4912,6 +4908,8 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              {/* Rien à lister : l'état vide prend la place, pas de tableau vide au-dessus. */}
+              {(applications.some((a) => !a.archived) || showArchived) && (
               <div className="candidatures-board">
                 <div className="kanban-board" data-section="candidatures-board-desktop" aria-label="Tableau kanban des candidatures">
                   {KANBAN_COLUMNS.map((col) => {
@@ -5011,6 +5009,7 @@ export default function App() {
                   })}
                 </div>
               </div>
+              )}
             {applications.filter((a) => !a.archived).length === 0 && !showArchived && (
               <div className="applications-empty-state">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" style={{ marginBottom: '1rem' }}>

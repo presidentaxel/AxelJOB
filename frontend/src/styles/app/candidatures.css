@@ -61,6 +61,119 @@
 }
 
 /* ── Toolbar unifiée : métriques + contrôles (AXE-382) ── */
+/* Stats en bande à filets sur une ligne (AXE-1508) : sans carte, filet encre en haut,
+   colonnes séparées par un trait (cf. docs/crm-design-reference.md, axp-steps). */
+.candidatures-stats {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  margin: 0 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 2px solid var(--ds-color-text-default);
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+
+.candidatures-stats::-webkit-scrollbar {
+  display: none;
+}
+
+.candidatures-stats-col {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-md);
+  flex-shrink: 0;
+  padding: var(--ds-space-xs) var(--ds-space-lg);
+  white-space: nowrap;
+}
+
+.candidatures-stats-col:first-child {
+  padding-left: 0;
+}
+
+.candidatures-stats-col + .candidatures-stats-col {
+  border-left: 1px solid var(--ds-color-border-default);
+}
+
+.candidatures-stats-title {
+  margin: 0;
+  font-family: var(--ds-font-family-body);
+  font-size: var(--ds-font-size-label-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-stats-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.candidatures-stats-value {
+  font-size: var(--ds-font-size-body-md);
+  font-weight: var(--ds-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ds-color-text-default);
+}
+
+.candidatures-stats-label {
+  font-size: var(--ds-font-size-label-sm);
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-stats-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.15rem 0.35rem;
+  margin-left: -0.35rem;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--ds-radius-xs);
+  cursor: pointer;
+  transition: background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.candidatures-stats-goal:hover {
+  background: var(--ds-color-bg-subtle);
+}
+
+.candidatures-stats-goal:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 1px;
+}
+
+.candidatures-stats-goal-empty.ds-button {
+  padding-left: 0;
+  padding-right: 0;
+  min-height: 0;
+}
+
+.candidatures-stats-progress {
+  position: relative;
+  display: inline-block;
+  width: 3.5rem;
+  height: 4px;
+  overflow: hidden;
+  background: var(--ds-color-bg-subtle-deep);
+  border-radius: var(--ds-radius-full);
+}
+
+.candidatures-stats-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--goal-progress, 0%);
+  background: var(--ds-color-accent-brand);
+  border-radius: inherit;
+  transition: width var(--ds-motion-duration-base) var(--ds-motion-easing-standard);
+}
+
 .candidatures-toolbar {
   display: flex;
   align-items: center;
@@ -98,12 +211,6 @@
   min-height: var(--ds-size-button-sm, 2rem);
 }
 
-.candidatures-metric-chip--static {
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--ds-radius-sm, 0.25rem);
-  color: var(--ds-color-text-default);
-}
-
 .candidatures-metric-chip-label {
   font-size: var(--ds-font-size-label-sm, 0.75rem);
   font-weight: 400;
@@ -120,11 +227,7 @@
   line-height: 1.2;
 }
 
-/* Objectif (AXE-1321) : le crayon montre que le chip se modifie. */
-.candidatures-goal-chip {
-  align-items: center;
-}
-
+/* Objectif (AXE-1321) : le crayon montre que l'objectif se modifie. */
 .candidatures-goal-edit {
   width: 0.95rem;
   height: 0.95rem;
@@ -133,8 +236,8 @@
   transition: color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
-.candidatures-goal-chip:hover .candidatures-goal-edit,
-.candidatures-goal-chip:focus-visible .candidatures-goal-edit {
+.candidatures-stats-goal:hover .candidatures-goal-edit,
+.candidatures-stats-goal:focus-visible .candidatures-goal-edit {
   color: var(--ds-color-text-default);
 }
 
@@ -716,6 +819,15 @@
 }
 
 @media (max-width: 768px) {
+  /* Téléphone : la ligne défile horizontalement plutôt que de s'empiler. */
+  .candidatures-stats {
+    margin: 0 0.75rem;
+  }
+
+  .candidatures-stats-col {
+    padding: var(--ds-space-xs) var(--ds-space-md);
+  }
+
   .candidatures-toolbar {
     padding: 0.4rem 0.75rem;
     align-items: stretch;
@@ -935,6 +1047,48 @@
   .view-candidatures .candidatures-list-card .app-card-action.ds-button {
     min-width: var(--ds-size-touch-min, 2.75rem);
     min-height: var(--ds-size-touch-min, 2.75rem);
+  }
+}
+
+/* Bandeau « Tes candidatures apparaîtront ici » : aligné sur les marges du titre, pas collé aux bords. */
+.view-candidatures .zero-adapt-banner--compact {
+  margin: var(--ds-space-md) var(--ds-space-xl);
+}
+
+/* Téléphone : « Ajouter » à droite du titre, menu dans l'écran, barre réduite au total + recherche. */
+@media (max-width: 768px) {
+  .view-candidatures .page-title-row {
+    flex-wrap: nowrap;
+  }
+
+  .view-candidatures .dashboard-header-actions {
+    width: auto;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
+
+  .candidatures-add-menu-panel {
+    max-width: calc(100vw - 2 * var(--ds-layout-gutter-md, 1rem));
+  }
+
+  .candidatures-stats,
+  .view-candidatures .candidatures-metric-chip,
+  .view-candidatures .candidatures-metric-clear,
+  .view-candidatures .applications-toggle {
+    display: none;
+  }
+
+  .view-candidatures .zero-adapt-banner--compact {
+    margin: var(--ds-space-sm) 0.75rem 0;
+    padding: var(--ds-space-xs) var(--ds-space-sm);
+    font-size: 0.8125rem;
+    gap: 0;
+  }
+
+  .view-candidatures .zero-adapt-banner--compact .zero-adapt-banner-link.ds-button {
+    min-height: 0;
+    padding: 0;
+    font-size: inherit;
   }
 }
 
