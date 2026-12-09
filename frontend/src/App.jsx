@@ -39,6 +39,7 @@ import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
 import InterviewFields from './components/InterviewFields.jsx';
+import Combobox from './components/ui/Combobox.jsx';
 import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
 import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
@@ -65,7 +66,7 @@ import {
   setAdaptLanguagePreference,
 } from './lib/adaptLanguagePreference.js';
 import { localizationSourceFingerprint } from './lib/localizationSourceFingerprint.js';
-import { DESISTEMENT_RAISON, GOAL_PERIOD_LABELS, computeApplicationMetrics, countSentInGoalPeriod, isApplicationToFollowUp } from './lib/applicationStats.js';
+import { DESISTEMENT_RAISON, GOAL_PERIOD_LABELS, getRefusRaisonOptions, computeApplicationMetrics, countSentInGoalPeriod, isApplicationToFollowUp } from './lib/applicationStats.js';
 import { applyA4PageFramesToDocument, syncCvPreviewIframeHeight } from './lib/cvPreviewA4Pages';
 import {
   betaCanvasRenderFieldsForCv,
@@ -3409,7 +3410,7 @@ export default function App() {
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(statutModalAppId)}`, {
         statut: 'refus',
-        ...(skipFeedback ? {} : { refus_raison_type: refusRaisonType || undefined, refus_raison: refusRaison || undefined }),
+        ...(skipFeedback ? {} : { refus_raison_type: refusRaisonType.trim() || undefined, refus_raison: refusRaison || undefined }),
       });
       loadApplications();
       setStatutModalType(null);
@@ -5310,14 +5311,14 @@ export default function App() {
               <p className="profile-subtitle" style={{ marginTop: 0 }}>Refus de l’employeur ou processus que tu as quitté : indique la raison si tu la connais (optionnel).</p>
               {statutModalApp && <p style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{statutModalApp.entreprise} - {statutModalApp.poste}</p>}
               <label className="input-label">Type de raison</label>
-              <select className="input-field" value={refusRaisonType} onChange={(e) => setRefusRaisonType(e.target.value)}>
-                <option value="">- Choisir -</option>
-                <option value="Profil non retenu">Profil non retenu</option>
-                <option value="Poste pourvu">Poste pourvu</option>
-                <option value="Pas de réponse après relance">Pas de réponse après relance</option>
-                <option value={DESISTEMENT_RAISON}>{DESISTEMENT_RAISON}</option>
-                <option value="Autre">Autre</option>
-              </select>
+              <Combobox
+                value={refusRaisonType}
+                onChange={setRefusRaisonType}
+                options={getRefusRaisonOptions(allApplications)}
+                maxLength={60}
+                placeholder="Choisis ou tape une raison"
+                addLabel="Ajouter la raison"
+              />
               <label className="input-label">Précisions (texte libre)</label>
               <textarea className="input-field" value={refusRaison} onChange={(e) => setRefusRaison(e.target.value)} rows={3} placeholder={refusRaisonType === DESISTEMENT_RAISON ? 'Pourquoi as-tu quitté le processus ? (optionnel)' : 'Optionnel'} />
               <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>

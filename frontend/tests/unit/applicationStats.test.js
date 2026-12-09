@@ -8,6 +8,8 @@ import {
   computeApplicationMetrics,
   getApplicationCardAccent,
   getSansSuiteBadge,
+  getRefusRaisonOptions,
+  REFUS_RAISON_TYPES,
   DESISTEMENT_RAISON,
   getGoalPeriodStart,
   countSentInGoalPeriod,
@@ -168,4 +170,16 @@ test('computeApplicationMetrics : envoyées aujourd’hui et moyenne par jour su
   assert.equal(metrics.sentToday, 2);
   // 3 envoyées du 15 au 21 inclus (le 14 est hors fenêtre) → 3 / 7 ≈ 0,4
   assert.equal(metrics.sentPerDayLast7Days, 0.4);
+});
+
+test('getRefusRaisonOptions : raisons par défaut puis raisons saisies, sans doublon', () => {
+  const options = getRefusRaisonOptions([
+    { refus_raison_type: 'Salaire trop bas' },
+    { refus_raison_type: 'poste pourvu' },
+    { refus_raison_type: ' Salaire trop bas ' },
+    { refus_raison_type: '' },
+    {},
+  ]);
+  assert.deepEqual(options, [...REFUS_RAISON_TYPES, 'Salaire trop bas']);
+  assert.deepEqual(getRefusRaisonOptions(null), REFUS_RAISON_TYPES);
 });

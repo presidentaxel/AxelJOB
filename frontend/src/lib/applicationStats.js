@@ -18,6 +18,7 @@
 
 import { STATUT_LABELS } from '../constants.js';
 import { parseApplicationDate } from './applicationDates.js';
+import { withUsedOptions } from './comboboxOptions.js';
 
 export { parseApplicationDate } from './applicationDates.js';
 
@@ -28,6 +29,22 @@ const RESPONDED_STATUTS = new Set(['reponse_recue', 'interview', 'offre', 'refus
 
 /** Raison « Sans suite » d'un désistement (AXE-1318), stockée dans `refus_raison_type`. */
 export const DESISTEMENT_RAISON = "J'ai quitté le processus";
+
+/** Raisons « Sans suite » proposées par défaut (AXE-1318). */
+export const REFUS_RAISON_TYPES = ['Profil non retenu', 'Poste pourvu', 'Pas de réponse après relance', DESISTEMENT_RAISON, 'Autre'];
+
+/**
+ * Raisons proposées : celles par défaut, puis celles que la personne a déjà saisies
+ * dans ses candidatures (archivées comprises si la liste les contient).
+ * @param {object[] | null | undefined} applications
+ * @returns {string[]}
+ */
+export function getRefusRaisonOptions(applications) {
+  return withUsedOptions(
+    REFUS_RAISON_TYPES,
+    (Array.isArray(applications) ? applications : []).map((app) => app?.refus_raison_type),
+  );
+}
 
 function resolveStatut(app) {
   const s = app?.statut;

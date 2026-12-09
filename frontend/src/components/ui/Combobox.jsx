@@ -70,7 +70,11 @@ export default function Combobox({ value, onChange, options, placeholder = '', m
         }}
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
-        onBlur={close}
+        onBlur={() => {
+          const exact = options.find((o) => o !== value && normalize(o) === normalize(value));
+          if (exact) onChange(exact);
+          close();
+        }}
         onKeyDown={onKeyDown}
       />
       <button
