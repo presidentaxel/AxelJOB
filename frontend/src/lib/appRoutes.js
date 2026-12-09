@@ -68,6 +68,10 @@ export const MOBILE_READY_APP_ROUTES = [
   APP_ROUTES.compte,
   APP_ROUTES.settings,
   APP_ROUTES.support,
+  // AXE-1304 : premiers pas, profil et import LinkedIn (/app/linkedin affiche le profil).
+  APP_ROUTES.bienvenue,
+  APP_ROUTES.profil,
+  APP_ROUTES.linkedin,
 ];
 
 export function isMobileReadyAppPathname(pathname) {

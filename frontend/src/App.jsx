@@ -344,28 +344,32 @@ function CvEditPanel({ cv, onSave, onClose }) {
 /** Étapes complètes du tutoriel (référence unique). */
 const TOUR_STEPS_ALL = [
   {
-    selector: '.cv-chat-input',
+    selector: '.cv-chat-composer',
     title: 'Colle une offre d\'emploi',
     content: 'C\'est ici que tout commence. Colle la fiche de poste et l\'IA adapte ton CV automatiquement.',
     position: 'top',
   },
   {
-    selector: '.tpl-bar',
-    title: 'Choisis ton template',
-    content: 'Ouvre « Template » pour choisir le modèle de CV (classique, moderne, etc.).',
+    selector: '.tpl-btn-open-modal',
+    title: 'Choisis ton modèle',
+    content: 'Ouvre « Modèle » pour choisir le modèle de CV (classique, moderne, etc.). Ici, avec ton CV.',
     position: 'bottom',
+    // Sur téléphone, l'aperçu est en plein écran : le tour l'ouvre avec le CV de la personne.
+    preview: true,
   },
   {
     selector: '.tpl-gear',
     title: 'Réglages du CV',
     content: 'La roue dentée ouvre les réglages : couleurs, police, photo sur le CV, densité du texte et options d’affichage. Tout se met à jour en direct sur l’aperçu.',
     position: 'bottom',
+    preview: true,
   },
   {
     selector: '.cv-chat-preview',
     title: 'Aperçu en direct',
     content: 'Ton CV mis à jour s\'affiche ici. Tu peux cliquer sur le texte pour le modifier directement.',
     position: 'left',
+    preview: true,
   },
   {
     id: 'preview-ai-highlight',
@@ -373,6 +377,7 @@ const TOUR_STEPS_ALL = [
     title: 'Les changements en vert',
     content: 'Quand l’IA adapte ton CV, les mots et phrases modifiés sont surlignés en vert (comme dans l’aperçu ci-contre). C’est le même rendu que après une vraie adaptation.',
     position: 'left',
+    preview: true,
   },
   {
     selector: '[href="/app/postule"]',
@@ -499,7 +504,7 @@ const SUPPORT_TOPICS = [
   {
     id: 'adapter-cv',
     route: '/app/cv',
-    selector: '.cv-chat-input',
+    selector: '.cv-chat-composer',
     title: 'Adapter mon CV à une offre',
     description: 'Colle l\'annonce dans « Adapter mon CV », envoie. L\'IA adapte ton CV. Tu peux affiner par message ou modifier le texte à la main.',
     bubbleTitle: 'Colle une offre ici',
@@ -517,17 +522,27 @@ const SUPPORT_TOPICS = [
     bubbleContent: 'Après avoir adapté ton CV, la zone d\'export avec le bouton « Télécharger le PDF » apparaît juste en dessous de l\'aperçu. Tu peux renseigner entreprise et intitulé pour le nom du fichier.',
     position: 'left',
     icon: HiArrowDownTray,
+    // Téléphone : l'aperçu s'ouvre en plein écran, on montre le bouton d'export.
+    mobile: {
+      selector: '.cv-chat-preview .tpl-btn-bar-extra',
+      bubbleContent: 'Après avoir adapté ton CV, ouvre-le depuis la bulle du chat : ce bouton télécharge le PDF. Tu peux renseigner entreprise et intitulé pour le nom du fichier.',
+      position: 'bottom',
+      preview: true,
+    },
   },
   {
     id: 'suivre-candidatures',
     route: '/app/postule',
-    selector: '.kanban-board',
+    selector: '.applications-empty-state, .kanban-board, .candidatures-list-mobile',
     title: 'Suivre mes candidatures',
     description: 'Les candidatures sont dans « Mes candidatures ». Glisse les cartes pour changer le statut (à postuler, envoyée, entretien, refus…).',
     bubbleTitle: 'Suivi des candidatures',
     bubbleContent: 'Les candidatures s\'affichent ici. Glisse les cartes entre les colonnes pour changer le statut (à postuler, envoyée, entretien, refus…).',
     position: 'top',
     icon: HiClipboardDocumentList,
+    mobile: {
+      bubbleContent: 'Tes candidatures s\'affichent ici, rangées par statut. Change le statut depuis chaque candidature (à postuler, envoyée, entretien, refus…).',
+    },
   },
   {
     id: 'modifier-texte-cv',
@@ -539,6 +554,12 @@ const SUPPORT_TOPICS = [
     bubbleContent: 'En vue « Modifié », clique sur n\'importe quel texte dans l\'aperçu pour l\'éditer directement. Les changements sont pris en compte à la sortie du champ.',
     position: 'left',
     icon: HiPencilSquare,
+    mobile: {
+      selector: '.cv-chat-preview .preview-wrap',
+      bubbleContent: 'Ouvre ton CV depuis la bulle du chat. En vue « Modifié », touche un texte de l\'aperçu pour le modifier ; c\'est pris en compte quand tu en sors.',
+      position: 'top',
+      preview: true,
+    },
   },
   {
     id: 'personnaliser-couleurs',
@@ -551,6 +572,12 @@ const SUPPORT_TOPICS = [
     position: 'left',
     icon: HiSwatch,
     openTemplateOptions: true,
+    mobile: {
+      selector: '.tpl-options-modal-header',
+      bubbleTitle: 'Personnalisation',
+      bubbleContent: 'En-tête, accent, police, photo, densité : tout se règle dans cette fenêtre. Sur téléphone, le résultat se voit en la fermant.',
+      position: 'bottom',
+    },
   },
 ];
 
@@ -903,6 +930,8 @@ export default function App() {
   const [lastAdaptRunConfig, setLastAdaptRunConfig] = useState(null);
   /** Téléphone (AXE-1303) : aperçu du CV en plein écran, ouvert depuis la bulle du CV dans le chat. */
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  /** Étape du tutoriel qui montre l'aperçu (téléphone : ouvert en plein écran le temps de l'étape). */
+  const [tourPreviewStep, setTourPreviewStep] = useState(false);
   const [cvEditPanelOpen, setCvEditPanelOpen] = useState(false);
   const [atsScoreOpen, setAtsScoreOpen] = useState(false);
   const [adaptRating, setAdaptRating] = useState(null);
@@ -1023,10 +1052,12 @@ export default function App() {
 
   const handleTourStepChange = useCallback((step) => {
     setTourHighlightStepActive(step?.id === TOUR_STEP_PREVIEW_AI_HIGHLIGHT);
+    setTourPreviewStep(Boolean(step?.preview));
   }, []);
 
-  const handleTourPhase2StepChange = useCallback(() => {
+  const handleTourPhase2StepChange = useCallback((step) => {
     setTourHighlightStepActive(false);
+    setTourPreviewStep(Boolean(step?.preview));
   }, []);
 
   const bumpPostFirstAdaptTour = useCallback(() => {
@@ -3950,7 +3981,7 @@ export default function App() {
               </span>
             </div>
           )}
-          <div className={`cv-chat-layout${mobilePreviewOpen && mobileViewportTooNarrow && lastAdaptedCv ? ' cv-chat-layout--preview-open' : ''}`} data-analytics-section="cv_workspace">
+          <div className={`cv-chat-layout${mobileViewportTooNarrow && ((mobilePreviewOpen && lastAdaptedCv) || tourPreviewStep || location.state?.supportHighlight?.preview) ? ' cv-chat-layout--preview-open' : ''}`} data-analytics-section="cv_workspace">
             <div className="cv-chat-area" data-analytics-section="chat">
               <div className="cv-chat-messages" role="log">
                 {chatMessages.length === 0 && (
@@ -5362,7 +5393,10 @@ export default function App() {
                       key={topic.id}
                       type="button"
                       className="support-usecase-card support-usecase-card--clickable"
-                      onClick={() => navigate(topic.route, { state: { supportHighlight: { route: topic.route, selector: topic.selector, title: topic.bubbleTitle, content: topic.bubbleContent, position: topic.position, ...(topic.openTemplateOptions && { openTemplateOptions: true }) } } })}
+                      onClick={() => {
+                        const t = mobileViewportTooNarrow && topic.mobile ? { ...topic, ...topic.mobile } : topic;
+                        navigate(t.route, { state: { supportHighlight: { route: t.route, selector: t.selector, title: t.bubbleTitle, content: t.bubbleContent, position: t.position, ...(t.preview && { preview: true }), ...(t.openTemplateOptions && { openTemplateOptions: true }) } } });
+                      }}
                       {...analyticsAttrs(`support-topic-${topic.id}`, 'topic', 'tertiary', 'nav')}
                     >
                       <div className="support-usecase-icon-wrap">
@@ -5627,7 +5661,7 @@ export default function App() {
 
         {session && onboardingChecked && !needsOnboarding && isCvView && (
           <>
-            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} />
+            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeModalVisible || manageSubscriptionModalOpen} />
             <GuidedTour
               key={`tour-p2-${guidedTourUid}-${tourRestartKey}`}
               steps={TOUR_STEPS_PHASE2}
@@ -5635,6 +5669,7 @@ export default function App() {
               enableAutoOpen={false}
               openTrigger={phase2TourOpenTrigger}
               onStepChange={handleTourPhase2StepChange}
+              paused={upgradeModalVisible || manageSubscriptionModalOpen}
             />
           </>
         )}

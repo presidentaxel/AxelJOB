@@ -104,9 +104,11 @@ for (const width of [360, 390, 430]) {
       await expectFitsScreen(page);
       await openCv(page);
       // Aperçu : la feuille A4 est réduite à la largeur de l'écran.
-      const sheet = await page.locator('.cv-chat-preview .preview-a4-sheet').boundingBox();
-      expect(sheet.x).toBeGreaterThanOrEqual(0);
-      expect(sheet.x + sheet.width).toBeLessThanOrEqual(width);
+      // La mise à l'échelle se fait juste après l'affichage : on attend qu'elle soit appliquée.
+      const sheet = page.locator('.cv-chat-preview .preview-a4-sheet');
+      await expect.poll(async () => (await sheet.boundingBox())?.x).toBeGreaterThanOrEqual(0);
+      const box = await sheet.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
 
       await page.getByRole('button', { name: 'Télécharger le PDF' }).click();
       await passPreExportDialogs(page);

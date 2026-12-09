@@ -124,7 +124,13 @@
 @media (max-width: 900px) {
   .profile-form-pane {
     max-height: none;
-    overflow-y: visible;
+    /* Les deux axes : avec overflow-x hidden, overflow-y visible devient auto (zone tronquée, AXE-1304). */
+    overflow: visible;
+  }
+  /* Hauteur du contenu : sinon la grille est comprimée à l'écran et les deux volets se chevauchent. */
+  .view-profil .profile-view-with-preview {
+    flex: none;
+    height: auto;
   }
 }
 
@@ -1277,6 +1283,12 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* Téléphone (AXE-1304) : la fenêtre ne touche pas les bords de l'écran. */
+@media (max-width: 768px) {
+  .import-cv-loading-overlay {
+    padding: var(--ds-space-md);
+  }
+}
 .import-cv-loading-card {
   background: var(--bg);
   border-radius: var(--radius, 12px);
@@ -1638,4 +1650,36 @@
 }
 .profile-comp-row--over {
   box-shadow: inset 0 2px 0 0 var(--ds-color-border-focus);
+}
+
+/* Téléphone (AXE-1304) : libellé au-dessus du champ, zones tactiles de 44 px,
+   texte en 16 px (pas de zoom iOS au focus), pas de glisser-déposer (flèches à la place). */
+@media (max-width: 768px) {
+  .profile-inline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-inline-label {
+    height: auto;
+    padding-top: var(--ds-space-xs);
+  }
+  .profile-inline-line {
+    height: var(--ds-size-touch-min);
+    min-height: var(--ds-size-touch-min);
+  }
+  .profile-form-pane .profile-inline-input {
+    font-size: 1rem;
+    line-height: calc(var(--ds-size-touch-min) - 1px);
+  }
+  .profile-inline-pencil-btn,
+  .profile-inline--multi .profile-inline-pencil-btn {
+    height: var(--ds-size-touch-min);
+  }
+  .profile-card-move,
+  .profile-form-pane .btn-remove {
+    min-width: var(--ds-size-touch-min);
+    height: var(--ds-size-touch-min);
+  }
+  .profile-comp-handle {
+    display: none;
+  }
 }

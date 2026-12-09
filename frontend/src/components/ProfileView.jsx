@@ -1151,7 +1151,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
                 aria-label="Choisir une image"
               />
               <Button type="button" variant="secondary" className="profile-photo-modal-btn" onClick={() => { fileInputRef.current?.click(); }} disabled={uploadPhotoLoading} loading={uploadPhotoLoading}>
-                {uploadPhotoLoading ? 'Import…' : 'Importer depuis mon PC'}
+                {uploadPhotoLoading ? 'Import…' : 'Importer depuis mon appareil'}
               </Button>
               <Button type="button" variant="secondary" className="btn-linkedin-sync profile-photo-modal-btn" onClick={() => { handleImportLinkedInPhoto(); setPhotoModalOpen(false); }} disabled={importPhotoLoading} loading={importPhotoLoading}>
                 {importPhotoLoading ? 'Import…' : 'Importer la photo LinkedIn'}
@@ -1203,7 +1203,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           <InlineEdit label="Prénom" value={cv.prenom || ''} onChange={(v) => update('prenom', v)} />
           <InlineEdit label="Nom" value={cv.nom || ''} onChange={(v) => update('nom', v)} />
           <InlineEdit label="Email" type="email" value={cv.email || ''} onChange={(v) => update('email', v)} />
-          <InlineEdit label="Téléphone" value={cv.telephone || ''} onChange={(v) => update('telephone', v)} />
+          <InlineEdit label="Téléphone" type="tel" value={cv.telephone || ''} onChange={(v) => update('telephone', v)} />
           <InlineEdit label="LinkedIn" value={cv.linkedin || ''} onChange={(v) => update('linkedin', v)} placeholder="URL" />
           <InlineEdit label="Ville" value={cv.ville || ''} onChange={(v) => update('ville', v)} />
           <InlineEdit label="Titre professionnel" value={cv.titre_professionnel || ''} onChange={(v) => update('titre_professionnel', v)} placeholder="ex. Étudiant HEC - Data Analyst ou Data Analyst" />
