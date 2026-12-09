@@ -4781,6 +4781,8 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              {/* Rien à lister : l'état vide prend la place, pas de tableau vide au-dessus. */}
+              {(applications.some((a) => !a.archived) || showArchived) && (
               <div className="candidatures-board">
                 <div className="kanban-board" data-section="candidatures-board-desktop" aria-label="Tableau kanban des candidatures">
                   {KANBAN_COLUMNS.map((col) => {
@@ -4837,8 +4839,6 @@ export default function App() {
                     );
                   })}
                 </div>
-                {/* Rien à lister : l'état vide suffit, pas de sections vides par statut. */}
-                {(applications.some((a) => !a.archived) || showArchived) && (
                 <div
                   className="candidatures-list-mobile"
                   data-section="candidatures-list-mobile"
@@ -4881,8 +4881,8 @@ export default function App() {
                     );
                   })}
                 </div>
-                )}
               </div>
+              )}
             {applications.filter((a) => !a.archived).length === 0 && !showArchived && (
               <div className="applications-empty-state">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" style={{ marginBottom: '1rem' }}>

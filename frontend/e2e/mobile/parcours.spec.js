@@ -154,5 +154,5 @@ test('candidatures vides : seul l’état vide s’affiche, pas la liste par sta
   await mockApi(page, { ...BASE_API, 'GET /api/applications': [] });
   await page.goto('/app/postule');
   await expect(page.locator('.view-candidatures .applications-empty-state')).toBeVisible();
-  await expect(page.locator('.candidatures-list-mobile')).toHaveCount(0);
+  await expect(page.locator('.candidatures-board')).toHaveCount(0);
 });
