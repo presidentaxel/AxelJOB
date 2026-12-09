@@ -1,0 +1,64 @@
+/* Bouton « + » du chat et son menu (AXE-1303). */
+.chat-attach {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chat-attach-trigger.ds-button {
+  width: var(--ds-size-touch-min);
+  min-width: var(--ds-size-touch-min);
+  height: var(--ds-size-touch-min);
+  padding: 0;
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-color-text-default);
+}
+
+.chat-attach-trigger.ds-button svg {
+  transition: transform 0.15s ease;
+}
+
+.chat-attach-trigger.is-open svg {
+  transform: rotate(45deg);
+}
+
+.chat-attach-menu {
+  position: absolute;
+  bottom: calc(100% + var(--ds-space-xs));
+  left: 0;
+  z-index: 20;
+  min-width: 13rem;
+  padding: var(--ds-space-xs);
+  display: grid;
+  background: var(--ds-color-bg-default);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-popover);
+}
+
+.chat-attach-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  min-height: var(--ds-size-touch-min);
+  padding: 0 var(--ds-space-sm);
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: var(--ds-color-text-default);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-attach-item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--ds-color-text-muted);
+}
+
+.chat-attach-item:hover,
+.chat-attach-item:focus-visible {
+  background: var(--ds-color-bg-subtle);
+  outline: none;
+}

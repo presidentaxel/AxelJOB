@@ -1040,3 +1040,46 @@ experiences: {json.dumps(exps, ensure_ascii=False)}
         return {"steps": safe_steps, "assistant_message": msg}
     except Exception:
         return default_out
+
+
+OFFRE_INFOS_SYSTEM = """Tu lis une offre d'emploi et tu en extrais l'intitulé du poste et le nom de l'employeur.
+Réponds uniquement en JSON : {"poste": "...", "entreprise": "..."}.
+Laisse une chaîne vide si l'information n'est pas dans le texte. N'invente rien."""
+
+
+def extract_offre_poste_entreprise(description: str, user_id: str | None = None) -> dict:
+    """Poste et entreprise d'une offre via Gemini (AXE-1319, « Garder pour plus tard »).
+
+    Fallback sans IA (clé absente, erreur, réponse invalide) : entreprise devinée par
+    heuristique, poste vide.
+    """
+    from backend.services.offre_infer import infer_entreprise_from_annonce
+
+    text = (description or "").strip()
+    fallback = {"poste": "", "entreprise": infer_entreprise_from_annonce(text)[0]}
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key or not text:
+        return fallback
+    ensure_budget, record_and_check = _gemini_usage_guard()
+    ensure_budget(user_id)
+    try:
+        from google.genai import types
+
+        client = gemini_client(api_key)
+        response = client.models.generate_content(
+            model=GEMINI_MODEL_DEFAULT,
+            contents=OFFRE_INFOS_SYSTEM
+            + "\n\n<offre>\n"
+            + json.dumps(text[:6000], ensure_ascii=False)
+            + "\n</offre>",
+            config=types.GenerateContentConfig(temperature=0),
+        )
+        record_and_check(user_id, "offre_infos", response)
+        parsed = _extract_json(getattr(response, "text", "") or "")
+    except Exception:
+        return fallback
+    if not isinstance(parsed, dict):
+        return fallback
+    poste = str(parsed.get("poste") or "").strip()[:160]
+    entreprise = str(parsed.get("entreprise") or "").strip()[:120]
+    return {"poste": poste, "entreprise": entreprise or fallback["entreprise"]}

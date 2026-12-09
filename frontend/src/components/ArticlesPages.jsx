@@ -878,7 +878,7 @@ const ARTICLES = {
         icon: 'document',
         heading: 'Ce que fait AxeL Job',
         answer: "AxeL Job part de ton CV et du texte d'une annonce. L'IA adapte le titre, le résumé, les mots-clés et la mise en avant de tes expériences pour coller à l'offre, puis calcule un score ATS.",
-        body: <p>Tu peux aussi suivre tes candidatures et exporter ton CV en PDF, ou en Word si l&apos;annonce le demande. L&apos;offre Gratuit comprend 3 adaptations de CV, sans carte bancaire. L&apos;offre Pro coûte 10&nbsp;€ par mois.</p>,
+        body: <p>Tu peux aussi suivre tes candidatures et exporter ton CV en PDF, ou en Word si l&apos;annonce le demande. L&apos;offre Gratuit comprend 10 adaptations de CV, sans carte bancaire. L&apos;offre Pro coûte 10&nbsp;€ par mois.</p>,
       },
       {
         icon: 'briefcase',
@@ -1151,7 +1151,7 @@ const ARTICLES = {
         ),
         body: (
           <>
-            <p>L&apos;offre gratuite comprend 3 adaptations de CV, sans carte bancaire&nbsp;; la lettre de motivation est réservée à l&apos;offre Pro. Dans les deux cas, garde la même règle&nbsp;: une lettre par entreprise, une page, des faits vérifiables. Pour le CV qui l&apos;accompagne, lis aussi <a href="/cv-adapte-chaque-offre">CV adapté à chaque offre</a>.</p>
+            <p>L&apos;offre gratuite comprend 10 adaptations de CV, sans carte bancaire&nbsp;; la lettre de motivation est réservée à l&apos;offre Pro. Dans les deux cas, garde la même règle&nbsp;: une lettre par entreprise, une page, des faits vérifiables. Pour le CV qui l&apos;accompagne, lis aussi <a href="/cv-adapte-chaque-offre">CV adapté à chaque offre</a>.</p>
           </>
         ),
       },

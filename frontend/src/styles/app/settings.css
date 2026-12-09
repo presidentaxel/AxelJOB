@@ -639,3 +639,10 @@
   margin-top: 0.2rem;
   accent-color: var(--ds-color-action-primary-bg);
 }
+
+/* Téléphone (AXE-1305) : peu de sections, empilées ; le sommaire n'apporte rien et prend de la place. */
+@media (max-width: 768px) {
+  .settings-rail {
+    display: none;
+  }
+}
