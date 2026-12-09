@@ -4889,7 +4889,7 @@ export default function App() {
                     onClick={() => setShowArchived((v) => !v)}
                   >
                     <span className="candidatures-metric-chip-label">Archivées</span>
-                    <span className="candidatures-metric-chip-value">{applications.filter((a) => a.archived).length}</span>
+                    <span className="candidatures-metric-chip-value">{allApplications.filter((a) => a.archived).length}</span>
                   </Button>
                   <div className="applications-search-wrap">
                     <input

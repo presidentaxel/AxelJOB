@@ -72,6 +72,8 @@ test('beaucoup d’archivées : on peut défiler jusqu’à la dernière', async
   await signInWithStoredSession(page);
   await mockApi(page, { 'GET /api/cv': PROFILE_CV, 'GET /api/templates': TEMPLATES, 'GET /api/applications': many });
   await page.goto('/app/postule');
+  // Le nombre est juste avant même d'afficher les archivées.
+  await expect(page.getByRole('button', { name: /^Archivées/ })).toContainText('24');
   await page.getByRole('button', { name: /^Archivées/ }).click();
   const last = page.getByText('Archivé 23', { exact: true }).filter({ visible: true }).first();
   await last.scrollIntoViewIfNeeded();
