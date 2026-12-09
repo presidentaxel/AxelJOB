@@ -110,6 +110,7 @@ test('AXE-1019 : anciennes URL redirigées vers le bon onglet', () => {
 test('AXE-1306 : seuls les écrans prêts sont ouverts sur téléphone', () => {
   assert.ok(isMobileReadyAppPathname('/app/postule'));
   assert.ok(isMobileReadyAppPathname('/app/postule/123'));
+  assert.ok(isMobileReadyAppPathname('/app/cv'), 'AXE-1303 : adapter un CV');
   assert.equal(isMobileReadyAppPathname('/app/monitoring'), false);
   assert.equal(isMobileReadyAppPathname(''), false);
 });

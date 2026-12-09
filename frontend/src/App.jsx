@@ -44,7 +44,9 @@ import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
 import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
-import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquare, HiCheck, HiSwatch, HiChevronDown, HiChevronUp, HiPlus, HiOutlinePaperClip } from 'react-icons/hi2';
+import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquare, HiCheck, HiSwatch, HiChevronDown, HiChevronUp, HiPlus, HiArrowPath, HiArrowUturnLeft, HiArrowLeft, HiPhoto } from 'react-icons/hi2';
+import ChatAttachMenu from './components/ChatAttachMenu.jsx';
+import './styles/chat-attach.css';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
 import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
 import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
@@ -58,7 +60,7 @@ import './App.css';
 import './styles/TemplatePicker.css';
 import './styles/GuidedTour.css';
 import { formatApplicationDateLabel, formatApplicationRelativeLabel } from './lib/applicationDates';
-import { adaptLanguageNotice, adaptLanguagePreviewCopy, shouldPromptLanguageChoice, withAdaptLanguageNotice } from './lib/adaptLanguageNotice.js';
+import { adaptLanguagePreviewCopy, shouldPromptLanguageChoice, withAdaptLanguageNotice } from './lib/adaptLanguageNotice.js';
 import {
   clearAdaptLanguagePreference,
   getAdaptLanguagePreference,
@@ -123,6 +125,7 @@ const TPL_FONT_SAFE = { 'Plus Jakarta Sans': "'Plus Jakarta Sans', Arial, sans-s
 
 /** Évite de rappeler render-html à chaque pas de curseur (réglages template). */
 const TEMPLATE_PREVIEW_DEBOUNCE_MS = 150;
+const REGENERATE_FREE_CAP_MESSAGE = 'Tu as utilisé tes 3 relances gratuites pour cette offre. Avec le plan Pro, tu relances ton CV autant de fois que tu veux.';
 const ADAPT_PLAN_STORAGE_PREFIX = 'cv_bot_adapt_plan_id_';
 const ADAPT_DRAFT_STORAGE_PREFIX = 'cv_bot_adapt_draft_';
 
@@ -897,6 +900,8 @@ export default function App() {
   const [adaptStreamMode, setAdaptStreamMode] = useState(false);
   const [expandedUserMessages, setExpandedUserMessages] = useState({});
   const [lastAdaptRunConfig, setLastAdaptRunConfig] = useState(null);
+  /** Téléphone (AXE-1303) : aperçu du CV en plein écran, ouvert depuis la bulle du CV dans le chat. */
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [cvEditPanelOpen, setCvEditPanelOpen] = useState(false);
   const [atsScoreOpen, setAtsScoreOpen] = useState(false);
   const [adaptRating, setAdaptRating] = useState(null);
@@ -994,7 +999,6 @@ export default function App() {
   const [tourDemoPreviewHtml, setTourDemoPreviewHtml] = useState('');
   const prevTourHighlightRef = useRef(false);
   const cvChatComposerRef = useRef(null);
-  const contextFileInputRef = useRef(null);
   const contextFilesRef = useRef([]);
   const contextUploadSeqRef = useRef(0);
   /** Après la 1re adaptation réussie (chat), ouvre le tutoriel phase 2 - pas au début (évite conflit avec le modal « en cours »). */
@@ -1777,6 +1781,7 @@ export default function App() {
 
   /** Réinitialise l’espace « Adapter un CV » : nouveau fil de chat, nouvel adapt (sans toucher aux candidatures déjà enregistrées). */
   const resetAdaptationWorkspace = () => {
+    setMobilePreviewOpen(false);
     setLastAdaptedCv(null);
     setAdaptLiveCv(null);
     setLastAdaptationId(null);
@@ -2070,10 +2075,16 @@ export default function App() {
         suppressAdaptedPreviewRef.current = true;
         setModifiedPreviewHtml(pending.modifiedPreviewHtml);
       }
-      // Flux silencieux: pas de récapitulatif automatique dans le chat après adaptation.
-      // Exception AXE-357 : notice si CV mixte ou langue offre ≠ langue CV.
-      if (pending.languageNotice) {
-        setChatMessages((prev) => [...prev, { role: 'assistant', content: pending.languageNotice }]);
+      // AXE-1303 : chaque itération (adaptation, affinage) répond dans le chat, avec son CV
+      // pour pouvoir la relancer ou y revenir. La notice de langue (AXE-357) est dans le résumé.
+      if (pending.cv) {
+        setChatMessages((prev) => [...prev, {
+          role: 'assistant',
+          kind: 'result',
+          content: pending.summary || 'Ton CV est prêt.',
+          cv: pending.cv,
+          iteration: pending.iteration || null,
+        }]);
       }
       if (pending.baseCv != null) setLastBaseCv(pending.baseCv);
       if (pending.export_hints != null && pending.adaptation_id != null) {
@@ -2149,6 +2160,7 @@ export default function App() {
     planId = null,
     outputLanguage = 'cv',
     documentsContext: runDocumentsContext = '',
+    regenerate = false,
   }) => {
     try {
       adaptRunAbortRef.current?.abort();
@@ -2191,6 +2203,7 @@ export default function App() {
         documents_context: runDocumentsContext || undefined,
         selected_step_ids: selected,
         output_language: outputLanguage === 'offer' ? 'offer' : 'cv',
+        regenerate: regenerate || undefined,
         ...templateParams,
       }, {
         signal: adaptSignal,
@@ -2287,15 +2300,10 @@ export default function App() {
       if (selectedSteps.includes('rewrite_resume')) touchedSections.push('résumé');
       if (selectedSteps.includes('rewrite_experiences')) touchedSections.push('expériences');
       if (selectedSteps.includes('optimize_ats')) touchedSections.push('ATS');
-      const sectionsText = touchedSections.length ? `Sections modifiées: ${touchedSections.join(', ')}.` : '';
+      const sectionsText = touchedSections.length ? `Sections modifiées : ${touchedSections.join(', ')}.` : '';
       const summaryBase = data.rapport?.score_global != null
-        ? `CV adapté (score ATS : ${data.rapport.score_global}/100). ${sectionsText} Tu peux affiner en envoyant un autre message ou modifier le texte avant téléchargement.`
-        : `CV adapté à l'offre. ${sectionsText} Envoie un message pour affiner ou clique sur « Modifier le CV » pour éditer le texte.`;
-      const languageNotice = adaptLanguageNotice(
-        data.cv_language,
-        data.offer_language,
-        data.output_language,
-      );
+        ? [`J’ai adapté ton CV à l’offre (adéquation ${data.rapport.score_global}/100).`, sectionsText, 'Dis-moi ce que tu veux ajuster, ou télécharge-le.'].filter(Boolean).join(' ')
+        : ['J’ai adapté ton CV à l’offre.', sectionsText, 'Dis-moi ce que tu veux ajuster, ou télécharge-le.'].filter(Boolean).join(' ');
       const summary = withAdaptLanguageNotice(
         summaryBase,
         data.cv_language,
@@ -2314,7 +2322,7 @@ export default function App() {
         previewHtml: '',
         modifiedPreviewHtml: html,
         summary,
-        languageNotice,
+        iteration: { type: 'adapt' },
         baseCv: baseCv ?? lastBaseCv ?? undefined,
       };
       const labelsLen = streamStepLabels.length > 0 ? streamStepLabels.length : adaptStepLabels.length;
@@ -2354,6 +2362,12 @@ export default function App() {
       setAdaptStreamMode(false);
       pendingAdaptResultRef.current = null;
       openPhase2AfterFirstAdaptRef.current = false;
+      if (regenerate && e.status === 402) {
+        // Relances gratuites épuisées pour cette offre (AXE-1303) : ce n'est ni une panne ni le quota.
+        setChatMessages((prev) => [...prev, { role: 'assistant', content: REGENERATE_FREE_CAP_MESSAGE }]);
+        setAdapting(false);
+        return;
+      }
       if (e.status === 402 || (e.status === 403 && (e.message || '').toLowerCase().includes('plafond')) || (e.message && e.message.includes('épuisé'))) {
         setUpgradeModalVisible(true);
       } else {
@@ -2818,13 +2832,21 @@ export default function App() {
       }
       return;
     }
+    await runRefine({ fromCv: lastAdaptedCv, instruction: text, docsContext: documentsContext });
+  };
+
+  /** Affinage par message (et sa relance, AXE-1303) : part toujours du CV d'avant l'itération. */
+  const runRefine = async ({ fromCv, instruction: text, docsContext = '' }) => {
+    // Sans remise à zéro, l'état « fini » de l'itération d'avant clôt l'affinage avant la réponse de l'API.
+    setApiAdaptDone(false);
+    setAdaptStepIndex(0);
     setAdapting(true);
     setAdaptStepLabels(['Analyse de la demande', 'Application des modifications', 'Finalisation']);
     try {
       const data = await apiPost('/api/adapt-refine', {
-        cv: lastAdaptedCv,
+        cv: fromCv,
         instruction: text,
-        documents_context: documentsContext || undefined,
+        documents_context: docsContext || undefined,
       }, { timeoutMs: ADAPT_PLAN_TIMEOUT_MS });
       contextFilesRef.current = [];
       setContextFiles([]);
@@ -2834,7 +2856,7 @@ export default function App() {
       setContextDocError('');
       if (lastAdaptationId) {
         try {
-          const patch = { full_cv: data.cv };
+          const patch = { full_cv: data.cv, keep_previous_version: true };
           if (lastSelectionA4 && typeof lastSelectionA4 === 'object') {
             patch.selection_a4 = lastSelectionA4;
           }
@@ -2864,9 +2886,10 @@ export default function App() {
           if (data?.tweaks?.resume) touched.push('résumé');
           if (Array.isArray(data?.tweaks?.experiences) && data.tweaks.experiences.length) touched.push('expériences');
           if (data?.tweaks?.mots_cles_cache) touched.push('ATS');
-          const sectionText = touched.length ? ` Sections modifiées: ${touched.join(', ')}.` : '';
-          return `Modifications appliquées.${sectionText} Tu peux continuer à affiner ou télécharger le CV.`;
+          const sectionText = touched.length ? ` Sections modifiées : ${touched.join(', ')}.` : '';
+          return `C’est fait.${sectionText} Tu peux continuer à affiner ou télécharger le CV.`;
         })(),
+        iteration: { type: 'refine', fromCv, instruction: text, docsContext },
         baseCv: lastBaseCv ?? undefined,
       };
       setApiAdaptDone(true);
@@ -2898,6 +2921,28 @@ export default function App() {
         /* ignore */
       });
     setCvEditPanelOpen(false);
+  };
+
+  /** Revenir à une itération précédente (AXE-1303) : le CV remplacé reste dans les versions côté serveur. */
+  const restoreCvVersion = (cv) => {
+    if (!cv || adapting) return;
+    handleSaveCvEdits(cv);
+    if (lastAdaptationId) {
+      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
+        .catch((err) => showError(err.message || 'Version rétablie ici, mais pas enregistrée. Réessaie.'));
+    }
+    trackEvent('adapt_version_restored', { adaptation_id: lastAdaptationId });
+  };
+
+  /** Relancer une itération qui ne plaît pas (AXE-1303) : même demande, même CV de départ. */
+  const regenerateIteration = (iteration) => {
+    if (!iteration || adapting) return;
+    trackEvent('adapt_iteration_regenerated', { type: iteration.type, adaptation_id: lastAdaptationId });
+    if (iteration.type === 'refine') {
+      runRefine({ fromCv: iteration.fromCv, instruction: iteration.instruction, docsContext: iteration.docsContext });
+    } else if (lastAdaptRunConfig) {
+      runPlannedAdaptation({ ...lastAdaptRunConfig, source: 'regenerate', regenerate: true });
+    }
   };
 
   const [proModalVisible, setProModalVisible] = useState(false);
@@ -3519,6 +3564,36 @@ export default function App() {
     import.meta.env.VITE_ALLOW_MOBILE_APP !== 'true' &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
   const mobileViewportTooNarrow = useIsMobileViewport();
+  // Adaptation lancée depuis le plan (dernier message) : le plan suit déjà les étapes, pas de second bloc.
+  const planRunInChat = adapting && chatMessages[chatMessages.length - 1]?.kind === 'todo_plan';
+
+  // Téléphone (AXE-1303) : la feuille A4 de l'aperçu est mise à l'échelle de l'écran (--cv-preview-scale) ;
+  // on lit le détail en pinçant (zoom natif du navigateur).
+  // Sans tableau de dépendances : l'aperçu est monté tard (session, profil), on suit l'élément quand il apparaît.
+  const previewScaleObserverRef = useRef(null);
+  useEffect(() => {
+    const wrap = mobileViewportTooNarrow ? previewWrapRef.current : null;
+    const current = previewScaleObserverRef.current;
+    if (current?.wrap === wrap) return;
+    if (current) {
+      current.observer.disconnect();
+      current.wrap.style.removeProperty('--cv-preview-scale');
+      previewScaleObserverRef.current = null;
+    }
+    if (!wrap) return;
+    const A4_WIDTH_PX = 794;
+    const sync = () => {
+      const st = getComputedStyle(wrap);
+      const inner = wrap.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+      const next = inner > 0 ? String(Math.min(1, inner / A4_WIDTH_PX)) : '';
+      if (next && wrap.style.getPropertyValue('--cv-preview-scale') !== next) wrap.style.setProperty('--cv-preview-scale', next);
+    };
+    // rAF : changer l'échelle change la hauteur de l'élément observé (sinon « ResizeObserver loop »).
+    const observer = new ResizeObserver(() => requestAnimationFrame(sync));
+    observer.observe(wrap);
+    previewScaleObserverRef.current = { wrap, observer };
+  });
+  useEffect(() => () => previewScaleObserverRef.current?.observer.disconnect(), []);
 
   const showMobileAppGate =
     mobileAppGateActive &&
@@ -3855,28 +3930,6 @@ export default function App() {
                 >
                   Nouvelle candidature
                 </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="btn-new-adapt-session"
-                  onClick={async () => {
-                    if (!lastAdaptRunConfig || adapting) return;
-                    setChatMessages((prev) => [...prev, { role: 'user', content: 'Relancer la dernière adaptation' }]);
-                    await runPlannedAdaptation({
-                      description: lastAdaptRunConfig.description,
-                      selectedStepIds: lastAdaptRunConfig.selectedStepIds || [],
-                      source: 'redo_last_adaptation',
-                      planId: lastAdaptRunConfig.planId || null,
-                      outputLanguage: lastAdaptRunConfig.outputLanguage || 'cv',
-                      documentsContext: lastAdaptRunConfig.documentsContext || '',
-                    });
-                  }}
-                  disabled={adapting || !lastAdaptRunConfig}
-                  title="Relancer la dernière adaptation avec les mêmes étapes"
-                >
-                  Relancer la dernière adaptation
-                </Button>
               </div>
             </div>
           </header>
@@ -3898,7 +3951,7 @@ export default function App() {
               </span>
             </div>
           )}
-          <div className="cv-chat-layout" data-analytics-section="cv_workspace">
+          <div className={`cv-chat-layout${mobilePreviewOpen && mobileViewportTooNarrow && lastAdaptedCv ? ' cv-chat-layout--preview-open' : ''}`} data-analytics-section="cv_workspace">
             <div className="cv-chat-area" data-analytics-section="chat">
               <div className="cv-chat-messages" role="log">
                 {chatMessages.length === 0 && (
@@ -3910,7 +3963,7 @@ export default function App() {
                         <p className="cv-chat-placeholder-title">Adapte ton CV à une offre en 3 étapes</p>
                         <ol className="cv-chat-steps">
                           <li><strong>Colle l&apos;annonce</strong> (texte ou lien) dans le champ en bas, puis envoie.</li>
-                          <li><strong>L&apos;IA adapte ton CV</strong> à partir de ton profil. L&apos;aperçu s&apos;affiche à côté.</li>
+                          <li><strong>L&apos;IA adapte ton CV</strong> à partir de ton profil. {mobileViewportTooNarrow ? 'Ton CV s’ouvre ensuite depuis le chat.' : 'L’aperçu s’affiche à côté.'}</li>
                           <li><strong>Affine par message</strong> si besoin, puis télécharge le PDF.</li>
                         </ol>
                       </>
@@ -3921,8 +3974,8 @@ export default function App() {
                   </div>
                 )}
                 {chatMessages.map((m, i) => (
-                  <div key={i} className={`cv-chat-msg cv-chat-msg--${m.role}`}>
-                    <div className={`cv-chat-msg-content ${m.role === 'user' ? 'cv-chat-msg-content--user-collapsible' : ''}`}>
+                  <div key={i} className={`cv-chat-msg cv-chat-msg--${m.role}${m.kind === 'todo_plan' ? ' cv-chat-msg--plan' : ''}`}>
+                    <div className={`cv-chat-msg-content${m.role === 'user' && typeof m.content === 'string' && m.content.length > 280 ? ' cv-chat-msg-content--user-collapsible' : ''}`}>
                       {m.kind === 'todo_plan' && adaptTodoPlan ? (
                         <div className="cv-chat-todo-card">
                           <div className="cv-chat-todo-header">
@@ -3930,7 +3983,7 @@ export default function App() {
                               {(adaptTodoPlan.assistantMessage || m.content || "Plan d'adaptation")}
                             </p>
                             <span className="cv-chat-todo-badge">
-                              {(adaptTodoPlan.todo || []).length} étape(s)
+                              {(adaptTodoPlan.todo || []).length > 1 ? `${adaptTodoPlan.todo.length} étapes` : '1 étape'}
                             </span>
                           </div>
                           {Array.isArray(adaptTodoPlan.attachments) && adaptTodoPlan.attachments.length > 0 && (
@@ -3942,7 +3995,7 @@ export default function App() {
                               const inRun = adaptRunStepIds.length === 0 || adaptRunStepIds.includes(sid);
                               const progressState = !inRun
                                 ? ''
-                                : lastAdaptedCv && !adapting
+                                : lastAdaptedCv && !planRunInChat
                                   ? 'cv-chat-todo-item--done'
                                   : adapting
                                     ? (adaptStreamDoneStepIds.includes(sid)
@@ -4058,6 +4111,9 @@ export default function App() {
                               </Button>
                             </div>
                           )}
+                          {planRunInChat ? (
+                            <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                          ) : null}
                           {adaptTodoLastAction ? <p className="cv-chat-todo-last-action">{adaptTodoLastAction}</p> : null}
                         </div>
                       ) : (
@@ -4069,10 +4125,11 @@ export default function App() {
                             <span className="cv-chat-msg-files">
                               {m.attachments.map((name) => {
                                 const ext = String(name).split('.').pop()?.toLowerCase();
-                                const kind = ext === 'pdf' ? 'PDF' : ext === 'docx' ? 'DOCX' : 'Fichier';
+                                const isPhoto = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ext);
+                                const kind = ext === 'pdf' ? 'PDF' : ext === 'docx' ? 'DOCX' : isPhoto ? 'Photo' : 'Fichier';
                                 return (
                                   <span key={name} className="cv-chat-msg-file" title={name}>
-                                    <HiDocumentText aria-hidden="true" />
+                                    {isPhoto ? <HiPhoto aria-hidden="true" /> : <HiDocumentText aria-hidden="true" />}
                                     <span className="cv-chat-msg-file-name">{name}</span>
                                     <span className="cv-chat-msg-file-kind">{kind}</span>
                                   </span>
@@ -4094,6 +4151,46 @@ export default function App() {
                         </>
                       )}
                     </div>
+                    {m.role === 'assistant' && (() => {
+                      const isResult = m.kind === 'result' && m.cv;
+                      const isCurrent = isResult && m.cv === lastAdaptedCv;
+                      const isLastResult = isResult && !chatMessages.slice(i + 1).some((n) => n.kind === 'result');
+                      return (
+                        <div className="cv-chat-msg-footer">
+                          {isResult && isCurrent && mobileViewportTooNarrow && (
+                            <button
+                              type="button"
+                              className="cv-chat-cv-file"
+                              onClick={() => setMobilePreviewOpen(true)}
+                              {...analyticsAttrs('cv-chat-cta-open-preview', 'chat', 'primary', 'cta')}
+                            >
+                              <span className="cv-chat-cv-file-icon" aria-hidden="true"><HiDocumentText /></span>
+                              <span className="cv-chat-cv-file-text">
+                                <span className="cv-chat-cv-file-name">{adaptedExportFilename(posteNom, entrepriseNom)}</span>
+                                <span className="cv-chat-cv-file-hint">Voir, changer de modèle, télécharger</span>
+                              </span>
+                            </button>
+                          )}
+                          {isResult && (isLastResult || !isCurrent) && (
+                            <div className="cv-chat-msg-actions">
+                              {isLastResult && m.iteration && (
+                                <Button type="button" variant="ghost" size="sm" onClick={() => regenerateIteration(m.iteration)} disabled={adapting} title="Refaire cette proposition">
+                                  <HiArrowPath aria-hidden="true" />
+                                  Relancer
+                                </Button>
+                              )}
+                              {!isCurrent && (
+                                <Button type="button" variant="ghost" size="sm" onClick={() => restoreCvVersion(m.cv)} disabled={adapting} title="Reprendre le CV de cette réponse">
+                                  <HiArrowUturnLeft aria-hidden="true" />
+                                  Revenir à cette version
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                          <p className="cv-chat-ai-note">AxelIA est une IA et peut faire des erreurs.</p>
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
                 {adaptPlanLoading && !lastAdaptedCv && (
@@ -4110,32 +4207,29 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {adapting && (
-                  <div className="cv-chat-msg cv-chat-msg--assistant">
+                {adapting && !planRunInChat && (
+                  <div className="cv-chat-msg cv-chat-msg--assistant cv-chat-msg--plan">
                     <div className="cv-chat-msg-content cv-adapt-steps-wrap">
-                      <p className="cv-adapt-steps-title">Adaptation du CV en cours…</p>
-                      <div className="cv-adapt-steps" role="list" aria-label="Étapes d’adaptation">
-                        {adaptStepLabels.map((label, i) => (
-                          <div
-                            key={i}
-                            className={`cv-adapt-step ${i < adaptStepIndex ? 'cv-adapt-step--done' : i === adaptStepIndex ? 'cv-adapt-step--current' : ''}`}
-                            role="listitem"
-                          >
-                            <span className="cv-adapt-step-icon">
-                              {i < adaptStepIndex ? (
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                              ) : i === adaptStepIndex ? (
-                                <span className="cv-adapt-step-spinner" aria-hidden="true" />
-                              ) : (
-                                <span className="cv-adapt-step-dot" aria-hidden="true" />
-                              )}
-                            </span>
-                            <span className="cv-adapt-step-label">{label}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="cv-adapt-progress-bar">
-                        <div className="cv-adapt-progress-fill" style={{ width: `${((adaptStepIndex + 0.5) / adaptStepLabels.length) * 100}%` }} />
+                      {/* Même rendu que le plan (AXE-1303) : relances et affinages. */}
+                      <div className="cv-chat-todo-card">
+                        <div className="cv-chat-todo-header">
+                          <p className="cv-chat-todo-title">Je retravaille ton CV.</p>
+                          <span className="cv-chat-todo-badge">
+                            {adaptStepLabels.length > 1 ? `${adaptStepLabels.length} étapes` : '1 étape'}
+                          </span>
+                        </div>
+                        <div className="cv-chat-todo-list cv-adapt-steps" role="list" aria-label="Étapes d’adaptation">
+                          {adaptStepLabels.map((label, i) => (
+                            <div
+                              key={i}
+                              role="listitem"
+                              className={`cv-chat-todo-item ${i < adaptStepIndex ? 'cv-chat-todo-item--done' : i === adaptStepIndex ? 'cv-chat-todo-item--running' : ''}`}
+                            >
+                              <span className="cv-chat-todo-item-title">{label}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
                       </div>
                     </div>
                   </div>
@@ -4170,37 +4264,6 @@ export default function App() {
                     )}
                   </div>
                 )}
-                <input
-                  ref={contextFileInputRef}
-                  type="file"
-                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  multiple
-                  hidden
-                  onChange={(e) => {
-                    addContextFiles(e.target.files);
-                    e.target.value = '';
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  className="cv-chat-attach"
-                  aria-label="Joindre un document"
-                  title="Joindre un PDF ou un DOCX"
-                  disabled={adapting || adaptPlanLoading || contextDocStatus === 'uploading' || (!!adaptTodoPlan && !lastAdaptedCv)}
-                  loading={contextDocStatus === 'uploading'}
-                  onClick={() => {
-                    if (contextFilesRef.current.length >= ADAPT_CONTEXT_MAX_FILES) {
-                      setContextDocError('3 documents maximum.');
-                      return;
-                    }
-                    contextFileInputRef.current?.click();
-                  }}
-                >
-                  <HiOutlinePaperClip size={20} aria-hidden="true" />
-                </Button>
                 <CvChatComposer
                   ref={cvChatComposerRef}
                   storageKey={getAdaptDraftStorageKey()}
@@ -4210,17 +4273,38 @@ export default function App() {
                     adaptPlanLoading
                       ? 'Préparation de ton plan…'
                       : adaptTodoPlan && !lastAdaptedCv
-                        ? "Valide d'abord la todo puis lance l'adaptation."
-                        : "Colle une offre d'emploi ou décris ce que tu veux modifier..."
+                        ? "Valide d'abord le plan ci-dessus."
+                        : (lastAdaptedCv ? 'Demande un ajustement…' : 'Colle une offre d’emploi…')
                   }
                   disabled={adapting || adaptPlanLoading || (!!adaptTodoPlan && !lastAdaptedCv)}
                   sendBlocked={contextDocStatus === 'uploading'}
                   onSend={handleChatSend}
                   onSaveForLater={!lastAdaptedCv && !adaptTodoPlan ? handleSaveOfferForLater : null}
+                  attach={(
+                    <ChatAttachMenu
+                      isMobile={mobileViewportTooNarrow}
+                      disabled={adapting || adaptPlanLoading || contextDocStatus === 'uploading' || (!!adaptTodoPlan && !lastAdaptedCv)}
+                      loading={contextDocStatus === 'uploading'}
+                      canAdd={() => {
+                        if (contextFilesRef.current.length < ADAPT_CONTEXT_MAX_FILES) return true;
+                        setContextDocError('3 documents maximum.');
+                        return false;
+                      }}
+                      onPick={addContextFiles}
+                    />
+                  )}
                 />
               </div>
             </div>
             <div className="cv-chat-preview" data-analytics-section="preview">
+              {mobileViewportTooNarrow && lastAdaptedCv && (
+                <div className="cv-mobile-preview-bar">
+                  <Button type="button" variant="ghost" size="sm" iconOnly aria-label="Revenir à la conversation" onClick={() => setMobilePreviewOpen(false)}>
+                    <HiArrowLeft size={20} aria-hidden="true" />
+                  </Button>
+                  <span className="cv-mobile-preview-title">{adaptedExportFilename(posteNom, entrepriseNom)}</span>
+                </div>
+              )}
               <div className="cv-tpl-scope" style={{ ['--cv-font-heading']: templateOptions?.font && TPL_FONT_SAFE[templateOptions.font] ? TPL_FONT_SAFE[templateOptions.font] : undefined }}>
                 <TemplatePicker
                   templates={templatesList}

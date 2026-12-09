@@ -369,6 +369,7 @@ class AdaptRunBody(BaseModel):
     template_options: dict | None = None
     output_language: str | None = None  # "cv" | "offer"
     documents_context: str = ""
+    regenerate: bool = False  # relancer la même offre (AXE-1303)
 
 
 class AdaptLanguageBody(BaseModel):
@@ -478,6 +479,8 @@ class ApplicationUpdateBody(BaseModel):
     poste: str | None = None
     entreprise: str | None = None
     full_cv: dict[str, Any] | None = None
+    # Le CV remplacé rejoint les versions (itération du chat ou retour à une version, AXE-1303).
+    keep_previous_version: bool = False
     selection_a4: dict[str, Any] | None = None
     # Questionnaires quali (mémoire)
     refus_raison: str | None = None
@@ -653,11 +656,30 @@ def _adaptation_id_from_user_and_offer(user_id: str | None, description: str) ->
     return f"adapt_{h}"
 
 
-def _keep_saved_offer_link(adaptation_id: str, payload: dict, user_id: str | None) -> None:
-    """Adapter une offre gardée pour plus tard (AXE-1319) garde son lien sur la même carte."""
+def _keep_saved_offer_link(
+    adaptation_id: str, payload: dict, user_id: str | None, *, regenerate: bool = False
+) -> None:
+    """Réadapter la même offre garde ce qui appartient à la carte : le lien d'une offre gardée
+    pour plus tard (AXE-1319), les versions précédentes du CV et le compte des relances (AXE-1303).
+    """
     prev = get_adaptation(adaptation_id, user_id=user_id) or {}
     if prev.get("source_offre") and not payload.get("source_offre"):
         payload["source_offre"] = prev["source_offre"]
+    payload["cv_versions"] = _cv_versions_with_current(prev)
+    payload["regenerations"] = int(prev.get("regenerations") or 0) + (1 if regenerate else 0)
+
+
+MAX_CV_VERSIONS = 5
+MAX_REGENERATIONS_PER_OFFER = 3
+
+
+def _cv_versions_with_current(prev: dict) -> list[dict]:
+    """Versions précédentes du CV d'une candidature (AXE-1303) : le CV en place y entre avant d'être remplacé."""
+    versions = [v for v in prev.get("cv_versions") or [] if isinstance(v, dict)]
+    current = prev.get("full_cv")
+    if isinstance(current, dict) and current:
+        versions.append({"cv": current, "saved_at": datetime.now(timezone.utc).isoformat()})
+    return versions[-MAX_CV_VERSIONS:]
 
 
 def _require_pro_for_letter_features(user_id: str | None) -> None:
@@ -3544,7 +3566,7 @@ def _keep_original_experiences_tweaks(cv_base: dict) -> list[dict]:
 
 @app.post("/api/adapt-documents")
 async def api_adapt_documents(request: Request):
-    """Extrait le texte de PDF / DOCX joints avant l'adaptation. Pas d'OCR."""
+    """Extrait le texte des PDF, DOCX et photos joints avant l'adaptation (photos : Gemini vision)."""
     user_id = _require_user_id(request)
     check_rate_limit(user_id, rate_limit_max_adapt())
     form = await request.form()
@@ -3562,7 +3584,7 @@ async def api_adapt_documents(request: Request):
     )
 
     if not uploads:
-        raise HTTPException(status_code=400, detail="Ajoute un PDF ou un DOCX.")
+        raise HTTPException(status_code=400, detail="Ajoute un PDF, un DOCX ou une photo.")
     if len(uploads) > MAX_DOCUMENTS:
         raise HTTPException(status_code=400, detail="3 documents maximum.")
 
@@ -3579,6 +3601,7 @@ async def api_adapt_documents(request: Request):
                 getattr(upload, "filename", "") or "",
                 getattr(upload, "content_type", "") or "",
                 raw,
+                user_id,
             )
             docs.append(extracted)
         except AdaptContextDocError as exc:
@@ -3818,7 +3841,25 @@ def _adapt_run_prepare(request: Request, body: AdaptRunBody) -> dict:
     selected_steps = _normalize_selected_step_ids(body.selected_step_ids)
     uid = user_id or "default"
     adaptation_id = _adaptation_id_from_user_and_offer(user_id, description)
-    _enforce_free_limits(user_id, adaptation_id)
+    if body.regenerate:
+        # Relancer la même offre (AXE-1303) : réécrit la même carte, ne consomme pas d'adaptation.
+        existing = get_adaptation(adaptation_id, user_id=user_id) or {}
+        if not existing.get("full_cv"):
+            raise HTTPException(
+                status_code=400, detail="Aucune adaptation à relancer pour cette offre."
+            )
+        free_plan = get_user_plan(uid) == "free" and not get_paywall_disabled(uid)
+        if free_plan and int(existing.get("regenerations") or 0) >= MAX_REGENERATIONS_PER_OFFER:
+            raise HTTPException(
+                status_code=402,
+                detail=(
+                    f"Tu as utilisé tes {MAX_REGENERATIONS_PER_OFFER} relances gratuites pour cette offre. "
+                    "Avec le plan Pro, tu relances ton CV autant de fois que tu veux."
+                ),
+            )
+        _enforce_free_limits(user_id, adaptation_id, check_quota=False)
+    else:
+        _enforce_free_limits(user_id, adaptation_id)
     _track_analytics(
         request,
         event_log.EVENT_ADAPTATION_STARTED,
@@ -3975,7 +4016,7 @@ def _adapt_run_finalize_result(
         "todo_selected_steps": sorted(selected_steps),
         "context_documents": list(offre.get("context_documents") or []),
     }
-    _keep_saved_offer_link(adaptation_id, initial_payload, user_id)
+    _keep_saved_offer_link(adaptation_id, initial_payload, user_id, regenerate=body.regenerate)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
@@ -4865,7 +4906,10 @@ def api_export_dossier_zip(request: Request, body: ExportDossierZipBody):
 def api_applications_list(request: Request, archived: str = ""):
     include_archived = archived == "1"
     user_id = _require_user_id(request)
-    return list_applications(include_archived=include_archived, user_id=user_id)
+    apps = list_applications(include_archived=include_archived, user_id=user_id)
+    for app_payload in apps:
+        app_payload.pop("cv_versions", None)  # jusqu'à 5 CV complets : inutiles dans la liste
+    return apps
 
 
 @app.post("/api/applications")
@@ -5196,6 +5240,8 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
+    if updates.pop("keep_previous_version", False) and updates.get("full_cv"):
+        updates["cv_versions"] = _cv_versions_with_current(current)
     for interview in updates.get("interviews") or []:
         interview["id"] = interview["id"] or uuid_module.uuid4().hex[:12]
     if statut_prev == "a_postuler" and updates.get("statut") not in (None, "a_postuler"):

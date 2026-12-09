@@ -5,6 +5,8 @@ import Button from './ui/Button.jsx';
 /**
  * Saisie de l'offre. L'état reste ici pour ne pas reconstruire
  * l'aperçu CV (canvas Beta) à chaque touche.
+ * Un seul champ (AXE-1303) : vide, une ligne « + · texte · envoyer » ; dès qu'on écrit
+ * (ou au focus du texte, pas du +), le texte passe en haut et les boutons sur la ligne du dessous.
  */
 const CvChatComposer = forwardRef(function CvChatComposer({
   storageKey = null,
@@ -15,10 +17,13 @@ const CvChatComposer = forwardRef(function CvChatComposer({
   sendBlocked = false,
   onSend,
   onSaveForLater = null,
+  attach = null,
 }, ref) {
   const inputRef = useRef(null);
   const [value, setValue] = useState('');
   const [saving, setSaving] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const expanded = focused || Boolean(value.trim());
 
   const resize = (el) => {
     if (!el) return;
@@ -99,7 +104,17 @@ const CvChatComposer = forwardRef(function CvChatComposer({
   };
 
   return (
-    <>
+    <div
+      className={`cv-chat-composer${expanded ? ' cv-chat-composer--expanded' : ''}${disabled ? ' is-disabled' : ''}`}
+      onFocus={(e) => {
+        if (e.target === inputRef.current) setFocused(true);
+      }}
+      onBlur={(e) => {
+        // Passer du texte à un bouton de la zone (envoyer, garder) la garde ouverte.
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+    >
+      {attach ? <div className="cv-chat-composer-attach">{attach}</div> : null}
       <textarea
         ref={inputRef}
         className="cv-chat-input"
@@ -146,7 +161,7 @@ const CvChatComposer = forwardRef(function CvChatComposer({
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
       </button>
-    </>
+    </div>
   );
 });
 

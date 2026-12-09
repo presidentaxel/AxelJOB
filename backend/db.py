@@ -1405,6 +1405,8 @@ def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = N
             current["full_cv"] = updates["full_cv"]
     if isinstance(updates.get("interviews"), list):
         current["interviews"] = updates["interviews"]
+    if isinstance(updates.get("cv_versions"), list):
+        current["cv_versions"] = updates["cv_versions"]
     if "selection_a4" in updates:
         if updates["selection_a4"] is None:
             current.pop("selection_a4", None)

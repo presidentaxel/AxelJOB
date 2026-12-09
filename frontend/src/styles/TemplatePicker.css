@@ -1392,3 +1392,27 @@
     border-bottom: 1px solid var(--border);
   }
 }
+
+/* Téléphone (AXE-1303) : réglages sans aperçu en direct, trop de place à l'écran.
+   La fenêtre prend la hauteur de ses réglages, plus de vide à la place de l'aperçu. */
+@media (max-width: 768px) {
+  .tpl-options-modal-preview {
+    display: none;
+  }
+
+  .tpl-options-modal {
+    height: auto;
+    max-height: calc(100dvh - 24px);
+  }
+
+  .tpl-options-modal-settings {
+    flex: 1 1 auto;
+    max-height: none;
+    border-bottom: none;
+  }
+
+  /* « S'appliquent tout de suite à l'aperçu » : pas d'aperçu ici. */
+  .tpl-options-modal-sub {
+    display: none;
+  }
+}
