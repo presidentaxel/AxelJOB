@@ -4673,14 +4673,16 @@ export default function App() {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="candidatures-metric-chip"
+                      className="candidatures-metric-chip candidatures-goal-chip"
                       title="Candidatures envoyées sur la période, archivées comprises. Clic pour modifier l'objectif"
+                      aria-label={`Objectif ${goalProgress} sur ${applicationGoal.target} ${GOAL_PERIOD_LABELS[applicationGoal.period]}. Modifier l'objectif`}
                       onClick={openGoalModal}
                     >
                       <span className="candidatures-metric-chip-label">Objectif</span>
                       <span className="candidatures-metric-chip-value">
                         {goalProgress} / {applicationGoal.target} {GOAL_PERIOD_LABELS[applicationGoal.period]}
                       </span>
+                      <HiPencilSquare aria-hidden="true" className="candidatures-goal-edit" />
                     </Button>
                   ) : (
                     <Button type="button" variant="link" size="sm" onClick={openGoalModal}>
