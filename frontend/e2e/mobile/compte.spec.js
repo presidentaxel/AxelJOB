@@ -126,3 +126,11 @@ test('code partenaire saisi depuis l’onglet Compte', async ({ page }) => {
   await expectFitsScreen(page);
   expect(calls).toContain('POST /api/promo/redeem');
 });
+
+test('Paramètres : ni titre en double ni sommaire, le titre reste pour les lecteurs d’écran', async ({ page }) => {
+  await mockApi(page, api(FREE));
+  await page.goto('/app/compte/parametres');
+  await expect(page.getByRole('heading', { level: 1, name: 'Paramètres' })).toBeAttached();
+  await expect(page.locator('.view-settings > .page-header .page-subtitle')).not.toBeInViewport();
+  await expect(page.locator('.settings-rail')).toBeHidden();
+});
