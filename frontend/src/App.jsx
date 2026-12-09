@@ -401,6 +401,85 @@ const TOUR_STEPS_PHASE2 = [TOUR_STEPS_ALL[2], TOUR_STEPS_ALL[5], TOUR_STEPS_ALL[
 
 const TOUR_STEP_PREVIEW_AI_HIGHLIGHT = 'preview-ai-highlight';
 
+/**
+ * Téléphone (AXE-1511) : l'aperçu ne s'affiche pas à côté du chat, il s'ouvre en plein écran depuis
+ * la bulle du CV. Phase 1 : offre, aperçu (exemple vert lisible), modèle, Personnaliser, téléchargement.
+ */
+const TOUR_STEPS_MOBILE_PHASE1 = [
+  {
+    selector: '.cv-chat-composer',
+    title: 'Colle une offre d\'emploi',
+    content: 'Colle ici l\'annonce (le texte ou le lien) et envoie : l\'IA adapte ton CV à ce poste.',
+    position: 'top',
+  },
+  {
+    id: TOUR_STEP_PREVIEW_AI_HIGHLIGHT,
+    selector: '.tour-cv-excerpt',
+    title: 'Ton CV en plein écran',
+    content: 'Une fois adapté, ton CV s\'ouvre en plein écran. Ce que l\'IA a changé est surligné en vert, comme ici avec ton profil.',
+    position: 'bottom',
+    preview: true,
+  },
+  {
+    selector: '.tpl-btn-open-modal',
+    title: 'Choisis ton modèle',
+    content: '« Modèle » change la mise en page de ton CV (classique, moderne, etc.).',
+    position: 'bottom',
+    preview: true,
+  },
+  {
+    selector: '.tpl-gear',
+    title: 'Personnalise-le',
+    content: '« Couleurs » ouvre la personnalisation : couleurs, police, photo et densité du texte.',
+    position: 'bottom',
+    preview: true,
+  },
+  {
+    selector: '.cv-chat-preview .tpl-btn-bar-extra',
+    title: 'Télécharge ton CV',
+    content: 'Ce bouton télécharge ton CV en PDF. Après une adaptation, « Télécharger le PDF » est sous l\'aperçu.',
+    position: 'bottom',
+    preview: true,
+  },
+];
+
+/** Téléphone, phase 2 (après la 1re adaptation) : la bulle du CV dans le chat, puis candidatures et profil. */
+const TOUR_STEPS_MOBILE_PHASE2 = [
+  {
+    selector: '.cv-chat-cv-file',
+    title: 'Ton CV adapté est prêt',
+    content: 'Touche cette bulle pour ouvrir ton CV en plein écran : le relire, changer de modèle, le télécharger.',
+    position: 'top',
+  },
+  TOUR_STEPS_ALL[5],
+  TOUR_STEPS_ALL[6],
+];
+
+/** Extrait lisible du CV de la personne, surligné en vert (le CV entier réduit à l'écran du téléphone est illisible). */
+function TourCvExcerpt({ cv }) {
+  const base = hasProfilMinContent(cv) ? cv : TOUR_STATIC_DEMO_BASE_CV;
+  const name = [base.prenom, base.nom].filter((v) => (v || '').trim()).join(' ');
+  const title = (base.titre_professionnel || '').trim();
+  const exp = (base.experiences || [])[0];
+  const bullet = (exp?.bullet_points || []).find((b) => (b || '').trim());
+  return (
+    <div className="tour-cv-excerpt">
+      {name && <p className="tour-cv-excerpt-name">{name}</p>}
+      <p className="tour-cv-excerpt-title">
+        {title ? <>{title} <mark className="tour-cv-changed">· aligné sur l&apos;offre</mark></> : <mark className="tour-cv-changed">Profil ciblé pour le poste</mark>}
+      </p>
+      {exp && (
+        <>
+          <p className="tour-cv-excerpt-exp">{[exp.poste, exp.entreprise].filter((v) => (v || '').trim()).join(' · ')}</p>
+          <p className="tour-cv-excerpt-bullet">
+            {bullet ? <>{bullet} <mark className="tour-cv-changed">avec les résultats mis en avant pour l&apos;offre</mark></> : <mark className="tour-cv-changed">Réalisations reformulées pour correspondre au poste</mark>}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Aperçu démo vert instantané (pas d’appel API) si le profil est encore vide à l’étape 3 du tutoriel. */
 const TOUR_INSTANT_GREEN_DEMO_HTML = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -1053,11 +1132,14 @@ export default function App() {
   const handleTourStepChange = useCallback((step) => {
     setTourHighlightStepActive(step?.id === TOUR_STEP_PREVIEW_AI_HIGHLIGHT);
     setTourPreviewStep(Boolean(step?.preview));
+    // Téléphone : une étape sur le chat le remet à l'écran si le CV était ouvert en plein écran.
+    if (step && !step.preview) setMobilePreviewOpen(false);
   }, []);
 
   const handleTourPhase2StepChange = useCallback((step) => {
     setTourHighlightStepActive(false);
     setTourPreviewStep(Boolean(step?.preview));
+    if (step && !step.preview) setMobilePreviewOpen(false);
   }, []);
 
   const bumpPostFirstAdaptTour = useCallback(() => {
@@ -4430,6 +4512,7 @@ export default function App() {
                   </p>
                 );
               })() : null}
+              {mobileViewportTooNarrow && tourHighlightStepActive && <TourCvExcerpt cv={lastBaseCv} />}
               <div className="preview-wrap" ref={previewWrapRef}>
                 <div className="preview-a4-sheet">
                 {(() => {
@@ -5661,15 +5744,16 @@ export default function App() {
 
         {session && onboardingChecked && !needsOnboarding && isCvView && (
           <>
-            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeModalVisible || manageSubscriptionModalOpen} />
+            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE1 : TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeModalVisible || manageSubscriptionModalOpen} />
             <GuidedTour
               key={`tour-p2-${guidedTourUid}-${tourRestartKey}`}
-              steps={TOUR_STEPS_PHASE2}
+              steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE2 : TOUR_STEPS_PHASE2}
               tourKey={tourKeyPhase2}
               enableAutoOpen={false}
               openTrigger={phase2TourOpenTrigger}
               onStepChange={handleTourPhase2StepChange}
-              paused={upgradeModalVisible || manageSubscriptionModalOpen}
+              // Jamais pendant un chargement : la 2e partie attend la fin de l'adaptation.
+              paused={upgradeModalVisible || manageSubscriptionModalOpen || adapting || adaptPlanLoading}
             />
           </>
         )}
