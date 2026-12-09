@@ -61,6 +61,124 @@
 }
 
 /* ── Toolbar unifiée : métriques + contrôles (AXE-382) ── */
+/* Stats en bande à filets (AXE-1508) : sans carte, filet encre en haut,
+   colonnes séparées par un trait (cf. docs/crm-design-reference.md, axp-steps). */
+.candidatures-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex-shrink: 0;
+  margin: 0 1rem;
+  border-top: 2px solid var(--ds-color-text-default);
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+
+.candidatures-stats-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-xs);
+  min-width: 0;
+  padding: var(--ds-space-md) var(--ds-space-lg);
+}
+
+.candidatures-stats-col + .candidatures-stats-col {
+  border-left: 1px solid var(--ds-color-border-default);
+}
+
+.candidatures-stats-col:first-child {
+  padding-left: 0;
+}
+
+.candidatures-stats-title {
+  margin: 0 0 var(--ds-space-xs);
+  font-family: var(--ds-font-family-body);
+  font-size: var(--ds-font-size-label-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-stats-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-sm);
+  margin: 0;
+  min-width: 0;
+}
+
+.candidatures-stats-value {
+  font-size: var(--ds-font-size-heading-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ds-color-text-default);
+  white-space: nowrap;
+}
+
+.candidatures-stats-label {
+  font-size: var(--ds-font-size-label-md);
+  color: var(--ds-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.candidatures-stats-sub {
+  margin: 0;
+  font-size: var(--ds-font-size-label-sm);
+  color: var(--ds-color-text-muted);
+}
+
+.candidatures-stats-goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-xs);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.candidatures-stats-goal:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--ds-radius-xs);
+}
+
+.candidatures-stats-goal .candidatures-goal-edit {
+  align-self: center;
+}
+
+.candidatures-stats-goal-empty.ds-button {
+  align-self: flex-start;
+  padding-left: 0;
+}
+
+.candidatures-stats-progress {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 14rem;
+  height: 4px;
+  overflow: hidden;
+  background: var(--ds-color-bg-subtle-deep);
+  border-radius: var(--ds-radius-full);
+}
+
+.candidatures-stats-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--goal-progress, 0%);
+  background: var(--ds-color-accent-brand);
+  border-radius: inherit;
+  transition: width var(--ds-motion-duration-base) var(--ds-motion-easing-standard);
+}
+
 .candidatures-toolbar {
   display: flex;
   align-items: center;
@@ -98,12 +216,6 @@
   min-height: var(--ds-size-button-sm, 2rem);
 }
 
-.candidatures-metric-chip--static {
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--ds-radius-sm, 0.25rem);
-  color: var(--ds-color-text-default);
-}
-
 .candidatures-metric-chip-label {
   font-size: var(--ds-font-size-label-sm, 0.75rem);
   font-weight: 400;
@@ -120,11 +232,7 @@
   line-height: 1.2;
 }
 
-/* Objectif (AXE-1321) : le crayon montre que le chip se modifie. */
-.candidatures-goal-chip {
-  align-items: center;
-}
-
+/* Objectif (AXE-1321) : le crayon montre que l'objectif se modifie. */
 .candidatures-goal-edit {
   width: 0.95rem;
   height: 0.95rem;
@@ -133,8 +241,8 @@
   transition: color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
-.candidatures-goal-chip:hover .candidatures-goal-edit,
-.candidatures-goal-chip:focus-visible .candidatures-goal-edit {
+.candidatures-stats-goal:hover .candidatures-goal-edit,
+.candidatures-stats-goal:focus-visible .candidatures-goal-edit {
   color: var(--ds-color-text-default);
 }
 
@@ -681,6 +789,24 @@
 }
 
 @media (max-width: 768px) {
+  .candidatures-stats {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 0.75rem;
+  }
+
+  .candidatures-stats-col {
+    padding: var(--ds-space-sm) 0;
+  }
+
+  .candidatures-stats-col + .candidatures-stats-col {
+    border-left: 0;
+    border-top: 1px solid var(--ds-color-border-default);
+  }
+
+  .candidatures-stats-value {
+    font-size: var(--ds-font-size-body-lg);
+  }
+
   .candidatures-toolbar {
     padding: 0.4rem 0.75rem;
     align-items: stretch;
