@@ -971,6 +971,51 @@
     flex-direction: column;
   }
 
+  .candidatures-list-section-cards[hidden] {
+    display: none;
+  }
+
+  /* Titre de section repliable : toute la bande est la cible (AXE-1512). */
+  .candidatures-list-section-title:has(.candidatures-list-section-toggle) {
+    padding: 0;
+  }
+
+  .candidatures-list-section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--ds-size-touch-min, 2.75rem);
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .candidatures-list-section-toggle > :first-child {
+    flex: 1;
+  }
+
+  .candidatures-list-section-toggle:focus-visible {
+    outline: 2px solid var(--ds-color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .candidatures-list-section-chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.15s ease;
+  }
+
+  .candidatures-list-section-toggle[aria-expanded='false'] .candidatures-list-section-chevron {
+    transform: rotate(-90deg);
+  }
+
   /* Ligne : logo | poste, entreprise, badges | statut, date. Toute la ligne ouvre le détail. */
   .view-candidatures .candidatures-list-card.application-card {
     position: relative;

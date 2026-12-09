@@ -104,3 +104,15 @@ test('recherche, sans archivées sur téléphone', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('replier puis déplier une section', async ({ page }) => {
+  await open(page);
+  const toggle = page.getByRole('button', { name: /^Candidatures/ }).filter({ visible: true }).first();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(row(page, 'Chargée de communication')).toBeVisible();
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(row(page, 'Chargée de communication')).toBeHidden();
+  await toggle.tap();
+  await expect(row(page, 'Chargée de communication')).toBeVisible();
+});
