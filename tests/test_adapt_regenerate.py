@@ -36,20 +36,41 @@ def test_keep_saved_offer_link_counts_regenerations():
 
 
 @pytest.mark.parametrize(
-    ("existing", "status"),
-    [({}, 400), ({"full_cv": {"v": 1}, "regenerations": main.MAX_REGENERATIONS_PER_OFFER}, 429)],
+    ("existing", "plan", "status"),
+    [
+        ({}, "free", 400),
+        ({"full_cv": {"v": 1}, "regenerations": main.MAX_REGENERATIONS_PER_OFFER}, "free", 402),
+    ],
 )
-def test_regenerate_refused_without_cv_or_over_cap(existing, status):
+def test_regenerate_refused_without_cv_or_over_free_cap(existing, plan, status):
     with (
         patch.object(main, "_get_user_id", return_value="u1"),
         patch.object(main, "check_rate_limit"),
         patch.object(main, "get_adaptation", return_value=existing),
+        patch.object(main, "get_user_plan", return_value=plan),
+        patch.object(main, "get_paywall_disabled", return_value=False),
         patch.object(main, "_enforce_free_limits") as limits,
     ):
         with pytest.raises(HTTPException) as err:
             main._adapt_run_prepare(_Req(), _body(regenerate=True))
     assert err.value.status_code == status
+    if status == 402:
+        assert "Pro" in err.value.detail
     limits.assert_not_called()
+
+
+def test_regenerate_unlimited_on_pro():
+    existing = {"full_cv": {"v": 1}, "regenerations": 50}
+    with (
+        patch.object(main, "_get_user_id", return_value="u1"),
+        patch.object(main, "check_rate_limit"),
+        patch.object(main, "get_adaptation", return_value=existing),
+        patch.object(main, "get_user_plan", return_value="pro"),
+        patch.object(main, "get_paywall_disabled", return_value=False),
+        patch.object(main, "_enforce_free_limits", side_effect=RuntimeError("passé la limite")),
+    ):
+        with pytest.raises(RuntimeError):
+            main._adapt_run_prepare(_Req(), _body(regenerate=True))
 
 
 def test_regenerate_skips_adaptation_quota():

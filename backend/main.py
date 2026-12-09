@@ -3848,10 +3848,14 @@ def _adapt_run_prepare(request: Request, body: AdaptRunBody) -> dict:
             raise HTTPException(
                 status_code=400, detail="Aucune adaptation à relancer pour cette offre."
             )
-        if int(existing.get("regenerations") or 0) >= MAX_REGENERATIONS_PER_OFFER:
+        free_plan = get_user_plan(uid) == "free" and not get_paywall_disabled(uid)
+        if free_plan and int(existing.get("regenerations") or 0) >= MAX_REGENERATIONS_PER_OFFER:
             raise HTTPException(
-                status_code=429,
-                detail=f"{MAX_REGENERATIONS_PER_OFFER} relances maximum par offre. Affine plutôt par message.",
+                status_code=402,
+                detail=(
+                    f"Tu as utilisé tes {MAX_REGENERATIONS_PER_OFFER} relances gratuites pour cette offre. "
+                    "Avec le plan Pro, tu relances ton CV autant de fois que tu veux."
+                ),
             )
         _enforce_free_limits(user_id, adaptation_id, check_quota=False)
     else:

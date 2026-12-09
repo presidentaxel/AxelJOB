@@ -745,76 +745,6 @@ button.ats-score-trigger {
   background: var(--ds-color-bg-subtle-deep);
 }
 
-/* Bloc étapes d’adaptation (stepper visuel) - fond clair, texte sombre */
-.cv-chat-msg--assistant .cv-chat-msg-content.cv-adapt-steps-wrap {
-  white-space: normal;
-}
-.cv-adapt-steps-wrap {
-  max-width: 26rem;
-}
-
-.cv-adapt-steps-title {
-  margin: 0 0 var(--ds-space-sm);
-  color: var(--ds-color-text-muted);
-}
-
-.cv-adapt-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.cv-adapt-step {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8125rem;
-  color: #64748b;
-  transition: color 0.2s ease;
-}
-
-.cv-adapt-step--done {
-  color: #047857;
-}
-
-.cv-adapt-step--done .cv-adapt-step-icon {
-  color: #047857;
-}
-
-.cv-adapt-step--current {
-  color: #0f172a;
-  font-weight: 600;
-}
-
-.cv-adapt-step-icon {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #64748b;
-}
-
-.cv-adapt-step-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #94a3b8;
-}
-
-.cv-adapt-step-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #e2e8f0;
-  border-top-color: #059669;
-  border-radius: 50%;
-  animation: cv-adapt-spin 0.7s linear infinite;
-}
-
 @keyframes cv-adapt-spin {
   to { transform: rotate(360deg); }
 }
@@ -909,21 +839,6 @@ button.ats-score-trigger {
     animation: none;
     opacity: 0.65;
   }
-}
-
-.cv-adapt-progress-bar {
-  margin-top: 0.75rem;
-  height: 4px;
-  background: #e2e8f0;
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.cv-adapt-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #059669, #10b981);
-  border-radius: 2px;
-  transition: width 0.35s ease-out;
 }
 
 .cv-chat-input-bar {

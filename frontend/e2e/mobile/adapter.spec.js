@@ -167,6 +167,10 @@ test.describe('Conversation à 390 px', () => {
     await expect(composer.getByRole('button', { name: 'Ajouter une photo ou un fichier' })).toBeVisible();
     await expect(composer.getByRole('button', { name: 'Envoyer' })).toBeVisible();
     await expect(page.locator('.app-tabbar')).toBeVisible();
+    // Ouvrir le + n'est pas écrire : la zone reste sur une ligne.
+    await composer.getByRole('button', { name: 'Ajouter une photo ou un fichier' }).click();
+    await expect(composer).not.toHaveClass(/cv-chat-composer--expanded/);
+    await page.keyboard.press('Escape');
     const input = page.getByRole('textbox').last();
     await input.fill('Chargé de communication chez Acme.');
     // Clavier ouvert : les onglets disparaissent, « Garder pour plus tard » sous le texte.
@@ -184,6 +188,20 @@ test.describe('Conversation à 390 px', () => {
     await expect(page.getByRole('menuitem')).toHaveText(['Appareil photo', 'Photos', 'Fichiers']);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
+  test('plan gratuit : la relance de trop explique ce que permet Pro', async ({ page }) => {
+    const msg = 'Tu as utilisé tes 3 relances gratuites pour cette offre. Avec le plan Pro, tu relances ton CV autant de fois que tu veux.';
+    await mockApi(page, {
+      ...API,
+      'POST /api/adapt-run-stream': (route) => (route.request().postDataJSON().regenerate
+        ? route.fulfill({ status: 402, contentType: 'application/json', body: JSON.stringify({ detail: msg }) })
+        : API['POST /api/adapt-run-stream'](route)),
+    });
+    await adapt(page);
+    await page.getByRole('button', { name: 'Relancer' }).click();
+    await expect(page.locator('.cv-chat-msg--assistant').getByText(msg)).toBeVisible();
+    await expect(page.getByText(/Désolé, une erreur/)).toHaveCount(0);
   });
 
   test('relancer sans consommer, affiner puis revenir à la version d’avant', async ({ page }) => {
@@ -209,6 +227,8 @@ test.describe('Conversation à 390 px', () => {
     const input = page.getByRole('textbox').last();
     await input.fill('Mets en avant l’événementiel');
     await input.press('Enter');
+    // Le plan déjà exécuté garde ses coches pendant l'affinage.
+    await expect(page.locator('.cv-chat-todo-item--done')).toHaveCount(3);
     // L'affinage déroule ses étapes (une toutes les 3,8 s) avant d'afficher le résultat.
     await expect(page.getByText(/C’est fait\./)).toBeVisible({ timeout: 15000 });
     // La réponse d'avant propose d'y revenir ; la dernière peut être relancée.

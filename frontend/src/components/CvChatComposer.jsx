@@ -6,7 +6,7 @@ import Button from './ui/Button.jsx';
  * Saisie de l'offre. L'état reste ici pour ne pas reconstruire
  * l'aperçu CV (canvas Beta) à chaque touche.
  * Un seul champ (AXE-1303) : vide, une ligne « + · texte · envoyer » ; dès qu'on écrit
- * (ou au focus), le texte passe en haut et les boutons sur la ligne du dessous.
+ * (ou au focus du texte, pas du +), le texte passe en haut et les boutons sur la ligne du dessous.
  */
 const CvChatComposer = forwardRef(function CvChatComposer({
   storageKey = null,
@@ -106,8 +106,11 @@ const CvChatComposer = forwardRef(function CvChatComposer({
   return (
     <div
       className={`cv-chat-composer${expanded ? ' cv-chat-composer--expanded' : ''}${disabled ? ' is-disabled' : ''}`}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => {
+        if (e.target === inputRef.current) setFocused(true);
+      }}
       onBlur={(e) => {
+        // Passer du texte à un bouton de la zone (envoyer, garder) la garde ouverte.
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
     >

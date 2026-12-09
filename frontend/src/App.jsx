@@ -125,6 +125,7 @@ const TPL_FONT_SAFE = { 'Plus Jakarta Sans': "'Plus Jakarta Sans', Arial, sans-s
 
 /** Évite de rappeler render-html à chaque pas de curseur (réglages template). */
 const TEMPLATE_PREVIEW_DEBOUNCE_MS = 150;
+const REGENERATE_FREE_CAP_MESSAGE = 'Tu as utilisé tes 3 relances gratuites pour cette offre. Avec le plan Pro, tu relances ton CV autant de fois que tu veux.';
 const ADAPT_PLAN_STORAGE_PREFIX = 'cv_bot_adapt_plan_id_';
 const ADAPT_DRAFT_STORAGE_PREFIX = 'cv_bot_adapt_draft_';
 
@@ -2361,6 +2362,12 @@ export default function App() {
       setAdaptStreamMode(false);
       pendingAdaptResultRef.current = null;
       openPhase2AfterFirstAdaptRef.current = false;
+      if (regenerate && e.status === 402) {
+        // Relances gratuites épuisées pour cette offre (AXE-1303) : ce n'est ni une panne ni le quota.
+        setChatMessages((prev) => [...prev, { role: 'assistant', content: REGENERATE_FREE_CAP_MESSAGE }]);
+        setAdapting(false);
+        return;
+      }
       if (e.status === 402 || (e.status === 403 && (e.message || '').toLowerCase().includes('plafond')) || (e.message && e.message.includes('épuisé'))) {
         setUpgradeModalVisible(true);
       } else {
@@ -3988,7 +3995,7 @@ export default function App() {
                               const inRun = adaptRunStepIds.length === 0 || adaptRunStepIds.includes(sid);
                               const progressState = !inRun
                                 ? ''
-                                : lastAdaptedCv && !adapting
+                                : lastAdaptedCv && !planRunInChat
                                   ? 'cv-chat-todo-item--done'
                                   : adapting
                                     ? (adaptStreamDoneStepIds.includes(sid)
@@ -4201,31 +4208,28 @@ export default function App() {
                   </div>
                 )}
                 {adapting && !planRunInChat && (
-                  <div className="cv-chat-msg cv-chat-msg--assistant">
+                  <div className="cv-chat-msg cv-chat-msg--assistant cv-chat-msg--plan">
                     <div className="cv-chat-msg-content cv-adapt-steps-wrap">
-                      <p className="cv-adapt-steps-title">Adaptation du CV en cours…</p>
-                      <div className="cv-adapt-steps" role="list" aria-label="Étapes d’adaptation">
-                        {adaptStepLabels.map((label, i) => (
-                          <div
-                            key={i}
-                            className={`cv-adapt-step ${i < adaptStepIndex ? 'cv-adapt-step--done' : i === adaptStepIndex ? 'cv-adapt-step--current' : ''}`}
-                            role="listitem"
-                          >
-                            <span className="cv-adapt-step-icon">
-                              {i < adaptStepIndex ? (
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                              ) : i === adaptStepIndex ? (
-                                <span className="cv-adapt-step-spinner" aria-hidden="true" />
-                              ) : (
-                                <span className="cv-adapt-step-dot" aria-hidden="true" />
-                              )}
-                            </span>
-                            <span className="cv-adapt-step-label">{label}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="cv-adapt-progress-bar">
-                        <div className="cv-adapt-progress-fill" style={{ width: `${((adaptStepIndex + 0.5) / adaptStepLabels.length) * 100}%` }} />
+                      {/* Même rendu que le plan (AXE-1303) : relances et affinages. */}
+                      <div className="cv-chat-todo-card">
+                        <div className="cv-chat-todo-header">
+                          <p className="cv-chat-todo-title">Je retravaille ton CV.</p>
+                          <span className="cv-chat-todo-badge">
+                            {adaptStepLabels.length > 1 ? `${adaptStepLabels.length} étapes` : '1 étape'}
+                          </span>
+                        </div>
+                        <div className="cv-chat-todo-list cv-adapt-steps" role="list" aria-label="Étapes d’adaptation">
+                          {adaptStepLabels.map((label, i) => (
+                            <div
+                              key={i}
+                              role="listitem"
+                              className={`cv-chat-todo-item ${i < adaptStepIndex ? 'cv-chat-todo-item--done' : i === adaptStepIndex ? 'cv-chat-todo-item--running' : ''}`}
+                            >
+                              <span className="cv-chat-todo-item-title">{label}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
                       </div>
                     </div>
                   </div>
