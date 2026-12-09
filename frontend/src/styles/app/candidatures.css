@@ -1018,7 +1018,7 @@
 
 /* Bandeau « Tes candidatures apparaîtront ici » : aligné sur les marges du titre, pas collé aux bords. */
 .view-candidatures .zero-adapt-banner--compact {
-  margin: var(--ds-space-sm) var(--ds-space-xl) 0;
+  margin: var(--ds-space-sm) var(--ds-space-xl) var(--ds-space-md);
 }
 
 /* Téléphone : « Ajouter » à droite du titre, menu dans l'écran, barre réduite au total + recherche. */
