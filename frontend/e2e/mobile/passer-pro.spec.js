@@ -32,3 +32,21 @@ test('quota épuisé : l’écran s’ouvre et propose le trimestriel', async ({
   expect(checkout).toEqual([{ period: 'quarterly' }]);
   expect(stripeRequests).toEqual([]);
 });
+
+test('bouton fixé en bas : visible tout en bas de l’écran, il prend le trimestriel', async ({ page }) => {
+  const { checkout } = await setup(page, { usage: { ...FREE, pro_quarterly_available: true } });
+  await page.goto('/app/compte/parametres');
+  await page.locator('#viewSettings').getByRole('button', { name: 'Passer Pro' }).tap();
+  const screen = await expectFullScreen(page);
+  await screen.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  const sticky = screen.getByRole('button', { name: 'Passer Pro - 25 € / 3 mois' });
+  await expect(sticky).toBeInViewport();
+  // Liens légaux sous le bouton, ouverts dans un nouvel onglet.
+  const cgu = screen.getByRole('link', { name: 'conditions d’utilisation' });
+  await expect(cgu).toBeInViewport();
+  await expect(cgu).toHaveAttribute('href', '/cgu');
+  await expect(cgu).toHaveAttribute('target', '_blank');
+  await sticky.tap();
+  await expect(page).toHaveURL(STRIPE_CHECKOUT);
+  expect(checkout).toEqual([{ period: 'quarterly' }]);
+});

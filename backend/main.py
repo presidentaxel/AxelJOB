@@ -699,7 +699,7 @@ def _enforce_free_adaptations_quota(user_id: str | None) -> None:
     """Bloque (402) un user free qui a atteint sa limite d'adaptations IA.
 
     Pro / paywall_disabled passent toujours. Limite gratuite = anchor +
-    FREE_ADAPTATIONS_LIMIT (3) + bonus configurable.
+    FREE_ADAPTATIONS_LIMIT (10) + bonus configurable.
     """
     uid = user_id or "default"
     plan = get_user_plan(uid)
@@ -2296,8 +2296,8 @@ def api_ats_verify_pdf(request: Request, body: _AtsVerifyPdfBody):
     return _ats_handle_verify_pdf(body)
 
 
-FREE_ADAPTATIONS_LIMIT = 3
-FREE_APPLICATIONS_LIMIT = 5
+FREE_ADAPTATIONS_LIMIT = 10
+FREE_APPLICATIONS_LIMIT = 10
 
 
 def _effective_template_id_for_user(user_id: str | None, template_id: str | None) -> str:
@@ -3400,8 +3400,8 @@ def _reminder_targets(days: int) -> tuple[list[str], bool]:
 
 
 def _reminder_days(days: int) -> int:
-    if int(days) not in (60, 90):
-        raise HTTPException(status_code=400, detail="Seuil 60 ou 90 jours.")
+    if int(days) not in (30, 60, 90):
+        raise HTTPException(status_code=400, detail="Seuil 30, 60 ou 90 jours.")
     return int(days)
 
 
@@ -3420,7 +3420,7 @@ def _reminder_unavailable(exc) -> HTTPException:
 
 
 @app.get("/api/admin/inactivity-reminders")
-def api_admin_inactivity_reminders_preview(request: Request, days: int = 90):
+def api_admin_inactivity_reminders_preview(request: Request, days: int = 30):
     """Comptes éligibles, sans adresse et sans envoi."""
     _require_support_admin(request)
     threshold = _reminder_days(days)
@@ -3439,7 +3439,7 @@ def api_admin_inactivity_reminders_preview(request: Request, days: int = 90):
 
 
 @app.post("/api/admin/inactivity-reminders/send")
-def api_admin_inactivity_reminders_send(request: Request, days: int = 90):
+def api_admin_inactivity_reminders_send(request: Request, days: int = 30):
     """Envoie les rappels éligibles. La réponse ne contient pas d'adresse."""
     _require_support_admin(request)
     threshold = _reminder_days(days)

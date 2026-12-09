@@ -6,9 +6,9 @@ import './UpgradeScreen.css';
 
 /** Limites réelles du plan gratuit (backend/main.py : FREE_*_LIMIT, MAX_REGENERATIONS_PER_OFFER). */
 const COMPARISON = [
-  ['Adaptations de CV par l’IA', '3', 'Illimitées'],
+  ['Adaptations de CV par l’IA', '10', 'Illimitées'],
   ['Relances d’un CV pour une même offre', '3 par offre', 'Illimitées'],
-  ['Candidatures actives suivies', '5', 'Illimitées'],
+  ['Candidatures actives suivies', '10', 'Illimitées'],
   ['Lettre de motivation par l’IA', 'Non', 'Oui'],
   ['Export PDF et Word', 'Oui', 'Oui'],
   ['Tous les modèles de CV', 'Oui', 'Oui'],
@@ -31,7 +31,7 @@ const SOCIAL_PROOF = [];
 const FAQ = [
   ['Puis-je être remboursé ?', 'La résiliation ne déclenche pas de remboursement automatique : tu gardes Pro jusqu’à la fin de la période déjà payée. Pour un problème de paiement, écris au support depuis Compte > Support.'],
   ['Comment résilier ?', 'À tout moment, depuis Compte > Paramètres > Gérer l’abonnement. La résiliation prend effet à la fin de la période en cours, sans autre prélèvement ensuite.'],
-  ['Et si j’oublie de résilier ?', 'Si tu n’utilises plus AxeL Job pendant 2 à 3 mois, on t’envoie un e-mail pour te rappeler que ton abonnement est toujours actif. Ce mail ne résilie rien : c’est à toi de le faire.'],
+  ['Et si j’oublie de résilier ?', 'Si tu n’utilises plus AxeL Job pendant un mois, on t’envoie un e-mail pour te rappeler que ton abonnement est toujours actif. Ce mail ne résilie rien : c’est à toi de le faire.'],
   ['Puis-je changer de formule ?', 'Oui, depuis Gérer l’abonnement, si le changement y est proposé. Sinon, écris au support et on s’en occupe.'],
   ['Que se passe-t-il si je repasse en gratuit ?', 'Tes CV, candidatures et lettres déjà créés restent dans ton compte. Les limites du plan gratuit s’appliquent de nouveau à ce que tu fais ensuite.'],
 ];
@@ -132,6 +132,27 @@ export default function UpgradeScreen({ open, onClose, onCheckout, checkoutLoadi
             ))}
           </div>
         </section>
+      </div>
+      {/* Bouton toujours visible, même tout en bas de l'écran : la formule mise en avant. */}
+      <div className="upgrade-screen-sticky">
+        <Button
+          variant="primary"
+          fullWidth
+          onClick={() => onCheckout(quarterlyAvailable ? 'quarterly' : 'monthly')}
+          disabled={checkoutLoading}
+          loading={checkoutLoading}
+          {...analyticsAttrs(quarterlyAvailable ? 'upgrade-screen-sticky-quarterly' : 'upgrade-screen-sticky-monthly', 'upgrade', 'primary', 'cta')}
+        >
+          {quarterlyAvailable ? 'Passer Pro - 25 € / 3 mois' : 'Passer Pro - 10 €/mois'}
+        </Button>
+        {/* Nouvel onglet : l'écran Pro reste ouvert. */}
+        <p className="upgrade-screen-legal">
+          En t’abonnant, tu acceptes les{' '}
+          <a href="/cgu" target="_blank" rel="noopener noreferrer">conditions d’utilisation</a>
+          {' '}et la{' '}
+          <a href="/confidentialite" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>.
+          {' '}<a href="/mentions-legales" target="_blank" rel="noopener noreferrer">Mentions légales</a>
+        </p>
       </div>
     </div>
   );

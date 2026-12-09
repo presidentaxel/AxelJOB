@@ -33,7 +33,7 @@ AxeL Job est une application web full-stack qui permet de maintenir un CV de bas
 | Import CV | Import PDF/Word existant, l'IA le structure automatiquement |
 | Suivi candidatures | Kanban avec statuts, questionnaires refus/entretien, export CSV |
 | Export dossier | ZIP ou dossier local avec CV + lettre + fiche de poste |
-| Stripe | Plan gratuit (3 adaptations) et plan Pro illimite |
+| Stripe | Plan gratuit (10 adaptations) et plan Pro illimite |
 
 ---
 

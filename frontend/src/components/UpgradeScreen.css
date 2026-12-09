@@ -230,3 +230,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* CTA fixé en bas de l'écran. */
+.upgrade-screen-sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  /* Même largeur que le contenu (760 px moins ses marges), centré. */
+  padding: var(--ds-space-sm) max(var(--ds-space-lg), calc((100% - 760px) / 2 + var(--ds-space-lg)));
+  padding-bottom: max(var(--ds-space-sm), env(safe-area-inset-bottom));
+  background: var(--ds-color-bg-default);
+  border-top: 1px solid var(--ds-color-border-subtle);
+}
+
+.upgrade-screen-legal {
+  margin: var(--ds-space-sm) 0 0;
+  font-size: var(--ds-font-size-label-sm);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ds-color-text-muted);
+}
+
+.upgrade-screen-legal a {
+  color: inherit;
+  text-decoration: underline;
+}
