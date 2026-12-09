@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { measureSpotlight, sameSpotlight } from '../lib/spotlight.js';
 
 const TOUR_STORAGE_KEY = 'cv_bot_tour_done';
 const MARGIN = 12;
@@ -27,10 +28,14 @@ export default function GuidedTour({
   autoOpenDelayMs = 800,
   /** Incrémenter pour ouvrir le tour (une fois le tour pas encore terminé dans localStorage). */
   openTrigger = 0,
+  /** Une autre fenêtre est ouverte (ex. Passer en Pro) : le tour attend qu'elle se ferme. */
+  paused = false,
 }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [visible, setVisible] = useState(false);
   const [spotlightRect, setSpotlightRect] = useState(null);
+  const [tipHeight, setTipHeight] = useState(200);
+  const [otherWindowOpen, setOtherWindowOpen] = useState(false);
   const tooltipRef = useRef(null);
   const prevOpenTriggerRef = useRef(0);
 
@@ -56,41 +61,59 @@ export default function GuidedTour({
     setVisible(true);
   }, [openTrigger, tourKey, enableAutoOpen]);
 
+  // Une autre fenêtre est ouverte (Personnaliser, Modèle, export, première offre…) : le tour attend.
+  useEffect(() => {
+    if (!visible) return undefined;
+    // Les <dialog> fermés restent dans la page : seule une fenêtre affichée compte.
+    const check = () => setOtherWindowOpen(
+      Array.from(document.querySelectorAll('[aria-modal="true"]')).some((el) => el.getClientRects().length > 0),
+    );
+    check();
+    const t = setInterval(check, 250);
+    return () => clearInterval(t);
+  }, [visible]);
+  const waiting = paused || otherWindowOpen;
+
   const updateSpotlight = useCallback(() => {
     if (!visible || currentStep >= steps.length) return;
-    const step = steps[currentStep];
-    const el = document.querySelector(step.selector);
-    if (!el) { setSpotlightRect(null); return; }
-    const rect = el.getBoundingClientRect();
-    const pad = 6;
-    setSpotlightRect({
-      top: rect.top - pad,
-      left: rect.left - pad,
-      width: rect.width + pad * 2,
-      height: rect.height + pad * 2,
-      elRect: rect,
-    });
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const next = measureSpotlight(steps[currentStep].selector);
+    setSpotlightRect((prev) => (sameSpotlight(prev, next) ? prev : next));
+    // Hauteur réelle de la bulle : sert à la placer sans cacher la cible sur téléphone.
+    const h = tooltipRef.current?.offsetHeight;
+    if (h) setTipHeight(h);
   }, [visible, currentStep, steps]);
 
+  // Nouvelle étape : on amène la cible à l'écran (une fois, pas à chaque mesure).
   useEffect(() => {
+    if (!visible || waiting || currentStep >= steps.length) return undefined;
+    const t = setTimeout(() => {
+      measureSpotlight(steps[currentStep].selector)?.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [visible, waiting, currentStep, steps]);
+
+  useEffect(() => {
+    if (!visible || waiting) return undefined;
     updateSpotlight();
+    // La page bouge sans événement (chargement des données, aperçu qui s'ouvre, polices) : on suit la cible.
+    const follow = setInterval(updateSpotlight, 250);
     window.addEventListener('resize', updateSpotlight);
     window.addEventListener('scroll', updateSpotlight, true);
     return () => {
+      clearInterval(follow);
       window.removeEventListener('resize', updateSpotlight);
       window.removeEventListener('scroll', updateSpotlight, true);
     };
-  }, [updateSpotlight]);
+  }, [visible, waiting, updateSpotlight]);
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || paused) {
       onStepChange?.(null, -1);
       return;
     }
     if (currentStep >= steps.length) return;
     onStepChange?.(steps[currentStep], currentStep);
-  }, [visible, currentStep, steps, onStepChange]);
+  }, [visible, paused, currentStep, steps, onStepChange]);
 
   const finish = useCallback(() => {
     setVisible(false);
@@ -103,10 +126,22 @@ export default function GuidedTour({
     setCurrentStep(currentStep + 1);
   };
 
-  if (!visible || currentStep >= steps.length) return null;
+  if (!visible || waiting || currentStep >= steps.length) return null;
 
   const step = steps[currentStep];
-  const pos = step.position || 'bottom';
+  let pos = step.position || 'bottom';
+  // Téléphone : pas de place à gauche ou à droite. La bulle va du côté demandé s'il y a la place,
+  // sinon de l'autre côté, sinon en bas de l'écran : elle ne recouvre jamais la cible.
+  if (spotlightRect && window.innerWidth <= 768) {
+    const { top, height } = spotlightRect;
+    const room = tipHeight + 2 * MARGIN;
+    const below = window.innerHeight - (top + height) >= room;
+    const above = top >= room;
+    if (pos === 'top' && above) pos = 'top';
+    else if (below) pos = 'bottom';
+    else if (above) pos = 'top';
+    else pos = 'screen-bottom';
+  }
 
   let tooltipStyle = {};
   if (spotlightRect) {
@@ -116,7 +151,9 @@ export default function GuidedTour({
     const estH = 200;
     const clampTop = (t) => Math.max(MARGIN, Math.min(t, vh - estH - MARGIN));
 
-    if (pos === 'bottom') {
+    if (pos === 'screen-bottom') {
+      tooltipStyle = { bottom: MARGIN, left: (window.innerWidth - tw) / 2 };
+    } else if (pos === 'bottom') {
       tooltipStyle = { top: elRect.bottom + MARGIN, left: clampLeftCenteredUnder(elRect) };
     } else if (pos === 'top') {
       tooltipStyle = {
@@ -135,7 +172,7 @@ export default function GuidedTour({
   }
 
   return (
-    <div className="guided-tour-overlay" onClick={(e) => { if (e.target === e.currentTarget) finish(); }}>
+    <div className={`guided-tour-overlay${spotlightRect ? ' guided-tour-overlay--spot' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) finish(); }}>
       {spotlightRect && (
         <div
           className="guided-tour-spotlight"
@@ -144,6 +181,7 @@ export default function GuidedTour({
             left: spotlightRect.left,
             width: spotlightRect.width,
             height: spotlightRect.height,
+            ...(spotlightRect.radius ? { borderRadius: spotlightRect.radius } : {}),
           }}
         />
       )}

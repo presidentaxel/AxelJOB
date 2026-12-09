@@ -280,14 +280,14 @@
   color: var(--text);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   main.app-content {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1200px) {
+@media (min-width: 769px) and (max-width: 1200px) {
   main.app-content {
     grid-template-columns: minmax(480px, 1fr) 360px;
   }
@@ -325,4 +325,20 @@
 .account-tab:focus-visible {
   outline: 2px solid var(--ds-color-border-focus);
   outline-offset: -2px;
+}
+
+/* Téléphone (AXE-1305) : l'onglet « Paramètres » sert déjà de titre. L'en-tête reste lu
+   par les lecteurs d'écran (titre h1), mais n'est plus affiché en double. */
+@media (max-width: 768px) {
+  .view-settings > .page-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }

@@ -1,6 +1,7 @@
 import '../styles/BetaModeToggle.css';
 
 import { useBetaMode } from '../lib/useBetaMode.js';
+import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 
 /**
  * Toggle Stable / Beta affiché dans la topbar.
@@ -18,10 +19,14 @@ import { useBetaMode } from '../lib/useBetaMode.js';
  */
 export default function BetaModeToggle() {
   const [enabled, setEnabled] = useBetaMode();
+  const isMobile = useIsMobileViewport();
 
   const handleChange = (event) => {
     setEnabled(event.target.checked);
   };
+
+  // Sur téléphone, pas d'éditeur de mise en page : pas d'interrupteur (AXE-1306).
+  if (isMobile) return null;
 
   return (
     <label

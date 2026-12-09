@@ -111,3 +111,42 @@
 .guided-tour-btn--next:hover {
   background: var(--ds-color-action-primary-bg-hover);
 }
+
+/* Téléphone (AXE-1511) : extrait agrandi du CV pour l'étape sur le surlignage vert. */
+.tour-cv-excerpt {
+  margin: 12px;
+  padding: 16px;
+  background: var(--ds-color-bg-default);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-lg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tour-cv-excerpt p {
+  margin: 0 0 6px;
+}
+
+.tour-cv-excerpt-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tour-cv-excerpt .tour-cv-excerpt-exp {
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.tour-cv-changed {
+  background: color-mix(in srgb, var(--ds-color-green-50) 82%, var(--ds-color-green-800)); /* proche du vert du CV rendu */
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+/* Téléphone : l'ombre de la mise en avant suffit, la cible reste nette (exemple vert lisible). */
+@media (max-width: 768px) {
+  .guided-tour-overlay--spot {
+    background: transparent;
+  }
+}

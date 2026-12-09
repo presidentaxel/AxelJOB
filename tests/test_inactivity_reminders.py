@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from backend.services.billing_notifications import html_inactivity_reminder
-from backend.services.inactivity_reminders import should_send_reminder
+from backend.services.inactivity_reminders import renewal_allows_reminder, should_send_reminder
 
 NOW = datetime(2026, 10, 30, tzinfo=timezone.utc)
 QUIET = NOW - timedelta(days=100)
@@ -63,3 +63,24 @@ class TestReminderEmail(unittest.TestCase):
         self.assertNotIn("create-portal-session", html)
         self.assertIn("ne résilie rien", html)
         self.assertIn("continuent", html)
+
+
+class TestQuarterlyRenewalWindow(unittest.TestCase):
+    """AXE-1510 : un trimestriel reçoit le rappel avant son renouvellement, pas juste après."""
+
+    def _end(self, days):
+        return int((NOW + timedelta(days=days)).timestamp())
+
+    def test_monthly_is_always_allowed(self):
+        self.assertTrue(renewal_allows_reminder(period_months=1, period_end=self._end(29), now=NOW))
+
+    def test_unknown_period_is_allowed(self):
+        self.assertTrue(renewal_allows_reminder(period_months=None, period_end=None, now=NOW))
+
+    def test_quarterly_far_from_renewal_waits(self):
+        self.assertFalse(
+            renewal_allows_reminder(period_months=3, period_end=self._end(60), now=NOW)
+        )
+
+    def test_quarterly_close_to_renewal_is_allowed(self):
+        self.assertTrue(renewal_allows_reminder(period_months=3, period_end=self._end(20), now=NOW))

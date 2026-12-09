@@ -53,7 +53,9 @@ test('ApplicationDetailModal et App importent Input pour les champs texte des mo
   assert.match(app, /import Input from '\.\/components\/ui\/Input\.jsx'/);
   assert.match(detail, /import Input from '\.\/ui\/Input\.jsx'/);
   assert.match(app, /<Input type="text"/);
-  assert.match(app, /<Input type="date"/);
+  // Date d'entretien : champs partagés modale + détail (AXE-1317).
+  const interviewFields = await readFile(path.join(SRC, 'components/InterviewFields.jsx'), 'utf8');
+  assert.match(interviewFields, /<Input type="date"/);
   assert.match(detail, /<Input\s+type="text"/);
 });
 

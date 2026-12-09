@@ -18,6 +18,7 @@ import {
   accountRedirectFor,
   getViewFromPathname,
   isKnownAppPathname,
+  isMobileReadyAppPathname,
 } from '../../src/lib/appRoutes.js';
 
 test('APP_BASE est "/app"', () => {
@@ -104,4 +105,18 @@ test('AXE-1019 : anciennes URL redirigées vers le bon onglet', () => {
   assert.equal(accountRedirectFor('/app/compte/support'), null);
   assert.equal(accountRedirectFor('/app/compte/parametres'), null);
   assert.equal(accountRedirectFor('/app/cv'), null);
+});
+
+test('AXE-1306 : seuls les écrans prêts sont ouverts sur téléphone', () => {
+  assert.ok(isMobileReadyAppPathname('/app/postule'));
+  assert.ok(isMobileReadyAppPathname('/app/postule/123'));
+  assert.ok(isMobileReadyAppPathname('/app/cv'), 'AXE-1303 : adapter un CV');
+  assert.ok(isMobileReadyAppPathname('/app/compte/parametres'), 'AXE-1305 : compte');
+  assert.ok(isMobileReadyAppPathname('/app/compte/support'), 'AXE-1305 : support');
+  assert.ok(isMobileReadyAppPathname('/app/settings'), 'AXE-1305 : ancienne URL redirigée');
+  for (const path of ['/app/bienvenue', '/app/profil', '/app/linkedin']) {
+    assert.ok(isMobileReadyAppPathname(path), `AXE-1304 : ${path}`);
+  }
+  assert.equal(isMobileReadyAppPathname('/app/monitoring'), false);
+  assert.equal(isMobileReadyAppPathname(''), false);
 });
