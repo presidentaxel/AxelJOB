@@ -34,10 +34,9 @@ test('passer Pro au trimestre : le choix part au checkout', async ({ page }) => 
   });
   await page.goto('/app/compte/parametres');
   await page.locator('#viewSettings').getByRole('button', { name: 'Passer Pro' }).tap();
-  const quarterly = page.getByRole('button', { name: /Trimestriel - 25 € \/ 3 mois/ });
-  // Sans l'écran plein écran (AXE-1509), le bouton Pro ouvre d'abord le choix de formule.
-  if (!(await quarterly.isVisible())) await page.getByRole('button', { name: /Passer en Pro/ }).first().tap();
-  await quarterly.tap();
+  // Les deux formules sont dans la fenêtre Pro, sans étape en plus.
+  await expect(page.getByRole('button', { name: /Mensuel - 10 €\/mois/ })).toBeVisible();
+  await page.getByRole('button', { name: /Trimestriel - 25 € \/ 3 mois/ }).tap();
   await expect(page).toHaveURL(STRIPE_CHECKOUT);
   expect(checkoutBody).toEqual({ period: 'quarterly' });
 });
