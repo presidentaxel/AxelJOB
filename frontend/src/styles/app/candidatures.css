@@ -1015,3 +1015,40 @@
     min-height: var(--ds-size-touch-min, 2.75rem);
   }
 }
+
+/* Téléphone : « Ajouter » à droite du titre, menu dans l'écran, barre réduite au total + recherche. */
+@media (max-width: 768px) {
+  .view-candidatures .page-title-row {
+    flex-wrap: nowrap;
+  }
+
+  .view-candidatures .dashboard-header-actions {
+    width: auto;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
+
+  .candidatures-add-menu-panel {
+    max-width: calc(100vw - 2 * var(--ds-layout-gutter-md, 1rem));
+  }
+
+  .candidatures-stats,
+  .view-candidatures .candidatures-metric-chip,
+  .view-candidatures .candidatures-metric-clear,
+  .view-candidatures .applications-toggle {
+    display: none;
+  }
+
+  .view-candidatures .zero-adapt-banner--compact {
+    margin: var(--ds-space-sm) 0.75rem 0;
+    padding: var(--ds-space-xs) var(--ds-space-sm);
+    font-size: 0.8125rem;
+    gap: 0;
+  }
+
+  .view-candidatures .zero-adapt-banner--compact .zero-adapt-banner-link.ds-button {
+    min-height: 0;
+    padding: 0;
+    font-size: inherit;
+  }
+}

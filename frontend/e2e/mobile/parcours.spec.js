@@ -120,3 +120,30 @@ test('éditeur de mise en page : pas d’interrupteur Beta, profil en mode class
   await expect(page.getByTestId('beta-mode-toggle-input')).toHaveCount(0);
   await expect(page.locator('.cv-editor-beta')).toHaveCount(0);
 });
+
+test('candidatures : « Ajouter » à droite, menu dans l’écran, barre réduite au total et à la recherche', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockSupabase(page);
+  await signInWithStoredSession(page);
+  await mockApi(page, { ...BASE_API, 'GET /api/usage': { adaptations_used: 0, plan: 'free' }, 'GET /api/applications': [APPLICATION] });
+  await page.goto('/app/postule');
+  const add = page.getByRole('button', { name: /^Ajouter/ });
+  const title = page.getByRole('heading', { name: 'Mes candidatures' });
+  const [a, t] = [await add.boundingBox(), await title.boundingBox()];
+  expect(a.x).toBeGreaterThan(t.x + t.width);
+  expect(Math.abs((a.y + a.height / 2) - (t.y + t.height / 2))).toBeLessThan(12);
+  await add.click();
+  const menu = (await page.locator('.candidatures-add-menu-panel').boundingBox());
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(360);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.candidatures-metric-total')).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Filtrer les candidatures' })).toBeVisible();
+  await expect(page.locator('.candidatures-stats')).toBeHidden();
+  await expect(page.getByText('Afficher les archivées')).toBeHidden();
+  await expect(page.getByText('À relancer', { exact: true })).toBeHidden();
+  const banner = await page.locator('.view-candidatures .zero-adapt-banner--compact').boundingBox();
+  expect(banner.x).toBeGreaterThanOrEqual(10);
+  expect(banner.x + banner.width).toBeLessThanOrEqual(350);
+  await expectNoHorizontalScroll(page);
+});
