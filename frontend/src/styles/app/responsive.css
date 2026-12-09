@@ -262,6 +262,11 @@
     flex-wrap: wrap;
   }
 
+  /* AXE-1305 : formulaire de support, 16px évite le zoom automatique iOS au focus */
+  .support-ticket-form .ds-input {
+    font-size: 1rem;
+  }
+
   /* General buttons tighter on mobile — min-height stays at size.touch.min (44px). */
   .btn,
   .ds-button {

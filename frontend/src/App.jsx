@@ -32,6 +32,7 @@ import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
 import AppTopbar, { AppMobileTabbar } from './components/AppTopbar';
+import TopbarPartnerCode from './components/TopbarPartnerCode';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
@@ -2959,13 +2960,12 @@ export default function App() {
     const qs = params.toString();
     navigate({ pathname: location.pathname, search: qs ? `?${qs}` : '' }, { replace: true });
     if (!isProSuccess) return;
-    let cancelled = false;
+    // Pas d'annulation au nettoyage : le navigate ci-dessus relance l'effet et coupait l'attente du
+    // statut Pro dès le départ (AXE-1305). La boucle s'arrête seule (Pro reçu ou 10 s).
     (async () => {
       for (let i = 0; i < 20; i++) {
-        if (cancelled) return;
         try {
           const data = await apiGet('/api/usage');
-          if (cancelled) return;
           setUsage(data);
           if (data?.plan === 'pro') {
             setProModalVisible(true);
@@ -2975,7 +2975,6 @@ export default function App() {
         await new Promise((r) => setTimeout(r, 500));
       }
     })();
-    return () => { cancelled = true; };
   }, [session, authLoading, pathname, location.search, navigate]);
 
   const handleUpgradeClick = () => {
@@ -5327,7 +5326,12 @@ export default function App() {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
             />
-            {/* Téléphone : pas de menu compte dans la barre du haut, la déconnexion est ici (AXE-1302). */}
+            {/* Téléphone : pas de menu compte dans la barre du haut, code partenaire et déconnexion sont ici (AXE-1302, AXE-1305). */}
+            {mobileViewportTooNarrow && (
+              <div className="account-mobile-code">
+                <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) loadUsage(); }} />
+              </div>
+            )}
             {mobileViewportTooNarrow && (
               <div className="account-mobile-signout">
                 <Button type="button" variant="secondary" fullWidth onClick={() => setSignOutConfirmOpen(true)} {...analyticsAttrs('settings-cta-signout-mobile', 'account', 'secondary', 'cta')}>

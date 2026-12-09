@@ -334,6 +334,8 @@
   --app-tabbar-height: 60px;
   /* Le contenu ne passe jamais sous les onglets (ni sous la barre d'accueil iPhone). */
   padding-bottom: calc(var(--app-tabbar-height) + env(safe-area-inset-bottom, 0px));
+  /* Même retard que les onglets (voir .app-tabbar) : la page ne bouge pas sous le doigt. */
+  transition: padding-bottom 0s linear 0.3s;
 }
 
 .topbar--mobile {
@@ -365,6 +367,9 @@
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background: var(--color-canvas);
   border-top: 1px solid var(--color-hairline);
+  /* Retour retardé après le clavier : l'appui qui ferme le clavier (Envoyer…) ne doit pas
+     tomber sur les onglets qui réapparaissent sous le doigt. */
+  transition: visibility 0s linear 0.3s;
 }
 
 .app-tabbar-link {
@@ -408,13 +413,27 @@
 .account-mobile-signout {
   margin-top: var(--ds-space-xl);
 }
+/* Code partenaire dans Compte sur téléphone (AXE-1305) : 16 px (pas de zoom iOS), zones de 44 px. */
+.account-mobile-code {
+  margin-top: var(--ds-space-xl);
+}
+.account-mobile-code .topbar-account-code {
+  padding: 0;
+}
+.account-mobile-code .topbar-account-code-input,
+.account-mobile-code .topbar-account-code-submit {
+  height: var(--ds-size-touch-min);
+  font-size: 1rem;
+}
 
 /* Clavier ouvert (un champ de saisie a le focus) : les onglets disparaissent,
    sinon ils remonteraient au-dessus du clavier (AXE-1303). */
 .app-shell--tabbar:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='button'], [type='submit'])):focus) {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition-delay: 0s;
 }
 
 body:has(:is(textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='button'], [type='submit'])):focus) .app-tabbar {
-  display: none;
+  visibility: hidden;
+  transition-delay: 0s;
 }
