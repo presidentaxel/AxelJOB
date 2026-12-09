@@ -2830,6 +2830,9 @@ export default function App() {
 
   /** Affinage par message (et sa relance, AXE-1303) : part toujours du CV d'avant l'itération. */
   const runRefine = async ({ fromCv, instruction: text, docsContext = '' }) => {
+    // Sans remise à zéro, l'état « fini » de l'itération d'avant clôt l'affinage avant la réponse de l'API.
+    setApiAdaptDone(false);
+    setAdaptStepIndex(0);
     setAdapting(true);
     setAdaptStepLabels(['Analyse de la demande', 'Application des modifications', 'Finalisation']);
     try {

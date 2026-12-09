@@ -8,7 +8,8 @@ import { test, expect } from '@playwright/test';
 import { mockSupabase, signInWithStoredSession, mockApi, PROFILE_CV, TEMPLATES } from './mockApp.js';
 
 const ADAPT_STREAM = [
-  { type: 'started', step_labels: ['Adapter le titre'] },
+  // Trois étapes comme un vrai plan : avec une seule, l'affinage qui suit ne se bloquait pas.
+  { type: 'started', step_labels: ['Résumé', 'Expériences', 'ATS'] },
   {
     type: 'result',
     data: {
@@ -34,7 +35,11 @@ const API = {
   'POST /api/render-html': (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body><h1>Camille Martin</h1></body></html>' }),
   'POST /api/adapt-plan': {
     plan_id: 'plan_e2e',
-    todo: [{ id: 'titre', label: 'Adapter le titre' }],
+    todo: [
+      { id: 'rewrite_resume', title: 'Résumé' },
+      { id: 'rewrite_experiences', title: 'Expériences' },
+      { id: 'optimize_ats', title: 'ATS' },
+    ],
     assistant_message: "Voici le plan d'adaptation.",
     cv_language: 'fr',
     offer_language: 'fr',
