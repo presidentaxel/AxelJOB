@@ -34,7 +34,7 @@ async function checkArchivedCard(page) {
   const block = page.locator('.kanban-archived');
   // Archivées masquées par défaut (filtre à l'affichage, PR #388).
   await expect(block).toHaveCount(0);
-  await page.getByLabel('Afficher les archivées').check();
+  await page.getByRole('button', { name: /^Archivées/ }).click();
 
   const card = block.locator('.application-card.archived');
   await expect(card).toHaveCount(1);
@@ -64,4 +64,16 @@ test.describe('téléphone', () => {
   test('téléphone : carte archivée au rendu de la liste, puis désarchiver', async ({ page }) => {
     await checkArchivedCard(page);
   });
+});
+
+test('beaucoup d’archivées : on peut défiler jusqu’à la dernière', async ({ page }) => {
+  const many = Array.from({ length: 24 }, (_, i) => ({ id: `arch_${i}`, poste: `Archivé ${i}`, entreprise: `X${i}`, statut: 'refus', date: '2026-11-02', archived: true }));
+  await mockSupabase(page);
+  await signInWithStoredSession(page);
+  await mockApi(page, { 'GET /api/cv': PROFILE_CV, 'GET /api/templates': TEMPLATES, 'GET /api/applications': many });
+  await page.goto('/app/postule');
+  await page.getByRole('button', { name: /^Archivées/ }).click();
+  const last = page.getByText('Archivé 23', { exact: true }).filter({ visible: true }).first();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
 });

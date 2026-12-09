@@ -4879,10 +4879,18 @@ export default function App() {
                   )}
                 </div>
                 <div className="candidatures-controls" data-section="candidatures-controls">
-                  <label className="applications-toggle">
-                    <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-                    Afficher les archivées
-                  </label>
+                  <Button
+                    type="button"
+                    variant={showArchived ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="candidatures-metric-chip applications-archived-chip"
+                    aria-pressed={showArchived}
+                    title={showArchived ? 'Masquer les candidatures archivées' : 'Afficher les candidatures archivées'}
+                    onClick={() => setShowArchived((v) => !v)}
+                  >
+                    <span className="candidatures-metric-chip-label">Archivées</span>
+                    <span className="candidatures-metric-chip-value">{applications.filter((a) => a.archived).length}</span>
+                  </Button>
                   <div className="applications-search-wrap">
                     <input
                       type="search"
