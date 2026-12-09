@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import Button from './ui/Button.jsx';
 import InterviewFields from './InterviewFields.jsx';
-import { EMPTY_INTERVIEW } from '../lib/interviews.js';
+import { EMPTY_INTERVIEW, getInterviewStageOptions } from '../lib/interviews.js';
 import { formatApplicationDateLabel } from '../lib/applicationDates.js';
 
 /**
  * Historique des entretiens dans le détail d'une candidature (AXE-1317) :
  * ajouter, modifier, supprimer. `onSave(list)` enregistre la liste complète.
  */
-export default function ApplicationInterviews({ interviews, onSave }) {
+export default function ApplicationInterviews({ interviews, applications, onSave }) {
   const list = Array.isArray(interviews) ? interviews : [];
   // null : pas de formulaire ; -1 : ajout ; sinon index modifié.
   const [editIndex, setEditIndex] = useState(null);
@@ -56,9 +56,9 @@ export default function ApplicationInterviews({ interviews, onSave }) {
         <Button type="button" variant="secondary" size="sm" onClick={() => openForm(-1)}>Ajouter un entretien</Button>
       ) : (
         <div className="detail-interview-form">
-          <InterviewFields value={draft} onChange={setDraft} />
+          <InterviewFields value={draft} onChange={setDraft} stageOptions={getInterviewStageOptions([...(applications || []), { interviews: list }])} />
           <div className="detail-interview-actions">
-            <Button type="button" variant="primary" size="sm" onClick={submit} disabled={saving || !draft.etape} loading={saving}>Enregistrer</Button>
+            <Button type="button" variant="primary" size="sm" onClick={submit} disabled={saving || !draft.etape.trim()} loading={saving}>Enregistrer</Button>
             <Button type="button" variant="secondary" size="sm" onClick={() => setEditIndex(null)} disabled={saving}>Annuler</Button>
           </div>
         </div>

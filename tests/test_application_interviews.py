@@ -45,8 +45,12 @@ class TestInterviewApi(unittest.TestCase):
         with self.assertRaises(ValidationError):
             main.InterviewItem(mode="Visio")
         with self.assertRaises(ValidationError):
-            main.InterviewItem(etape="Round 9")
+            main.InterviewItem(etape="   ")
+        with self.assertRaises(ValidationError):
+            main.InterviewItem(etape="x" * 61)
         self.assertEqual(main.InterviewItem(etape="Round 2").etape, "Round 2")
+        # Étape saisie par la personne (hors liste proposée) : acceptée, espaces retirés.
+        self.assertEqual(main.InterviewItem(etape="  Round 3 manager ").etape, "Round 3 manager")
 
     def test_csv_stages_label(self):
         app = {"interviews": [{"etape": "RH"}, {"etape": "Round 1"}, {"mode": "Visio"}]}

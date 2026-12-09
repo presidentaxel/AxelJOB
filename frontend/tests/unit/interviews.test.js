@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getLastInterviewStage } from '../../src/lib/interviews.js';
+import { getInterviewStageOptions, getLastInterviewStage, INTERVIEW_ETAPES } from '../../src/lib/interviews.js';
 
 test('getLastInterviewStage : entretien le plus récent par date', () => {
   assert.equal(
@@ -21,4 +21,14 @@ test('getLastInterviewStage : sans date, le dernier enregistré', () => {
 test('getLastInterviewStage : vide', () => {
   assert.equal(getLastInterviewStage(null), '');
   assert.equal(getLastInterviewStage([{ mode: 'Visio' }]), '');
+});
+
+test('getInterviewStageOptions : étapes par défaut puis étapes saisies, sans doublon', () => {
+  const options = getInterviewStageOptions([
+    { interviews: [{ etape: 'Round 3 manager' }, { etape: 'rh' }] },
+    { interviews: [{ etape: ' Round 3 manager ' }, { etape: 'Assessment' }, { mode: 'Visio' }] },
+    { interviews: null },
+  ]);
+  assert.deepEqual(options, [...INTERVIEW_ETAPES, 'Assessment', 'Round 3 manager']);
+  assert.deepEqual(getInterviewStageOptions(null), INTERVIEW_ETAPES);
 });

@@ -17,7 +17,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from dotenv import load_dotenv
 
@@ -33,7 +33,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from backend.config import (
     ALLOW_LOCAL_DATA_IN_PRODUCTION,
@@ -441,10 +441,13 @@ class ApplicationCreateBody(BaseModel):
 
 
 class InterviewItem(BaseModel):
-    """Un entretien d'une candidature (AXE-1317) : l'étape est le champ principal."""
+    """Un entretien d'une candidature (AXE-1317) : l'étape est le champ principal.
+
+    Étape libre : les étapes proposées par défaut, ou une étape saisie par la personne.
+    """
 
     id: str = Field(default="", max_length=40)
-    etape: Literal["RH", "Round 1", "Round 2", "Technique / cas pratique", "Final", "Autre"]
+    etape: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
     mode: Literal["", "Téléphone", "Visio", "Présentiel", "Autre"] = ""
     date: str = Field(default="", max_length=20)
     ressenti: str = Field(default="", max_length=2000)
