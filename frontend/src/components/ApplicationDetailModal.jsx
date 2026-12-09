@@ -392,7 +392,7 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
             </div>
           )}
           {detailTab === 'entretiens' && (
-            <ApplicationInterviews interviews={applicationDetail.interviews} onSave={saveInterviews} />
+            <ApplicationInterviews interviews={applicationDetail.interviews} applications={applications} onSave={saveInterviews} />
           )}
           {detailTab === 'fiche' && (
             <div className="detail-pane detail-fiche">

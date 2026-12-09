@@ -86,3 +86,40 @@ class TestArchivedStillCountsEndToEnd(unittest.TestCase):
                 ):
                     main._enforce_free_adaptations_quota("u1")
         self.assertEqual(ctx.exception.status_code, 402)
+
+
+class TestAPostulerHorsPlafond(unittest.TestCase):
+    """AXE-1319 : une offre « À postuler » ne compte pas dans les 5 candidatures actives."""
+
+    def test_a_postuler_not_active(self):
+        self.assertFalse(db._application_is_active_non_archived({"statut": "a_postuler"}))
+        self.assertTrue(db._application_is_active_non_archived({"statut": "candidature_envoyee"}))
+
+    def _free_plan(self, existing):
+        return (
+            patch.object(main, "ensure_implicit_free_adaptation_anchor", return_value=None),
+            patch.object(main, "get_user_plan", return_value="free"),
+            patch.object(main, "get_paywall_disabled", return_value=False),
+            patch.object(main, "count_active_applications", return_value=5),
+            patch.object(main, "get_adaptation", return_value=existing),
+        )
+
+    def test_adapting_saved_offer_checks_cap(self):
+        a, b, c, d, e = self._free_plan({"statut": "a_postuler"})
+        with a, b, c, d, e, self.assertRaises(HTTPException) as ctx:
+            main._enforce_free_limits("u1", "adapt_x", check_quota=False)
+        self.assertEqual(ctx.exception.status_code, 403)
+
+    def test_readapting_sent_offer_skips_cap(self):
+        a, b, c, d, e = self._free_plan({"statut": "candidature_envoyee"})
+        with a, b, c, d, e:
+            main._enforce_free_limits("u1", "adapt_x", check_quota=False)
+
+
+class TestExtractOffreInfosFallback(unittest.TestCase):
+    def test_without_api_key_uses_heuristic(self):
+        from backend.services.adapter import extract_offre_poste_entreprise
+
+        with patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
+            out = extract_offre_poste_entreprise("Entreprise : Acme\nPoste de développeur")
+        self.assertEqual(out, {"poste": "", "entreprise": "Acme"})

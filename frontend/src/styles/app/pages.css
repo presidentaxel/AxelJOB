@@ -280,14 +280,14 @@
   color: var(--text);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   main.app-content {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1200px) {
+@media (min-width: 769px) and (max-width: 1200px) {
   main.app-content {
     grid-template-columns: minmax(480px, 1fr) 360px;
   }

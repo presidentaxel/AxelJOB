@@ -6,6 +6,27 @@
 export const INTERVIEW_ETAPES = ['RH', 'Round 1', 'Round 2', 'Technique / cas pratique', 'Final', 'Autre'];
 export const INTERVIEW_MODES = ['Téléphone', 'Visio', 'Présentiel', 'Autre'];
 
+/**
+ * Étapes proposées : celles par défaut, puis celles que la personne a déjà saisies
+ * dans ses candidatures (sans doublon, casse ignorée).
+ * @param {object[] | null | undefined} applications
+ * @returns {string[]}
+ */
+export function getInterviewStageOptions(applications) {
+  const seen = new Set(INTERVIEW_ETAPES.map((e) => e.toLowerCase()));
+  const custom = [];
+  for (const app of Array.isArray(applications) ? applications : []) {
+    for (const item of Array.isArray(app?.interviews) ? app.interviews : []) {
+      const etape = String(item?.etape || '').trim();
+      if (etape && !seen.has(etape.toLowerCase())) {
+        seen.add(etape.toLowerCase());
+        custom.push(etape);
+      }
+    }
+  }
+  return [...INTERVIEW_ETAPES, ...custom.sort((a, b) => a.localeCompare(b, 'fr'))];
+}
+
 export const EMPTY_INTERVIEW = { etape: '', mode: '', date: '', ressenti: '' };
 
 /**

@@ -11,6 +11,9 @@
  * - taux de désistement : désistements / (toutes sauf `a_postuler`)
  * - délai moyen : moyenne des (date_reponse − date_envoi) en jours entiers,
  *   uniquement si les deux dates sont présentes (sinon null), hors désistements
+ * - envoyées aujourd'hui / moyenne par jour sur 7 jours (AXE-1320) : date d'envoi
+ *   (ou `date` liste) des candidatures hors `a_postuler`, jours calendaires du
+ *   fuseau du navigateur ; les 7 jours incluent aujourd'hui, moyenne à 1 décimale
  */
 
 import { STATUT_LABELS } from '../constants.js';
@@ -91,7 +94,11 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
   let responded = 0;
   let refused = 0;
   let desisted = 0;
+  let sentToday = 0;
+  let sentLast7Days = 0;
   const delays = [];
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
 
   for (const app of active) {
     const statut = resolveStatut(app);
@@ -99,6 +106,11 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
 
     if (statut === 'a_postuler') continue;
     sent += 1;
+    const envoi = parseApplicationDate(app.date_envoi || app.date);
+    if (envoi && envoi.getTime() <= now.getTime()) {
+      if (envoi >= todayStart) sentToday += 1;
+      if (envoi >= weekStart) sentLast7Days += 1;
+    }
     if (isDesistement(app)) {
       desisted += 1;
       continue;
@@ -107,7 +119,6 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
     responded += 1;
     if (statut === 'refus') refused += 1;
 
-    const envoi = parseApplicationDate(app.date_envoi || app.date);
     const reponse = parseApplicationDate(app.date_reponse);
     if (envoi && reponse && reponse.getTime() >= envoi.getTime()) {
       delays.push((reponse.getTime() - envoi.getTime()) / (24 * 60 * 60 * 1000));
@@ -127,5 +138,37 @@ export function computeApplicationMetrics(applications, { now = new Date(), rela
     responded,
     refused,
     desisted,
+    sentToday,
+    sentPerDayLast7Days: Math.round((sentLast7Days / 7) * 10) / 10,
   };
+}
+
+export const GOAL_PERIOD_LABELS = { day: "aujourd'hui", week: 'cette semaine', month: 'ce mois-ci' };
+
+/**
+ * Début de la période d'objectif en cours (AXE-1321), fuseau du navigateur :
+ * jour = minuit, semaine = lundi minuit, mois = 1er à minuit.
+ * @param {'day' | 'week' | 'month'} period
+ * @param {Date} [now]
+ */
+export function getGoalPeriodStart(period, now = new Date()) {
+  if (period === 'month') return new Date(now.getFullYear(), now.getMonth(), 1);
+  const dayOffset = period === 'week' ? (now.getDay() + 6) % 7 : 0;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOffset);
+}
+
+/**
+ * Candidatures envoyées pendant la période en cours (date d'envoi, hors « À postuler »),
+ * archivées comprises : une candidature envoyée puis archivée compte toujours.
+ * @param {object[]} applications
+ * @param {'day' | 'week' | 'month'} period
+ * @param {{ now?: Date }} [opts]
+ */
+export function countSentInGoalPeriod(applications, period, { now = new Date() } = {}) {
+  const start = getGoalPeriodStart(period, now);
+  return (Array.isArray(applications) ? applications : []).filter((app) => {
+    if (!app || resolveStatut(app) === 'a_postuler') return false;
+    const envoi = parseApplicationDate(app.date_envoi || app.date);
+    return Boolean(envoi) && envoi >= start && envoi <= now;
+  }).length;
 }

@@ -1034,13 +1034,14 @@ def count_quota_adaptations(user_id: str | None = None) -> int:
 
 
 def _application_is_active_non_archived(payload: dict | None) -> bool:
+    """Compte dans le plafond gratuit : non archivée et pas « À postuler » (AXE-1319)."""
     if not isinstance(payload, dict):
         return True
-    return not bool(payload.get("archived"))
+    return not bool(payload.get("archived")) and payload.get("statut") != "a_postuler"
 
 
 def count_active_applications(user_id: str | None = None) -> int:
-    """Candidatures non archivées (Kanban actif), pour le plafond FREE_APPLICATIONS_LIMIT."""
+    """Candidatures non archivées hors « À postuler », pour le plafond FREE_APPLICATIONS_LIMIT."""
     uid = (user_id or "default").strip() or "default"
     sb = _get_supabase()
     if sb:
@@ -1095,6 +1096,40 @@ def get_paywall_disabled(user_id: str | None = None) -> bool:
         return False
     _, pw, _, _ = _get_cached_user_plan_state(uid)
     return pw
+
+
+def get_application_goal(user_id: str) -> dict | None:
+    """Objectif de candidatures (user_plans.application_goal, AXE-1321), None si aucun."""
+    sb = _get_supabase()
+    if not sb:
+        return None
+    try:
+        r = (
+            sb.table("user_plans")
+            .select("application_goal")
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+    except Exception as e:
+        logger.warning("get_application_goal %s: %s", user_id, e)
+        return None
+    goal = r.data[0].get("application_goal") if r.data else None
+    return goal if isinstance(goal, dict) else None
+
+
+def set_application_goal(user_id: str, goal: dict | None) -> None:
+    """Enregistre (ou retire avec None) l'objectif sur la ligne user_plans, créée en free si absente."""
+    sb = _get_supabase()
+    if not sb:
+        raise RuntimeError("Supabase indisponible")
+    ex = sb.table("user_plans").select("user_id").eq("user_id", user_id).limit(1).execute()
+    if ex.data:
+        sb.table("user_plans").update({"application_goal": goal}).eq("user_id", user_id).execute()
+    else:
+        sb.table("user_plans").insert(
+            {"user_id": user_id, "plan": "free", "application_goal": goal}
+        ).execute()
 
 
 def get_free_adaptation_bonus(user_id: str | None = None) -> int:

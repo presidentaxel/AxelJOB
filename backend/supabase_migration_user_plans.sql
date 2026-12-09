@@ -9,6 +9,7 @@ create table if not exists public.user_plans (
   free_adaptation_count_anchor integer not null default 0 check (free_adaptation_count_anchor >= 0),
   stripe_customer_id text,
   stripe_subscription_id text,
+  application_goal jsonb,
   updated_at timestamptz default now()
 );
 
