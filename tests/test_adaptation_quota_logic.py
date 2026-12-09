@@ -100,7 +100,9 @@ class TestAPostulerHorsPlafond(unittest.TestCase):
             patch.object(main, "ensure_implicit_free_adaptation_anchor", return_value=None),
             patch.object(main, "get_user_plan", return_value="free"),
             patch.object(main, "get_paywall_disabled", return_value=False),
-            patch.object(main, "count_active_applications", return_value=main.FREE_APPLICATIONS_LIMIT),
+            patch.object(
+                main, "count_active_applications", return_value=main.FREE_APPLICATIONS_LIMIT
+            ),
             patch.object(main, "get_adaptation", return_value=existing),
         )
 
