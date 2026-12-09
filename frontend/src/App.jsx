@@ -60,7 +60,6 @@ import { syncRobotsMeta } from './lib/seoHead';
 import './App.css';
 import './styles/TemplatePicker.css';
 import './styles/GuidedTour.css';
-import { formatApplicationDateLabel, formatApplicationRelativeLabel } from './lib/applicationDates';
 import { adaptLanguagePreviewCopy, shouldPromptLanguageChoice, withAdaptLanguageNotice } from './lib/adaptLanguageNotice.js';
 import {
   clearAdaptLanguagePreference,
@@ -5044,33 +5043,17 @@ export default function App() {
             {showArchived && filteredArchived.length > 0 && (
               <div className="kanban-archived">
                 <h3 className="kanban-archived-title">Archivées</h3>
-                <div className="applications-list kanban-archived-list">
-                  {filteredArchived.map((app) => {
-                    const titre = app.poste || app.poste_offre || 'Sans intitulé';
-                    const entreprise = (app.entreprise || '').trim();
-                    const statutVal = app.statut in STATUT_LABELS ? app.statut : 'candidature_envoyee';
-                    const dateAbs = formatApplicationDateLabel(app.date);
-                    const dateRel = formatApplicationRelativeLabel(app.date);
-                    return (
-                      <div key={app.id} className="application-card archived">
-                        <div className="app-card-top">
-                          <CompanyLogo companyName={entreprise || app.entreprise} className="app-company-logo" size={32} />
-                          <div className="app-card-text">
-                            <div className="app-title">{titre}</div>
-                            {entreprise ? <div className="app-meta">{entreprise}</div> : null}
-                          </div>
-                          <time className="app-date" title={dateAbs || undefined}>{dateRel}</time>
-                        </div>
-                        <div className="app-actions">
-                          <Button type="button" variant="secondary" size="sm" onClick={() => openApplicationDetail(app.id)}>Voir</Button>
-                          <select className="app-statut" value={statutVal} onChange={(e) => handleStatutChange(app.id, e.target.value)}>
-                            {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                          </select>
-                          <Button type="button" variant="tertiary" size="sm" onClick={() => handleArchive(app.id, false)}>Désarchiver</Button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="kanban-archived-list">
+                  {filteredArchived.map((app) => (
+                    <CandidatureBoardCard
+                      key={app.id}
+                      app={app}
+                      variant="list"
+                      onView={() => openApplicationDetail(app.id)}
+                      onUnarchive={() => handleArchive(app.id, false)}
+                      onStatutChange={(statut) => handleStatutChange(app.id, statut)}
+                    />
+                  ))}
                 </div>
               </div>
             )}

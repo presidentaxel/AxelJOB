@@ -463,8 +463,8 @@
   border-color: var(--ds-color-border-focus, var(--ds-color-text-link));
 }
 
-/* Cartes kanban — hiérarchie AXE-379 */
-.view-candidatures .kanban-board .application-card {
+/* Cartes kanban — hiérarchie AXE-379 (aussi les archivées, AXE-1507) */
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card {
   background: var(--ds-color-bg-default);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-sm, 0.375rem);
@@ -476,28 +476,28 @@
   gap: 0.45rem;
 }
 
-.view-candidatures .kanban-board .application-card:hover {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card:hover {
   border-color: var(--ds-color-border-default);
   background: var(--ds-color-bg-default);
 }
 
-.view-candidatures .kanban-board .application-card--accent-offre {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card--accent-offre {
   box-shadow: inset 3px 0 0 var(--ds-color-feedback-success);
 }
 
-.view-candidatures .kanban-board .application-card--accent-refus {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card--accent-refus {
   box-shadow: inset 3px 0 0 var(--ds-color-text-danger);
 }
 
-.view-candidatures .kanban-board .application-card--accent-relancer {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card--accent-relancer {
   box-shadow: inset 3px 0 0 var(--ds-color-feedback-warning);
 }
 
-.view-candidatures .kanban-board .app-status-dot {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-status-dot {
   display: none;
 }
 
-.view-candidatures .kanban-board .app-card-top {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-top {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
@@ -505,7 +505,7 @@
   margin-bottom: 0;
 }
 
-.view-candidatures .kanban-board .app-card-text {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-text {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -513,14 +513,14 @@
   gap: 0.15rem;
 }
 
-.view-candidatures .kanban-board .app-title-row {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-title-row {
   display: flex;
   align-items: flex-start;
   gap: 0.35rem;
   min-width: 0;
 }
 
-.view-candidatures .kanban-board .application-card .app-title {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-title {
   font-weight: 500;
   font-size: 0.8125rem;
   color: var(--ds-color-text-default);
@@ -530,14 +530,14 @@
   flex: 1;
 }
 
-.view-candidatures .kanban-board .application-card .app-meta {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-meta {
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--ds-color-text-muted);
   line-height: 1.3;
 }
 
-.view-candidatures .kanban-board .app-follow-up-dot {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-follow-up-dot {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
@@ -546,7 +546,7 @@
   background: var(--ds-color-feedback-warning);
 }
 
-.view-candidatures .kanban-board .app-card-footer {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -554,11 +554,11 @@
   min-height: 1rem;
 }
 
-.view-candidatures .kanban-board .app-card-footer-spacer {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-footer-spacer {
   flex: 1;
 }
 
-.view-candidatures .kanban-board .application-card .app-date {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-date {
   margin-left: auto;
   font-size: 0.6875rem;
   font-weight: 400;
@@ -567,13 +567,13 @@
   white-space: nowrap;
 }
 
-.view-candidatures .kanban-board .application-card .app-docs-badge {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .application-card .app-docs-badge {
   margin-top: 0;
   color: var(--ds-color-text-muted);
 }
 
-.view-candidatures .kanban-board .app-company-logo,
-.view-candidatures .kanban-board .company-logo-fallback {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-company-logo,
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .company-logo-fallback {
   width: 32px;
   height: 32px;
   border-radius: var(--ds-radius-sm, 0.375rem);
@@ -582,7 +582,7 @@
   object-fit: contain;
 }
 
-.view-candidatures .kanban-board .company-logo-fallback {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .company-logo-fallback {
   color: var(--ds-color-text-default);
   font-weight: 500;
   font-size: 0.8125rem;
@@ -591,13 +591,13 @@
   justify-content: center;
 }
 
-.view-candidatures .kanban-board .app-card-actions-icons {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-actions-icons {
   top: 0.35rem;
   right: 0.35rem;
   gap: 0.15rem;
 }
 
-.view-candidatures .kanban-board .app-card-action.ds-button {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-action.ds-button {
   width: 1.75rem;
   height: 1.75rem;
   min-height: 1.75rem;
@@ -605,7 +605,7 @@
   color: var(--ds-color-text-muted);
 }
 
-.view-candidatures .kanban-board .app-card-action--archive.ds-button:hover {
+.view-candidatures :is(.kanban-board, .kanban-archived-list) .app-card-action--archive.ds-button:hover {
   color: var(--ds-color-text-danger);
 }
 
@@ -621,7 +621,7 @@
   border: 0;
 }
 
-/* Archivées : liste sous le board, style research-table */
+/* Archivées (AXE-1507) : mêmes cartes que le tableau, atténuées, en grille sous le board */
 .view-candidatures .kanban-archived {
   margin-top: 1.5rem;
   padding-top: 1rem;
@@ -638,27 +638,62 @@
 }
 
 .view-candidatures .kanban-archived-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  max-height: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.5rem;
 }
 
-.view-candidatures .kanban-archived-list .application-card {
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid var(--color-hairline);
-  background: transparent;
-  padding: 0.75rem 0;
-}
-
-.view-candidatures .kanban-archived-list .application-card:last-child {
-  border-bottom: none;
-}
-
-.view-candidatures .kanban-archived-list .application-card:hover {
+/* Atténuée : fond gris, filet pointillé, contenu estompé ; badge et actions restent lisibles. */
+.view-candidatures .kanban-archived-list .application-card.archived,
+.view-candidatures .kanban-archived-list .application-card.archived:hover {
+  opacity: 1;
   background: var(--ds-color-bg-subtle);
-  border-radius: var(--radius-xs);
+  border-style: dashed;
+}
+
+.view-candidatures .kanban-archived-list .application-card.archived .app-card-top > :not(.app-card-text),
+.view-candidatures .kanban-archived-list .application-card.archived .app-title-row,
+.view-candidatures .kanban-archived-list .application-card.archived .app-meta,
+.view-candidatures .kanban-archived-list .application-card.archived .app-card-footer {
+  opacity: 0.6;
+}
+
+.view-candidatures .kanban-archived-list .app-card-unarchive {
+  align-self: flex-start;
+}
+
+/* Ordinateur : statut sur une ligne (le téléphone garde la liste empilée de la vue mobile). */
+@media (min-width: 769px) {
+  .view-candidatures .kanban-archived {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .view-candidatures .kanban-archived-list .candidatures-list-statut {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .view-candidatures .kanban-archived-list .candidatures-list-statut-label {
+    font-size: 0.75rem;
+    color: var(--ds-color-text-muted);
+  }
+
+  .view-candidatures .kanban-archived-list .candidatures-list-statut-select.ds-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .view-candidatures .kanban-archived {
+    padding: 1rem 0.75rem;
+  }
+
+  .view-candidatures .kanban-archived-list .app-card-unarchive {
+    min-height: var(--ds-size-touch-min, 2.75rem);
+  }
 }
 
 /* Empty state */
@@ -828,8 +863,7 @@
     gap: 0.35rem;
   }
 
-  .view-candidatures .candidatures-list-card .application-card .app-title,
-  .view-candidatures .candidatures-list-card .app-title {
+  .view-candidatures .candidatures-list-card.application-card .app-title {
     font-size: var(--ds-font-size-body-md, 0.9375rem);
     font-weight: 500;
     color: var(--ds-color-text-default);
@@ -848,7 +882,7 @@
     margin-top: 0.45rem;
   }
 
-  .view-candidatures .candidatures-list-card .app-date {
+  .view-candidatures .candidatures-list-card.application-card .app-date {
     font-size: var(--ds-font-size-label-sm, 0.75rem);
     color: var(--ds-color-text-muted);
   }
