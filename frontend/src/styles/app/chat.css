@@ -1640,8 +1640,8 @@ textarea::placeholder {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas: 'attach text save send';
   align-items: center;
-  column-gap: var(--ds-space-xxs);
-  padding: var(--ds-space-xxs);
+  column-gap: var(--ds-space-xs);
+  padding: var(--ds-space-xs);
   background: var(--ds-color-bg-default);
   border: 1px solid var(--ds-color-border-input);
   border-radius: 24px;
@@ -1659,6 +1659,14 @@ textarea::placeholder {
 
 .cv-chat-composer-attach {
   grid-area: attach;
+}
+
+/* + et envoyer : deux cercles de 40 px, même marge au bord du champ. */
+.cv-chat-composer .chat-attach-trigger.ds-button {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
 }
 
 .cv-chat-composer .cv-chat-input,
@@ -1695,11 +1703,11 @@ textarea::placeholder {
     'text text text text'
     'attach . save send';
   row-gap: var(--ds-space-xxs);
-  border-radius: 20px;
+  border-radius: 24px;
 }
 
 .cv-chat-composer--expanded .cv-chat-input,
 .cv-chat-composer--expanded .cv-chat-input:focus {
   min-height: 3.3em;
-  padding: 0.5rem 0.65rem 0;
+  padding: 0.4rem 0.5rem 0;
 }
