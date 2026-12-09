@@ -50,16 +50,46 @@
     padding: 0.75rem;
   }
 
-  /* CV Chat : chat + aperçu empilés (l’aperçu ne doit pas disparaître sur téléphone) */
+  /* Téléphone (AXE-1303) : la conversation prend tout l'écran. Pas d'aperçu en direct :
+     le CV s'ouvre en plein écran depuis sa bulle dans le chat. */
   .cv-chat-page .cv-chat-layout {
-    /* minmax(0, …) : la colonne ne s'élargit pas à la largeur de l'aperçu A4 (AXE-1303). */
+    /* minmax(0, …) : la colonne ne s'élargit pas à la largeur de l'aperçu A4. */
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(240px, 52vh) auto;
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  /* AXE-1303 : la page défile en entier (chat puis aperçu), pas d'aperçu coincé dans 200 px. */
-  .cv-chat-page .cv-chat-layout {
-    flex: none;
+  .cv-chat-page .cv-chat-preview {
+    display: none;
+  }
+
+  .cv-chat-page .cv-chat-layout--preview-open .cv-chat-preview {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow-y: auto;
+    border: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .cv-mobile-preview-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-xs);
+    min-height: 52px;
+    padding: 0 var(--ds-space-sm);
+    background: var(--ds-color-bg-default);
+    border-bottom: 1px solid var(--ds-color-border-default);
+  }
+
+  .cv-mobile-preview-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--ds-font-weight-medium);
   }
 
   .cv-chat-preview .preview-wrap {
@@ -88,12 +118,8 @@
     padding-right: 0.25rem;
   }
 
-  .cv-chat-msg {
-    max-width: 96%;
-  }
-
-  .cv-chat-msg-content {
-    font-size: 0.875rem;
+  .cv-chat-msg--user {
+    max-width: 88%;
   }
 
   .cv-chat-input-bar {

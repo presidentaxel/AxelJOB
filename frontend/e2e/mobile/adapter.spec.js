@@ -1,6 +1,7 @@
 /**
  * Adapter un CV depuis son téléphone (AXE-1303), de 360 à 430 px de large :
- * annonce, CV adapté, aperçu A4 à la largeur de l'écran, téléchargement PDF / Word.
+ * une conversation ; le CV adapté s'ouvre en plein écran depuis sa bulle (aperçu A4 à la
+ * largeur de l'écran, modèle, téléchargement PDF / Word). Relancer et revenir à une version.
  * Supabase et backend simulés (mockApp.js) : rien de réel.
  */
 import { test, expect } from '@playwright/test';
@@ -63,6 +64,14 @@ async function adapt(page) {
   await annonce.fill('Chargé de communication chez Acme. Missions : réseaux sociaux, événements.');
   await annonce.press('Enter');
   await page.getByRole('button', { name: 'Valider et lancer' }).click();
+  // Pas d'aperçu en direct sur téléphone : une réponse, puis la bulle du CV.
+  await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.').last()).toBeVisible();
+  await expect(page.locator('.cv-chat-preview')).toBeHidden();
+}
+
+/** Ouvre le CV en plein écran depuis sa bulle dans le chat. */
+async function openCv(page) {
+  await page.getByRole('button', { name: /Voir, changer de modèle, télécharger/ }).click();
   await expect(page.getByRole('button', { name: /61\s*→\s*82\/100/ })).toBeVisible();
 }
 
@@ -88,6 +97,7 @@ for (const width of [360, 390, 430]) {
       const calls = await mockApi(page, API);
       await adapt(page);
       await expectFitsScreen(page);
+      await openCv(page);
       // Aperçu : la feuille A4 est réduite à la largeur de l'écran.
       const sheet = await page.locator('.cv-chat-preview .preview-a4-sheet').boundingBox();
       expect(sheet.x).toBeGreaterThanOrEqual(0);
@@ -113,6 +123,7 @@ test.describe('390 px de large', () => {
   test('télécharger en Word avec le même parcours', async ({ page }) => {
     const calls = await mockApi(page, API);
     await adapt(page);
+    await openCv(page);
     await page.getByRole('button', { name: 'Télécharger en Word (.docx)' }).click();
     await expectDialogFits(page);
     await page.getByRole('dialog', { name: 'Le Word n’est pas identique au PDF' }).getByRole('button', { name: 'Télécharger Word' }).click();
@@ -126,7 +137,8 @@ test.describe('390 px de large', () => {
   test('choix du modèle sans « Nouvel éditeur », même si Beta est activé', async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem('cv_bot_beta_mode_v1', '1'));
     await mockApi(page, API);
-    await page.goto('/app/cv');
+    await adapt(page);
+    await openCv(page);
     await page.getByRole('button', { name: /^Minimal$/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Choisir un template' });
     await expect(dialog.getByText('Minimal')).toBeVisible();
@@ -134,5 +146,53 @@ test.describe('390 px de large', () => {
     await expectDialogFits(page);
     await dialog.getByRole('button', { name: 'Fermer' }).click();
     await expect(dialog).toHaveCount(0);
+  });
+});
+
+test.describe('Conversation à 390 px', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockSupabase(page);
+    await signInWithStoredSession(page);
+  });
+
+  test('le + propose Appareil photo, Photos et Fichiers', async ({ page }) => {
+    await mockApi(page, API);
+    await page.goto('/app/cv');
+    await page.getByRole('button', { name: 'Ajouter une photo ou un fichier' }).click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Appareil photo', 'Photos', 'Fichiers']);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
+  test('relancer sans consommer, affiner puis revenir à la version d’avant', async ({ page }) => {
+    const bodies = [];
+    const refined = { ...PROFILE_CV, title: 'Chargée de communication et événementiel' };
+    await mockApi(page, {
+      ...API,
+      'POST /api/adapt-run-stream': (route) => {
+        bodies.push(route.request().postDataJSON());
+        return API['POST /api/adapt-run-stream'](route);
+      },
+      'POST /api/adapt-refine': { cv: refined, tweaks: {} },
+      'PATCH /api/applications/adapt_e2e': (route) => {
+        bodies.push(route.request().postDataJSON());
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      },
+    });
+    await adapt(page);
+    await page.getByRole('button', { name: 'Relancer' }).click();
+    await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.')).toHaveCount(3);
+    expect(bodies.map((b) => b.regenerate)).toEqual([undefined, true]);
+
+    const input = page.getByRole('textbox').last();
+    await input.fill('Mets en avant l’événementiel');
+    await input.press('Enter');
+    // L'affinage déroule ses étapes (une toutes les 3,8 s) avant d'afficher le résultat.
+    await expect(page.getByText(/C’est fait\./)).toBeVisible({ timeout: 15000 });
+    // La réponse d'avant propose d'y revenir ; la dernière peut être relancée.
+    await page.getByRole('button', { name: 'Revenir à cette version' }).last().click();
+    const restore = bodies.at(-1);
+    expect(restore.keep_previous_version).toBe(true);
+    expect(restore.full_cv.title).toBe('Chargée de communication digitale');
   });
 });

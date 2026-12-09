@@ -493,9 +493,9 @@ button.ats-score-trigger {
   color: var(--muted);
 }
 
-/* Bulles de conversation Utilisateur / IA */
+/* Conversation (AXE-1303) : nos messages en bulles, les réponses de l'IA en texte. */
 .cv-chat-msg {
-  max-width: 85%;
+  max-width: min(85%, 40rem);
   align-self: flex-start;
 }
 
@@ -503,107 +503,93 @@ button.ats-score-trigger {
   align-self: flex-end;
 }
 
+.cv-chat-msg--assistant {
+  width: 100%;
+  max-width: 42rem;
+}
+
 .cv-chat-msg-content {
-  padding: 0.65rem 0.85rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
+  color: var(--ds-color-text-default);
 }
 
 .cv-chat-msg--user .cv-chat-msg-content {
-  background: var(--ds-color-bg-inverse);
-  color: var(--ds-color-text-inverse);
-  border-radius: var(--radius-sm) var(--radius-sm) 4px var(--radius-sm);
-}
-
-.cv-chat-msg-content--user-collapsible {
-  position: relative;
-  padding-left: 1.65rem;
-  padding-bottom: 1.55rem;
-  transition: filter 0.15s ease, box-shadow 0.15s ease;
-}
-
-.cv-chat-msg--user:hover .cv-chat-msg-content--user-collapsible,
-.cv-chat-msg--user:focus-within .cv-chat-msg-content--user-collapsible {
-  filter: brightness(0.92);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24) inset;
-}
-
-.cv-chat-msg--assistant .cv-chat-msg-content {
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 4px;
+  padding: 0.55rem 0.95rem;
+  background: var(--ds-color-bg-subtle);
+  border-radius: 18px 18px 6px 18px;
 }
 
 .cv-chat-todo-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--ds-space-sm);
+  white-space: normal;
 }
 
 .cv-chat-todo-header {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
+  gap: var(--ds-space-xxs);
 }
 
 .cv-chat-todo-title {
   margin: 0;
-  font-weight: 600;
-  font-size: 0.86rem;
+  white-space: pre-wrap;
 }
 
 .cv-chat-todo-badge {
-  flex-shrink: 0;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-light);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.08rem 0.42rem;
+  font-size: 0.8125rem;
+  color: var(--ds-color-text-muted);
 }
 
 .cv-chat-todo-list {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  border-top: 1px solid var(--ds-color-border-subtle);
 }
 
 .cv-chat-todo-item {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.35rem;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--ds-space-sm);
   align-items: center;
-  font-size: 0.79rem;
-  line-height: 1.35;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 0.25rem 0.35rem;
-  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+  min-height: 2.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--ds-color-border-subtle);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+/* Pastille d'état : cercle vide, en cours (anneau), fait (coche). */
+.cv-chat-todo-item::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-full);
 }
 
 .cv-chat-todo-item-title {
-  font-weight: 600;
+  font-weight: var(--ds-font-weight-regular);
 }
 
 .cv-chat-todo-item-remove {
-  opacity: 0;
-  width: 18px;
-  height: 18px;
+  width: var(--ds-size-touch-min);
+  height: 2rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-sm);
   background: transparent;
-  color: var(--muted);
+  color: var(--ds-color-text-muted);
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   line-height: 1;
   padding: 0;
+  opacity: 0;
   transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -612,20 +598,33 @@ button.ats-score-trigger {
   opacity: 1;
 }
 
-.cv-chat-todo-item-remove:hover {
-  color: #b91c1c;
-  background: rgba(185, 28, 28, 0.08);
+@media (hover: none) {
+  .cv-chat-todo-item-remove {
+    opacity: 1;
+  }
 }
 
-.cv-chat-todo-item--running {
-  border-color: rgba(79, 70, 229, 0.25);
-  background: rgba(79, 70, 229, 0.05);
+.cv-chat-todo-item-remove:hover {
+  color: var(--ds-color-text-danger);
+  background: var(--ds-color-bg-subtle);
+}
+
+.cv-chat-todo-item--running::before {
+  border-color: var(--ds-color-action-primary-bg);
+  border-top-color: transparent;
+  animation: cv-adapt-spin 0.8s linear infinite;
 }
 
 .cv-chat-todo-item--done {
-  color: #047857;
-  border-color: rgba(4, 120, 87, 0.22);
-  background: rgba(4, 120, 87, 0.06);
+  color: var(--ds-color-text-muted);
+}
+
+.cv-chat-todo-item--done::before {
+  border-color: var(--ds-color-feedback-success);
+  background: var(--ds-color-feedback-success);
+  /* coche blanche dessinée en SVG */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+  background-size: 100%;
 }
 
 .cv-chat-todo-item span {
@@ -642,7 +641,8 @@ button.ats-score-trigger {
 .cv-chat-todo-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: var(--ds-space-sm);
+  padding-top: var(--ds-space-xs);
 }
 
 .cv-chat-todo-explain {
@@ -663,19 +663,18 @@ button.ats-score-trigger {
   color: var(--muted);
 }
 
+/* Question posée par l'IA (langue du CV) : filet à gauche, pas de carte (AXE-1303). */
 .cv-chat-todo-lang {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-xs);
   margin: 0;
-  padding: var(--ds-space-sm) var(--ds-space-md);
-  background: var(--ds-color-bg-subtle);
-  border: 1px solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-sm);
+  padding: var(--ds-space-xxs) 0 var(--ds-space-xxs) var(--ds-space-md);
+  border-left: 2px solid var(--ds-color-action-primary-bg);
 }
 
 .cv-chat-todo-lang--error {
-  border-color: var(--ds-color-text-danger);
+  border-left-color: var(--ds-color-text-danger);
 }
 
 .cv-chat-todo-lang-title {
@@ -725,60 +724,38 @@ button.ats-score-trigger {
   }
 }
 
+/* Message long : bouton sous le texte (plus de marge asymétrique dans la bulle). */
 .cv-chat-msg-toggle {
-  position: absolute;
-  left: 0.35rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  opacity: 0.72;
-  font-size: 1rem;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0.15rem -0.4rem -0.2rem auto;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  font-size: 1rem;
   cursor: pointer;
-  transition: opacity 0.15s ease, background-color 0.15s ease;
-}
-
-.cv-chat-msg-toggle.is-collapsed {
-  top: 0.35rem;
-}
-
-.cv-chat-msg-toggle.is-expanded {
-  bottom: 0.35rem;
-}
-
-.cv-chat-msg--user:hover .cv-chat-msg-toggle,
-.cv-chat-msg--user:focus-within .cv-chat-msg-toggle {
-  opacity: 1;
 }
 
 .cv-chat-msg-toggle:hover {
-  background: rgba(255, 255, 255, 0.16);
+  color: var(--ds-color-text-default);
+  background: var(--ds-color-bg-subtle-deep);
 }
 
 /* Bloc étapes d’adaptation (stepper visuel) - fond clair, texte sombre */
 .cv-chat-msg--assistant .cv-chat-msg-content.cv-adapt-steps-wrap {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  color: #334155;
+  white-space: normal;
 }
 .cv-adapt-steps-wrap {
-  min-width: 260px;
-  border-radius: 10px;
-  padding: 1rem 1.15rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  max-width: 26rem;
 }
 
 .cv-adapt-steps-title {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: 0.02em;
+  margin: 0 0 var(--ds-space-sm);
+  color: var(--ds-color-text-muted);
 }
 
 .cv-adapt-steps {
@@ -845,17 +822,11 @@ button.ats-score-trigger {
 /* Attente du plan todo (après envoi de l’offre) */
 .cv-chat-msg--assistant .cv-chat-msg-content.cv-chat-plan-loading {
   position: relative;
-  overflow: hidden;
-  min-width: 260px;
-  border-radius: 10px;
-  padding: 1rem 1.15rem 1.1rem;
-  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 55%, #f1f5f9 100%);
-  border: 1px solid rgba(99, 102, 241, 0.14);
-  box-shadow: 0 2px 14px rgba(99, 102, 241, 0.08);
-  color: #334155;
+  white-space: normal;
 }
 
 .cv-chat-plan-loading__shimmer {
+  display: none;
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -882,11 +853,7 @@ button.ats-score-trigger {
 
 .cv-chat-plan-loading__title {
   position: relative;
-  margin: 0 0 0.35rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: 0.02em;
+  margin: 0 0 var(--ds-space-xxs);
 }
 
 .cv-chat-plan-loading__hint {
@@ -1577,3 +1544,90 @@ textarea::placeholder {
   color: var(--muted);
 }
 
+
+/* Sous chaque réponse de l'IA (AXE-1303) : CV à ouvrir (téléphone), relancer / revenir, mention IA. */
+.cv-chat-msg-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-space-xs);
+  margin-top: var(--ds-space-sm);
+}
+
+.cv-chat-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-xxs);
+  margin-left: -0.5rem;
+}
+
+.cv-chat-msg-actions .ds-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cv-chat-ai-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ds-color-text-subtle);
+}
+
+.cv-chat-cv-file {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  width: 100%;
+  max-width: 22rem;
+  padding: var(--ds-space-sm);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-bg-default);
+  color: var(--ds-color-text-default);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-chat-cv-file:active {
+  background: var(--ds-color-bg-subtle);
+}
+
+.cv-chat-cv-file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-bg-accent);
+  color: var(--ds-color-action-primary-bg);
+}
+
+.cv-chat-cv-file-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cv-chat-cv-file-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cv-chat-cv-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.cv-chat-cv-file-hint {
+  font-size: 0.8125rem;
+  color: var(--ds-color-text-muted);
+}
+
+/* Barre du haut de l'aperçu plein écran (téléphone), masquée ailleurs. */
+.cv-mobile-preview-bar {
+  display: none;
+}

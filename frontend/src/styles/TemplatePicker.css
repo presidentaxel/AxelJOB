@@ -1392,3 +1392,10 @@
     border-bottom: 1px solid var(--border);
   }
 }
+
+/* Téléphone (AXE-1303) : réglages sans aperçu en direct, trop de place à l'écran. */
+@media (max-width: 768px) {
+  .tpl-options-modal-preview {
+    display: none;
+  }
+}
