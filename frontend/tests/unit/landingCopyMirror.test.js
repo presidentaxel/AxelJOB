@@ -15,6 +15,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 function norm(value) {
   return String(value)
     .replace(/&nbsp;/g, ' ')
+    // &amp; en dernier : sinon « &amp;nbsp; » serait décodé deux fois (CodeQL js/double-escaping).
     .replace(/&amp;/g, '&')
     .replace(/\u2019/g, "'")
     .replace(/\s+/g, ' ')
