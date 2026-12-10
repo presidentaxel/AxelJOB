@@ -4242,6 +4242,20 @@ def _stream_render_adapt_final_preview(request: Request, body: AdaptRunBody, dat
     )
 
 
+# Cloudflare coupe une réponse restée 100 s sans octet (AXE-1533) : un appel Gemini a déjà duré 187 s.
+_ADAPT_STREAM_PING_EVERY_S = 20.0
+
+
+async def _ndjson_pings_until(task: "asyncio.Future", every_s: float | None = None):
+    """Émet une ligne NDJSON {"type": "ping"} toutes les every_s secondes tant que task n'est pas finie."""
+    every = _ADAPT_STREAM_PING_EVERY_S if every_s is None else every_s
+    while True:
+        done, _ = await asyncio.wait({task}, timeout=every)
+        if done:
+            return
+        yield json.dumps({"type": "ping"}) + "\n"
+
+
 @app.post("/api/adapt-run-stream")
 async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
     from backend.services.adapter import (
@@ -4261,7 +4275,10 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
         # asyncio.to_thread. Sans ça, un seul user en train d'adapter bloque l'event
         # loop pour tous les autres users (5-30s par step Gemini).
         try:
-            prep = await asyncio.to_thread(_adapt_run_prepare, request, body)
+            _t = asyncio.ensure_future(asyncio.to_thread(_adapt_run_prepare, request, body))
+            async for _ping in _ndjson_pings_until(_t):
+                yield _ping
+            prep = _t.result()
         except HTTPException as e:
             yield _line({"type": "error", "status": e.status_code, "detail": e.detail})
             return
@@ -4311,16 +4328,21 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
                 )
                 try:
                     # Gemini sync = potentiellement 5-30s. Sans to_thread, gèle tout le serveur.
-                    delta = await asyncio.to_thread(
-                        adapter_cv_for_step,
-                        merged,
-                        offre,
-                        rapport,
-                        sid,
-                        user_id,
-                        f"adapt_{sid}",
-                        output_policy,
+                    _t = asyncio.ensure_future(
+                        asyncio.to_thread(
+                            adapter_cv_for_step,
+                            merged,
+                            offre,
+                            rapport,
+                            sid,
+                            user_id,
+                            f"adapt_{sid}",
+                            output_policy,
+                        )
                     )
+                    async for _ping in _ndjson_pings_until(_t):
+                        yield _ping
+                    delta = _t.result()
                 except GeminiQuotaExceeded:
                     yield _line(
                         {
@@ -4365,9 +4387,12 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
                     }
                 )
                 try:
-                    html = await asyncio.to_thread(
-                        _stream_render_adapt_preview, user_id, body, merged
+                    _t = asyncio.ensure_future(
+                        asyncio.to_thread(_stream_render_adapt_preview, user_id, body, merged)
                     )
+                    async for _ping in _ndjson_pings_until(_t):
+                        yield _ping
+                    html = _t.result()
                 except Exception:
                     html = ""
                 yield _line({"type": "preview_begin", "step_id": sid})
@@ -4397,14 +4422,22 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
                 offre=offre,
             )
             # Finalize fait des DB writes + Storage uploads (PDF snapshot) → off-loop.
-            data = await asyncio.to_thread(
-                _adapt_run_finalize_result, request, body, prep, merged_final, tweaks
+            _t = asyncio.ensure_future(
+                asyncio.to_thread(
+                    _adapt_run_finalize_result, request, body, prep, merged_final, tweaks
+                )
             )
+            async for _ping in _ndjson_pings_until(_t):
+                yield _ping
+            data = _t.result()
             yield _line({"type": "result", "data": data})
             try:
-                html_final = await asyncio.to_thread(
-                    _stream_render_adapt_final_preview, request, body, data
+                _t = asyncio.ensure_future(
+                    asyncio.to_thread(_stream_render_adapt_final_preview, request, body, data)
                 )
+                async for _ping in _ndjson_pings_until(_t):
+                    yield _ping
+                html_final = _t.result()
             except Exception:
                 html_final = ""
             yield _line({"type": "preview_begin", "step_id": "final"})
