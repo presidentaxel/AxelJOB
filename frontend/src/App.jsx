@@ -24,6 +24,7 @@ import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
+import { isLinkedInSyncRefusal, isLinkedInSyncReturn } from './lib/linkedinSync.js';
 import { supabaseConfigMessage } from './lib/userFacingError.js';
 import { fetchAuthSessionWithTimeout } from './lib/supabaseAuthSession';
 import { analyticsAttrs } from './lib/analyticsAttrs.js';
@@ -1042,6 +1043,8 @@ export default function App() {
   const [profileRefreshKey, setProfileRefreshKey] = useState(0);
   /** Évite de repasser onboardingChecked à false (écran « Chargement… ») sur un simple refresh profil / même user. */
   const profileGateIdentityRef = useRef('');
+  /** Retour de « Partir de LinkedIn » : un CV encore vide ne doit pas renvoyer à Bienvenue. */
+  const linkedinStartRef = useRef(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [mfaChallengeRequired, setMfaChallengeRequired] = useState(false);
   const [mfaChallengeChecked, setMfaChallengeChecked] = useState(false);
@@ -1439,12 +1442,16 @@ export default function App() {
       setOnboardingChecked(false);
     }
     setProfileCvLoadError(null);
+    // Lu avant le chargement : ProfileView efface l'intention dès qu'il ouvre la fenêtre.
+    if (session.provider_token && isLinkedInSyncReturn({ storage: localStorage, url: window.location.href })) {
+      linkedinStartRef.current = true;
+    }
     const controller = new AbortController();
     apiGet('/api/cv?profile=1', { signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
         const empty = !data || (typeof data === 'object' && Object.keys(data).length === 0);
-        setNeedsOnboarding(empty);
+        setNeedsOnboarding(empty && !linkedinStartRef.current);
         if (data?.template_id !== undefined && (data.template_id || '').trim()) setTemplateId((data.template_id || '').trim() || 'minimal');
         if (data?.template_options !== undefined && typeof data.template_options === 'object') setTemplateOptions(data.template_options || {});
         if (data && typeof data === 'object' && 'layout' in data) {
@@ -1518,6 +1525,11 @@ export default function App() {
     if (!supabase) return;
     if (!session) sawNoSessionRef.current = true;
     if (session) {
+      /* AXE-1420 : refus chez LinkedIn, on retourne au profil (Bienvenue s'il est vide). */
+      if (isLinkedInSyncRefusal({ storage: localStorage, url: window.location.href })) {
+        navigate('/app/profil', { replace: true });
+        return;
+      }
       const params = new URLSearchParams(location.search);
       /* Session apparue pendant cette visite (formulaire soumis) : l'utilisateur vient de se connecter. */
       const entry = decidePublicEntry({

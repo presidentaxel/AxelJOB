@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { apiGet, apiPostFile, apiPut, trackEvent } from '../api';
 import { CV_IMPORT_REQUEST_TIMEOUT_MS } from '../lib/fetchWithDeadline.js';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
+import { supabase } from '../lib/supabase';
+import { LINKEDIN_SYNC_KEY, startLinkedInOAuth } from '../lib/linkedinSync.js';
 import {
   finishImportLoadingAnimation,
   isSparseImportedCv,
@@ -128,6 +130,31 @@ export default function OnboardingWizard({
     onComplete('profil');
   };
 
+  // De retour ici sans avoir terminé la connexion (bouton Retour) : on oublie l'intention
+  // et on réactive les cartes, que le navigateur a pu restaurer désactivées.
+  useEffect(() => {
+    localStorage.removeItem(LINKEDIN_SYNC_KEY);
+    const onPageShow = (event) => {
+      if (!event.persisted) return;
+      localStorage.removeItem(LINKEDIN_SYNC_KEY);
+      setLoading(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
+  const handleLinkedIn = async () => {
+    setError('');
+    setLoading(true);
+    trackEvent('onboarding_method_chosen', { method: 'linkedin' });
+    const linkErr = await startLinkedInOAuth(supabase, LINKEDIN_SYNC_KEY);
+    // Sans erreur, la page part chez LinkedIn : on laisse les boutons désactivés.
+    if (linkErr) {
+      setError(linkErr.message || 'Erreur de connexion LinkedIn.');
+      setLoading(false);
+    }
+  };
+
   const handleConfirmProfile = async () => {
     if (!parsedCv) return;
     setError('');
@@ -197,6 +224,18 @@ export default function OnboardingWizard({
                 <span className="onb-method-title">Importer un CV</span>
                 <span className="onb-method-desc">PDF texte ou Word (.docx) — pas de PDF scanné</span>
               </button>
+
+              {supabase && (
+                <button type="button" className="onb-method-card" onClick={handleLinkedIn} disabled={loading} {...analyticsAttrs('onboarding-methods-cta-linkedin', 'methods', 'secondary', 'cta')}>
+                  <div className="onb-method-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
+                    </svg>
+                  </div>
+                  <span className="onb-method-title">Partir de LinkedIn</span>
+                  <span className="onb-method-desc">Récupère ton nom et ta photo</span>
+                </button>
+              )}
 
               <button type="button" className="onb-method-card" onClick={handleManual} disabled={loading} {...analyticsAttrs('onboarding-methods-cta-manual', 'methods', 'secondary', 'cta')}>
                 <div className="onb-method-icon">
