@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  isLinkedInSyncRefusal,
   isLinkedInSyncReturn,
   LINKEDIN_PENDING_MAX_AGE_MS,
   LINKEDIN_SYNC_KEY,
@@ -39,4 +40,13 @@ test('un refus ou une intention périmée sont effacés', () => {
     assert.equal(isLinkedInSyncReturn({ storage, ...opts }), false);
     assert.equal(storage.getItem(LINKEDIN_SYNC_KEY), null);
   }
+});
+
+test('refus chez LinkedIn : reconnu une fois, seulement pour notre redirection', () => {
+  const url = 'https://x.test/login?next=/app/profil#error=access_denied';
+  const storage = storageWith('1000');
+  assert.equal(isLinkedInSyncRefusal({ storage, url, now: 2000 }), true);
+  assert.equal(isLinkedInSyncRefusal({ storage, url, now: 2000 }), false);
+  const other = 'https://x.test/login#error=access_denied';
+  assert.equal(isLinkedInSyncRefusal({ storage: storageWith('1000'), url: other, now: 2000 }), false);
 });

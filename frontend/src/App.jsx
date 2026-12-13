@@ -24,7 +24,7 @@ import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
-import { isLinkedInSyncReturn } from './lib/linkedinSync.js';
+import { isLinkedInSyncRefusal, isLinkedInSyncReturn } from './lib/linkedinSync.js';
 import { supabaseConfigMessage } from './lib/userFacingError.js';
 import { fetchAuthSessionWithTimeout } from './lib/supabaseAuthSession';
 import { analyticsAttrs } from './lib/analyticsAttrs.js';
@@ -1503,6 +1503,11 @@ export default function App() {
     if (!supabase) return;
     if (!session) sawNoSessionRef.current = true;
     if (session) {
+      /* AXE-1420 : refus chez LinkedIn, on retourne au profil (Bienvenue s'il est vide). */
+      if (isLinkedInSyncRefusal({ storage: localStorage, url: window.location.href })) {
+        navigate('/app/profil', { replace: true });
+        return;
+      }
       const params = new URLSearchParams(location.search);
       /* Session apparue pendant cette visite (formulaire soumis) : l'utilisateur vient de se connecter. */
       const entry = decidePublicEntry({

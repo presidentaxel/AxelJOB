@@ -25,6 +25,20 @@ export function isLinkedInSyncReturn({ storage, url = '', now = Date.now() }) {
 }
 
 /**
+ * Vrai au retour d'un refus chez LinkedIn : l'intention est effacée, à l'appelant de
+ * ramener l'utilisateur (déjà connecté) dans l'app au lieu de la page de connexion.
+ * @param {{ storage: Storage, url?: string, now?: number }} opts
+ */
+export function isLinkedInSyncRefusal({ storage, url = '', now = Date.now() }) {
+  const startedAt = Number(storage.getItem(LINKEDIN_SYNC_KEY));
+  if (!startedAt || now - startedAt > LINKEDIN_PENDING_MAX_AGE_MS) return false;
+  if (!/[?#&]error(_code|_description)?=/.test(url)) return false;
+  if (!/[?&]next=(\/|%2F)app(\/|%2F)profil/i.test(url)) return false;
+  storage.removeItem(LINKEDIN_SYNC_KEY);
+  return true;
+}
+
+/**
  * Lance la connexion LinkedIn puis revient sur le profil.
  * @returns {Promise<Error|null>}
  */
