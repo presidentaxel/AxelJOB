@@ -87,17 +87,25 @@ class TestApplicationCanvasLayout(unittest.TestCase):
 
 
 class TestPatchKeepsLayout(unittest.TestCase):
-    def test_cv_edit_without_layout_keeps_the_saved_one(self):
-        body = main.ApplicationUpdateBody(full_cv={"prenom": "B"})
+    def _saved_full_cv(self, full_cv):
         with (
             patch.object(main, "_require_user_id", return_value="u1"),
             patch.object(main, "get_adaptation", return_value=_payload()),
             patch.object(main, "update_adaptation", return_value=_payload()) as update,
             patch.object(main, "USE_SUPABASE", False),
         ):
-            main.api_application_update(None, "adapt_1", body)
-        kept = {k: v for k, v in LAYOUT.items() if k != "adapted"}
-        self.assertEqual(update.call_args.args[1]["full_cv"], {"prenom": "B", "layout": kept})
+            main.api_application_update(
+                None, "adapt_1", main.ApplicationUpdateBody(full_cv=full_cv)
+            )
+        return update.call_args.args[1]["full_cv"]
+
+    def test_cv_edit_without_layout_keeps_the_saved_one(self):
+        cv = {"prenom": "B", "experiences": [{"poste": "Dev"}]}
+        unmarked = {k: v for k, v in LAYOUT.items() if k != "adapted"}
+        self.assertEqual(self._saved_full_cv(cv), {**cv, "layout": unmarked})
+
+    def test_painted_layout_stays_marked_without_structured_experiences(self):
+        self.assertEqual(self._saved_full_cv({"prenom": "B"}), {"prenom": "B", "layout": LAYOUT})
 
     def test_editor_layout_is_saved_and_marked_as_adapted(self):
         sent = {
@@ -184,7 +192,7 @@ class TestStoredPdfLifecycle(unittest.TestCase):
             }
             patch_app(canvas_layout=adapted)
             seen.append(download())
-            patch_app(full_cv={"prenom": "B"})
+            patch_app(full_cv={"prenom": "B", "experiences": [{"poste": "Dev"}]})
             seen.append(download())
         return seen
 
