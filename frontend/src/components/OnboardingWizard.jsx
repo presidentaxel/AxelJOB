@@ -130,6 +130,19 @@ export default function OnboardingWizard({
     onComplete('profil');
   };
 
+  // De retour ici sans avoir terminé la connexion (bouton Retour) : on oublie l'intention
+  // et on réactive les cartes, que le navigateur a pu restaurer désactivées.
+  useEffect(() => {
+    localStorage.removeItem(LINKEDIN_SYNC_KEY);
+    const onPageShow = (event) => {
+      if (!event.persisted) return;
+      localStorage.removeItem(LINKEDIN_SYNC_KEY);
+      setLoading(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   const handleLinkedIn = async () => {
     setError('');
     setLoading(true);

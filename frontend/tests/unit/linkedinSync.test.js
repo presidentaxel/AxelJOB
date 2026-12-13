@@ -16,7 +16,13 @@ function storageWith(value) {
 }
 
 test('retour LinkedIn : intention récente', () => {
-  assert.equal(isLinkedInSyncReturn({ storage: storageWith('1000'), now: 2000 }), true);
+  const url = 'https://x.test/login?next=/app/profil&code=abc';
+  assert.equal(isLinkedInSyncReturn({ storage: storageWith('1000'), url, now: 2000 }), true);
+});
+
+test('retour arrière depuis LinkedIn : l’écran Bienvenue reste', () => {
+  const url = 'https://x.test/app/bienvenue';
+  assert.equal(isLinkedInSyncReturn({ storage: storageWith('1000'), url, now: 2000 }), false);
 });
 
 test('sans intention, on ne détourne pas l’écran Bienvenue', () => {

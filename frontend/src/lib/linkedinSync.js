@@ -9,7 +9,8 @@ export const LINKEDIN_SYNC_KEY = 'linkedin_sync_pending';
 export const LINKEDIN_PENDING_MAX_AGE_MS = 10 * 60 * 1000;
 
 /**
- * Vrai au retour d'une connexion LinkedIn demandée depuis l'écran Bienvenue.
+ * Vrai au retour d'une connexion LinkedIn demandée depuis l'écran Bienvenue :
+ * l'URL porte alors le `next` de la redirection (un simple retour arrière ne l'a pas).
  * Un refus côté LinkedIn (`error` dans l'URL) efface l'intention.
  * @param {{ storage: Storage, url?: string, now?: number }} opts
  */
@@ -20,7 +21,7 @@ export function isLinkedInSyncReturn({ storage, url = '', now = Date.now() }) {
     storage.removeItem(LINKEDIN_SYNC_KEY);
     return false;
   }
-  return true;
+  return /[?&]next=(\/|%2F)app(\/|%2F)profil/i.test(url);
 }
 
 /**
