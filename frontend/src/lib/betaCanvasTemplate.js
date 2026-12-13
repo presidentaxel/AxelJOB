@@ -58,6 +58,20 @@ export function withBetaCanvasTemplate(templates, { includeBeta = true } = {}) {
 }
 
 /**
+ * Mise en page enregistrée avec une candidature, seulement si son texte suit le CV adapté :
+ * aucun texte figé, ou marque `adapted` (même règle que le serveur, AXE-1419).
+ * @param {{ adapted?: boolean, pages?: { blocks?: { type?: string, content?: unknown }[] }[] }|null|undefined} layout
+ */
+export function layoutFollowingCv(layout) {
+  if (!layout) return null;
+  if (layout.adapted === true) return layout;
+  const frozen = (layout.pages || []).some((page) => (page?.blocks || []).some(
+    (block) => (block?.type === 'text' || block?.type === 'title') && String(block.content || '').trim(),
+  ));
+  return frozen ? null : layout;
+}
+
+/**
  * Champs à fusionner dans render-html / pdf quand Beta est actif.
  * @param {string|null|undefined} templateId
  * @param {object|null|undefined} layout
