@@ -560,6 +560,24 @@ def _apply_user_photo_for_pdf(cv: dict, user_id: str | None) -> dict:
     return cv
 
 
+def _application_canvas_layout(payload: dict) -> dict | None:
+    """
+    Mise en page libre (nouvel éditeur) enregistrée avec le CV d'une candidature.
+    Même règle que ``betaCanvasRenderFields`` côté front : modèle ``beta`` et au moins un bloc.
+    """
+    if (payload.get("template_id") or "").strip() != "beta":
+        return None
+    layout = (payload.get("full_cv") or {}).get("layout")
+    if not isinstance(layout, dict):
+        return None
+    pages = layout.get("pages")
+    if not isinstance(pages, list) or not any(
+        isinstance(p, dict) and p.get("blocks") for p in pages
+    ):
+        return None
+    return layout
+
+
 def _build_cv_pdf_for_application(payload: dict, user_id: str | None) -> tuple[bytes, str]:
     full_cv = payload.get("full_cv")
     if not full_cv:
@@ -570,14 +588,20 @@ def _build_cv_pdf_for_application(payload: dict, user_id: str | None) -> tuple[b
     selection_a4 = payload.get("selection_a4")
     template_id = payload.get("template_id")
     template_options = payload.get("template_options")
-    html = _render_cv_html(
-        full_cv,
-        for_preview=True,
-        for_pdf=True,
-        template_id=template_id,
-        template_options=template_options,
-        selection_a4=selection_a4,
-    )
+    layout = _application_canvas_layout(payload)
+    if layout:
+        from backend.services.layout_renderer import render_html as render_layout_html
+
+        html = render_layout_html(full_cv, layout, for_preview=False)
+    else:
+        html = _render_cv_html(
+            full_cv,
+            for_preview=True,
+            for_pdf=True,
+            template_id=template_id,
+            template_options=template_options,
+            selection_a4=selection_a4,
+        )
     from backend.services.generator import generer_pdf_bytes_from_html
 
     return generer_pdf_bytes_from_html(
@@ -608,6 +632,8 @@ def snapshot_application_pdfs_to_storage(
             url = upload_application_doc(uid, adaptation_id, "cv", pdf_bytes)
             out["pdf_cv_url"] = url
             out["pdf_cv_stored"] = True
+            out["pdf_cv_uploaded"] = False
+            out["pdf_cv_canvas"] = _application_canvas_layout(payload) is not None
         if do_fiche and (payload.get("description_full") or "").strip():
             from backend.services.export_package import generer_fiche_pdf_bytes
 
@@ -4997,9 +5023,13 @@ def api_export_dossier_zip(request: Request, body: ExportDossierZipBody):
             snap_payload = dict(
                 get_adaptation(body.adaptation_id, user_id=user_id or "default") or {}
             )
+            saved_layout = (snap_payload.get("full_cv") or {}).get("layout")
+            snap_cv = (
+                {**cv, "layout": saved_layout} if saved_layout and not cv.get("layout") else cv
+            )
             snap_payload.update(
                 {
-                    "full_cv": cv,
+                    "full_cv": snap_cv,
                     "poste": (body.titre or "").strip(),
                     "entreprise": (body.entreprise or "").strip(),
                     "description_full": body.description or "",
@@ -5559,7 +5589,14 @@ def api_application_download_cv(request: Request, adaptation_id: str):
     if not payload:
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     uid_dl = user_id
-    if payload.get("pdf_cv_stored") and user_id:
+    # PDF enregistré avant AXE-1419 pour un CV du nouvel éditeur : rendu avec un modèle
+    # classique, donc on le régénère. Un PDF joint par l'utilisateur reste servi tel quel.
+    stale_canvas_pdf = (
+        _application_canvas_layout(payload) is not None
+        and not payload.get("pdf_cv_canvas")
+        and not payload.get("pdf_cv_uploaded")
+    )
+    if payload.get("pdf_cv_stored") and user_id and not stale_canvas_pdf:
         raw = download_application_doc_bytes(uid_dl, adaptation_id, "cv")
         if raw:
             poste = (payload.get("poste") or "").strip()
@@ -5578,28 +5615,7 @@ def api_application_download_cv(request: Request, adaptation_id: str):
     full_cv = payload.get("full_cv")
     if not full_cv:
         raise HTTPException(status_code=400, detail="CV adapté absent")
-    poste = (payload.get("poste") or "").strip()
-    entreprise = (payload.get("entreprise") or "").strip()
-    selection_a4 = payload.get("selection_a4")
-    # Même HTML que POST /api/pdf (for_preview=True → body.cv-preview + règles min-height / export) pour ne pas
-    # générer un PDF sans les injections de layout (sidebar grise tronquée).
-    html = _render_cv_html(
-        full_cv,
-        for_preview=True,
-        for_pdf=True,
-        template_id=payload.get("template_id"),
-        template_options=payload.get("template_options"),
-        selection_a4=selection_a4,
-    )
-    from backend.services.generator import generer_pdf_bytes_from_html
-
-    pdf_bytes, filename = generer_pdf_bytes_from_html(
-        html,
-        BASE_DIR,
-        full_cv,
-        {"titre": poste, "entreprise": entreprise},
-        template_id=payload.get("template_id"),
-    )
+    pdf_bytes, filename = _build_cv_pdf_for_application(payload, user_id)
     from backend.cv_pdf_dispatch import cv_pdf_engine
 
     return Response(
@@ -5752,6 +5768,8 @@ async def api_application_upload_doc(request: Request, adaptation_id: str):
         raise HTTPException(status_code=500, detail="Erreur de stockage. Réessaie.")
     key = f"pdf_{doc_type}_url"
     payload[key] = url
+    if doc_type == "cv":
+        payload["pdf_cv_uploaded"] = True
     payload[f"pdf_{doc_type}_stored"] = True
     await asyncio.to_thread(save_adaptation, adaptation_id, payload, user_id=uid)
     return {key: url}

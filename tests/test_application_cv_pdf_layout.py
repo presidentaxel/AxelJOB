@@ -1,0 +1,71 @@
+"""AXE-1419 : le PDF du CV depuis la fiche candidature suit la mise en page libre."""
+
+import unittest
+from unittest.mock import patch
+
+from backend import main
+
+LAYOUT = {"pages": [{"id": "page-1", "blocks": [{"id": "b1", "type": "text"}]}]}
+PDF = (b"%PDF-neuf", "cv.pdf")
+
+
+def _payload(**extra):
+    return {
+        "poste": "Dev",
+        "entreprise": "Acme",
+        "template_id": "beta",
+        "full_cv": {"prenom": "A", "layout": LAYOUT},
+        **extra,
+    }
+
+
+class TestApplicationCanvasLayout(unittest.TestCase):
+    def test_only_beta_with_blocks(self):
+        self.assertEqual(main._application_canvas_layout(_payload()), LAYOUT)
+        self.assertIsNone(main._application_canvas_layout(_payload(template_id="bold")))
+        for layout in (None, {}, {"pages": []}, {"pages": [{"blocks": []}]}):
+            payload = _payload(full_cv={"layout": layout})
+            self.assertIsNone(main._application_canvas_layout(payload), layout)
+
+    def test_pdf_is_rendered_from_the_layout(self):
+        with (
+            patch(
+                "backend.services.layout_renderer.render_html", return_value="<p>libre</p>"
+            ) as canvas,
+            patch.object(main, "_render_cv_html") as classic,
+            patch(
+                "backend.services.generator.generer_pdf_bytes_from_html", return_value=PDF
+            ) as to_pdf,
+        ):
+            self.assertEqual(main._build_cv_pdf_for_application(_payload(), None), PDF)
+        self.assertEqual(canvas.call_args.args[1], LAYOUT)
+        self.assertEqual(to_pdf.call_args.args[0], "<p>libre</p>")
+        classic.assert_not_called()
+
+
+class TestDownloadCv(unittest.TestCase):
+    def _download(self, payload):
+        with (
+            patch.object(main, "_require_user_id", return_value="u1"),
+            patch.object(main, "get_adaptation", return_value=payload),
+            patch.object(main, "download_application_doc_bytes", return_value=b"%PDF-stocke"),
+            patch.object(main, "_build_cv_pdf_for_application", return_value=PDF) as build,
+        ):
+            response = main.api_application_download_cv(None, "adapt_1")
+        return response.body, build.called
+
+    def test_old_classic_snapshot_of_a_canvas_cv_is_regenerated(self):
+        self.assertEqual(self._download(_payload(pdf_cv_stored=True)), (PDF[0], True))
+
+    def test_canvas_snapshot_and_user_upload_are_served(self):
+        for flag in ("pdf_cv_canvas", "pdf_cv_uploaded"):
+            payload = _payload(pdf_cv_stored=True, **{flag: True})
+            self.assertEqual(self._download(payload), (b"%PDF-stocke", False), flag)
+
+    def test_classic_template_still_serves_the_stored_pdf(self):
+        payload = _payload(pdf_cv_stored=True, template_id="bold")
+        self.assertEqual(self._download(payload), (b"%PDF-stocke", False))
+
+
+if __name__ == "__main__":
+    unittest.main()
