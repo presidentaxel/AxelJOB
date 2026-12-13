@@ -489,6 +489,8 @@ class ApplicationUpdateBody(BaseModel):
     refus_raison_type: str | None = Field(default=None, max_length=60)
     interviews: list[InterviewItem] | None = Field(default=None, max_length=30)
     source_offre: str | None = None
+    # Mise en page libre telle que l'éditeur la télécharge, textes recalés sur le CV adapté.
+    canvas_layout: dict[str, Any] | None = None
 
 
 class FetchLinkedInBody(BaseModel):
@@ -563,12 +565,13 @@ def _apply_user_photo_for_pdf(cv: dict, user_id: str | None) -> dict:
 def _application_canvas_layout(payload: dict) -> dict | None:
     """
     Mise en page libre (nouvel éditeur) enregistrée avec le CV d'une candidature.
-    Même règle que ``betaCanvasRenderFields`` côté front : modèle ``beta`` et au moins un bloc.
+    Modèle ``beta``, au moins un bloc, et marque ``adapted`` : sans elle, les textes figés de la
+    mise en page peuvent être ceux du profil, pas ceux du CV adapté.
     """
     if (payload.get("template_id") or "").strip() != "beta":
         return None
     layout = (payload.get("full_cv") or {}).get("layout")
-    if not isinstance(layout, dict):
+    if not isinstance(layout, dict) or layout.get("adapted") is not True:
         return None
     pages = layout.get("pages")
     if not isinstance(pages, list) or not any(
@@ -2044,7 +2047,7 @@ def _paint_adapted_canvas(merged: dict, plan: dict | None, cv_base: dict | None)
     if not (merged.get("layout") or {}).get("pages") and (cv_base or {}).get("layout"):
         merged["layout"] = deepcopy(cv_base.get("layout"))
     layout, painted = paint_canvas_plan(merged.get("layout") or {}, plan, merged)
-    merged["layout"] = layout
+    merged["layout"] = {**layout, "adapted": True}
     logger.info("CV adapt canvas: %s groupes de texte réécrits sur le layout", painted)
 
 
@@ -5036,9 +5039,8 @@ def api_export_dossier_zip(request: Request, body: ExportDossierZipBody):
                 get_adaptation(body.adaptation_id, user_id=user_id or "default") or {}
             )
             saved_layout = (snap_payload.get("full_cv") or {}).get("layout")
-            snap_cv = (
-                {**cv, "layout": saved_layout} if saved_layout and not cv.get("layout") else cv
-            )
+            keep_saved = saved_layout and (saved_layout.get("adapted") or not cv.get("layout"))
+            snap_cv = {**cv, "layout": saved_layout} if keep_saved else cv
             snap_payload.update(
                 {
                     "full_cv": snap_cv,
@@ -5424,10 +5426,27 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
-    saved_layout = (current.get("full_cv") or {}).get("layout")
-    if updates.get("full_cv") and saved_layout and not updates["full_cv"].get("layout"):
-        # Une modification du CV sans mise en page ne doit pas effacer celle du nouvel éditeur.
-        updates["full_cv"] = {**updates["full_cv"], "layout": saved_layout}
+    canvas_layout = updates.pop("canvas_layout", None)
+    saved_cv = current.get("full_cv") or {}
+    saved_layout = saved_cv.get("layout")
+    layout_only = False
+    if updates.get("full_cv"):
+        # Un CV modifié sans mise en page ne l'efface pas. La marque « adapted » tombe : les
+        # textes figés ne correspondent peut-être plus, l'éditeur renverra la version recalée.
+        layout = updates["full_cv"].get("layout") or saved_layout
+        if isinstance(layout, dict):
+            layout = {k: v for k, v in layout.items() if k != "adapted"}
+            updates["full_cv"] = {**updates["full_cv"], "layout": layout}
+    elif canvas_layout and saved_cv:
+        from backend.services.layout_sanitize import LayoutValidationError, sanitize_layout_v3
+
+        try:
+            layout = {**sanitize_layout_v3(canvas_layout), "adapted": True}
+        except LayoutValidationError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        if layout != saved_layout:
+            updates["full_cv"] = {**saved_cv, "layout": layout}
+            layout_only = True
     if updates.pop("keep_previous_version", False) and updates.get("full_cv"):
         updates["cv_versions"] = _cv_versions_with_current(current)
     for interview in updates.get("interviews") or []:
@@ -5499,8 +5518,9 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
                     user_id,
                     adaptation_id,
                     dict(fresh),
-                    do_cv=True,
-                    do_fiche=True,
+                    # La seule mise en page ne remplace pas un PDF joint par l'utilisateur.
+                    do_cv=not (layout_only and fresh.get("pdf_cv_uploaded")),
+                    do_fiche=not layout_only,
                     do_lettre=False,
                 )
                 if snap:

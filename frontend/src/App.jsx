@@ -1067,6 +1067,24 @@ export default function App() {
     ),
   }), []);
 
+  /* AXE-1419 : la fiche candidature rend la mise en page enregistrée. On lui donne celle que
+     l'éditeur télécharge, une fois par CV adapté. Sans expériences au profil, le serveur
+     a déjà peint le texte lui-même. */
+  const savedCanvasCvRef = useRef(null);
+  useEffect(() => {
+    if (!lastAdaptationId || !lastAdaptedCv || !lastBaseCv?.experiences?.length) return undefined;
+    if (savedCanvasCvRef.current === lastAdaptedCv) return undefined;
+    const { layout } = betaCanvasRenderFieldsForCv(templateId, profileLayout, lastBaseCv, lastAdaptedCv);
+    if (!layout) return undefined;
+    // Laisse passer l'enregistrement du CV lui-même (affinage, version rétablie).
+    const timer = window.setTimeout(() => {
+      savedCanvasCvRef.current = lastAdaptedCv;
+      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { canvas_layout: layout })
+        .catch(() => { savedCanvasCvRef.current = null; });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [lastAdaptationId, lastAdaptedCv, lastBaseCv, templateId, profileLayout]);
+
   const postPdfBlob = useCallback((body) => apiPostBlob('/api/pdf', {
     ...body,
     ...betaCanvasRenderFieldsForCv(

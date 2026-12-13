@@ -5,7 +5,11 @@ from unittest.mock import patch
 
 from backend import main
 
-LAYOUT = {"pages": [{"id": "page-1", "blocks": [{"id": "b1", "type": "text"}]}]}
+LAYOUT = {
+    "version": 3,
+    "adapted": True,
+    "pages": [{"id": "page-1", "blocks": [{"id": "b1", "type": "text"}]}],
+}
 PDF = (b"%PDF-neuf", "cv.pdf")
 
 
@@ -23,7 +27,8 @@ class TestApplicationCanvasLayout(unittest.TestCase):
     def test_only_beta_with_blocks(self):
         self.assertEqual(main._application_canvas_layout(_payload()), LAYOUT)
         self.assertIsNone(main._application_canvas_layout(_payload(template_id="bold")))
-        for layout in (None, {}, {"pages": []}, {"pages": [{"blocks": []}]}):
+        unmarked = {k: v for k, v in LAYOUT.items() if k != "adapted"}
+        for layout in (None, {}, unmarked, {"adapted": True, "pages": [{"blocks": []}]}):
             payload = _payload(full_cv={"layout": layout})
             self.assertIsNone(main._application_canvas_layout(payload), layout)
 
@@ -67,7 +72,41 @@ class TestPatchKeepsLayout(unittest.TestCase):
             patch.object(main, "USE_SUPABASE", False),
         ):
             main.api_application_update(None, "adapt_1", body)
-        self.assertEqual(update.call_args.args[1]["full_cv"], {"prenom": "B", "layout": LAYOUT})
+        kept = {k: v for k, v in LAYOUT.items() if k != "adapted"}
+        self.assertEqual(update.call_args.args[1]["full_cv"], {"prenom": "B", "layout": kept})
+
+    def test_editor_layout_is_saved_and_marked_as_adapted(self):
+        sent = {
+            "version": 3,
+            "pages": [
+                {
+                    "id": "page-1",
+                    "blocks": [
+                        {
+                            "id": "b1",
+                            "type": "text",
+                            "x": 10,
+                            "y": 10,
+                            "w": 80,
+                            "h": 8,
+                            "content": "Texte adapté",
+                        }
+                    ],
+                }
+            ],
+        }
+        with (
+            patch.object(main, "_require_user_id", return_value="u1"),
+            patch.object(main, "get_adaptation", return_value=_payload()),
+            patch.object(main, "update_adaptation", return_value=_payload()) as update,
+            patch.object(main, "USE_SUPABASE", False),
+        ):
+            main.api_application_update(
+                None, "adapt_1", main.ApplicationUpdateBody(canvas_layout=sent)
+            )
+        saved = update.call_args.args[1]["full_cv"]["layout"]
+        self.assertIs(saved["adapted"], True)
+        self.assertEqual(saved["pages"][0]["blocks"][0]["content"], "Texte adapté")
 
 
 class TestDownloadCv(unittest.TestCase):
