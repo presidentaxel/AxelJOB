@@ -565,17 +565,27 @@ def _apply_user_photo_for_pdf(cv: dict, user_id: str | None) -> dict:
 def _application_canvas_layout(payload: dict) -> dict | None:
     """
     Mise en page libre (nouvel éditeur) enregistrée avec le CV d'une candidature.
-    Modèle ``beta``, au moins un bloc, et marque ``adapted`` : sans elle, les textes figés de la
-    mise en page peuvent être ceux du profil, pas ceux du CV adapté.
+    Modèle ``beta``, au moins un bloc, et un texte qui suit le CV adapté : soit aucun bloc de
+    texte figé (tout est lu dans le CV), soit la marque ``adapted``. Sinon les textes figés
+    peuvent être ceux du profil.
     """
     if (payload.get("template_id") or "").strip() != "beta":
         return None
     layout = (payload.get("full_cv") or {}).get("layout")
-    if not isinstance(layout, dict) or layout.get("adapted") is not True:
+    if not isinstance(layout, dict):
         return None
     pages = layout.get("pages")
     if not isinstance(pages, list) or not any(
         isinstance(p, dict) and p.get("blocks") for p in pages
+    ):
+        return None
+    if layout.get("adapted") is not True and any(
+        isinstance(b, dict)
+        and b.get("type") in ("text", "title")
+        and str(b.get("content") or "").strip()
+        for p in pages
+        if isinstance(p, dict)
+        for b in p.get("blocks") or []
     ):
         return None
     return layout
@@ -5431,11 +5441,13 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
     saved_layout = saved_cv.get("layout")
     layout_only = False
     if updates.get("full_cv"):
-        # Un CV modifié sans mise en page ne l'efface pas. La marque « adapted » tombe : les
-        # textes figés ne correspondent peut-être plus, l'éditeur renverra la version recalée.
+        # Un CV modifié sans mise en page ne l'efface pas. Avec des expériences structurées, la
+        # marque « adapted » tombe : les textes figés ne correspondent peut-être plus, l'éditeur
+        # renverra la version recalée. Sans elles, le texte vit dans la mise en page : on la garde.
         layout = updates["full_cv"].get("layout") or saved_layout
         if isinstance(layout, dict):
-            layout = {k: v for k, v in layout.items() if k != "adapted"}
+            if updates["full_cv"].get("experiences"):
+                layout = {k: v for k, v in layout.items() if k != "adapted"}
             updates["full_cv"] = {**updates["full_cv"], "layout": layout}
     elif canvas_layout and saved_cv:
         from backend.services.layout_sanitize import LayoutValidationError, sanitize_layout_v3

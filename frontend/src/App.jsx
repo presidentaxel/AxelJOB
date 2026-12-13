@@ -1068,19 +1068,23 @@ export default function App() {
   }), []);
 
   /* AXE-1419 : la fiche candidature rend la mise en page enregistrée. On lui donne celle que
-     l'éditeur télécharge, une fois par CV adapté. Sans expériences au profil, le serveur
-     a déjà peint le texte lui-même. */
-  const savedCanvasCvRef = useRef(null);
+     l'éditeur télécharge, à chaque changement du CV ou de la mise en page. Sans expériences au
+     profil, le serveur a déjà peint le texte lui-même. */
+  const savedCanvasRef = useRef(null);
+  /** Enregistrement du CV en cours : la mise en page passe après, sinon il l'écraserait. */
+  const cvPatchRef = useRef(null);
   useEffect(() => {
     if (!lastAdaptationId || !lastAdaptedCv || !lastBaseCv?.experiences?.length) return undefined;
-    if (savedCanvasCvRef.current === lastAdaptedCv) return undefined;
     const { layout } = betaCanvasRenderFieldsForCv(templateId, profileLayout, lastBaseCv, lastAdaptedCv);
     if (!layout) return undefined;
-    // Laisse passer l'enregistrement du CV lui-même (affinage, version rétablie).
-    const timer = window.setTimeout(() => {
-      savedCanvasCvRef.current = lastAdaptedCv;
+    const sent = JSON.stringify(layout);
+    const saved = savedCanvasRef.current;
+    if (saved?.cv === lastAdaptedCv && saved.sent === sent) return undefined;
+    const timer = window.setTimeout(async () => {
+      savedCanvasRef.current = { cv: lastAdaptedCv, sent };
+      await cvPatchRef.current?.catch(() => {});
       apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { canvas_layout: layout })
-        .catch(() => { savedCanvasCvRef.current = null; });
+        .catch(() => { savedCanvasRef.current = null; });
     }, 800);
     return () => window.clearTimeout(timer);
   }, [lastAdaptationId, lastAdaptedCv, lastBaseCv, templateId, profileLayout]);
@@ -3002,7 +3006,8 @@ export default function App() {
           if (lastSelectionA4 && typeof lastSelectionA4 === 'object') {
             patch.selection_a4 = lastSelectionA4;
           }
-          await apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, patch);
+          cvPatchRef.current = apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, patch);
+          await cvPatchRef.current;
         } catch (persistErr) {
           showError(persistErr.message || 'CV affiné en local - enregistrement serveur incomplet. Réessaie ou exporte le dossier.');
         }
@@ -3070,7 +3075,7 @@ export default function App() {
     if (!cv || adapting) return;
     handleSaveCvEdits(cv);
     if (lastAdaptationId) {
-      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
+      cvPatchRef.current = apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
         .catch((err) => showError(err.message || 'Version rétablie ici, mais pas enregistrée. Réessaie.'));
     }
     trackEvent('adapt_version_restored', { adaptation_id: lastAdaptationId });

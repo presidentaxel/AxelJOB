@@ -9,12 +9,9 @@ import Input from './ui/Input.jsx';
 import ApplicationInterviews from './ApplicationInterviews.jsx';
 import DocxExportNoticeModal from './editor/DocxExportNoticeModal.jsx';
 import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from '../lib/canvasExportFormats.js';
-import { betaCanvasRenderFields } from '../lib/betaCanvasTemplate.js';
+import { betaCanvasRenderFields, layoutFollowingCv } from '../lib/betaCanvasTemplate.js';
 
 const DOC_LABELS = { lettre: 'Lettre de motivation', cv: 'CV', fiche: 'Fiche de poste' };
-
-/** Seulement une mise en page recalée sur le CV adapté : sinon ses textes figés sont ceux du profil. */
-const adaptedLayout = (cv) => (cv?.layout?.adapted ? cv.layout : null);
 
 export default function ApplicationDetailModal({ applicationDetailId, applications, onClose, onPosteUpdated, letterGenEnabled, onUpgradeClick }) {
   const [applicationDetail, setApplicationDetail] = useState(null);
@@ -55,7 +52,7 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
     apiPost('/api/render-html', {
       cv: fullCv,
       selection_a4: applicationDetail.selection_a4 || undefined,
-      ...betaCanvasRenderFields(applicationDetail.template_id, adaptedLayout(fullCv)),
+      ...betaCanvasRenderFields(applicationDetail.template_id, layoutFollowingCv(fullCv.layout)),
     })
       .then((html) => setDetailCvHtml(html))
       .catch(() => setDetailCvHtml('<p>Erreur chargement aperçu CV.</p>'));
@@ -113,7 +110,7 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
         template_options: applicationDetail.template_options || undefined,
         selection_a4: applicationDetail.selection_a4 || undefined,
         // Nouvel éditeur : mise en page libre enregistrée avec le CV de la candidature.
-        ...betaCanvasRenderFields(applicationDetail.template_id, adaptedLayout(applicationDetail.full_cv)),
+        ...betaCanvasRenderFields(applicationDetail.template_id, layoutFollowingCv(applicationDetail.full_cv.layout)),
       });
       await saveBlobWithPreferredMethod(blob, filename || 'cv.docx', { preopenedWindow });
     } catch (e) {
