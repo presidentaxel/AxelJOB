@@ -42,6 +42,33 @@ class TestApplicationCanvasLayout(unittest.TestCase):
         self.assertEqual(to_pdf.call_args.args[0], "<p>libre</p>")
         classic.assert_not_called()
 
+    def test_editor_and_application_render_the_same_html(self):
+        payload = _payload()
+        body = main.PdfBody(cv=payload["full_cv"], layout=LAYOUT, template_id="beta")
+        with (
+            patch.object(main, "_get_user_id", return_value=None),
+            patch(
+                "backend.services.generator.generer_pdf_bytes_from_html", return_value=PDF
+            ) as to_pdf,
+        ):
+            main._cv_pdf_bytes_same_as_download(None, body)
+            main._build_cv_pdf_for_application(payload, None)
+        editor, application = (c.args[0] for c in to_pdf.call_args_list)
+        self.assertEqual(application, editor)
+
+
+class TestPatchKeepsLayout(unittest.TestCase):
+    def test_cv_edit_without_layout_keeps_the_saved_one(self):
+        body = main.ApplicationUpdateBody(full_cv={"prenom": "B"})
+        with (
+            patch.object(main, "_require_user_id", return_value="u1"),
+            patch.object(main, "get_adaptation", return_value=_payload()),
+            patch.object(main, "update_adaptation", return_value=_payload()) as update,
+            patch.object(main, "USE_SUPABASE", False),
+        ):
+            main.api_application_update(None, "adapt_1", body)
+        self.assertEqual(update.call_args.args[1]["full_cv"], {"prenom": "B", "layout": LAYOUT})
+
 
 class TestDownloadCv(unittest.TestCase):
     def _download(self, payload):

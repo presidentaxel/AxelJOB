@@ -5424,6 +5424,10 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
+    saved_layout = (current.get("full_cv") or {}).get("layout")
+    if updates.get("full_cv") and saved_layout and not updates["full_cv"].get("layout"):
+        # Une modification du CV sans mise en page ne doit pas effacer celle du nouvel éditeur.
+        updates["full_cv"] = {**updates["full_cv"], "layout": saved_layout}
     if updates.pop("keep_previous_version", False) and updates.get("full_cv"):
         updates["cv_versions"] = _cv_versions_with_current(current)
     for interview in updates.get("interviews") or []:

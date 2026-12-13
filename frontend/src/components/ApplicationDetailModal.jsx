@@ -49,7 +49,11 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
     if (!applicationDetail || detailTab !== 'cv') return;
     const fullCv = applicationDetail.full_cv;
     if (!fullCv) return;
-    apiPost('/api/render-html', { cv: fullCv, selection_a4: applicationDetail.selection_a4 || undefined })
+    apiPost('/api/render-html', {
+      cv: fullCv,
+      selection_a4: applicationDetail.selection_a4 || undefined,
+      ...betaCanvasRenderFields(applicationDetail.template_id, fullCv.layout),
+    })
       .then((html) => setDetailCvHtml(html))
       .catch(() => setDetailCvHtml('<p>Erreur chargement aperçu CV.</p>'));
   }, [applicationDetail, detailTab]);
