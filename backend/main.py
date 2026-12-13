@@ -578,6 +578,18 @@ def _application_canvas_layout(payload: dict) -> dict | None:
     return layout
 
 
+def _is_stale_canvas_pdf(payload: dict) -> bool:
+    """
+    PDF enregistré avant AXE-1419 pour un CV du nouvel éditeur : rendu avec un modèle
+    classique. Un PDF joint par l'utilisateur n'est jamais considéré comme périmé.
+    """
+    return (
+        _application_canvas_layout(payload) is not None
+        and not payload.get("pdf_cv_canvas")
+        and not payload.get("pdf_cv_uploaded")
+    )
+
+
 def _build_cv_pdf_for_application(payload: dict, user_id: str | None) -> tuple[bytes, str]:
     full_cv = payload.get("full_cv")
     if not full_cv:
@@ -5512,6 +5524,10 @@ def api_application_get(request: Request, adaptation_id: str):
         uid = user_id or "default"
         payload = hydrate_application_pdf_urls(payload, uid, adaptation_id)
         payload = hydrate_application_full_cv_photo(payload, uid)
+    if _is_stale_canvas_pdf(payload):
+        # L'aperçu de la fiche ne doit pas montrer l'ancien PDF au modèle classique.
+        payload.pop("pdf_cv_url", None)
+        payload["pdf_cv_stored"] = False
     if payload.get("lettre_corps"):
         from backend.services.letter_generator import corps_lettre_to_html
 
@@ -5589,14 +5605,7 @@ def api_application_download_cv(request: Request, adaptation_id: str):
     if not payload:
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     uid_dl = user_id
-    # PDF enregistré avant AXE-1419 pour un CV du nouvel éditeur : rendu avec un modèle
-    # classique, donc on le régénère. Un PDF joint par l'utilisateur reste servi tel quel.
-    stale_canvas_pdf = (
-        _application_canvas_layout(payload) is not None
-        and not payload.get("pdf_cv_canvas")
-        and not payload.get("pdf_cv_uploaded")
-    )
-    if payload.get("pdf_cv_stored") and user_id and not stale_canvas_pdf:
+    if payload.get("pdf_cv_stored") and user_id and not _is_stale_canvas_pdf(payload):
         raw = download_application_doc_bytes(uid_dl, adaptation_id, "cv")
         if raw:
             poste = (payload.get("poste") or "").strip()

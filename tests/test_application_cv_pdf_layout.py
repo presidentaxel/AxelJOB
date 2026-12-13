@@ -66,6 +66,17 @@ class TestDownloadCv(unittest.TestCase):
         payload = _payload(pdf_cv_stored=True, template_id="bold")
         self.assertEqual(self._download(payload), (b"%PDF-stocke", False))
 
+    def test_detail_does_not_preview_a_stale_pdf(self):
+        payload = _payload(pdf_cv_stored=True, pdf_cv_url="https://exemple/cv.pdf")
+        with (
+            patch.object(main, "_require_user_id", return_value="u1"),
+            patch.object(main, "get_adaptation", return_value=payload),
+            patch.object(main, "USE_SUPABASE", False),
+        ):
+            out = main.api_application_get(None, "adapt_1")
+        self.assertFalse(out["pdf_cv_stored"])
+        self.assertNotIn("pdf_cv_url", out)
+
 
 if __name__ == "__main__":
     unittest.main()
