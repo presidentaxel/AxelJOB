@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { apiGet, apiPost } from '../api';
+import { apiGet, apiPost, apiPut } from '../api';
 import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../analyticsSession';
 import { supabase } from '../lib/supabase';
 import {
@@ -228,6 +228,31 @@ export default function SettingsView({
       cancelled = true;
     };
   }, [session?.user?.id]);
+
+  // L'opposition est aussi enregistrée sur le compte : elle suit l'utilisateur sur ses appareils (AXE-1539).
+  const accountId = session?.user?.id;
+  useEffect(() => {
+    if (!accountId) return;
+    apiGet('/api/account/analytics-opt-out')
+      .then((data) => {
+        if (data?.opt_out) {
+          setAnalyticsOptOut(true);
+          setAudienceOn(false);
+        }
+      })
+      .catch(() => { /* garde le choix du navigateur */ });
+  }, [accountId]);
+
+  const changeAudience = async (on) => {
+    setAnalyticsOptOut(!on);
+    setAudienceOn(on);
+    if (!session) return;
+    try {
+      await apiPut('/api/account/analytics-opt-out', { opt_out: !on });
+    } catch {
+      setError('Impossible d’enregistrer ce choix sur ton compte. Réessaie plus tard.');
+    }
+  };
 
   useEffect(() => () => {
     if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
@@ -654,7 +679,7 @@ export default function SettingsView({
         </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, mesure d’audience et documents légaux.">
+      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, statistiques d’utilisation et documents légaux.">
         {typeof onCookieSettingsClick === 'function' && (
           <div className="settings-actions settings-actions--spaced">
             <Button type="button" variant="secondary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
@@ -666,16 +691,14 @@ export default function SettingsView({
           <input
             type="checkbox"
             checked={audienceOn}
-            onChange={(e) => {
-              setAnalyticsOptOut(!e.target.checked);
-              setAudienceOn(e.target.checked);
-            }}
+            onChange={(e) => changeAudience(e.target.checked)}
           />
           <span>
-            <strong>Mesure d&apos;audience</strong>
+            <strong>Statistiques d&apos;utilisation</strong>
             <br />
-            Statistiques de visite de l&apos;application, pour l&apos;améliorer. Décochez pour ne plus
-            rien envoyer depuis ce navigateur.
+            Pages vues et actions dans l&apos;application, pour l&apos;améliorer. Décoche pour
+            t&apos;y opposer : plus rien n&apos;est enregistré pour ton compte ni depuis ce
+            navigateur.
           </span>
         </label>
         <nav className="settings-links" aria-label="Documents légaux">

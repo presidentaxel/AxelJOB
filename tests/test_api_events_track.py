@@ -105,6 +105,7 @@ class TestAudienceEventsNotLinked(unittest.TestCase):
         req = _FakeRequest()
         req.headers = {"X-Analytics-Session-Id": self.APP_SESSION}
         with (
+            patch("backend.services.analytics_opt_out._pool", return_value=None),
             patch.object(main, "_get_user_id", return_value="user_test"),
             patch.object(main.event_log, "log_event") as mock_log,
         ):
@@ -117,6 +118,11 @@ class TestAudienceEventsNotLinked(unittest.TestCase):
         args, kwargs = calls[0]
         self.assertEqual(args[:3], (event_log.EVENT_PAGE_VIEW, None, {"view": "cv"}))
         self.assertEqual(kwargs["session_id"], self.VISITOR)
+
+    def test_opted_out_account_sends_nothing(self):
+        with patch("backend.services.analytics_opt_out.is_opted_out", return_value=True):
+            calls = self._track({"view": "cv", "attribution": {"source": "x"}})
+        self.assertEqual(calls, [])
 
     def test_attribution_split_to_account_without_ad_ids(self):
         attribution = {"source": "linkedin", "ref_host": "lnkd.in", "gclid": "g", "fbclid": "f"}

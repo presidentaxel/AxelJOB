@@ -2988,6 +2988,32 @@ def api_delete_account(request: Request, body: DeleteAccountBody):
     return {"ok": True}
 
 
+class AnalyticsOptOutBody(BaseModel):
+    opt_out: bool
+
+
+@app.get("/api/account/analytics-opt-out")
+def api_get_analytics_opt_out(request: Request):
+    """Opposition au suivi d'usage et à la mesure d'audience pour ce compte (AXE-1539)."""
+    from backend.services.analytics_opt_out import is_opted_out
+
+    return {"opt_out": is_opted_out(_require_user_id(request))}
+
+
+@app.put("/api/account/analytics-opt-out")
+def api_set_analytics_opt_out(request: Request, body: AnalyticsOptOutBody):
+    from backend.services.analytics_opt_out import OptOutUnavailable, set_opted_out
+
+    user_id = _require_user_id(request)
+    try:
+        set_opted_out(user_id, body.opt_out)
+    except OptOutUnavailable as exc:
+        raise HTTPException(
+            status_code=503, detail="Réglage indisponible pour le moment. Réessaie plus tard."
+        ) from exc
+    return {"opt_out": body.opt_out}
+
+
 @app.post("/api/support-ticket")
 def api_support_ticket(request: Request, body: SupportTicketBody):
     """Ouvre un ticket support : envoie un email au support (Reply-To = user) pour que vous répondiez par mail."""
@@ -5324,6 +5350,11 @@ _AD_CLICK_IDS = {"gclid", "fbclid"}
 def _log_audience_event(
     event_type: str, user_id: str | None, ctx: dict, visitor_id: str | None
 ) -> None:
+    from backend.services.analytics_opt_out import is_opted_out
+
+    # Non lié au compte une fois écrit : le filtre du worker ne peut pas l'écarter.
+    if is_opted_out(user_id):
+        return
     attribution = ctx.pop("attribution", None)
     event_log.log_event(event_type, None, ctx, session_id=_parse_analytics_session_id(visitor_id))
     # La provenance du compte (1er contact) sert aux parcours clients (AXE-1401) :
