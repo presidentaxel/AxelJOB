@@ -60,6 +60,7 @@ def html_to_cv_pdf_bytes(
     )
     from backend.mem_release import release_unused_memory
     from backend.sentry_business import capture_pdf_engine_failure, note_pdf_bytes
+    from backend.services.ai_content_marking import mark_pdf_bytes
 
     try:
         if engine == "chromium":
@@ -85,12 +86,12 @@ def html_to_cv_pdf_bytes(
 
                 out = _wp(html_str, base_resolved, template_id=template_id)
                 _log.info("Export PDF CV - WeasyPrint (repli) termine (%d octets PDF).", len(out))
-            return note_pdf_bytes(out, engine)
+            return note_pdf_bytes(mark_pdf_bytes(out), engine)
         from backend.cv_pdf_weasyprint import html_to_cv_pdf_bytes as _wp
 
         out = _wp(html_str, base_resolved, template_id=template_id)
         _log.info("Export PDF CV - WeasyPrint termine (%d octets PDF).", len(out))
-        return note_pdf_bytes(out, engine)
+        return note_pdf_bytes(mark_pdf_bytes(out), engine)
     finally:
         # Rend au noyau les arenas glibc libérés par WeasyPrint/Chromium (no-op hors Linux).
         # Évite la dérive de RSS qui ne redescend jamais après un pic PDF.
