@@ -2690,7 +2690,6 @@ async def api_stripe_webhook(request: Request):
                     )
                     return {"received": True}
                 await asyncio.to_thread(set_user_plan, uid, "free", stripe_subscription_id="")
-                await asyncio.to_thread(ensure_stripe_customer, uid)
                 _invalidate_stripe_caches_for_user(uid)
                 _invalidate_usage_cache(uid)
                 if deleted_sub_id:
@@ -2767,7 +2766,6 @@ def api_cancel_subscription(request: Request):
         import stripe
 
         client = stripe.StripeClient(STRIPE_SECRET_KEY)
-        ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
         cust_id, sub_id = _resolve_pro_subscription_id(client, user_id)
         if not cust_id or not sub_id:
             raise HTTPException(status_code=404, detail="Aucun abonnement Stripe actif trouvé.")
@@ -2834,15 +2832,27 @@ class CancelFeedbackBody(BaseModel):
 
 @app.post("/api/cancel-feedback")
 def api_cancel_feedback(request: Request, body: CancelFeedbackBody):
-    """Enregistre un feedback optionnel avant accès au portail (ex. raison d'annulation)."""
+    """Enregistre un feedback optionnel avant accès au portail (ex. raison d'annulation).
+
+    Le commentaire libre va en base seulement, jamais dans les journaux (AXE-1546).
+    """
+    from backend.services.support_ticket_store import (
+        SupportTicketUnavailable,
+        cancel_reason_code,
+        save_support_ticket,
+    )
+
     user_id = _get_user_id(request)
-    if body.reason or (body.comment and body.comment.strip()):
-        logger.info(
-            "Cancel feedback user_id=%s reason=%s comment=%s",
-            user_id,
-            body.reason,
-            (body.comment or "")[:200],
-        )
+    reason = cancel_reason_code(body.reason)
+    comment = (body.comment or "").strip()[:2000] or None
+    if reason or comment:
+        logger.info("Cancel feedback user_id=%s reason=%s", user_id, reason)
+        try:
+            save_support_ticket(
+                user_id or "", kind="cancel_feedback", reason=reason, message=comment
+            )
+        except SupportTicketUnavailable:
+            logger.info("Cancel feedback not stored user_id=%s", user_id)
     return {"ok": True}
 
 
@@ -2851,26 +2861,23 @@ class SupportTicketBody(BaseModel):
     message: str
 
 
-def _send_support_ticket_email(
-    to_support: str, user_email: str, subject: str, message: str
-) -> str | None:
-    """Envoie le ticket. None si envoyé, sinon le message à montrer à l'utilisateur."""
+def _send_support_ticket_email(to_support: str, ticket_id: int) -> str | None:
+    """Prévient le support. Ni le texte ni l'e-mail de l'utilisateur ne partent chez Resend."""
     if not RESEND_API_KEY or not to_support:
         return support_ticket_failure_detail(None, production=IS_PRODUCTION)
     try:
         import resend
 
         resend.api_key = RESEND_API_KEY
-        html = support_ticket_email_html(user_email, subject, message, FRONTEND_URL)
+        html = support_ticket_email_html(ticket_id, FRONTEND_URL)
         params = {
             "from": RESEND_FROM_EMAIL,
             "to": [to_support.strip()],
-            "reply_to": user_email,
-            "subject": f"[Ticket] {subject[:80]}",
+            "subject": f"[Ticket] Nouveau ticket n°{ticket_id}",
             "html": html,
         }
         resend.Emails.send(params)
-        logger.info("Support ticket email sent to %s from %s", to_support, user_email)
+        logger.info("Support ticket notification sent ticket_id=%s", ticket_id)
         return None
     except Exception as e:
         logger.exception("Resend support ticket email failed: %s", e)
@@ -2892,15 +2899,15 @@ def _subscription_customer_id(sub) -> str | None:
     return str(sub_cust) if sub_cust else None
 
 
-def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> None:
-    """Annule les abonnements Free et Pro encore facturables avant d'effacer le compte."""
+def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> str | None:
+    """Annule les abonnements Free et Pro encore facturables. Retourne le client Stripe."""
     from backend.services.account_delete import (
         assert_subscription_cancel_confirmed,
         subscription_is_active,
     )
 
     if not STRIPE_SECRET_KEY:
-        return
+        return None
     paywall_off = get_paywall_disabled(user_id)
     try:
         import stripe
@@ -2913,7 +2920,7 @@ def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> 
         else:
             _stored_customer, stored_sub = get_user_stripe_ids(user_id)
         if not cust_id:
-            return
+            return None
         subs = list_billable_subscriptions(client, cust_id)
         known = {str(_stripe_attr(sub, "id") or "") for sub in subs}
         if stored_sub and stored_sub not in known:
@@ -2964,6 +2971,7 @@ def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> 
     if subs:
         _invalidate_stripe_caches_for_user(user_id)
         _invalidate_usage_cache(user_id)
+    return cust_id
 
 
 @app.post("/api/auth/password-setup")
@@ -2983,8 +2991,8 @@ def api_delete_account(request: Request, body: DeleteAccountBody):
     from backend.services.account_delete import delete_my_account
 
     user_id = _require_user_id(request)
-    _cancel_subscription_for_account_deletion(user_id, body.cancel_subscription)
-    delete_my_account(user_id)
+    customer_id = _cancel_subscription_for_account_deletion(user_id, body.cancel_subscription)
+    delete_my_account(user_id, stripe_customer_id=customer_id)
     return {"ok": True}
 
 
@@ -3014,10 +3022,30 @@ def api_set_analytics_opt_out(request: Request, body: AnalyticsOptOutBody):
     return {"opt_out": body.opt_out}
 
 
+@app.get("/api/account/export")
+def api_account_export(request: Request):
+    """Télécharge en ZIP toutes les données du compte du JWT (portabilité, AXE-1548)."""
+    from backend.services.account_export import build_account_export_zip
+
+    user_id = _require_user_id(request)
+    check_rate_limit(user_id, 2, scope="account_export")
+    zip_bytes = build_account_export_zip(user_id)
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="axeljob-mes-donnees.zip"'},
+    )
+
+
 @app.post("/api/support-ticket")
 def api_support_ticket(request: Request, body: SupportTicketBody):
-    """Ouvre un ticket support : envoie un email au support (Reply-To = user) pour que vous répondiez par mail."""
-    _require_user_id(request)
+    """Ouvre un ticket : le texte est enregistré en base, le support reçoit seulement un lien."""
+    from backend.services.support_ticket_store import (
+        SupportTicketUnavailable,
+        save_support_ticket,
+    )
+
+    user_id = _require_user_id(request)
     user_email = _get_user_email_from_jwt(request)
     if not user_email:
         raise HTTPException(
@@ -3036,7 +3064,13 @@ def api_support_ticket(request: Request, body: SupportTicketBody):
         raise HTTPException(status_code=400, detail="Message trop long.")
     if not SUPPORT_EMAIL:
         raise HTTPException(status_code=503, detail="Support non configuré (SUPPORT_EMAIL).")
-    send_error = _send_support_ticket_email(SUPPORT_EMAIL, user_email, subject, message)
+    try:
+        ticket_id = save_support_ticket(user_id, subject=subject, message=message)
+    except SupportTicketUnavailable as exc:
+        raise HTTPException(
+            status_code=503, detail=support_ticket_failure_detail(None, production=True)
+        ) from exc
+    send_error = _send_support_ticket_email(SUPPORT_EMAIL, ticket_id)
     if send_error:
         raise HTTPException(status_code=503, detail=send_error)
     return {"ok": True, "email": user_email}
@@ -3083,6 +3117,21 @@ def _send_support_reply_email(to_email: str, message: str) -> bool:
     except Exception as e:
         logger.exception("Resend support reply email failed: %s", e)
         return False
+
+
+@app.get("/api/admin/support-tickets")
+def api_admin_support_tickets(request: Request):
+    """Tickets support et retours de résiliation des 12 derniers mois. Admins seulement."""
+    _require_support_admin(request)
+    from backend.services.support_ticket_store import (
+        SupportTicketUnavailable,
+        list_support_tickets,
+    )
+
+    try:
+        return {"tickets": list_support_tickets()}
+    except SupportTicketUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Tickets indisponibles.") from exc
 
 
 class SupportReplyBody(BaseModel):
@@ -3132,7 +3181,6 @@ def api_usage(request: Request):
         return cached
     if user_id:
         ensure_implicit_free_adaptation_anchor(user_id)
-        ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
     plan = get_user_plan(uid)
     no_paywall = get_paywall_disabled(uid)
     count_adapt = count_quota_adaptations(uid)
