@@ -187,6 +187,17 @@
   width: 100%;
 }
 
+.auth-legal {
+  margin: 0;
+  font-size: var(--ds-font-size-label-sm);
+  color: var(--ds-color-text-muted);
+  text-align: center;
+}
+
+.auth-legal a {
+  color: var(--ds-color-text-link);
+}
+
 .auth-toggle {
   background: none;
   border: none;
