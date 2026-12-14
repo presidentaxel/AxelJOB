@@ -61,6 +61,13 @@ services:
         # Upload source maps (AXE-368). Vide = skip plugin, build OK.
         SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
     restart: unless-stopped
+    # Journaux d'accès nginx (IP) : l'image nginx les envoie sur stdout, donc dans les logs Docker.
+    # Rotation (AXE-1541) : 3 fichiers de 10 Mo au plus. Borne la taille, pas la durée (cible : 6 mois).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "3000:80"
     depends_on:
