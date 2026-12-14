@@ -2,7 +2,7 @@
    CV Template "Créatif" - Vibrant left sidebar
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Inter:wght@400;600;700&display=swap');
+@import url('/fonts/cv-fonts.css');
 
 :root {
   /* 200px comme Moderne + WeasyPrint (@page, grille PDF) */

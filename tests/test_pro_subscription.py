@@ -356,13 +356,14 @@ class TestStripeWebhook(unittest.TestCase):
             patch.object(main, "find_user_id_by_stripe_subscription_id", return_value="user_1"),
             patch.object(main, "get_user_stripe_ids", return_value=("cus_123", "sub_456")),
             patch.object(main, "set_user_plan") as fake_set,
-            patch.object(main, "ensure_stripe_customer"),
+            patch.object(main, "ensure_stripe_customer") as ensure_customer,
             patch.object(main, "_invalidate_stripe_caches_for_user"),
             patch.object(main, "_invalidate_usage_cache"),
         ):
             out = self._run(main.api_stripe_webhook(req))
 
         self.assertEqual(out, {"received": True})
+        ensure_customer.assert_not_called()
         fake_set.assert_called_once()
         args, kwargs = fake_set.call_args
         self.assertEqual(args[0], "user_1")
@@ -627,7 +628,7 @@ class TestUsageEndpoint(unittest.TestCase):
         with (
             patch.object(main, "_get_user_id", return_value="user_1"),
             patch.object(main, "ensure_implicit_free_adaptation_anchor"),
-            patch.object(main, "ensure_stripe_customer"),
+            patch.object(main, "ensure_stripe_customer") as ensure_customer,
             patch.object(main, "get_user_plan", return_value="free"),
             patch.object(main, "get_paywall_disabled", return_value=False),
             patch.object(main, "count_quota_adaptations", return_value=0),
@@ -641,6 +642,8 @@ class TestUsageEndpoint(unittest.TestCase):
         ):
             out = main.api_usage(_FakeRequest())
         self.assertTrue(out["pro_quarterly_available"])
+        # AXE-1544 : un compte gratuit n'ouvre plus de client Stripe en chargeant ses quotas.
+        ensure_customer.assert_not_called()
 
     def test_pro_user_reports_pro_plan_and_unlimited(self):
         req = _FakeRequest()

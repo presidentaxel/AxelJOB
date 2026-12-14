@@ -8,6 +8,7 @@ from fastapi import HTTPException
 
 from backend import main
 from backend.main import SupportTicketBody
+from backend.services import support_ticket_store
 from backend.services.support_ticket import (
     SUPPORT_TICKET_RESEND_SANDBOX,
     SUPPORT_TICKET_SEND_FAILED,
@@ -50,6 +51,7 @@ def test_api_dev_returns_sandbox_detail(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(main, "RESEND_FROM_EMAIL", "AxeL Job <onboarding@resend.dev>")
     monkeypatch.setattr(main, "_require_user_id", lambda _request: "user_test")
     monkeypatch.setattr(main, "_get_user_email_from_jwt", lambda _request: "user@example.test")
+    monkeypatch.setattr(support_ticket_store, "save_support_ticket", lambda *_a, **_k: 7)
     body = SupportTicketBody(subject="Sujet", message="Bonjour")
     with patch("resend.Emails.send", _raise_sandbox):
         with pytest.raises(HTTPException) as exc:
@@ -65,6 +67,7 @@ def test_api_production_keeps_generic_detail(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(main, "RESEND_FROM_EMAIL", "AxeL Job <onboarding@resend.dev>")
     monkeypatch.setattr(main, "_require_user_id", lambda _request: "user_test")
     monkeypatch.setattr(main, "_get_user_email_from_jwt", lambda _request: "user@example.test")
+    monkeypatch.setattr(support_ticket_store, "save_support_ticket", lambda *_a, **_k: 7)
     body = SupportTicketBody(subject="Sujet", message="Bonjour")
     with patch("resend.Emails.send", _raise_sandbox):
         with pytest.raises(HTTPException) as exc:

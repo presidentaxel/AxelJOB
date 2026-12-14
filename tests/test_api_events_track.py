@@ -92,5 +92,50 @@ class TestRouteAcceptsLogin(unittest.TestCase):
         self.assertEqual(mock_log.call_args.args[2], {"method": "google"})
 
 
+class TestAudienceEventsNotLinked(unittest.TestCase):
+    """AXE-1539 : mesure d'audience exemptée, sans lien avec le compte."""
+
+    VISITOR = "11111111-2222-3333-4444-555555555555"
+    APP_SESSION = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+
+    def _track(self, context):
+        body = main.TrackEventBody(
+            event_type=event_log.EVENT_PAGE_VIEW, context=context, session_id=self.VISITOR
+        )
+        req = _FakeRequest()
+        req.headers = {"X-Analytics-Session-Id": self.APP_SESSION}
+        with (
+            patch("backend.services.analytics_opt_out._pool", return_value=None),
+            patch.object(main, "_get_user_id", return_value="user_test"),
+            patch.object(main.event_log, "log_event") as mock_log,
+        ):
+            self.assertEqual(main.api_events_track(req, body), {"ok": True})
+        return mock_log.call_args_list
+
+    def test_page_view_without_account_nor_app_session(self):
+        calls = self._track({"view": "cv"})
+        self.assertEqual(len(calls), 1)
+        args, kwargs = calls[0]
+        self.assertEqual(args[:3], (event_log.EVENT_PAGE_VIEW, None, {"view": "cv"}))
+        self.assertEqual(kwargs["session_id"], self.VISITOR)
+
+    def test_opted_out_account_sends_nothing(self):
+        with patch("backend.services.analytics_opt_out.is_opted_out", return_value=True):
+            calls = self._track({"view": "cv", "attribution": {"source": "x"}})
+        self.assertEqual(calls, [])
+
+    def test_attribution_split_to_account_without_ad_ids(self):
+        attribution = {"source": "linkedin", "ref_host": "lnkd.in", "gclid": "g", "fbclid": "f"}
+        calls = self._track({"view": "cv", "attribution": attribution})
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0].args[1], None)
+        self.assertNotIn("attribution", calls[0].args[2])
+        self.assertEqual(calls[1].args[0], event_log.EVENT_FIRST_TOUCH_ATTRIBUTION)
+        self.assertEqual(calls[1].args[1], "user_test")
+        self.assertEqual(
+            calls[1].args[2], {"attribution": {"source": "linkedin", "ref_host": "lnkd.in"}}
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
