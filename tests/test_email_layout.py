@@ -136,11 +136,11 @@ def test_cancelled_email_is_sent_with_the_template() -> None:
     assert "31 décembre 2026" in fake.Emails.send.call_args.args[0]["html"]
 
 
-def test_support_ticket_escapes_every_user_field() -> None:
-    out = support_ticket_email_html(f"a{XSS}@x.test", XSS, f"ligne1\n{XSS}")
-    assert "<script>" not in out
+def test_support_ticket_notification_has_only_a_link() -> None:
+    out = support_ticket_email_html(42, "https://job.example.test")
     assert "Nouveau ticket" in out
-    assert "ligne1<br>" in out
+    assert "n°42" in out
+    assert "https://job.example.test/app/support" in out
 
 
 def test_support_reply_escapes_the_message() -> None:

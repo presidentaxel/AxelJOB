@@ -2834,15 +2834,27 @@ class CancelFeedbackBody(BaseModel):
 
 @app.post("/api/cancel-feedback")
 def api_cancel_feedback(request: Request, body: CancelFeedbackBody):
-    """Enregistre un feedback optionnel avant accès au portail (ex. raison d'annulation)."""
+    """Enregistre un feedback optionnel avant accès au portail (ex. raison d'annulation).
+
+    Le commentaire libre va en base seulement, jamais dans les journaux (AXE-1546).
+    """
+    from backend.services.support_ticket_store import (
+        SupportTicketUnavailable,
+        cancel_reason_code,
+        save_support_ticket,
+    )
+
     user_id = _get_user_id(request)
-    if body.reason or (body.comment and body.comment.strip()):
-        logger.info(
-            "Cancel feedback user_id=%s reason=%s comment=%s",
-            user_id,
-            body.reason,
-            (body.comment or "")[:200],
-        )
+    reason = cancel_reason_code(body.reason)
+    comment = (body.comment or "").strip()[:2000] or None
+    if reason or comment:
+        logger.info("Cancel feedback user_id=%s reason=%s", user_id, reason)
+        try:
+            save_support_ticket(
+                user_id or "", kind="cancel_feedback", reason=reason, message=comment
+            )
+        except SupportTicketUnavailable:
+            logger.info("Cancel feedback not stored user_id=%s", user_id)
     return {"ok": True}
 
 
@@ -2851,26 +2863,23 @@ class SupportTicketBody(BaseModel):
     message: str
 
 
-def _send_support_ticket_email(
-    to_support: str, user_email: str, subject: str, message: str
-) -> str | None:
-    """Envoie le ticket. None si envoyé, sinon le message à montrer à l'utilisateur."""
+def _send_support_ticket_email(to_support: str, ticket_id: int) -> str | None:
+    """Prévient le support. Ni le texte ni l'e-mail de l'utilisateur ne partent chez Resend."""
     if not RESEND_API_KEY or not to_support:
         return support_ticket_failure_detail(None, production=IS_PRODUCTION)
     try:
         import resend
 
         resend.api_key = RESEND_API_KEY
-        html = support_ticket_email_html(user_email, subject, message, FRONTEND_URL)
+        html = support_ticket_email_html(ticket_id, FRONTEND_URL)
         params = {
             "from": RESEND_FROM_EMAIL,
             "to": [to_support.strip()],
-            "reply_to": user_email,
-            "subject": f"[Ticket] {subject[:80]}",
+            "subject": f"[Ticket] Nouveau ticket n°{ticket_id}",
             "html": html,
         }
         resend.Emails.send(params)
-        logger.info("Support ticket email sent to %s from %s", to_support, user_email)
+        logger.info("Support ticket notification sent ticket_id=%s", ticket_id)
         return None
     except Exception as e:
         logger.exception("Resend support ticket email failed: %s", e)
@@ -2990,8 +2999,13 @@ def api_delete_account(request: Request, body: DeleteAccountBody):
 
 @app.post("/api/support-ticket")
 def api_support_ticket(request: Request, body: SupportTicketBody):
-    """Ouvre un ticket support : envoie un email au support (Reply-To = user) pour que vous répondiez par mail."""
-    _require_user_id(request)
+    """Ouvre un ticket : le texte est enregistré en base, le support reçoit seulement un lien."""
+    from backend.services.support_ticket_store import (
+        SupportTicketUnavailable,
+        save_support_ticket,
+    )
+
+    user_id = _require_user_id(request)
     user_email = _get_user_email_from_jwt(request)
     if not user_email:
         raise HTTPException(
@@ -3010,7 +3024,13 @@ def api_support_ticket(request: Request, body: SupportTicketBody):
         raise HTTPException(status_code=400, detail="Message trop long.")
     if not SUPPORT_EMAIL:
         raise HTTPException(status_code=503, detail="Support non configuré (SUPPORT_EMAIL).")
-    send_error = _send_support_ticket_email(SUPPORT_EMAIL, user_email, subject, message)
+    try:
+        ticket_id = save_support_ticket(user_id, subject=subject, message=message)
+    except SupportTicketUnavailable as exc:
+        raise HTTPException(
+            status_code=503, detail=support_ticket_failure_detail(None, production=True)
+        ) from exc
+    send_error = _send_support_ticket_email(SUPPORT_EMAIL, ticket_id)
     if send_error:
         raise HTTPException(status_code=503, detail=send_error)
     return {"ok": True, "email": user_email}
@@ -3057,6 +3077,21 @@ def _send_support_reply_email(to_email: str, message: str) -> bool:
     except Exception as e:
         logger.exception("Resend support reply email failed: %s", e)
         return False
+
+
+@app.get("/api/admin/support-tickets")
+def api_admin_support_tickets(request: Request):
+    """Tickets support et retours de résiliation des 12 derniers mois. Admins seulement."""
+    _require_support_admin(request)
+    from backend.services.support_ticket_store import (
+        SupportTicketUnavailable,
+        list_support_tickets,
+    )
+
+    try:
+        return {"tickets": list_support_tickets()}
+    except SupportTicketUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Tickets indisponibles.") from exc
 
 
 class SupportReplyBody(BaseModel):

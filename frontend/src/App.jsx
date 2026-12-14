@@ -29,6 +29,7 @@ import { fetchAuthSessionWithTimeout } from './lib/supabaseAuthSession';
 import { analyticsAttrs } from './lib/analyticsAttrs.js';
 import { ADAPT_PLAN_TIMEOUT_MS, ADAPT_RUN_TIMEOUT_MS } from './lib/fetchWithDeadline.js';
 import CvChatComposer from './components/CvChatComposer.jsx';
+import SupportTicketsAdmin from './components/SupportTicketsAdmin.jsx';
 import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
@@ -5505,6 +5506,7 @@ export default function App() {
               </div>
             </section>
             <SupportTicketSection />
+            {usage?.is_support && <SupportTicketsAdmin />}
             {usage?.is_support && <SupportReplySection />}
           </div>
         </div>
