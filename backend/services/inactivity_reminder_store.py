@@ -142,7 +142,7 @@ def claim_reminder(user_id: str, *, days: int, now: datetime | None = None) -> i
         raise InactivityReminderUnavailable("unavailable") from exc
 
 
-def release_claim(claim_id: int) -> None:
+def release_claim(claim_id: int, *, kind: str = "reminder") -> None:
     """Retire une réservation si l'envoi n'a pas abouti."""
     pool = _pool()
     try:
@@ -150,9 +150,9 @@ def release_claim(claim_id: int) -> None:
             cur.execute(
                 """
                 DELETE FROM public.inactivity_reminder_sends
-                WHERE id = %s AND kind = 'reminder'
+                WHERE id = %s AND kind = %s
                 """,
-                (int(claim_id),),
+                (int(claim_id), kind),
             )
             conn.commit()
     except Exception as exc:
@@ -187,6 +187,76 @@ def record_send(user_id: str, *, kind: str) -> None:
     logger.info("inactivity_reminder sent user_id=%s kind=%s", uid, kind)
 
 
+# AXE-1633 : comptes sans connexion depuis le seuil (Supabase Auth, à défaut la création).
+_INACTIVE_SQL = """
+    SELECT
+      u.id::text AS user_id,
+      COALESCE(u.last_sign_in_at, u.created_at) AS last_seen_at,
+      (COALESCE(p.plan, 'free') = 'pro') AS pro,
+      n.last_notice_at AS last_notice_at
+    FROM auth.users u
+    LEFT JOIN public.user_plans p ON p.user_id = u.id::text
+    LEFT JOIN LATERAL (
+      SELECT max(r.sent_at) AS last_notice_at
+      FROM public.inactivity_reminder_sends r
+      WHERE r.user_id = u.id::text AND r.kind = 'deletion_notice'
+    ) n ON true
+    WHERE COALESCE(u.last_sign_in_at, u.created_at) <= %s
+      AND (%s::uuid IS NULL OR u.id = %s::uuid)
+    ORDER BY last_seen_at
+"""
+
+
+def inactive_account_rows(cutoff: datetime, user_id: str | None = None) -> list[dict]:
+    pool = _pool()
+    try:
+        from psycopg.rows import dict_row
+
+        with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(_INACTIVE_SQL, (cutoff, user_id, user_id))
+            return list(cur.fetchall() or [])
+    except Exception as exc:
+        if _missing_table(exc):
+            raise InactivityReminderUnavailable("migration_required") from exc
+        logger.info("inactive accounts load failed: %s", type(exc).__name__)
+        raise InactivityReminderUnavailable("unavailable") from exc
+
+
+def claim_deletion_notice(user_id: str, *, cutoff: datetime, accept) -> int | None:
+    """Réserve la prévenance avant Resend. None si le compte n'est plus concerné."""
+    uid = (user_id or "").strip()
+    if not _USER_ID.match(uid):
+        raise ValueError("identifiant de compte invalide")
+    pool = _pool()
+    try:
+        with pool.connection() as conn:
+            with conn.transaction():
+                from psycopg.rows import dict_row
+
+                with conn.cursor(row_factory=dict_row) as cur:
+                    cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (uid,))
+                    cur.fetchone()
+                    cur.execute(_INACTIVE_SQL, (cutoff, uid, uid))
+                    row = cur.fetchone()
+                    if row is None or not accept(row):
+                        return None
+                    cur.execute(
+                        """
+                        INSERT INTO public.inactivity_reminder_sends (user_id, kind)
+                        VALUES (%s, 'deletion_notice')
+                        RETURNING id
+                        """,
+                        (uid,),
+                    )
+                    claimed = cur.fetchone()
+                return int(claimed["id"]) if claimed else None
+    except Exception as exc:
+        if _missing_table(exc):
+            raise InactivityReminderUnavailable("migration_required") from exc
+        logger.info("deletion notice claim failed: %s", type(exc).__name__)
+        raise InactivityReminderUnavailable("unavailable") from exc
+
+
 def list_journal(*, limit: int = 50) -> list[dict]:
     cap = max(1, min(int(limit), 100))
     pool = _pool()
@@ -196,6 +266,7 @@ def list_journal(*, limit: int = 50) -> list[dict]:
                 """
                 SELECT user_id, sent_at, kind
                 FROM public.inactivity_reminder_sends
+                WHERE kind IN ('reminder', 'test')
                 ORDER BY sent_at DESC
                 LIMIT %s
                 """,

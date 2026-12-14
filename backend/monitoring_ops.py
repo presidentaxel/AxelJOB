@@ -982,6 +982,7 @@ async def monitoring_ticker_loop() -> None:
     await asyncio.sleep(5)
     while True:
         try:
+            await asyncio.to_thread(_inactive_accounts_quietly)
             tick_system_and_db()
             _probe_gemini_quietly()
             evaluate_alerts()
@@ -1000,3 +1001,12 @@ def start_monitoring_background() -> None:
         loop.create_task(monitoring_ticker_loop())
     except Exception as e:
         logger.warning("monitoring background task not started: %s", e)
+
+
+def _inactive_accounts_quietly() -> None:
+    try:
+        from backend.services.inactive_account_purge import run_if_due
+
+        run_if_due()
+    except Exception:
+        logger.exception("inactive accounts pass skipped")
