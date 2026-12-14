@@ -1610,19 +1610,22 @@ def _icon_svg(name: str, fill: str = "currentColor", paint: str | None = None) -
     )
 
 
+# Polices de pdf_export/fonts (famille, graisse, fichier), aussi utilisées par cv_pdf_weasyprint.
+LOCAL_PDF_FONTS = (
+    ("Inter", 400, "Inter-Regular.ttf"),
+    ("Inter", 600, "Inter-SemiBold.ttf"),
+    ("Inter", 700, "Inter-Bold.ttf"),
+    ("Plus Jakarta Sans", 400, "PlusJakartaSans-Regular.ttf"),
+    ("Plus Jakarta Sans", 600, "PlusJakartaSans-SemiBold.ttf"),
+    ("Plus Jakarta Sans", 700, "PlusJakartaSans-Bold.ttf"),
+    ("Plus Jakarta Sans", 800, "PlusJakartaSans-ExtraBold.ttf"),
+)
+
+
 def _local_font_faces_css() -> str:
     """@font-face locaux (pdf_export/fonts) — fiables pour WeasyPrint sans réseau."""
-    faces = [
-        ("Inter", 400, "Inter-Regular.ttf"),
-        ("Inter", 600, "Inter-SemiBold.ttf"),
-        ("Inter", 700, "Inter-Bold.ttf"),
-        ("Plus Jakarta Sans", 400, "PlusJakartaSans-Regular.ttf"),
-        ("Plus Jakarta Sans", 600, "PlusJakartaSans-SemiBold.ttf"),
-        ("Plus Jakarta Sans", 700, "PlusJakartaSans-Bold.ttf"),
-        ("Plus Jakarta Sans", 800, "PlusJakartaSans-ExtraBold.ttf"),
-    ]
     chunks: list[str] = []
-    for family, weight, filename in faces:
+    for family, weight, filename in LOCAL_PDF_FONTS:
         url = f"pdf_export/fonts/{filename}"
         chunks.append(
             "@font-face {\n"
