@@ -1,4 +1,4 @@
-"""Client Stripe du compte, avec l'abonnement Free à 0€."""
+"""Client Stripe du compte, créé seulement au passage en Pro (AXE-1544)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import logging
 import time
 
 from backend.config import STRIPE_PRICE_ID_FREE, STRIPE_SECRET_KEY
-from backend.db import attach_user_stripe_ids, get_user_plan, get_user_stripe_ids
+from backend.db import attach_user_stripe_ids, get_user_stripe_ids
 from backend.services.billing_notifications import stripe_client
 
 logger = logging.getLogger(__name__)
@@ -21,40 +21,31 @@ def ensure_stripe_customer(
     email: str | None = None,
     create_if_missing: bool = True,
 ) -> str | None:
-    """Retrouve ou crée le Customer Stripe et, en plan free, l'abonnement à 0€.
+    """Retrouve ou crée le Customer Stripe, sans abonnement.
 
-    create_if_missing=False ne fait que retrouver un client déjà là : la
-    suppression de compte s'en sert pour ne pas ouvrir un client au moment
-    de l'effacement. Un compte Pro n'en reçoit pas un deuxième. Si Stripe ne
-    répond pas, retourne None : le compte Auth reste valide.
+    Appelé au lancement du Checkout Pro seulement : un compte gratuit n'a pas de
+    client Stripe. create_if_missing=False ne fait que retrouver un client déjà
+    là (suppression de compte). Si Stripe ne répond pas, retourne None : le
+    Checkout crée alors le client lui-même.
     """
     uid = (user_id or "").strip()
     if not uid or uid == "default" or "'" in uid or '"' in uid:
         return None
-    customer_id, subscription_id = get_user_stripe_ids(uid)
+    customer_id, _subscription_id = get_user_stripe_ids(uid)
+    if customer_id or not STRIPE_SECRET_KEY:
+        return customer_id
     if not create_if_missing:
-        if customer_id or not STRIPE_SECRET_KEY:
-            return customer_id
         try:
-            client = stripe_client(STRIPE_SECRET_KEY)
-            return _find_customer_id(client, uid)
+            return _find_customer_id(stripe_client(STRIPE_SECRET_KEY), uid)
         except Exception:
             logger.warning("stripe customer lookup failed for %s", uid, exc_info=True)
             return None
-    plan = get_user_plan(uid) or "free"
-    if plan not in ("free", "pro"):
-        plan = "free"
-    if customer_id and (subscription_id or plan == "pro"):
-        return customer_id
-    if not STRIPE_SECRET_KEY:
-        return customer_id
     now = time.monotonic()
     if _failed_until.get(uid, 0.0) > now:
-        return customer_id
+        return None
     try:
         client = stripe_client(STRIPE_SECRET_KEY)
-        if not customer_id:
-            customer_id = _find_customer_id(client, uid)
+        customer_id = _find_customer_id(client, uid)
         if not customer_id:
             params: dict[str, object] = {"metadata": {"user_id": uid}}
             mail = (email or "").strip()
@@ -68,31 +59,13 @@ def ensure_stripe_customer(
         if not customer_id:
             return None
         customer_id = str(customer_id)
-        if get_user_plan(uid) == "pro" or not STRIPE_PRICE_ID_FREE:
-            attach_user_stripe_ids(uid, customer_id)
-            _failed_until.pop(uid, None)
-            return customer_id
-        active_id = _first_active_subscription_id(client, customer_id)
-        if not active_id:
-            created_sub = client.subscriptions.create(
-                params={
-                    "customer": customer_id,
-                    "items": [{"price": STRIPE_PRICE_ID_FREE}],
-                    "metadata": {"user_id": uid, "plan": "free"},
-                }
-            )
-            active_id = getattr(created_sub, "id", None)
-        attach_user_stripe_ids(
-            uid,
-            customer_id,
-            stripe_subscription_id=str(active_id) if active_id else None,
-        )
+        attach_user_stripe_ids(uid, customer_id)
         _failed_until.pop(uid, None)
         return customer_id
     except Exception:
         logger.warning("ensure_stripe_customer failed for %s", uid, exc_info=True)
         _failed_until[uid] = now + _RETRY_AFTER_SEC
-        return customer_id
+        return None
 
 
 def cancel_free_subscriptions(customer_id: str, keep_subscription_id: str | None = None) -> None:
@@ -147,17 +120,6 @@ def subscription_price_id(sub) -> str | None:
         return price
     found = _attr(price, "id")
     return str(found) if found else None
-
-
-def _first_active_subscription_id(client, customer_id: str) -> str | None:
-    listed = client.subscriptions.list(
-        params={"customer": customer_id, "status": "active", "limit": 10}
-    )
-    for sub in getattr(listed, "data", None) or []:
-        sub_id = getattr(sub, "id", None)
-        if sub_id:
-            return str(sub_id)
-    return None
 
 
 def _find_customer_id(client, user_id: str) -> str | None:
