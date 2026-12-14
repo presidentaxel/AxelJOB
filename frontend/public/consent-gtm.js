@@ -1,9 +1,12 @@
 /**
  * Consent Mode v2 (RGPD / EEE) + chargement Google Tag Manager.
  * Stockage : localStorage clé axel_job_consent_v1
+ * gtm.js n'est inséré qu'après accord (mesure d'audience ou publicité) : aucun appel Google avant (AXE-1538).
  */
 (function () {
   var STORAGE_KEY = 'axel_job_consent_v1';
+  // Choix redemandé au bout de 6 mois (recommandation CNIL), 182 jours pour rester en dessous.
+  var CONSENT_MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
   var GTM_ID = (window.__AXEL_GTM_ID__ || '').trim();
 
   window.dataLayer = window.dataLayer || [];
@@ -33,7 +36,11 @@
     return true;
   }
 
-  if (validGtmId(GTM_ID)) {
+  var gtmLoaded = false;
+
+  function loadGtm() {
+    if (gtmLoaded || !validGtmId(GTM_ID)) return;
+    gtmLoaded = true;
     (function (w, d, s, l, i) {
       w[l] = w[l] || [];
       w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
@@ -53,6 +60,10 @@
       var o = JSON.parse(raw);
       if (!o || typeof o !== 'object') return null;
       if (o.v !== 1) return null;
+      if (typeof o.t !== 'number' || Date.now() - o.t > CONSENT_MAX_AGE_MS) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
       return o;
     } catch (_) {
       return null;
@@ -85,6 +96,7 @@
     } catch (_) {
       /* CustomEvent indisponible */
     }
+    if (analytics || marketing) loadGtm();
   }
 
   function applySaved(c) {
@@ -143,6 +155,11 @@
 
   function commitConsent(analytics, marketing) {
     writeConsent({ v: 1, analytics: !!analytics, marketing: !!marketing, t: Date.now() });
+    // Retrait du consentement : un GTM déjà chargé ne se décharge pas, on recharge la page sans lui.
+    if (gtmLoaded && !analytics && !marketing) {
+      window.location.reload();
+      return;
+    }
     pushConsentUpdate(!!analytics, !!marketing);
     var saveBtn = document.getElementById('axel-cookie-save');
     if (saveBtn) saveBtn.hidden = true;
@@ -191,7 +208,7 @@
       '<span>Publicité pertinente et mesure des campagnes (si activé dans Tag Manager).</span></label></div></div>' +
       '<div class="axel-cookie-banner__actions">' +
       '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--primary" id="axel-cookie-accept-all">Tout accepter</button>' +
-      '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--ghost" id="axel-cookie-reject">Tout refuser</button>' +
+      '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--primary" id="axel-cookie-reject">Tout refuser</button>' +
       '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--link" id="axel-cookie-customize">Personnaliser</button>' +
       '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--primary" id="axel-cookie-save" hidden>Enregistrer mes choix</button>' +
       '</div></div>';
