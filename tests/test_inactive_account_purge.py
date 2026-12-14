@@ -95,12 +95,14 @@ class TestRunPass(unittest.TestCase):
         send.assert_not_called()
         claim.assert_not_called()
 
-    def test_deletion_off_by_default(self):
-        due = [_row(last_notice_at=NOW - timedelta(days=31))]
-        done, *_rest, delete = self._run(due, enabled=False)
+    def test_flag_off_sends_nothing_and_deletes_nothing(self):
+        rows = [_row(), _row(last_notice_at=NOW - timedelta(days=31))]
+        done, _load, claim, _release, send, delete = self._run(rows, enabled=False)
+        claim.assert_not_called()
+        send.assert_not_called()
         delete.assert_not_called()
-        self.assertEqual(done["due"], 1)
-        self.assertEqual(done["deleted"], 0)
+        self.assertEqual((done["to_notice"], done["due"]), (1, 1))
+        self.assertEqual((done["notices"], done["deleted"]), (0, 0))
 
     def test_login_between_selection_and_deletion_keeps_account(self):
         notice = NOW - timedelta(days=31)

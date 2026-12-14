@@ -5,8 +5,9 @@ Un compte Pro n'est jamais concerné. Une connexion après la prévenance annule
 suppression ; si le compte redevient inactif 3 ans, une nouvelle prévenance part.
 
 La suppression appelle `delete_my_account`, comme la suppression demandée par
-l'utilisateur. Elle reste coupée tant que INACTIVE_ACCOUNT_DELETION_ENABLED n'est pas à 1 :
-seules les prévenances partent. Les journaux ne contiennent que des totaux.
+l'utilisateur. Tant que INACTIVE_ACCOUNT_DELETION_ENABLED n'est pas à 1, la passe
+n'envoie rien et ne supprime rien : elle compte seulement les comptes éligibles.
+Les journaux ne contiennent que des totaux.
 """
 
 from __future__ import annotations
@@ -101,24 +102,27 @@ def run_pass(now: datetime | None = None) -> dict[str, int]:
 
     moment = as_utc(now or datetime.now(timezone.utc))
     rows = store.inactive_account_rows(moment - timedelta(days=INACTIVE_DAYS))
-    to_notice = [r for r in rows if needs_notice(r, moment)][:MAX_PER_PASS]
+    to_notice = [r for r in rows if needs_notice(r, moment)]
     due = [r for r in rows if due_for_deletion(r, moment)]
-    done = {"notices": 0, "deleted": 0, "due": len(due), "failed": 0}
-    for row in to_notice:
+    done = {"to_notice": len(to_notice), "due": len(due), "notices": 0, "deleted": 0, "failed": 0}
+    # Une prévenance ne doit jamais annoncer une suppression qui n'aura pas lieu.
+    if not deletion_enabled():
+        logger.info("comptes inactifs (suppression coupée, rien envoyé): %s", done)
+        return done
+    for row in to_notice[:MAX_PER_PASS]:
         try:
             if _send_notice(str(row["user_id"]), moment):
                 done["notices"] += 1
         except Exception as exc:
             done["failed"] += 1
             logger.warning("inactive account notice failed: %s", type(exc).__name__)
-    if deletion_enabled():
-        for row in due[:MAX_PER_PASS]:
-            try:
-                if _delete_if_still_due(str(row["user_id"]), moment):
-                    done["deleted"] += 1
-            except Exception as exc:
-                done["failed"] += 1
-                logger.warning("inactive account delete failed: %s", type(exc).__name__)
+    for row in due[:MAX_PER_PASS]:
+        try:
+            if _delete_if_still_due(str(row["user_id"]), moment):
+                done["deleted"] += 1
+        except Exception as exc:
+            done["failed"] += 1
+            logger.warning("inactive account delete failed: %s", type(exc).__name__)
     logger.info("comptes inactifs: %s", done)
     return done
 
