@@ -45,7 +45,19 @@ function LinkedInIcon({ className }) {
   );
 }
 
-const AUTH_ASIDE_POINTS = ['10 adaptations de CV offertes', 'Score ATS sur chaque candidature', 'Sans carte bancaire'];
+/** Information art. 13 RGPD et condition d'âge, visible avant les trois façons de créer un compte. */
+function SignUpNotice() {
+  return (
+    <p className="auth-legal">
+      En créant un compte (e-mail, Google ou LinkedIn), tu confirmes avoir 18 ans ou plus et tu acceptes les{' '}
+      <a href="/cgu" target="_blank" rel="noopener noreferrer">CGU</a>. AXEL PROJECT SAS traite tes données pour
+      gérer ton compte, adapter ton CV et suivre tes candidatures. Détails et droits dans la{' '}
+      <a href="/confidentialite" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>.
+    </p>
+  );
+}
+
+const AUTH_ASIDE_POINTS =['10 adaptations de CV offertes', 'Score ATS sur chaque candidature', 'Sans carte bancaire'];
 
 /** Panneau encre à droite des pages de connexion / inscription (ordre DOM : après le formulaire). */
 export function AuthAside() {
@@ -395,6 +407,8 @@ export default function AuthForm({ onSuccess, linkedInOnly = false }) {
       <Button type="submit" variant="primary" className="auth-submit" disabled={loading} loading={loading} {...analyticsAttrs('login-cta-submit', 'login', 'primary', 'cta')}>
         {loading ? '…' : resetMode ? 'Envoyer le lien' : isSignUp ? 'Créer un compte' : 'Se connecter'}
       </Button>
+      {/* Aussi en connexion : Google et LinkedIn y créent un compte s'il n'existe pas (AXE-1543). */}
+      {!resetMode && <SignUpNotice />}
       {!resetMode && !isSignUp && (
         <button type="button" className="auth-toggle" onClick={() => navigate(AUTH_PATHS.reset)} {...analyticsAttrs('login-link-forgot', 'login', 'tertiary', 'nav')}>
           Mot de passe oublié ?
