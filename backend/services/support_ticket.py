@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from backend.services.billing_notifications import primary_frontend_base_url
-from backend.services.email_layout import detail, multiline, paragraph, quote, render_email
+from backend.services.email_layout import link, multiline, paragraph, quote, render_email
 
 SUPPORT_TICKET_SEND_FAILED = "Envoi du ticket impossible. Réessaie ou contacte-nous par email."
 
@@ -35,21 +35,21 @@ def support_ticket_failure_detail(exc: BaseException | None, *, production: bool
     return SUPPORT_TICKET_SEND_FAILED
 
 
-def support_ticket_email_html(
-    user_email: str, subject: str, message: str, frontend_url: str | None = None
-) -> str:
-    """E-mail reçu par l'équipe : le contenu de l'utilisateur est toujours échappé."""
+def support_ticket_email_html(ticket_id: int, frontend_url: str | None = None) -> str:
+    """Notification à l'équipe : aucun texte ni e-mail de l'utilisateur, seulement un lien.
+
+    Resend stocke les e-mails aux États-Unis : le contenu du ticket reste en base (AXE-1546).
+    """
+    base = primary_frontend_base_url(frontend_url).rstrip("/")
     return render_email(
         title="Nouveau ticket",
         highlight="ticket",
-        preheader=f"{user_email} : {subject}"[:140],
+        preheader=f"Ticket n°{ticket_id} à lire dans l’app.",
         body=[
-            detail("De", user_email),
-            detail("Sujet", subject),
-            quote(multiline(message)),
-            paragraph("Réponds à cet e-mail pour envoyer ta réponse à l’utilisateur."),
+            paragraph(f"Un nouveau ticket (n°{ticket_id}) attend une réponse."),
+            paragraph(link("Lire le ticket dans l’app", f"{base}/app/support")),
         ],
-        site_url=primary_frontend_base_url(frontend_url),
+        site_url=base,
     )
 
 
