@@ -3,6 +3,8 @@
 Lit `events`, `auth.users` et `user_plans`. Aucun e-mail ni nom n'est renvoyé.
 `events.user_id` porte `sha256(uuid)[:16]` (voir `event_log._anon_user_id`) :
 le même hash est recalculé en SQL pour relier un compte à ses événements.
+Depuis AXE-1539, `page_view` et `page_engagement` (mesure d'audience) ne sont plus
+liés au compte : la provenance arrive par `first_touch_attribution`.
 """
 
 from __future__ import annotations

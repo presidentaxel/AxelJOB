@@ -153,6 +153,7 @@ def test_every_user_table_is_covered() -> None:
         "user_referrals",
         "promo_redemptions",
         "inactivity_reminder_sends",
+        "analytics_opt_outs",
     }
 
 

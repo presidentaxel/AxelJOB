@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { apiDownload, apiGet, apiPost } from '../api';
+import { apiDownload, apiGet, apiPost, apiPut } from '../api';
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../analyticsSession';
 import { supabase } from '../lib/supabase';
 import {
   STORAGE_PDF_EXPORT_FILENAME_PATTERN,
@@ -114,6 +115,7 @@ export default function SettingsView({
   const messageTimerRef = useRef(null);
   const stackRef = useRef(null);
   const [activeSectionId, setActiveSectionId] = useState('settings-account');
+  const [audienceOn, setAudienceOn] = useState(() => !isAnalyticsOptedOut());
 
   const navItems = useMemo(
     () => SETTINGS_NAV.filter((item) => !item.when || item.when(usage)),
@@ -229,6 +231,31 @@ export default function SettingsView({
       cancelled = true;
     };
   }, [session?.user?.id]);
+
+  // L'opposition est aussi enregistrée sur le compte : elle suit l'utilisateur sur ses appareils (AXE-1539).
+  const accountId = session?.user?.id;
+  useEffect(() => {
+    if (!accountId) return;
+    apiGet('/api/account/analytics-opt-out')
+      .then((data) => {
+        if (data?.opt_out) {
+          setAnalyticsOptOut(true);
+          setAudienceOn(false);
+        }
+      })
+      .catch(() => { /* garde le choix du navigateur */ });
+  }, [accountId]);
+
+  const changeAudience = async (on) => {
+    setAnalyticsOptOut(!on);
+    setAudienceOn(on);
+    if (!session) return;
+    try {
+      await apiPut('/api/account/analytics-opt-out', { opt_out: !on });
+    } catch {
+      setError('Impossible d’enregistrer ce choix sur ton compte. Réessaie plus tard.');
+    }
+  };
 
   useEffect(() => () => {
     if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
@@ -668,7 +695,7 @@ export default function SettingsView({
         </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, documents légaux et tes données.">
+      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, statistiques d’utilisation, documents légaux et tes données.">
         <div className="settings-row">
           <div className="settings-row__text">
             <strong>Mes données</strong>
@@ -686,6 +713,20 @@ export default function SettingsView({
             </Button>
           </div>
         )}
+        <label className="settings-delete-check">
+          <input
+            type="checkbox"
+            checked={audienceOn}
+            onChange={(e) => changeAudience(e.target.checked)}
+          />
+          <span>
+            <strong>Statistiques d&apos;utilisation</strong>
+            <br />
+            Pages vues et actions dans l&apos;application, pour l&apos;améliorer. Décoche pour
+            t&apos;y opposer : plus rien n&apos;est enregistré pour ton compte ni depuis ce
+            navigateur.
+          </span>
+        </label>
         <nav className="settings-links" aria-label="Documents légaux">
           <Link to="/confidentialite">Confidentialité</Link>
           <Link to="/cgu">CGU</Link>

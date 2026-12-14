@@ -30,6 +30,11 @@ OWNED_ROW_DELETES: tuple[tuple[str, str, str], ...] = (
     ("gemini_usage", "user_id", "DELETE FROM public.gemini_usage WHERE user_id = %s"),
     ("cv_templates", "owner_user_id", "DELETE FROM public.cv_templates WHERE owner_user_id = %s"),
     ("user_sign_ins", "user_id", "DELETE FROM public.user_sign_ins WHERE user_id = %s::uuid"),
+    (
+        "analytics_opt_outs",
+        "user_id",
+        "DELETE FROM public.analytics_opt_outs WHERE user_id = %s::uuid",
+    ),
     ("events", "user_id", "DELETE FROM public.events WHERE user_id = %s"),
     ("gemini_usage_log", "user_id", "DELETE FROM public.gemini_usage_log WHERE user_id = %s"),
     ("user_referrals", "user_id", "DELETE FROM public.user_referrals WHERE user_id = %s"),
