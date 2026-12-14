@@ -2,7 +2,7 @@
    CV Template "Impact" - Bold, high-contrast
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap');
+@import url('/fonts/cv-fonts.css');
 
 :root {
   --cv-pdf-sidebar-w: 200px;
