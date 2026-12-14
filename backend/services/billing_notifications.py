@@ -186,6 +186,57 @@ def send_inactivity_reminder_email(
         return False
 
 
+def html_inactive_account_notice(frontend_url: str | None, deletion_date_label: str) -> str:
+    """Prévenance avant suppression d'un compte inactif depuis 3 ans (AXE-1633)."""
+    base = primary_frontend_base_url(frontend_url).rstrip("/")
+    return render_email(
+        title="Ton compte va être supprimé",
+        highlight="supprimé",
+        preheader=f"Reconnecte-toi avant le {deletion_date_label} pour garder ton compte.",
+        body=[
+            paragraph("Bonjour,"),
+            paragraph(
+                "Tu ne t'es pas connecté à AxeL Job depuis plus de 3 ans. "
+                "Pour ne pas garder tes données sans raison, ton compte, ton CV et tes candidatures seront ",
+                strong(f"supprimés le {deletion_date_label}"),
+                ".",
+            ),
+            paragraph(
+                "Pour garder ton compte, il suffit de te connecter avant cette date. Rien d'autre à faire."
+            ),
+            paragraph("Si tu n'en as plus besoin, tu peux ignorer ce message."),
+        ],
+        button=EmailButton("Me connecter", f"{base}/login"),
+        site_url=base,
+    )
+
+
+def send_inactive_account_notice_email(
+    to_email: str,
+    deletion_date_label: str,
+    resend_api_key: str | None,
+    resend_from_email: str | None,
+    frontend_url: str | None,
+) -> bool:
+    if not resend_api_key or not to_email:
+        return False
+    try:
+        import resend
+
+        resend.api_key = resend_api_key
+        resend.Emails.send(
+            {
+                "from": resend_from_email,
+                "to": [to_email],
+                "subject": "Ton compte AxeL Job sera supprimé dans 30 jours",
+                "html": html_inactive_account_notice(frontend_url, deletion_date_label),
+            }
+        )
+        return True
+    except Exception:
+        return False
+
+
 def stripe_client(stripe_secret_key: str):
     import stripe
 
