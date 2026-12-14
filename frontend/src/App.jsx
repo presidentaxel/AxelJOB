@@ -3104,10 +3104,10 @@ export default function App() {
     setProModalVisible(true);
   };
 
-  const handleStartCheckout = async (period) => {
+  const handleStartCheckout = async (period, immediateStart) => {
     setCheckoutLoading(true);
     try {
-      const { url } = await apiPost('/api/create-checkout-session', period ? { period } : {});
+      const { url } = await apiPost('/api/create-checkout-session', { period: period || 'monthly', immediate_start: immediateStart === true });
       if (url) window.location.href = url;
       else setError('Impossible de créer la session de paiement.');
     } catch (e) {
@@ -5448,6 +5448,7 @@ export default function App() {
               templatesList={templatesList}
               onUpgradeClick={handleUpgradeClick}
               onBillingPortalClick={() => setManageSubscriptionModalOpen(true)}
+              onUsageRefresh={loadUsage}
               onCookieSettingsClick={() => {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
@@ -5582,7 +5583,7 @@ export default function App() {
         <UpgradeScreen
           open={upgradeScreenOpen}
           onClose={closeUpgradeScreen}
-          onCheckout={(period) => { closeUpgradeScreen(); handleStartCheckout(period); }}
+          onCheckout={(period, immediateStart) => { closeUpgradeScreen(); handleStartCheckout(period, immediateStart); }}
           checkoutLoading={checkoutLoading}
           quarterlyAvailable={Boolean(usage?.pro_quarterly_available)}
         />

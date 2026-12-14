@@ -144,7 +144,7 @@ class TestCreateCheckoutSession(unittest.TestCase):
             patch.object(main, "_get_user_email_from_jwt", return_value="a@b.c"),
             patch.dict("sys.modules", {"stripe": fake_stripe}),
         ):
-            out = main.api_create_checkout_session(req)
+            out = main.api_create_checkout_session(req, main.CheckoutBody(immediate_start=True))
 
         self.assertEqual(out["url"], "https://checkout.stripe.com/c/pay/cs_test_123")
         fake_client.checkout.sessions.create.assert_called_once()
@@ -176,25 +176,43 @@ class TestCreateCheckoutSession(unittest.TestCase):
         return fake_client.checkout.sessions.create
 
     def test_checkout_defaults_to_monthly(self):
-        """AXE-1510 : sans choix (ancien front), on reste au mensuel."""
-        for body in (None, main.CheckoutBody()):
-            with self.subTest(body=body):
-                params = self._checkout(body).call_args.kwargs["params"]
-                self.assertEqual(
-                    params["line_items"], [{"price": "price_pro_monthly_123", "quantity": 1}]
-                )
+        """AXE-1510 : sans choix de formule, on reste au mensuel."""
+        params = self._checkout(main.CheckoutBody(immediate_start=True)).call_args.kwargs["params"]
+        self.assertEqual(params["line_items"], [{"price": "price_pro_monthly_123", "quantity": 1}])
+
+    def test_checkout_refused_without_immediate_start(self):
+        """AXE-1634 : la case « commencer tout de suite » est obligatoire pour payer."""
+        for body in (None, main.CheckoutBody(), main.CheckoutBody(period="quarterly")):
+            with self.subTest(body=body), self.assertRaises(HTTPException) as ctx:
+                self._checkout(body)
+            self.assertEqual(ctx.exception.status_code, 400)
+
+    def test_checkout_records_immediate_start_request(self):
+        """AXE-1634 : date et version du texte dans la session et dans l'abonnement Stripe."""
+        params = self._checkout(main.CheckoutBody(immediate_start=True)).call_args.kwargs["params"]
+        consent = params["metadata"]
+        self.assertEqual(
+            consent["immediate_start_text_version"],
+            main.withdrawal.IMMEDIATE_START_TEXT_VERSION,
+        )
+        self.assertTrue(consent["immediate_start_requested_at"].endswith("+00:00"))
+        self.assertEqual(params["subscription_data"]["metadata"], {"user_id": "user_1", **consent})
 
     def test_checkout_quarterly_uses_quarterly_price(self):
-        params = self._checkout(main.CheckoutBody(period="quarterly")).call_args.kwargs["params"]
+        params = self._checkout(
+            main.CheckoutBody(period="quarterly", immediate_start=True)
+        ).call_args.kwargs["params"]
         self.assertEqual(
             params["line_items"], [{"price": "price_pro_quarterly_456", "quantity": 1}]
         )
         self.assertEqual(params["mode"], "subscription")
-        self.assertEqual(params["subscription_data"], {"metadata": {"user_id": "user_1"}})
+        self.assertEqual(params["subscription_data"]["metadata"]["user_id"], "user_1")
 
     def test_checkout_quarterly_refused_when_not_configured(self):
         with self.assertRaises(HTTPException) as ctx:
-            self._checkout(main.CheckoutBody(period="quarterly"), quarterly_price="")
+            self._checkout(
+                main.CheckoutBody(period="quarterly", immediate_start=True), quarterly_price=""
+            )
         self.assertEqual(ctx.exception.status_code, 400)
 
     def test_checkout_rejects_unknown_period(self):
