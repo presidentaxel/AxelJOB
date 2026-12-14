@@ -68,6 +68,7 @@ class TestRunPass(unittest.TestCase):
                 "backend.services.billing_notifications.send_inactive_account_notice_email",
                 return_value=sent,
             ) as send,
+            patch("backend.db.get_user_stripe_ids", return_value=("cus_test", None)),
             patch("backend.services.account_delete.delete_my_account") as delete,
             patch.dict("os.environ", {"INACTIVE_ACCOUNT_DELETION_ENABLED": "1" if enabled else ""}),
         ):
@@ -90,7 +91,7 @@ class TestRunPass(unittest.TestCase):
     def test_due_account_is_deleted_when_enabled(self):
         due = [_row(last_notice_at=NOW - timedelta(days=31))]
         done, _load, claim, _release, send, delete = self._run(due, enabled=True)
-        delete.assert_called_once_with(UID)
+        delete.assert_called_once_with(UID, stripe_customer_id="cus_test")
         self.assertEqual(done["deleted"], 1)
         send.assert_not_called()
         claim.assert_not_called()
@@ -115,6 +116,7 @@ class TestRunPass(unittest.TestCase):
         due = [_row(last_notice_at=NOW - timedelta(days=31)) for _ in range(purge.MAX_PER_PASS + 5)]
         with (
             patch(f"{STORE}.inactive_account_rows", side_effect=lambda *a: due),
+            patch("backend.db.get_user_stripe_ids", return_value=("cus_test", None)),
             patch("backend.services.account_delete.delete_my_account") as delete,
             patch.dict("os.environ", {"INACTIVE_ACCOUNT_DELETION_ENABLED": "1"}),
         ):

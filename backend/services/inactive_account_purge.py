@@ -85,6 +85,7 @@ def _send_notice(user_id: str, now: datetime) -> bool:
 
 
 def _delete_if_still_due(user_id: str, now: datetime) -> bool:
+    from backend.db import get_user_stripe_ids
     from backend.services import inactivity_reminder_store as store
     from backend.services.account_delete import delete_my_account
 
@@ -93,7 +94,9 @@ def _delete_if_still_due(user_id: str, now: datetime) -> bool:
     rows = store.inactive_account_rows(cutoff, user_id)
     if not rows or not due_for_deletion(rows[0], now):
         return False
-    delete_my_account(user_id)
+    # Les comptes Pro sont exclus : le client Stripe n'a plus rien de facturable (AXE-1544).
+    customer_id, _sub_id = get_user_stripe_ids(user_id)
+    delete_my_account(user_id, stripe_customer_id=customer_id)
     return True
 
 
