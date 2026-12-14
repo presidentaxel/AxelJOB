@@ -2892,15 +2892,15 @@ def _subscription_customer_id(sub) -> str | None:
     return str(sub_cust) if sub_cust else None
 
 
-def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> None:
-    """Annule les abonnements Free et Pro encore facturables avant d'effacer le compte."""
+def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> str | None:
+    """Annule les abonnements Free et Pro encore facturables. Retourne le client Stripe."""
     from backend.services.account_delete import (
         assert_subscription_cancel_confirmed,
         subscription_is_active,
     )
 
     if not STRIPE_SECRET_KEY:
-        return
+        return None
     paywall_off = get_paywall_disabled(user_id)
     try:
         import stripe
@@ -2913,7 +2913,7 @@ def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> 
         else:
             _stored_customer, stored_sub = get_user_stripe_ids(user_id)
         if not cust_id:
-            return
+            return None
         subs = list_billable_subscriptions(client, cust_id)
         known = {str(_stripe_attr(sub, "id") or "") for sub in subs}
         if stored_sub and stored_sub not in known:
@@ -2964,6 +2964,7 @@ def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> 
     if subs:
         _invalidate_stripe_caches_for_user(user_id)
         _invalidate_usage_cache(user_id)
+    return cust_id
 
 
 @app.post("/api/auth/password-setup")
@@ -2983,8 +2984,8 @@ def api_delete_account(request: Request, body: DeleteAccountBody):
     from backend.services.account_delete import delete_my_account
 
     user_id = _require_user_id(request)
-    _cancel_subscription_for_account_deletion(user_id, body.cancel_subscription)
-    delete_my_account(user_id)
+    customer_id = _cancel_subscription_for_account_deletion(user_id, body.cancel_subscription)
+    delete_my_account(user_id, stripe_customer_id=customer_id)
     return {"ok": True}
 
 
