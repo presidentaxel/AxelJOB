@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 
 import '../../styles/EditorCvImportModal.css';
+import CvSensitiveDataNotice from '../CvSensitiveDataNotice.jsx';
 
 export default function EditorCvImportModal({
   open,
@@ -57,6 +58,7 @@ export default function EditorCvImportModal({
             <strong>Choisir un fichier</strong>
             <span>PDF texte ou Word — pas de PDF photo</span>
           </button>
+          <CvSensitiveDataNotice />
         </div>
 
         {error && <p className="editor-cv-import-error" role="alert">{error}</p>}

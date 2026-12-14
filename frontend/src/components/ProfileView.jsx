@@ -45,6 +45,7 @@ import { AUTRES_TITRE_MAX } from '../lib/cvTemplateCopy.js';
 import '../styles/ProfileView.css';
 import '../styles/TemplatePicker.css';
 import '../styles/DesignModeBridgeModal.css';
+import CvSensitiveDataNotice from './CvSensitiveDataNotice.jsx';
 
 /** Retourne un Blob JPEG recadré à partir de l’image et de la zone en pixels (pour react-easy-crop). */
 function getCroppedImg(imageSrc, pixelCrop) {
@@ -1103,6 +1104,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           </Button>
         </div>
       </div>
+      <CvSensitiveDataNotice />
 
       {importLoading && createPortal(
         <div className="import-cv-loading-overlay import-cv-loading-overlay--front" role="status" aria-live="polite">
