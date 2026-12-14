@@ -57,7 +57,7 @@ test('AuthForm / Reauth / Profil importent Input pour les champs texte', async (
 test('Recovery et Reauth exposent invalid + ds-field-error', async () => {
   const app = await readFile(path.join(SRC, 'App.jsx'), 'utf8');
   const reauth = await readFile(path.join(SRC, 'components/ReauthModal.jsx'), 'utf8');
-  assert.match(app, /invalid=\{invalidField === 'password'\}/);
+  assert.match(app, /invalid=\{invalidField === 'password' \|\| Boolean\(ruleMessage\)\}/);
   assert.match(app, /invalid=\{invalidField === 'confirm'\}/);
   assert.match(app, /className="ds-field-error"/);
   assert.match(reauth, /invalid=\{Boolean\(error\)\}/);

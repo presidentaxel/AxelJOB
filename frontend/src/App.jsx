@@ -40,6 +40,7 @@ import Button from './components/ui/Button.jsx';
 import UpgradeScreen from './components/UpgradeScreen.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
+import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from './lib/passwordRule.js';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
 import InterviewFields from './components/InterviewFields.jsx';
 import Combobox from './components/ui/Combobox.jsx';
@@ -206,8 +207,9 @@ function RecoveryPasswordForm({ onDone }) {
     e.preventDefault();
     setError('');
     setInvalidField(null);
-    if (password.length < 6) {
-      setFieldError('password', 'Le mot de passe doit faire au moins 6 caractères.');
+    if (passwordRuleError(password)) {
+      // Le message de règle sous le champ dit déjà ce qui manque.
+      setInvalidField('password');
       return;
     }
     if (password !== confirm) {
@@ -225,6 +227,7 @@ function RecoveryPasswordForm({ onDone }) {
       setLoading(false);
     }
   };
+  const ruleMessage = password || invalidField === 'password' ? passwordRuleError(password) : '';
   return (
     <div className="login-screen">
       <div className="login-screen-card">
@@ -244,9 +247,17 @@ function RecoveryPasswordForm({ onDone }) {
             }}
             className="auth-input"
             autoComplete="new-password"
-            minLength={6}
-            invalid={invalidField === 'password'}
+            minLength={PASSWORD_MIN_LENGTH}
+            invalid={invalidField === 'password' || Boolean(ruleMessage)}
+            aria-describedby="recovery-password-rule"
           />
+          <p
+            className={ruleMessage ? 'ds-field-error' : 'auth-field-hint'}
+            id="recovery-password-rule"
+            aria-live="polite"
+          >
+            {ruleMessage || PASSWORD_RULE_HINT}
+          </p>
           <PasswordInput
             placeholder="Confirmer le mot de passe"
             value={confirm}
@@ -259,7 +270,7 @@ function RecoveryPasswordForm({ onDone }) {
             }}
             className="auth-input"
             autoComplete="new-password"
-            minLength={6}
+            minLength={PASSWORD_MIN_LENGTH}
             invalid={invalidField === 'confirm'}
           />
           {error ? <p className="ds-field-error" role="alert">{error}</p> : null}

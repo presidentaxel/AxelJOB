@@ -21,6 +21,7 @@ import {
 import BetaModeToggle from './BetaModeToggle.jsx';
 import Button from './ui/Button.jsx';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
+import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from '../lib/passwordRule.js';
 import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 import '../styles/app/settings.css';
 
@@ -731,10 +732,7 @@ export default function SettingsView({
               onSubmit={async (e) => {
                 e.preventDefault();
                 setSetPasswordError('');
-                if (setPasswordNew.length < 6) {
-                  setSetPasswordError('Au moins 6 caractères.');
-                  return;
-                }
+                if (passwordRuleError(setPasswordNew)) return;
                 if (setPasswordNew !== setPasswordConfirm) {
                   setSetPasswordError('Les mots de passe ne correspondent pas.');
                   return;
@@ -760,10 +758,18 @@ export default function SettingsView({
                   value={setPasswordNew}
                   onChange={(e) => setSetPasswordNew(e.target.value)}
                   autoComplete="new-password"
-                  minLength={6}
-                  aria-invalid={setPasswordError ? 'true' : undefined}
+                  minLength={PASSWORD_MIN_LENGTH}
+                  aria-invalid={setPasswordError || (setPasswordNew && passwordRuleError(setPasswordNew)) ? 'true' : undefined}
+                  aria-describedby="settings-password-rule"
                 />
               </label>
+              <p
+                className={setPasswordNew && passwordRuleError(setPasswordNew) ? 'ds-field-error' : 'settings-field-hint'}
+                id="settings-password-rule"
+                aria-live="polite"
+              >
+                {(setPasswordNew && passwordRuleError(setPasswordNew)) || PASSWORD_RULE_HINT}
+              </p>
               <label className="settings-field">
                 Confirmer
                 <input
@@ -772,7 +778,7 @@ export default function SettingsView({
                   value={setPasswordConfirm}
                   onChange={(e) => setSetPasswordConfirm(e.target.value)}
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={PASSWORD_MIN_LENGTH}
                   aria-invalid={setPasswordError ? 'true' : undefined}
                 />
               </label>
@@ -784,7 +790,7 @@ export default function SettingsView({
                   size="sm"
                   loading={setPasswordLoading}
                   disabled={
-                    setPasswordNew.length < 6
+                    Boolean(passwordRuleError(setPasswordNew))
                     || setPasswordNew !== setPasswordConfirm
                   }
                 >
