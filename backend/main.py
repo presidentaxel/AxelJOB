@@ -2690,7 +2690,6 @@ async def api_stripe_webhook(request: Request):
                     )
                     return {"received": True}
                 await asyncio.to_thread(set_user_plan, uid, "free", stripe_subscription_id="")
-                await asyncio.to_thread(ensure_stripe_customer, uid)
                 _invalidate_stripe_caches_for_user(uid)
                 _invalidate_usage_cache(uid)
                 if deleted_sub_id:
@@ -2767,7 +2766,6 @@ def api_cancel_subscription(request: Request):
         import stripe
 
         client = stripe.StripeClient(STRIPE_SECRET_KEY)
-        ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
         cust_id, sub_id = _resolve_pro_subscription_id(client, user_id)
         if not cust_id or not sub_id:
             raise HTTPException(status_code=404, detail="Aucun abonnement Stripe actif trouvé.")
@@ -3106,7 +3104,6 @@ def api_usage(request: Request):
         return cached
     if user_id:
         ensure_implicit_free_adaptation_anchor(user_id)
-        ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
     plan = get_user_plan(uid)
     no_paywall = get_paywall_disabled(uid)
     count_adapt = count_quota_adaptations(uid)
