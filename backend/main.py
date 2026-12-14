@@ -123,7 +123,7 @@ from backend.promo_codes import redeem_promo_code
 from backend.security import check_user_input_for_injection
 from backend.sentry_business import capture_business_event, record_jwt_reject
 from backend.sentry_config import bind_sentry_user, init_sentry
-from backend.services import billing_notifications, template_access
+from backend.services import billing_notifications, template_access, withdrawal
 from backend.services.stripe_customer import (
     cancel_free_subscriptions,
     ensure_stripe_customer,
@@ -2358,6 +2358,8 @@ def _check_custom_template_access(user_id: str | None, template_id: str | None):
 
 class CheckoutBody(BaseModel):
     period: Literal["monthly", "quarterly"] = "monthly"
+    # AXE-1634 : case « commencer tout de suite » (art. L221-25), obligatoire pour payer.
+    immediate_start: bool = False
 
 
 @app.post("/api/create-checkout-session")
@@ -2369,7 +2371,12 @@ def api_create_checkout_session(request: Request, body: CheckoutBody | None = No
         raise HTTPException(status_code=409, detail="Tu es déjà abonné au plan Pro.")
     if not STRIPE_SECRET_KEY or not STRIPE_PRICE_ID_PRO_MONTHLY:
         raise HTTPException(status_code=503, detail="Paiement non configuré.")
-    period = body.period if body else "monthly"
+    if not (body and body.immediate_start):
+        raise HTTPException(
+            status_code=400,
+            detail="Coche la case pour commencer tout de suite avant de payer.",
+        )
+    period = body.period
     price_id = STRIPE_PRICE_ID_PRO_MONTHLY
     if period == "quarterly":
         if not STRIPE_PRICE_ID_PRO_QUARTERLY:
@@ -2383,12 +2390,17 @@ def api_create_checkout_session(request: Request, body: CheckoutBody | None = No
         client = stripe.StripeClient(STRIPE_SECRET_KEY)
         base = (FRONTEND_URL or "").rstrip("/")
         customer_id = ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
+        consent = {
+            "immediate_start_requested_at": datetime.now(timezone.utc).isoformat(),
+            "immediate_start_text_version": withdrawal.IMMEDIATE_START_TEXT_VERSION,
+        }
         params = {
             "mode": "subscription",
             "client_reference_id": user_id,
             "allow_promotion_codes": True,
             "line_items": [{"price": price_id, "quantity": 1}],
-            "subscription_data": {"metadata": {"user_id": user_id}},
+            "metadata": consent,
+            "subscription_data": {"metadata": {"user_id": user_id, **consent}},
             "success_url": f"{base}/app?success=pro",
             "cancel_url": f"{base}/app?cancel=checkout",
         }
@@ -2465,18 +2477,22 @@ _STRIPE_SNAPSHOT_CACHE = _TTLCache(max_size=2000, ttl_sec=90.0)
 _STRIPE_SUB_RESOLVE_CACHE = _TTLCache(max_size=2000, ttl_sec=300.0)
 
 
-def _subscription_period_end(sub) -> int | None:
-    """Stripe 16 : la fin de période est sur l'article, plus sur l'abonnement."""
-    direct = _stripe_attr(sub, "current_period_end")
+def _subscription_period_bound(sub, field: str) -> int | None:
+    """Stripe 16 : début et fin de période sont sur l'article, plus sur l'abonnement."""
+    direct = _stripe_attr(sub, field)
     if direct is not None:
         return int(direct)
     items = _stripe_attr(sub, "items")
     ends = []
     for item in _stripe_attr(items, "data") or []:
-        end = _stripe_attr(item, "current_period_end")
+        end = _stripe_attr(item, field)
         if end is not None:
             ends.append(int(end))
     return min(ends) if ends else None
+
+
+def _subscription_period_end(sub) -> int | None:
+    return _subscription_period_bound(sub, "current_period_end")
 
 
 def _subscription_period_months(sub) -> int | None:
@@ -2507,6 +2523,10 @@ def _stripe_subscription_snapshot_dict(client, subscription_id: str) -> dict | N
             "cancel_at_period_end": catp,
             "period_months": _subscription_period_months(sub),
         }
+        start = _stripe_attr(sub, "start_date")
+        if start:
+            # AXE-1634 : le front montre « Renoncer au contrat ici » jusqu'à cette date.
+            snap["withdrawal_until"] = withdrawal.withdrawal_deadline(start)
         if cpe is not None:
             snap["current_period_end"] = cpe
             snap["current_period_end_iso"] = datetime.fromtimestamp(
@@ -2822,6 +2842,107 @@ def api_cancel_subscription(request: Request):
         raise HTTPException(
             status_code=500,
             detail="Impossible de résilier pour le moment. Réessaie ou contacte le support.",
+        )
+
+
+def _invoice_payment_ref(inv) -> dict | None:
+    """Paiement réglé de la facture (payments développé), sous la forme attendue par refunds.create."""
+    for p in _stripe_attr(_stripe_attr(inv, "payments"), "data") or []:
+        if (_stripe_attr(p, "status") or "") != "paid":
+            continue
+        payment = _stripe_attr(p, "payment")
+        for key in ("payment_intent", "charge"):
+            ref = _stripe_attr(payment, key)
+            if ref:
+                return {key: ref if isinstance(ref, str) else _stripe_attr(ref, "id")}
+    return None
+
+
+@app.post("/api/withdraw-subscription")
+def api_withdraw_subscription(request: Request):
+    """
+    Rétractation (AXE-1634, art. L221-18 et L221-25) : dans les 14 jours après la souscription,
+    arrêt immédiat, remboursement du dernier paiement moins les jours utilisés, retour en gratuit.
+    """
+    user_id = _require_user_id(request)
+    if not STRIPE_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="Paiement non configuré.")
+    if get_paywall_disabled(user_id):
+        raise HTTPException(status_code=400, detail="Ce compte n'a pas d'abonnement payant.")
+    try:
+        client = _stripe_client()
+        cust_id, sub_id = _resolve_pro_subscription_id(client, user_id)
+        if not cust_id or not sub_id:
+            raise HTTPException(status_code=404, detail="Aucun abonnement Stripe actif trouvé.")
+        sub = client.subscriptions.retrieve(sub_id)
+        sub_cust = _stripe_attr(sub, "customer")
+        if not isinstance(sub_cust, str):
+            sub_cust = _stripe_attr(sub_cust, "id")
+        if sub_cust != cust_id:
+            raise HTTPException(
+                status_code=403, detail="Cet abonnement n'est pas associé à ton compte."
+            )
+        if (_stripe_attr(sub, "status") or "").lower() not in ("active", "trialing"):
+            raise HTTPException(status_code=400, detail="Aucun abonnement actif.")
+        now = int(_time.time())
+        start = _stripe_attr(sub, "start_date")
+        if not start or now >= withdrawal.withdrawal_deadline(start):
+            raise HTTPException(
+                status_code=400,
+                detail="Le délai de rétractation de 14 jours est dépassé. Tu peux résilier à la fin de la période.",
+            )
+        refund_cents = 0
+        inv = None
+        invoice = _stripe_attr(sub, "latest_invoice")
+        invoice_id = invoice if isinstance(invoice, str) else _stripe_attr(invoice, "id")
+        if invoice_id:
+            inv = client.invoices.retrieve(invoice_id, params={"expand": ["payments"]})
+            amount_paid = int(_stripe_attr(inv, "amount_paid") or 0)
+            p_start = _subscription_period_bound(sub, "current_period_start")
+            p_end = _subscription_period_end(sub)
+            if amount_paid > 0 and p_start and p_end:
+                refund_cents = withdrawal.prorata_refund_cents(amount_paid, p_start, p_end, now)
+        if refund_cents > 0:
+            ref = _invoice_payment_ref(inv)
+            if not ref:
+                raise RuntimeError(f"Paiement introuvable pour la facture {invoice_id}")
+            # Remboursement avant l'arrêt : un nouvel essai (même clé) ne rembourse pas deux fois.
+            client.refunds.create(
+                params={
+                    **ref,
+                    "amount": refund_cents,
+                    "reason": "requested_by_customer",
+                    "metadata": {"user_id": user_id, "type": "withdrawal", "subscription": sub_id},
+                },
+                options={"idempotency_key": f"withdrawal-{sub_id}"},
+            )
+        client.subscriptions.cancel(
+            sub_id,
+            params={"cancellation_details": {"comment": "Rétractation (art. L221-18)"}},
+        )
+        set_user_plan(user_id, "free", stripe_subscription_id="")
+        _invalidate_stripe_caches_for_user(user_id)
+        _invalidate_usage_cache(user_id)
+        _STRIPE_SNAPSHOT_CACHE.invalidate(sub_id)
+        refund_label = withdrawal.euros_label(refund_cents)
+        user_email = (_get_user_email_from_jwt(request) or "").strip()
+        if user_email:
+            billing_notifications.send_withdrawal_confirmed_email(
+                to_email=user_email,
+                refund_label=refund_label,
+                resend_api_key=RESEND_API_KEY,
+                resend_from_email=RESEND_FROM_EMAIL,
+                frontend_url=FRONTEND_URL,
+            )
+        logger.info("User %s withdrew from Pro, refund %s cents", user_id, refund_cents)
+        return {"ok": True, "refund_cents": refund_cents, "refund_label": refund_label}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(e)
+        raise HTTPException(
+            status_code=500,
+            detail="Impossible de traiter la rétractation pour le moment. Réessaie ou contacte le support.",
         )
 
 

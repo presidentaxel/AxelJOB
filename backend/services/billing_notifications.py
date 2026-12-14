@@ -137,6 +137,63 @@ def send_subscription_cancelled_email(
         return False
 
 
+def html_email_withdrawal_confirmed(refund_label: str, frontend_url: str | None = None) -> str:
+    base = primary_frontend_base_url(frontend_url).rstrip("/")
+    return render_email(
+        title="Rétractation confirmée",
+        highlight="confirmée",
+        preheader="Ton abonnement AxeL Job Pro est arrêté et ton remboursement est lancé.",
+        body=[
+            paragraph("Bonjour,"),
+            paragraph(
+                "Nous confirmons ta ",
+                strong("rétractation de l’abonnement AxeL Job Pro"),
+                ". L’abonnement est arrêté aujourd’hui et ton compte repasse en gratuit.",
+            ),
+            paragraph(
+                "Nous te remboursons ",
+                strong(refund_label),
+                ", soit le montant payé moins les jours déjà utilisés. "
+                "Le remboursement arrive sur ton moyen de paiement sous 5 à 10 jours.",
+            ),
+            paragraph(
+                "Tes CV, candidatures et lettres restent dans ton compte. "
+                "Si tu as une question, réponds à ce message ou écris-nous à ",
+                link("contact@axelproject.fr", "mailto:contact@axelproject.fr"),
+                ".",
+            ),
+            paragraph("À bientôt,", SafeHtml("<br>"), "L’équipe AxeL Job"),
+        ],
+        site_url=base,
+    )
+
+
+def send_withdrawal_confirmed_email(
+    to_email: str,
+    refund_label: str,
+    resend_api_key: str | None,
+    resend_from_email: str | None,
+    frontend_url: str | None = None,
+) -> bool:
+    if not resend_api_key or not to_email:
+        return False
+    try:
+        import resend
+
+        resend.api_key = resend_api_key
+        resend.Emails.send(
+            {
+                "from": resend_from_email,
+                "to": [to_email],
+                "subject": "Confirmation de rétractation - AxeL Job Pro",
+                "html": html_email_withdrawal_confirmed(refund_label, frontend_url),
+            }
+        )
+        return True
+    except Exception:
+        return False
+
+
 def html_inactivity_reminder(frontend_url: str | None) -> str:
     """Mail de rappel. Le bouton ouvre le compte, jamais une session Stripe."""
     base = primary_frontend_base_url(frontend_url).rstrip("/")

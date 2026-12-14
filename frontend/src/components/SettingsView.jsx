@@ -74,6 +74,7 @@ export default function SettingsView({
   templatesList = [],
   onUpgradeClick,
   onBillingPortalClick,
+  onUsageRefresh,
   onCookieSettingsClick,
 }) {
   const isMobile = useIsMobileViewport();
@@ -109,6 +110,7 @@ export default function SettingsView({
   const [cancelSubChecked, setCancelSubChecked] = useState(false);
   const [cancelSubAck, setCancelSubAck] = useState(false);
   const [deleteCopied, setDeleteCopied] = useState(false);
+  const [withdrawLoading, setWithdrawLoading] = useState(false);
   const deleteCopiedTimer = useRef(null);
 
   const pdfPatternInputRef = useRef(null);
@@ -340,6 +342,27 @@ export default function SettingsView({
     String(usage?.stripe_subscription?.status || '').toLowerCase(),
   );
 
+  // Rétractation (AXE-1634) : 14 jours après la souscription, date donnée par le backend.
+  // Heure lue à l'ouverture de la page : passé le délai, le backend refuse de toute façon.
+  const [openedAt] = useState(() => Date.now());
+  const withdrawalUntil = Number(usage?.stripe_subscription?.withdrawal_until || 0);
+  const canWithdraw = isPro && !usage?.paywall_disabled && proSubscriptionActive
+    && withdrawalUntil * 1000 > openedAt;
+
+  const withdraw = async () => {
+    if (!window.confirm('Renoncer au contrat Pro ? L’abonnement s’arrête tout de suite, ton compte repasse en gratuit et tu es remboursé du montant payé moins les jours déjà utilisés.')) return;
+    setWithdrawLoading(true);
+    try {
+      const data = await apiPost('/api/withdraw-subscription', {});
+      showSuccess(`Rétractation enregistrée. Remboursement : ${data?.refund_label || '0,00 €'}. Un e-mail de confirmation t’a été envoyé.`);
+      if (typeof onUsageRefresh === 'function') onUsageRefresh();
+    } catch (e) {
+      setError(e.message || 'Impossible de traiter la rétractation. Réessaie ou contacte le support.');
+    } finally {
+      setWithdrawLoading(false);
+    }
+  };
+
   const resetDelete = useCallback(() => {
     setDeleteOpen(false);
     setDeleteConfirm('');
@@ -465,6 +488,11 @@ export default function SettingsView({
           {usage && isPro && usage.stripe_subscription && typeof onBillingPortalClick === 'function' && (
             <Button type="button" variant="secondary" size="sm" onClick={onBillingPortalClick} {...analyticsAttrs('settings-account-cta-billing', 'account', 'secondary', 'cta')}>
               Gérer l&apos;abonnement
+            </Button>
+          )}
+          {usage && canWithdraw && (
+            <Button type="button" variant="tertiary" size="sm" onClick={withdraw} disabled={withdrawLoading} loading={withdrawLoading} {...analyticsAttrs('settings-account-cta-withdraw', 'account', 'tertiary', 'cta')}>
+              Renoncer au contrat ici
             </Button>
           )}
         </div>

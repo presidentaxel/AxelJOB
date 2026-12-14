@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HiCheck, HiXMark } from 'react-icons/hi2';
 import Button from './ui/Button.jsx';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
@@ -29,22 +29,31 @@ const FEATURES = [
 const SOCIAL_PROOF = [];
 
 const FAQ = [
-  ['Puis-je être remboursé ?', 'La résiliation ne déclenche pas de remboursement automatique : tu gardes Pro jusqu’à la fin de la période déjà payée. Pour un problème de paiement, écris au support depuis Compte > Support.'],
+  ['Puis-je être remboursé ?', 'Oui, pendant 14 jours après ta souscription : tu peux renoncer au contrat depuis Paramètres > Compte. On te rembourse le montant payé moins les jours déjà utilisés. Après 14 jours, la résiliation ne déclenche pas de remboursement : tu gardes Pro jusqu’à la fin de la période déjà payée.'],
   ['Comment résilier ?', 'À tout moment, depuis Compte > Paramètres > Gérer l’abonnement. La résiliation prend effet à la fin de la période en cours, sans autre prélèvement ensuite.'],
   ['Et si j’oublie de résilier ?', 'Si tu n’utilises plus AxeL Job pendant un mois, on t’envoie un e-mail pour te rappeler que ton abonnement est toujours actif. Ce mail ne résilie rien : c’est à toi de le faire.'],
   ['Puis-je changer de formule ?', 'Oui, depuis Gérer l’abonnement, si le changement y est proposé. Sinon, écris au support et on s’en occupe.'],
   ['Que se passe-t-il si je repasse en gratuit ?', 'Tes CV, candidatures et lettres déjà créés restent dans ton compte. Les limites du plan gratuit s’appliquent de nouveau à ce que tu fais ensuite.'],
 ];
 
+/** Même texte que backend/services/withdrawal.py (IMMEDIATE_START_TEXT, AXE-1634). */
+const IMMEDIATE_START_TEXT = 'Je demande à commencer tout de suite. Si je me rétracte dans les 14 jours, je paierai les jours utilisés.';
+
 /**
  * Écran plein écran « Passer en Pro » (AXE-1509).
- * `onCheckout(period)` : 'monthly' | 'quarterly'. Le trimestriel n'apparaît que si le backend l'annonce.
+ * `onCheckout(period, immediateStart)` : 'monthly' | 'quarterly'. Le trimestriel n'apparaît que si le backend l'annonce.
+ * Paiement seulement si la case « commencer tout de suite » est cochée (AXE-1634, art. L221-25).
  */
 export default function UpgradeScreen({ open, onClose, onCheckout, checkoutLoading = false, quarterlyAvailable = false }) {
   const closeRef = useRef(null);
+  const consentRef = useRef(null);
+  const [immediateStart, setImmediateStart] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
 
   useEffect(() => {
     if (!open) return undefined;
+    setImmediateStart(false);
+    setConsentMissing(false);
     closeRef.current?.focus();
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
@@ -52,6 +61,15 @@ export default function UpgradeScreen({ open, onClose, onCheckout, checkoutLoadi
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const checkout = (period) => {
+    if (!immediateStart) {
+      setConsentMissing(true);
+      consentRef.current?.focus();
+      return;
+    }
+    onCheckout(period, true);
+  };
 
   return (
     <div className="upgrade-screen" role="dialog" aria-modal="true" aria-labelledby="upgrade-screen-title">
@@ -74,7 +92,7 @@ export default function UpgradeScreen({ open, onClose, onCheckout, checkoutLoadi
               <h3>Trimestriel</h3>
               <p className="upgrade-price-amount">25 € <span>/ 3 mois</span></p>
               <p className="upgrade-price-note">soit 8,33 €/mois au lieu de 10 €</p>
-              <Button variant="primary" fullWidth onClick={() => onCheckout('quarterly')} disabled={checkoutLoading} loading={checkoutLoading} {...analyticsAttrs('upgrade-screen-cta-quarterly', 'upgrade', 'primary', 'cta')}>
+              <Button variant="primary" fullWidth onClick={() => checkout('quarterly')} disabled={checkoutLoading} loading={checkoutLoading} {...analyticsAttrs('upgrade-screen-cta-quarterly', 'upgrade', 'primary', 'cta')}>
                 Trimestriel - 25 € / 3 mois
               </Button>
             </div>
@@ -83,7 +101,7 @@ export default function UpgradeScreen({ open, onClose, onCheckout, checkoutLoadi
             <h3>Mensuel</h3>
             <p className="upgrade-price-amount">10 € <span>/ mois</span></p>
             <p className="upgrade-price-note">Sans engagement, résiliable à tout moment</p>
-            <Button variant={quarterlyAvailable ? 'secondary' : 'primary'} fullWidth onClick={() => onCheckout('monthly')} disabled={checkoutLoading} loading={checkoutLoading} {...analyticsAttrs('upgrade-screen-cta-monthly', 'upgrade', quarterlyAvailable ? 'secondary' : 'primary', 'cta')}>
+            <Button variant={quarterlyAvailable ? 'secondary' : 'primary'} fullWidth onClick={() => checkout('monthly')} disabled={checkoutLoading} loading={checkoutLoading} {...analyticsAttrs('upgrade-screen-cta-monthly', 'upgrade', quarterlyAvailable ? 'secondary' : 'primary', 'cta')}>
               Mensuel - 10 €/mois
             </Button>
           </div>
@@ -135,10 +153,26 @@ export default function UpgradeScreen({ open, onClose, onCheckout, checkoutLoadi
       </div>
       {/* Bouton toujours visible, même tout en bas de l'écran : la formule mise en avant. */}
       <div className="upgrade-screen-sticky">
+        <label className="upgrade-screen-consent">
+          <input
+            ref={consentRef}
+            type="checkbox"
+            checked={immediateStart}
+            onChange={(e) => { setImmediateStart(e.target.checked); setConsentMissing(false); }}
+            aria-describedby={consentMissing ? 'upgrade-consent-error' : undefined}
+            aria-invalid={consentMissing || undefined}
+          />
+          <span>{IMMEDIATE_START_TEXT}</span>
+        </label>
+        {consentMissing && (
+          <p id="upgrade-consent-error" className="upgrade-screen-consent-error" role="alert">
+            Coche cette case pour payer.
+          </p>
+        )}
         <Button
           variant="primary"
           fullWidth
-          onClick={() => onCheckout(quarterlyAvailable ? 'quarterly' : 'monthly')}
+          onClick={() => checkout(quarterlyAvailable ? 'quarterly' : 'monthly')}
           disabled={checkoutLoading}
           loading={checkoutLoading}
           {...analyticsAttrs(quarterlyAvailable ? 'upgrade-screen-sticky-quarterly' : 'upgrade-screen-sticky-monthly', 'upgrade', 'primary', 'cta')}
