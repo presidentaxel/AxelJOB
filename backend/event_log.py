@@ -64,10 +64,11 @@ EVENT_PROMO_CODE_REDEEMED = "promo_code_redeemed"
 EVENT_BASE_CV_PDF_DOWNLOADED = "base_cv_pdf_downloaded"
 EVENT_FIRST_OFFER_NUDGE_CTA = "first_offer_nudge_cta"
 EVENT_NEW_CANDIDATURE_WORKSPACE = "new_candidature_workspace"
+EVENT_FIRST_TOUCH_ATTRIBUTION = "first_touch_attribution"
 
 
 def _anon_user_id(user_id: str | None) -> str:
-    """Anonymise user_id pour les logs (hash si besoin pour mémoire)."""
+    """Pseudonymise user_id (hash recalculable : donnée personnelle, pas anonyme)."""
     if not user_id or user_id == "default":
         return "anonymous"
     try:

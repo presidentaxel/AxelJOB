@@ -401,7 +401,7 @@ export default function MonitoringDashboard({ usage }) {
                   </h3>
                   <p className="monitoring-muted">
                     Total {fileAgg?.events_total ?? 0}
-                    {fileAgg?.truncated ? ' (tronqué)' : ''} · utilisateurs anonymisés ~{fileAgg?.unique_anon_users ?? 0}
+                    {fileAgg?.truncated ? ' (tronqué)' : ''} · utilisateurs pseudonymisés ~{fileAgg?.unique_anon_users ?? 0}
                   </p>
                   {renderBars(fileAgg)}
                 </div>
@@ -412,7 +412,7 @@ export default function MonitoringDashboard({ usage }) {
                   {dbAgg ? (
                     <>
                       <p className="monitoring-muted">
-                        Total {dbAgg.events_total} · utilisateurs anonymisés ~{dbAgg.unique_anon_users}
+                        Total {dbAgg.events_total} · utilisateurs pseudonymisés ~{dbAgg.unique_anon_users}
                       </p>
                       {renderBars(dbAgg)}
                     </>

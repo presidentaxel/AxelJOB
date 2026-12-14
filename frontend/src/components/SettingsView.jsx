@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { apiGet, apiPost } from '../api';
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../analyticsSession';
 import { supabase } from '../lib/supabase';
 import {
   STORAGE_PDF_EXPORT_FILENAME_PATTERN,
@@ -111,6 +112,7 @@ export default function SettingsView({
   const messageTimerRef = useRef(null);
   const stackRef = useRef(null);
   const [activeSectionId, setActiveSectionId] = useState('settings-account');
+  const [audienceOn, setAudienceOn] = useState(() => !isAnalyticsOptedOut());
 
   const navItems = useMemo(
     () => SETTINGS_NAV.filter((item) => !item.when || item.when(usage)),
@@ -652,7 +654,7 @@ export default function SettingsView({
         </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies et documents légaux.">
+      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, mesure d’audience et documents légaux.">
         {typeof onCookieSettingsClick === 'function' && (
           <div className="settings-actions settings-actions--spaced">
             <Button type="button" variant="secondary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
@@ -660,6 +662,22 @@ export default function SettingsView({
             </Button>
           </div>
         )}
+        <label className="settings-delete-check">
+          <input
+            type="checkbox"
+            checked={audienceOn}
+            onChange={(e) => {
+              setAnalyticsOptOut(!e.target.checked);
+              setAudienceOn(e.target.checked);
+            }}
+          />
+          <span>
+            <strong>Mesure d&apos;audience</strong>
+            <br />
+            Statistiques de visite de l&apos;application, pour l&apos;améliorer. Décochez pour ne plus
+            rien envoyer depuis ce navigateur.
+          </span>
+        </label>
         <nav className="settings-links" aria-label="Documents légaux">
           <Link to="/confidentialite">Confidentialité</Link>
           <Link to="/cgu">CGU</Link>

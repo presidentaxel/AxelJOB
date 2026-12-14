@@ -5220,7 +5220,7 @@ def api_applications_export(request: Request, format: str = "json"):
 def api_events_export(
     request: Request, date_from: str = "", date_to: str = "", format: str = "json"
 ):
-    """Export des événements (logs) de l'utilisateur pour mémoire / analyse. Filtre par user_id anonymisé."""
+    """Export des événements (logs) de l'utilisateur pour mémoire / analyse. Filtre par user_id pseudonymisé."""
     user_id = _require_user_id(request)
     anon_id = event_log.get_anon_user_id(user_id)
     events = event_log.read_events_from_files(date_from=date_from or None, date_to=date_to or None)
@@ -5303,11 +5303,36 @@ def api_events_track(request: Request, body: TrackEventBody):
     ctx = body.context or {}
     if len(json.dumps(ctx, ensure_ascii=False)) > 4000:
         ctx = {"_truncated": True}
+    if body.event_type in _AUDIENCE_EVENTS:
+        _log_audience_event(body.event_type, user_id, dict(ctx), body.session_id)
+        return {"ok": True}
     sid = _analytics_session_id_from_request(request) or _parse_analytics_session_id(
         body.session_id
     )
     event_log.log_event(body.event_type, user_id, ctx, session_id=sid)
     return {"ok": True}
+
+
+# Mesure d'audience exemptée de consentement (AXE-1539, recommandation CNIL cookies 2020) :
+# ni compte ni identifiant de session de l'app, seulement l'identifiant de visiteur dédié
+# envoyé dans le corps (localStorage, 13 mois max). Les autres événements restent liés au compte.
+_AUDIENCE_EVENTS = {event_log.EVENT_PAGE_VIEW, event_log.EVENT_PAGE_ENGAGEMENT}
+# Identifiants de clic des régies (Google, Meta) : permettraient un recoupement chez un tiers.
+_AD_CLICK_IDS = {"gclid", "fbclid"}
+
+
+def _log_audience_event(
+    event_type: str, user_id: str | None, ctx: dict, visitor_id: str | None
+) -> None:
+    attribution = ctx.pop("attribution", None)
+    event_log.log_event(event_type, None, ctx, session_id=_parse_analytics_session_id(visitor_id))
+    # La provenance du compte (1er contact) sert aux parcours clients (AXE-1401) :
+    # autre traitement, gardé lié au compte, sans les identifiants de régie.
+    if user_id and isinstance(attribution, dict) and attribution:
+        clean = {k: v for k, v in attribution.items() if k not in _AD_CLICK_IDS}
+        event_log.log_event(
+            event_log.EVENT_FIRST_TOUCH_ATTRIBUTION, user_id, {"attribution": clean}
+        )
 
 
 @app.post("/api/referral/capture")
