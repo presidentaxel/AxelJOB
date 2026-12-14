@@ -2988,6 +2988,21 @@ def api_delete_account(request: Request, body: DeleteAccountBody):
     return {"ok": True}
 
 
+@app.get("/api/account/export")
+def api_account_export(request: Request):
+    """Télécharge en ZIP toutes les données du compte du JWT (portabilité, AXE-1548)."""
+    from backend.services.account_export import build_account_export_zip
+
+    user_id = _require_user_id(request)
+    check_rate_limit(user_id, 2, scope="account_export")
+    zip_bytes = build_account_export_zip(user_id)
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="axeljob-mes-donnees.zip"'},
+    )
+
+
 @app.post("/api/support-ticket")
 def api_support_ticket(request: Request, body: SupportTicketBody):
     """Ouvre un ticket support : envoie un email au support (Reply-To = user) pour que vous répondiez par mail."""

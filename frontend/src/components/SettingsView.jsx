@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { apiGet, apiPost } from '../api';
+import { apiDownload, apiGet, apiPost } from '../api';
 import { supabase } from '../lib/supabase';
 import {
   STORAGE_PDF_EXPORT_FILENAME_PATTERN,
@@ -97,6 +97,8 @@ export default function SettingsView({
   const [setPasswordConfirm, setSetPasswordConfirm] = useState('');
   const [setPasswordLoading, setSetPasswordLoading] = useState(false);
   const [setPasswordError, setSetPasswordError] = useState('');
+  const [exportLoading, setExportLoading] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -236,6 +238,19 @@ export default function SettingsView({
     setMessage(text);
     if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
     messageTimerRef.current = setTimeout(() => setMessage(''), 5000);
+  };
+
+  const downloadMyData = async () => {
+    setExportError('');
+    setExportLoading(true);
+    try {
+      await apiDownload('/api/account/export', 'axeljob-mes-donnees.zip');
+      showSuccess('Tes données sont téléchargées.');
+    } catch (e) {
+      setExportError(e?.message || 'Le téléchargement a échoué. Réessaie dans un moment.');
+    } finally {
+      setExportLoading(false);
+    }
   };
 
   const templateName = useMemo(() => {
@@ -652,7 +667,17 @@ export default function SettingsView({
         </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies et documents légaux.">
+      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, documents légaux et tes données.">
+        <div className="settings-row">
+          <div className="settings-row__text">
+            <strong>Mes données</strong>
+            <p>Un fichier ZIP avec ton profil, tes candidatures, CV adaptés, lettres et fichiers déposés.</p>
+          </div>
+          <Button type="button" variant="secondary" size="sm" loading={exportLoading} onClick={downloadMyData}>
+            {exportLoading ? 'Préparation…' : 'Télécharger mes données'}
+          </Button>
+        </div>
+        {exportError && <p className="ds-field-error" role="alert">{exportError}</p>}
         {typeof onCookieSettingsClick === 'function' && (
           <div className="settings-actions settings-actions--spaced">
             <Button type="button" variant="secondary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
