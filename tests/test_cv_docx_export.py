@@ -9,6 +9,7 @@ import pytest
 from docx import Document
 from docx.oxml.ns import qn
 
+from backend.services.ai_content_marking import AI_CONTENT_MENTION
 from backend.services.cv_docx_export import cv_to_docx_bytes
 from backend.services.docx_text_extract import extract_text_from_docx_bytes
 
@@ -186,6 +187,7 @@ def test_docx_is_ats_clean_for_each_template(template_id, layout):
     assert disposition.endswith('filename="CV - Ada Lovelace - Data analyst.docx"')
     assert doc.core_properties.title == "CV - Ada Lovelace - Data analyst"
     assert doc.core_properties.author == "Ada Lovelace"
+    assert doc.core_properties.keywords == AI_CONTENT_MENTION  # AXE-1637
 
     # Vrais styles Word : rubriques en Titre 1, puces natives, polices portées par les styles
     # (aucune police forcée par run, hors nom en mise en page libre), pour que changer la police

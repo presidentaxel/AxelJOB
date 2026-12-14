@@ -239,7 +239,9 @@ def generer_lettre_pdf_bytes_from_corps(
         if poste_safe
         else f"Motivation {prenom} {nom}.pdf"
     )
-    return buffer.getvalue(), nom_lettre
+    from backend.services.ai_content_marking import mark_pdf_bytes
+
+    return mark_pdf_bytes(buffer.getvalue()), nom_lettre
 
 
 def generer_lettre_pdf_bytes(
