@@ -2690,7 +2690,6 @@ async def api_stripe_webhook(request: Request):
                     )
                     return {"received": True}
                 await asyncio.to_thread(set_user_plan, uid, "free", stripe_subscription_id="")
-                await asyncio.to_thread(ensure_stripe_customer, uid)
                 _invalidate_stripe_caches_for_user(uid)
                 _invalidate_usage_cache(uid)
                 if deleted_sub_id:
@@ -2767,7 +2766,6 @@ def api_cancel_subscription(request: Request):
         import stripe
 
         client = stripe.StripeClient(STRIPE_SECRET_KEY)
-        ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
         cust_id, sub_id = _resolve_pro_subscription_id(client, user_id)
         if not cust_id or not sub_id:
             raise HTTPException(status_code=404, detail="Aucun abonnement Stripe actif trouvé.")
@@ -2901,15 +2899,15 @@ def _subscription_customer_id(sub) -> str | None:
     return str(sub_cust) if sub_cust else None
 
 
-def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> None:
-    """Annule les abonnements Free et Pro encore facturables avant d'effacer le compte."""
+def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> str | None:
+    """Annule les abonnements Free et Pro encore facturables. Retourne le client Stripe."""
     from backend.services.account_delete import (
         assert_subscription_cancel_confirmed,
         subscription_is_active,
     )
 
     if not STRIPE_SECRET_KEY:
-        return
+        return None
     paywall_off = get_paywall_disabled(user_id)
     try:
         import stripe
@@ -2922,7 +2920,7 @@ def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> 
         else:
             _stored_customer, stored_sub = get_user_stripe_ids(user_id)
         if not cust_id:
-            return
+            return None
         subs = list_billable_subscriptions(client, cust_id)
         known = {str(_stripe_attr(sub, "id") or "") for sub in subs}
         if stored_sub and stored_sub not in known:
@@ -2973,6 +2971,7 @@ def _cancel_subscription_for_account_deletion(user_id: str, confirmed: bool) -> 
     if subs:
         _invalidate_stripe_caches_for_user(user_id)
         _invalidate_usage_cache(user_id)
+    return cust_id
 
 
 @app.post("/api/auth/password-setup")
@@ -2992,9 +2991,24 @@ def api_delete_account(request: Request, body: DeleteAccountBody):
     from backend.services.account_delete import delete_my_account
 
     user_id = _require_user_id(request)
-    _cancel_subscription_for_account_deletion(user_id, body.cancel_subscription)
-    delete_my_account(user_id)
+    customer_id = _cancel_subscription_for_account_deletion(user_id, body.cancel_subscription)
+    delete_my_account(user_id, stripe_customer_id=customer_id)
     return {"ok": True}
+
+
+@app.get("/api/account/export")
+def api_account_export(request: Request):
+    """Télécharge en ZIP toutes les données du compte du JWT (portabilité, AXE-1548)."""
+    from backend.services.account_export import build_account_export_zip
+
+    user_id = _require_user_id(request)
+    check_rate_limit(user_id, 2, scope="account_export")
+    zip_bytes = build_account_export_zip(user_id)
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="axeljob-mes-donnees.zip"'},
+    )
 
 
 @app.post("/api/support-ticket")
@@ -3141,7 +3155,6 @@ def api_usage(request: Request):
         return cached
     if user_id:
         ensure_implicit_free_adaptation_anchor(user_id)
-        ensure_stripe_customer(user_id, _get_user_email_from_jwt(request))
     plan = get_user_plan(uid)
     no_paywall = get_paywall_disabled(uid)
     count_adapt = count_quota_adaptations(uid)

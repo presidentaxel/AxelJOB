@@ -14,6 +14,7 @@ import { AUTH_PATHS, authModeFromPath } from '../lib/authPaths.js';
 import Button from './ui/Button.jsx';
 import Input from './ui/Input.jsx';
 import PasswordInput from './ui/PasswordInput.jsx';
+import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from '../lib/passwordRule.js';
 import '../styles/AuthForm.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,7 +46,19 @@ function LinkedInIcon({ className }) {
   );
 }
 
-const AUTH_ASIDE_POINTS = ['10 adaptations de CV offertes', 'Score ATS sur chaque candidature', 'Sans carte bancaire'];
+/** Information art. 13 RGPD et condition d'âge, visible avant les trois façons de créer un compte. */
+function SignUpNotice() {
+  return (
+    <p className="auth-legal">
+      En créant un compte (e-mail, Google ou LinkedIn), tu confirmes avoir 18 ans ou plus et tu acceptes les{' '}
+      <a href="/cgu" target="_blank" rel="noopener noreferrer">CGU</a>. AXEL PROJECT SAS traite tes données pour
+      gérer ton compte, adapter ton CV et suivre tes candidatures. Détails et droits dans la{' '}
+      <a href="/confidentialite" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>.
+    </p>
+  );
+}
+
+const AUTH_ASIDE_POINTS =['10 adaptations de CV offertes', 'Score ATS sur chaque candidature', 'Sans carte bancaire'];
 
 /** Panneau encre à droite des pages de connexion / inscription (ordre DOM : après le formulaire). */
 export function AuthAside() {
@@ -210,7 +223,8 @@ export default function AuthForm({ onSuccess, linkedInOnly = false }) {
       setError('Email et mot de passe requis.');
       return;
     }
-    if (!EMAIL_RE.test(email.trim()) || password.length < 6 || (isSignUp && password !== passwordConfirm)) {
+    // La règle ne vaut qu'à l'inscription : un ancien mot de passe court doit encore permettre de se connecter.
+    if (!EMAIL_RE.test(email.trim()) || (isSignUp && (passwordRuleError(password) || password !== passwordConfirm))) {
       return;
     }
     setLoading(true);
@@ -261,7 +275,7 @@ export default function AuthForm({ onSuccess, linkedInOnly = false }) {
   };
 
   const emailInvalid = email.trim().length > 0 && !EMAIL_RE.test(email.trim());
-  const passwordTooShort = password.length > 0 && password.length < 6;
+  const passwordRuleMessage = isSignUp && (password.length > 0 || submitAttempted) ? passwordRuleError(password) : '';
   const passwordMismatch = isSignUp && password !== passwordConfirm && (passwordConfirm.length > 0 || submitAttempted);
 
   if (linkedInOnly) {
@@ -352,18 +366,24 @@ export default function AuthForm({ onSuccess, linkedInOnly = false }) {
           </label>
           <PasswordInput
             id="auth-password"
-            placeholder="6 caractères minimum"
+            placeholder={isSignUp ? `${PASSWORD_MIN_LENGTH} caractères minimum` : 'Ton mot de passe'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="auth-input"
             autoComplete={isSignUp ? 'new-password' : 'current-password'}
             required
-            minLength={6}
-            invalid={passwordTooShort}
-            aria-describedby={passwordTooShort ? 'auth-password-error' : undefined}
+            minLength={isSignUp ? PASSWORD_MIN_LENGTH : undefined}
+            invalid={Boolean(passwordRuleMessage)}
+            aria-describedby={isSignUp ? 'auth-password-rule' : undefined}
           />
-          {passwordTooShort && (
-            <p className="ds-field-error" id="auth-password-error" role="alert">Au moins 6 caractères.</p>
+          {isSignUp && (
+            <p
+              className={passwordRuleMessage ? 'ds-field-error' : 'auth-field-hint'}
+              id="auth-password-rule"
+              aria-live="polite"
+            >
+              {passwordRuleMessage || PASSWORD_RULE_HINT}
+            </p>
           )}
         </div>
         {isSignUp && (
@@ -395,6 +415,8 @@ export default function AuthForm({ onSuccess, linkedInOnly = false }) {
       <Button type="submit" variant="primary" className="auth-submit" disabled={loading} loading={loading} {...analyticsAttrs('login-cta-submit', 'login', 'primary', 'cta')}>
         {loading ? '…' : resetMode ? 'Envoyer le lien' : isSignUp ? 'Créer un compte' : 'Se connecter'}
       </Button>
+      {/* Aussi en connexion : Google et LinkedIn y créent un compte s'il n'existe pas (AXE-1543). */}
+      {!resetMode && <SignUpNotice />}
       {!resetMode && !isSignUp && (
         <button type="button" className="auth-toggle" onClick={() => navigate(AUTH_PATHS.reset)} {...analyticsAttrs('login-link-forgot', 'login', 'tertiary', 'nav')}>
           Mot de passe oublié ?

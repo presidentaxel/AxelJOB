@@ -221,6 +221,7 @@ Executer dans Supabase Dashboard > SQL Editor :
 | `supabase_migration_cv_templates.sql` | Table `cv_templates` (templates perso HTML/CSS, owner + allowed_user_ids) |
 | `supabase_migration_rls_service_role_only.sql` | RLS : politiques limitées au rôle `service_role` (corrige le linter) |
 | `supabase_migration_support_tickets.sql` | Table `support_tickets` (tickets support et retours de résiliation, 12 mois, admin seulement) |
+| `supabase_migration_cgu_acceptances.sql` | Table `cgu_acceptances` : version des CGU acceptée et date, remplie à la création du compte (AXE-1543) |
 
 ---
 
