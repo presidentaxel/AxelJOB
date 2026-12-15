@@ -14,7 +14,12 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
-from backend.config import GEMINI_MODEL_DEFAULT, MAX_BULLETS_PER_EXPERIENCE, gemini_client
+from backend.config import (
+    GEMINI_MODEL_DEFAULT,
+    MAX_BULLETS_PER_EXPERIENCE,
+    cv_bullets,
+    gemini_client,
+)
 from backend.services.cv_language import (
     apply_deterministic_localization,
     detect_cv_language,
@@ -141,7 +146,7 @@ def _build_user_prompt(
                 "poste": exp.get("poste", ""),
                 "entreprise": exp.get("entreprise", ""),
                 "contexte": exp.get("contexte", ""),
-                "bullet_points": exp.get("bullet_points", []),
+                "bullet_points": cv_bullets(exp.get("bullet_points")),
             }
         )
 
@@ -376,12 +381,12 @@ def adapter_cv(
     out_experiences = []
     for eid in exp_ids:
         t = by_id.get(eid, {})
-        bullets = (t.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE]
+        bullets = cv_bullets(t.get("bullet_points"))
         # Si Gemini n'a pas renvoyé cette exp, garder les originaux (limités au plafond)
         if not bullets:
             for exp in cv_base.get("experiences", []):
                 if exp.get("id") == eid:
-                    bullets = (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE]
+                    bullets = cv_bullets(exp.get("bullet_points"))
                     break
         out_experiences.append({"id": eid, "bullet_points": bullets})
     tweaks["experiences"] = out_experiences
@@ -456,7 +461,7 @@ def _tweaks_snapshot_from_cv(cv_base: dict, merged: dict, poste_offre: str) -> d
         eid = exp.get("id")
         m = next((e for e in (merged.get("experiences") or []) if e.get("id") == eid), None)
         bullets = (m or exp).get("bullet_points", []) or []
-        exps.append({"id": eid, "bullet_points": list(bullets)[:MAX_BULLETS_PER_EXPERIENCE]})
+        exps.append({"id": eid, "bullet_points": cv_bullets(bullets)})
     return {
         "resume": merged.get("resume", ""),
         "mots_cles_cache": merged.get("mots_cles_cache", ""),
@@ -646,7 +651,7 @@ def adapter_cv_for_step(
                 "poste": exp.get("poste", ""),
                 "entreprise": exp.get("entreprise", ""),
                 "contexte": exp.get("contexte", ""),
-                "bullet_points": exp.get("bullet_points", []),
+                "bullet_points": cv_bullets(exp.get("bullet_points")),
             }
         )
 
@@ -717,11 +722,11 @@ Réécris tous les bullets non vides pour chaque expérience (mêmes ids). Reste
         out_exps = []
         for eid in exp_ids:
             t = by_id.get(eid, {})
-            bullets = (t.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE]
+            bullets = cv_bullets(t.get("bullet_points"))
             if not bullets:
                 for exp in cv_current.get("experiences", []) or []:
                     if exp.get("id") == eid:
-                        bullets = (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE]
+                        bullets = cv_bullets(exp.get("bullet_points"))
                         break
             out_exps.append({"id": eid, "bullet_points": bullets})
         return {"experiences": out_exps}
@@ -865,7 +870,7 @@ def refine_cv(
         {
             "id": e.get("id", ""),
             "poste": e.get("poste", ""),
-            "bullet_points": e.get("bullet_points", []),
+            "bullet_points": cv_bullets(e.get("bullet_points")),
         }
         for e in (cv_current.get("experiences") or [])[:8]
     ]
@@ -984,7 +989,7 @@ def plan_adaptation_todo(
                 "id": exp.get("id", ""),
                 "poste": exp.get("poste", ""),
                 "entreprise": exp.get("entreprise", ""),
-                "bullet_points": (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE],
+                "bullet_points": cv_bullets(exp.get("bullet_points")),
             }
         )
 

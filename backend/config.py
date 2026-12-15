@@ -27,6 +27,12 @@ USE_SUPABASE_PG = bool(USE_SUPABASE and SUPABASE_DATABASE_URL)
 MAX_BULLETS_PER_EXPERIENCE = 5
 
 
+def cv_bullets(bullets) -> list[str]:
+    """Points d'une expérience qui vont dans le CV et à l'IA : non vides, les 5 premiers."""
+    kept = [b for b in (bullets or []) if isinstance(b, str) and b.strip()]
+    return kept[:MAX_BULLETS_PER_EXPERIENCE]
+
+
 def _session_mode_database_url(url: str) -> bool:
     """True pour le pooler session (port 5432, plafond projet ~15 clients).
 

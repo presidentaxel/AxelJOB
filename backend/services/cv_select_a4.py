@@ -10,7 +10,12 @@ import os
 import re
 from pathlib import Path
 
-from backend.config import GEMINI_MODEL_DEFAULT, MAX_BULLETS_PER_EXPERIENCE, gemini_client
+from backend.config import (
+    GEMINI_MODEL_DEFAULT,
+    MAX_BULLETS_PER_EXPERIENCE,
+    cv_bullets,
+    gemini_client,
+)
 
 try:
     from dotenv import load_dotenv
@@ -47,7 +52,7 @@ def _build_select_prompt(cv: dict, offre: dict | None) -> str:
                 "poste": (exp.get("poste") or "").strip(),
                 "entreprise": (exp.get("entreprise") or "").strip(),
                 "contexte": (exp.get("contexte") or "").strip(),
-                "bullet_points": (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE],
+                "bullet_points": cv_bullets(exp.get("bullet_points")),
             }
         )
 
@@ -307,7 +312,7 @@ def apply_selection_to_cv(cv: dict, selection: dict | None) -> dict:
                 n_bullets = max(1, min(MAX_BULLETS_PER_EXPERIENCE, int(n_bullets)))
             else:
                 n_bullets = 2
-            bullets = (e.get("bullet_points") or [])[:n_bullets]
+            bullets = cv_bullets(e.get("bullet_points"))[:n_bullets]
             kept.append({**e, "bullet_points": bullets})
         out["experiences"] = kept
 

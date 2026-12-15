@@ -129,3 +129,77 @@ def test_adaptation_step_sends_contexte_and_cuts_to_five(fake_gemini):
     assert "Agence fictive de 30 personnes" in client.prompts[0]
     assert "Max 5 bullets" in client.prompts[0]
     assert delta["experiences"][0]["bullet_points"] == [f"Réécrite {k}" for k in range(1, 6)]
+
+
+def _docx_text(cv: dict, template_id: str) -> str:
+    from io import BytesIO
+
+    from docx import Document
+
+    from backend.services.cv_docx_templates import build_template_docx
+
+    doc = Document(BytesIO(build_template_docx(cv, template_id, None, None, "CV")))
+    return "".join(doc.element.body.itertext())
+
+
+@pytest.mark.parametrize("template_id", sorted(TEMPLATE_IDS))
+def test_word_shows_contexte_only_when_filled(template_id):
+    assert "Agence fictive de 30 personnes" in _docx_text(_cv(), template_id)
+    # Contexte blanc : document identique à celui sans contexte (pas de ligne ni de « · » vide).
+    assert _docx_text(_cv(contexte="  "), template_id) == _docx_text(_cv(contexte=""), template_id)
+    assert " · " not in _docx_text(_cv(contexte=""), template_id)
+
+
+def _cv_with_blanks() -> dict:
+    cv = _cv()
+    cv["experiences"][0]["bullet_points"] = [
+        "",
+        "Puce A",
+        "   ",
+        "Puce B",
+        "Puce C",
+        "",
+        "Puce D",
+        "Puce E",
+        "Puce F",
+    ]
+    return cv
+
+
+def test_cv_bullets_drops_blanks_then_keeps_five():
+    from backend.config import cv_bullets
+
+    assert cv_bullets(["", " ", "a", None, "b"]) == ["a", "b"]
+    assert cv_bullets(_cv_with_blanks()["experiences"][0]["bullet_points"]) == [
+        "Puce A",
+        "Puce B",
+        "Puce C",
+        "Puce D",
+        "Puce E",
+    ]
+
+
+@pytest.mark.parametrize("template_id", sorted(TEMPLATE_IDS))
+def test_blank_bullets_never_rendered(template_id):
+    html = render_cv_html(_cv_with_blanks(), for_preview=True, template_id=template_id)
+    assert "Puce E" in html and "Puce F" not in html
+    assert not re.search(r'<p class="bullet">-?\s*</p>', html)
+    text = _docx_text(_cv_with_blanks(), template_id)
+    assert "Puce E" in text and "Puce F" not in text
+
+
+def test_blank_bullets_not_sent_to_ai(fake_gemini):
+    client = fake_gemini(
+        {"resume": "R.", "experiences": [], "mots_cles_cache": "", "poste_offre": "P"}
+    )
+    tweaks = adapter.adapter_cv(_cv_with_blanks(), OFFRE)
+    sent = client.prompts[0]
+    assert '"Puce E"' in sent and '"Puce F"' not in sent and '"   "' not in sent
+    # L'IA n'a rien renvoyé : on garde les points non vides du profil.
+    assert tweaks["experiences"][0]["bullet_points"] == [
+        "Puce A",
+        "Puce B",
+        "Puce C",
+        "Puce D",
+        "Puce E",
+    ]
