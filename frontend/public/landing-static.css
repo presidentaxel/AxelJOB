@@ -270,7 +270,7 @@ a.ds-button,a.btn{text-decoration:none}
 .landing-footer a:hover{color:var(--ds-color-text-link);text-decoration:underline;text-underline-offset:var(--ds-space-xs)}
 .landing-footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-space-md) var(--ds-space-xl);margin-top:calc(var(--ds-space-xxl) * 1.5);padding-top:var(--ds-space-xl);border-top:1px solid var(--ds-color-border-subtle)}
 .landing-footer-bottom p{margin:0;color:var(--ds-color-text-subtle);font-size:var(--ds-font-size-label-md)}
-.landing-footer-bottom p a{text-decoration:underline;text-underline-offset:var(--ds-space-xs)}
+.landing-footer-bottom p a{display:inline-block;padding:var(--ds-space-xs) 0;text-decoration:underline;text-underline-offset:var(--ds-space-xs)}
 .landing-footer-legal{display:flex;flex-wrap:wrap;gap:0 var(--ds-space-xl)}
 .landing-footer-legal a{display:inline-block;padding:var(--ds-space-xs) 0}
 

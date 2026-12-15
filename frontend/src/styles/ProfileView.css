@@ -1757,8 +1757,12 @@
     scrollbar-width: none;
     margin-left: calc(-1 * var(--ds-space-md));
     margin-right: calc(-1 * var(--ds-space-md));
-    padding: 0 var(--ds-space-md);
+    padding: 0 var(--ds-space-xl) 0 var(--ds-space-md);
     scroll-padding: 0 var(--ds-space-md);
+    /* Fondu à droite : on voit qu'il reste des rubriques à faire défiler (AXE-1571).
+       La marge droite égale au fondu laisse la dernière rubrique nette en fin de course. */
+    -webkit-mask-image: linear-gradient(to right, var(--ds-color-text-default) calc(100% - var(--ds-space-xl)), transparent);
+    mask-image: linear-gradient(to right, var(--ds-color-text-default) calc(100% - var(--ds-space-xl)), transparent);
   }
   .profile-section-nav::-webkit-scrollbar {
     display: none;

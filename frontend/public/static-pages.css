@@ -781,7 +781,8 @@ html.static-page {
   color: var(--ds-color-text-subtle);
 }
 
-.content-footer-copy a { font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* Cible >= 24 px, comme les autres liens du pied de page (AXE-1571). */
+.content-footer-copy a { display: inline-block; padding: var(--ds-space-xs) 0; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 .content-footer-legal {
   display: flex;
