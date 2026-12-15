@@ -177,7 +177,7 @@
   align-items: center;
   text-align: left;
   padding: 0.55rem 0.95rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   font-family: inherit;
   color: var(--text);
@@ -214,7 +214,7 @@
 
 .topbar-account-code-hint {
   margin: 0 0 0.45rem;
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--color-muted);
@@ -232,7 +232,7 @@
   min-width: 0;
   height: 2rem;
   padding: 0 0.55rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-family: inherit;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -264,7 +264,7 @@
   flex-shrink: 0;
   height: 2rem;
   padding: 0 0.65rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   font-family: inherit;
   color: var(--color-primary);
@@ -288,7 +288,7 @@
 
 .topbar-account-code-feedback {
   margin: 0.45rem 0 0;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.4;
 }
 
@@ -350,7 +350,7 @@
 
 .topbar-usage-count {
   padding: 0.3rem 0.7rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--color-ink);
   background: var(--color-soft-stone);
@@ -383,7 +383,7 @@
   gap: 2px;
   min-width: 0;
   min-height: var(--ds-size-touch-min);
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-muted);
   text-decoration: none;
@@ -432,7 +432,7 @@
   .settings-partner-code .topbar-account-code-input,
   .settings-partner-code .topbar-account-code-submit {
     height: var(--ds-size-touch-min);
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
   }
 }
 

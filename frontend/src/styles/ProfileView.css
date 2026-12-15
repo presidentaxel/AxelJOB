@@ -90,7 +90,7 @@
   .profile-form-pane input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.profile-inline-input),
   .profile-form-pane textarea:not(.profile-inline-input),
   .profile-form-pane select {
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
   }
 
   .profile-toast {
@@ -222,7 +222,7 @@
   padding: 2rem;
   text-align: center;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .profile-header {
@@ -259,7 +259,7 @@
   z-index: var(--ds-z-toast);
   padding: 0.6rem 0.85rem;
   border-radius: var(--radius-xs);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.15));
 }
@@ -307,7 +307,7 @@
 }
 
 .profile-completion-text {
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--ds-color-text-default);
   display: block;
@@ -321,7 +321,7 @@
 }
 
 .profile-check {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-muted);
   display: inline-flex;
   align-items: center;
@@ -377,7 +377,7 @@
 }
 
 .profile-required-badge {
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -425,7 +425,7 @@
   height: 1.75rem;
   border-bottom: 1px solid transparent;
   color: var(--ds-color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -469,7 +469,7 @@
   box-shadow: none;
   color: var(--ds-color-text-default);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 400;
   line-height: calc(1.75rem - 1px);
   text-align: left;
@@ -547,7 +547,7 @@
   background: transparent;
   color: var(--ds-color-text-muted);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   cursor: pointer;
 }
@@ -596,7 +596,7 @@
 .profile-grid label {
   display: flex;
   flex-direction: column;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--ds-color-text-muted);
   gap: 0.2rem;
@@ -604,7 +604,7 @@
 
 .profile-full {
   grid-column: 1 / -1;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--ds-color-text-muted);
   gap: 0.2rem;
@@ -619,7 +619,7 @@
 .profile-full input,
 .profile-full textarea {
   font-family: var(--app-font-family);
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   padding: 0.45rem 0.65rem;
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-sm, 6px);
@@ -659,7 +659,7 @@
   justify-content: space-between;
   align-items: center;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   margin-bottom: 0.5rem;
   color: var(--text);
 }
@@ -712,7 +712,7 @@
   grid-template-columns: var(--profile-label, 9.5rem) minmax(0, 1fr);
   column-gap: var(--ds-space-sm);
   align-items: center;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--muted);
   margin-bottom: 0.35rem;
@@ -732,7 +732,7 @@
 .profile-bullet-row textarea {
   flex: 1;
   font-family: var(--app-font-family);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-xs, 6px);
@@ -761,7 +761,7 @@
 .profile-langue-row input {
   flex: 1;
   font-family: var(--app-font-family);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-xs, 6px);
@@ -855,12 +855,12 @@
 
 .profile-photo-modal h3 {
   margin: 0 0 0.25rem;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 600;
 }
 
 .profile-photo-modal-option span {
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--muted);
   display: block;
@@ -869,7 +869,7 @@
 
 .profile-photo-modal-option input {
   width: 100%;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-xs, 6px);
@@ -911,13 +911,13 @@
 
 .profile-crop-modal h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 600;
 }
 
 .profile-crop-modal-hint {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
 }
 
@@ -937,7 +937,7 @@
 }
 
 .profile-crop-zoom-label {
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
   min-width: 2.5rem;
 }
@@ -980,7 +980,7 @@
 
 .linkedin-sync-modal h3 {
   margin: 0 0 0.5rem;
-  font-size: 1.05rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 600;
 }
 
@@ -989,17 +989,17 @@
   color: var(--danger);
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-xs, 6px);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   margin-bottom: 0.75rem;
 }
 
 .linkedin-sync-loading {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .linkedin-sync-intro {
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
   margin: 0 0 0.75rem;
 }
@@ -1024,13 +1024,13 @@
 
 .change-label {
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .change-values {
   padding-left: 1.5rem;
   margin-top: 0.25rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .change-current {
@@ -1062,7 +1062,7 @@
 
 .import-merge-modal-title {
   margin: 0 0 0.65rem;
-  font-size: 1.125rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -1072,7 +1072,7 @@
 .import-merge-modal .import-merge-intro {
   margin: 0 0 1.1rem;
   padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.5;
   color: var(--text-secondary);
   background: var(--accent-subtle);
@@ -1113,7 +1113,7 @@
   display: block;
   padding: 0.7rem 1rem;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -1155,7 +1155,7 @@
   gap: 0.35rem;
   padding: 0.55rem 0.65rem;
   border-radius: var(--radius-xs);
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.45;
   min-width: 0;
   border: 1px solid var(--border);
@@ -1163,7 +1163,7 @@
 
 .import-merge-preview-tag {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1198,7 +1198,7 @@
 
 .import-merge-section-note {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -1220,7 +1220,7 @@
   gap: 0.4rem;
   margin: 0;
   padding: 0.45rem 0.7rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
@@ -1314,7 +1314,7 @@
   to { transform: rotate(360deg); }
 }
 .import-cv-loading-title {
-  font-size: 1.05rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 600;
   color: var(--text);
   line-height: 1.35;
@@ -1330,7 +1330,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.4;
   color: var(--muted, #6b7280);
   margin-bottom: 0.5rem;
@@ -1378,7 +1378,7 @@
   background: var(--border, #e5e7eb);
 }
 .import-cv-loading-desc {
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted, #6b7280);
   margin: 0;
 }
@@ -1431,9 +1431,9 @@
   max-width: 90vw;
   box-shadow: var(--shadow-lg, var(--shadow));
 }
-.profile-change-email-modal h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.profile-change-email-modal h3 { margin: 0 0 0.5rem; font-size: var(--ds-font-size-body-md); }
 .profile-change-email-hint {
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
   margin: 0 0 1rem;
 }
@@ -1443,7 +1443,7 @@
 }
 .profile-change-email-modal label input { width: 100%; margin-top: 0.25rem; }
 .profile-section-desc {
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
   margin: 0 0 0.75rem;
 }
@@ -1468,7 +1468,7 @@
   border: 1.5px solid var(--ds-color-action-secondary-border);
   border-radius: var(--ds-radius-action);
   padding: 0.5rem 0.85rem;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
   font-family: var(--app-font-family);
   cursor: pointer;
@@ -1489,7 +1489,7 @@
   border: none;
   border-radius: var(--radius-xs, 6px);
   padding: 0.5rem 0.85rem;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
@@ -1505,7 +1505,7 @@
   border: 1px solid var(--border);
   color: var(--accent);
   padding: 0.35rem 0.65rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -1520,7 +1520,7 @@
   background: transparent;
   border: none;
   color: var(--muted);
-  font-size: 1.15rem;
+  font-size: var(--ds-font-size-body-lg);
   line-height: 1;
   cursor: pointer;
   padding: 0.15rem;
@@ -1539,7 +1539,7 @@
 
 /* Abonnement - résiliation légale */
 .profile-subscription-period {
-  font-size: 0.95rem;
+  font-size: var(--ds-font-size-body-sm);
   margin: 0 0 0.75rem;
   color: var(--text, #1e293b);
 }
@@ -1548,7 +1548,7 @@
   display: inline-block;
   margin-left: 0.35rem;
   padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   border-radius: 6px;
   background: var(--warning-bg, #fef3c7);
@@ -1556,7 +1556,7 @@
 }
 
 .profile-subscription-legal {
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.45;
   color: var(--muted, #64748b);
   margin: 0 0 1rem;
@@ -1609,13 +1609,13 @@
 
 .profile-export-pdf-preview {
   margin: 0.5rem 0 0;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.4;
   color: var(--muted, #64748b);
 }
 
 .profile-section-hint {
-  font-size: 0.88rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted, #64748b);
   margin: 0.75rem 0 0;
   line-height: 1.45;
@@ -1654,7 +1654,7 @@
     min-height: var(--ds-size-touch-min);
   }
   .profile-form-pane .profile-inline-input {
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
     line-height: calc(var(--ds-size-touch-min) - 1px);
   }
   .profile-inline-pencil-btn,
@@ -1749,7 +1749,7 @@
   .profile-section-nav button {
     flex: none;
     min-height: var(--ds-size-touch-min);
-    font-size: 0.9375rem;
+    font-size: var(--ds-font-size-body-sm);
     white-space: nowrap;
   }
 
@@ -1790,7 +1790,7 @@
     font-weight: var(--ds-font-weight-medium);
   }
   .profile-exp-row-meta {
-    font-size: 0.8125rem;
+    font-size: var(--ds-font-size-label-sm);
     color: var(--ds-color-text-muted);
   }
   .profile-exp-row-chevron {

@@ -6,7 +6,7 @@
 
 .editor-style-panel__title {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   color: var(--color-ink);
   letter-spacing: -0.01em;
@@ -14,7 +14,7 @@
 
 .editor-style-panel__subtitle {
   margin: 8px 0 0;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-muted);
   text-transform: uppercase;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--color-ink);
   cursor: pointer;
 }
@@ -58,7 +58,7 @@
   width: 100%;
   padding: 10px 12px;
   text-align: left;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   border: 1px solid var(--color-hairline);
   border-radius: 8px;
   background: var(--color-canvas);
@@ -102,7 +102,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--color-body-muted);
 }
 
@@ -138,7 +138,7 @@
 
 .editor-style-panel__effect-tile {
   padding: 10px 8px;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   text-align: center;
   border: 1px solid var(--color-hairline);

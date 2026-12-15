@@ -97,7 +97,7 @@
   margin: 0;
   font-family: var(--ds-font-family-display);
   font-weight: var(--ds-font-weight-medium);
-  font-size: clamp(2.125rem, 3.6vw, 3.25rem);
+  font-size: clamp(var(--ds-font-size-heading-lg), 3.6vw, var(--ds-font-size-display-md));
   line-height: var(--ds-font-line-height-display);
   letter-spacing: var(--ds-font-letter-spacing-heading-xl);
   text-wrap: balance;
@@ -477,7 +477,7 @@
 
   .auth-layout-card .auth-input {
     padding-block: var(--ds-space-md);
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
   }
 
   .auth-google-btn,
