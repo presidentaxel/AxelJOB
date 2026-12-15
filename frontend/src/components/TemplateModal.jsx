@@ -183,7 +183,7 @@ export default function TemplateModal({
                     template={{
                       ...t,
                       disabledReason: disabled
-                        ? 'Crée d’abord un design dans Profil → Nouvel éditeur.'
+                        ? 'Crée d’abord un design : active le nouvel éditeur dans Paramètres → Éditeur.'
                         : t.description,
                     }}
                     isSelected={templateId === t.id}

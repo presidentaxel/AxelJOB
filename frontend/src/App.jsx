@@ -35,7 +35,6 @@ import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
 import AppTopbar, { AppMobileTabbar } from './components/AppTopbar';
-import TopbarPartnerCode from './components/TopbarPartnerCode';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
@@ -939,6 +938,8 @@ export default function App() {
   const [candidaturesMetricFilter, setCandidaturesMetricFilter] = useState(null);
   /** Erreur locale Mes candidatures (ne touche pas `error`/`rapport` de la vue CV) */
   const [candidaturesError, setCandidaturesError] = useState('');
+  /** Annonce lecteur d'écran après un changement de statut (AXE-1570). */
+  const [statutAnnounce, setStatutAnnounce] = useState('');
   /* sidebar removed - now using topbar layout */
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(!!supabase);
@@ -3601,6 +3602,8 @@ export default function App() {
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(id)}`, { statut, ...extra });
       setCandidaturesError('');
+      const poste = applications.find((a) => a.id === id)?.poste;
+      setStatutAnnounce(`${poste ? `${poste} : s` : 'S'}tatut changé en « ${STATUT_LABELS[statut] || statut} ».`);
       loadApplications();
     } catch (e) {
       setCandidaturesError(e?.message || 'Impossible de mettre à jour le statut.');
@@ -4058,7 +4061,6 @@ export default function App() {
           if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
         }}
         onSignOutClick={() => setSignOutConfirmOpen(true)}
-        onPromoRedeemed={loadUsage}
       />
 
       <main className="app-main" id="main-content">
@@ -4492,7 +4494,7 @@ export default function App() {
                   optionsPreviewLoading={false}
                   profileLayout={profileLayout}
                   onBetaUnavailable={() => {
-                    showError('Crée d’abord un design dans Profil → active le nouvel éditeur, puis reviens choisir « Nouvel éditeur » ici.');
+                    showError('Crée d’abord un design : active le nouvel éditeur dans Paramètres → Éditeur, puis reviens choisir « Nouvel éditeur » ici.');
                   }}
                   barActions={(
                     <button
@@ -4894,6 +4896,7 @@ export default function App() {
           )}
           <div className="page-content applications-full candidatures-page" data-section="candidatures" data-analytics-section="candidatures_board">
             <div className="candidatures-page-inner">
+              <p className="app-card-statut-sr" aria-live="polite">{statutAnnounce}</p>
               {candidaturesError && (
                 <div
                   className="candidatures-error"
@@ -5087,6 +5090,7 @@ export default function App() {
                               onArchive={() => handleArchive(app.id, true)}
                               onAdapt={() => adaptSavedOffer(app)}
                               onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
+                              onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
@@ -5454,7 +5458,7 @@ export default function App() {
         )}
 
         <div id="viewProfil" className={`view-panel app-page view-profil ${view === 'profil' ? 'active' : ''}`} style={{ display: view === 'profil' ? 'flex' : 'none' }}>
-          <PageHeader title="Profil" subtitle="Ton CV de base. Modifications enregistrées automatiquement.">
+          <PageHeader title="Profil" subtitle="Ton CV de base : chaque adaptation part de ces informations.">
             {usage && usage.adaptations_used === 0 && (
               <div className="zero-adapt-banner zero-adapt-banner--compact" role="status">
                 <span>Pour adapter ton CV à une offre, va sur </span>
@@ -5484,12 +5488,7 @@ export default function App() {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
             />
-            {/* Téléphone : pas de menu compte dans la barre du haut, code partenaire et déconnexion sont ici (AXE-1302, AXE-1305). */}
-            {mobileViewportTooNarrow && (
-              <div className="account-mobile-code">
-                <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) loadUsage(); }} />
-              </div>
-            )}
+            {/* Téléphone : pas de menu compte dans la barre du haut, la déconnexion est ici (AXE-1302). */}
             {mobileViewportTooNarrow && (
               <div className="account-mobile-signout">
                 <Button type="button" variant="secondary" fullWidth onClick={() => setSignOutConfirmOpen(true)} {...analyticsAttrs('settings-cta-signout-mobile', 'account', 'secondary', 'cta')}>

@@ -11,17 +11,17 @@
 }
 
 .ds-display-xl {
-  font-size: clamp(2.75rem, 6.4vw, var(--ds-font-size-display-xl));
+  font-size: clamp(var(--ds-font-size-heading-xl), 6.4vw, var(--ds-font-size-display-xl));
   letter-spacing: var(--ds-font-letter-spacing-display-xl);
 }
 
 .ds-display-lg {
-  font-size: clamp(2.625rem, 6vw, var(--ds-font-size-display-lg));
+  font-size: clamp(var(--ds-font-size-heading-xl), 6vw, var(--ds-font-size-display-lg));
   letter-spacing: var(--ds-font-letter-spacing-display-lg);
 }
 
 .ds-display-md {
-  font-size: clamp(2.125rem, 4.6vw, var(--ds-font-size-display-md));
+  font-size: clamp(var(--ds-font-size-heading-lg), 4.6vw, var(--ds-font-size-display-md));
   letter-spacing: var(--ds-font-letter-spacing-display-md);
 }
 
@@ -40,12 +40,12 @@
 }
 
 .ds-heading-xl {
-  font-size: clamp(1.75rem, 3.6vw, var(--ds-font-size-heading-xl));
+  font-size: clamp(var(--ds-font-size-heading-md), 3.6vw, var(--ds-font-size-heading-xl));
   letter-spacing: var(--ds-font-letter-spacing-heading-xl);
 }
 
 .ds-heading-lg {
-  font-size: clamp(1.5rem, 3vw, var(--ds-font-size-heading-lg));
+  font-size: clamp(var(--ds-font-size-heading-md), 3vw, var(--ds-font-size-heading-lg));
   letter-spacing: var(--ds-font-letter-spacing-heading-lg);
 }
 

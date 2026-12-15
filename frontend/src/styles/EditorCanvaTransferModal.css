@@ -30,7 +30,7 @@
 .editor-canva-transfer-modal__eyebrow {
   display: block;
   margin-bottom: 4px;
-  font-size: 0.68rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   color: var(--ds-color-text-link);
   text-transform: uppercase;
@@ -39,7 +39,7 @@
 
 .editor-canva-transfer-modal__head h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   color: #0f172a;
 }
 
@@ -47,13 +47,13 @@
   border: none;
   background: transparent;
   color: #64748b;
-  font-size: 1.2rem;
+  font-size: var(--ds-font-size-body-lg);
   cursor: pointer;
 }
 
 .editor-canva-transfer-modal__copy {
   margin: 12px 0;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.45;
   color: #475569;
 }
@@ -76,14 +76,14 @@
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: #f8fafc;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: #334155;
 }
 
 .editor-canva-transfer-modal__list small,
 .editor-canva-transfer-modal__more {
   color: #64748b;
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
 }
 
 .editor-canva-transfer-modal__check {
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: #475569;
 }
 

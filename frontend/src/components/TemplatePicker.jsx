@@ -470,7 +470,7 @@ function TemplateOptionsModal({
           <h2 id="tpl-options-modal-title" className="tpl-options-modal-title">Personnaliser le CV</h2>
           <p className="tpl-options-modal-sub">
             {betaMode
-              ? 'Ce design se règle dans le nouvel éditeur (Profil → Nouvel éditeur).'
+              ? 'Ce design se règle dans le nouvel éditeur (à activer dans Paramètres → Éditeur).'
               : 'Les changements s’appliquent tout de suite à l’aperçu ; rien à valider.'}
           </p>
           <button type="button" className="tpl-options-modal-close" onClick={onClose} aria-label="Fermer">

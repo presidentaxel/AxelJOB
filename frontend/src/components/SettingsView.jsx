@@ -21,9 +21,11 @@ import {
 } from '../lib/settingsLocalData.js';
 import BetaModeToggle from './BetaModeToggle.jsx';
 import Button from './ui/Button.jsx';
+import TopbarPartnerCode from './TopbarPartnerCode';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from '../lib/passwordRule.js';
 import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
+import { APP_ROUTES } from '../lib/appRoutes.js';
 import '../styles/app/settings.css';
 
 const PDF_VARIABLES = ['{prenom}', '{nom}', '{poste}', '{entreprise}'];
@@ -33,6 +35,7 @@ const SETTINGS_NAV = [
   { id: 'settings-export', label: 'Export PDF' },
   { id: 'settings-editor', label: 'Éditeur' },
   { id: 'settings-privacy', label: 'Confidentialité' },
+  { id: 'settings-delete', label: 'Supprimer le compte' },
 ];
 
 function SettingsSection({ id, title, lead, children }) {
@@ -65,7 +68,8 @@ function SettingsListRow({ label, detail, onClear, disabled, actionLabel = 'Effa
 }
 
 /**
- * Page Paramètres : compte, export PDF, éditeur, confidentialité.
+ * Page Paramètres : compte, export PDF, éditeur, confidentialité, suppression du compte.
+ * La barre latérale mène aussi au Support : c'est la seule navigation de la page (AXE-1563).
  */
 export default function SettingsView({
   session,
@@ -437,6 +441,9 @@ export default function SettingsView({
                 </a>
               );
             })}
+            <Link to={APP_ROUTES.compteSupport} className="settings-rail-link settings-rail-link--page" {...analyticsAttrs('settings-rail-link-support', 'nav', 'tertiary', 'nav')}>
+              Support
+            </Link>
           </nav>
         </aside>
 
@@ -457,14 +464,19 @@ export default function SettingsView({
                 <>
                   <dt>Adaptations</dt>
                   <dd>
-                    {usage.adaptations_used}
-                    {usage.adaptations_limit ? ` / ${usage.adaptations_limit}` : ''}
+                    {isPro
+                      ? `${usage.adaptations_used} adaptation${usage.adaptations_used > 1 ? 's' : ''} · illimité`
+                      : `${usage.adaptations_used}${usage.adaptations_limit ? ` / ${usage.adaptations_limit}` : ''}`}
                   </dd>
                 </>
               )}
             </>
           )}
         </dl>
+        {/* Code partenaire ou concours : ici plutôt que dans le menu Compte (AXE-1565). */}
+        <div className="settings-partner-code">
+          <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) onUsageRefresh?.(); }} />
+        </div>
         <div className="settings-actions">
           <Button
             type="button"
@@ -502,106 +514,6 @@ export default function SettingsView({
             <span className="settings-inline-meta__muted">Modèle&nbsp;: {templateName}</span>
           )}
         </p>
-        <div className="settings-delete">
-          {!deleteOpen ? (
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              onClick={startDelete}
-              {...analyticsAttrs('settings-account-cta-delete', 'account', 'danger', 'cta')}
-            >
-              Supprimer mon compte
-            </Button>
-          ) : (
-            <>
-              <div className="settings-field">
-                <span className="settings-delete-confirm" id="settings-delete-prompt">
-                  Écris
-                  <span className="settings-delete-word">
-                    <button type="button" className="settings-delete-token" onClick={copyDeleteWord}>
-                      SUPPRIMER
-                    </button>
-                    <button
-                      type="button"
-                      className="settings-delete-copy"
-                      aria-label="Copier SUPPRIMER"
-                      onClick={copyDeleteWord}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <rect x="9" y="9" width="13" height="13" rx="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                      </svg>
-                    </button>
-                  </span>
-                  pour confirmer
-                  <span className="settings-delete-copied" role="status" aria-live="polite">
-                    {deleteCopied ? 'Copié' : ''}
-                  </span>
-                </span>
-                <input
-                  id="settings-delete-confirm"
-                  className="ds-input"
-                  type="text"
-                  value={deleteConfirm}
-                  onChange={(e) => setDeleteConfirm(e.target.value)}
-                  autoComplete="off"
-                  aria-labelledby="settings-delete-prompt"
-                  aria-invalid={deleteError ? 'true' : undefined}
-                />
-              </div>
-              {deleteError && <p className="ds-field-error">{deleteError}</p>}
-              <div className="settings-actions">
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  loading={deleteLoading}
-                  disabled={deleteLoading || deleteConfirm.trim() !== 'SUPPRIMER'}
-                  onClick={async () => {
-                    if (proSubscriptionActive && !cancelSubAck) {
-                      setCancelSubChecked(false);
-                      setCancelSubOpen(true);
-                      return;
-                    }
-                    setDeleteError('');
-                    setDeleteLoading(true);
-                    try {
-                      await apiPost('/api/account/delete', {
-                        cancel_subscription: Boolean(proSubscriptionActive && cancelSubAck),
-                      });
-                      clearCanvasLayoutDrafts(session?.user?.id);
-                      clearLayoutProposals();
-                      clearUserCanvasImageLibrary();
-                      if (supabase) await supabase.auth.signOut();
-                      window.location.assign('/');
-                    } catch (err) {
-                      const message = err?.message || 'Suppression impossible. Réessaie.';
-                      setDeleteError(message);
-                      if (String(message).toLowerCase().includes('abonnement')) {
-                        setCancelSubAck(false);
-                        setCancelSubChecked(false);
-                        setCancelSubOpen(true);
-                      }
-                      setDeleteLoading(false);
-                    }
-                  }}
-                >
-                  Confirmer la suppression
-                </Button>
-                <Button
-                  type="button"
-                  variant="tertiary"
-                  size="sm"
-                  disabled={deleteLoading}
-                  onClick={resetDelete}
-                >
-                  Annuler
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
       </SettingsSection>
 
       <SettingsSection
@@ -769,6 +681,114 @@ export default function SettingsView({
           <Link to="/cgu">CGU</Link>
           <Link to="/mentions-legales">Mentions légales</Link>
         </nav>
+      </SettingsSection>
+
+      <SettingsSection id="settings-delete-title" title="Supprimer le compte" lead="Efface ton compte et toutes ses données. Action irréversible.">
+        <div className="settings-delete">
+          {!deleteOpen ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="settings-delete-btn"
+              onClick={startDelete}
+              {...analyticsAttrs('settings-account-cta-delete', 'account', 'danger', 'cta')}
+            >
+              Supprimer mon compte
+            </Button>
+          ) : (
+            <>
+              <p className="settings-delete-warning">
+                Ton profil, tes candidatures, CV adaptés, lettres, fichiers déposés et modèles de CV
+                seront effacés définitivement. Les factures restent chez Stripe (obligation légale de 10 ans).
+              </p>
+              <div className="settings-field">
+                <span className="settings-delete-confirm" id="settings-delete-prompt">
+                  Écris
+                  <span className="settings-delete-word">
+                    <button type="button" className="settings-delete-token" onClick={copyDeleteWord}>
+                      SUPPRIMER
+                    </button>
+                    <button
+                      type="button"
+                      className="settings-delete-copy"
+                      aria-label="Copier SUPPRIMER"
+                      onClick={copyDeleteWord}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                  </span>
+                  pour confirmer
+                  <span className="settings-delete-copied" role="status" aria-live="polite">
+                    {deleteCopied ? 'Copié' : ''}
+                  </span>
+                </span>
+                <input
+                  id="settings-delete-confirm"
+                  className="ds-input"
+                  type="text"
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                  autoComplete="off"
+                  aria-labelledby="settings-delete-prompt"
+                  aria-invalid={deleteError ? 'true' : undefined}
+                />
+              </div>
+              {deleteError && <p className="ds-field-error">{deleteError}</p>}
+              <div className="settings-actions">
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  loading={deleteLoading}
+                  disabled={deleteLoading || deleteConfirm.trim() !== 'SUPPRIMER'}
+                  onClick={async () => {
+                    if (proSubscriptionActive && !cancelSubAck) {
+                      setCancelSubChecked(false);
+                      setCancelSubOpen(true);
+                      return;
+                    }
+                    setDeleteError('');
+                    setDeleteLoading(true);
+                    try {
+                      await apiPost('/api/account/delete', {
+                        cancel_subscription: Boolean(proSubscriptionActive && cancelSubAck),
+                      });
+                      clearCanvasLayoutDrafts(session?.user?.id);
+                      clearLayoutProposals();
+                      clearUserCanvasImageLibrary();
+                      if (supabase) await supabase.auth.signOut();
+                      window.location.assign('/');
+                    } catch (err) {
+                      const message = err?.message || 'Suppression impossible. Réessaie.';
+                      setDeleteError(message);
+                      if (String(message).toLowerCase().includes('abonnement')) {
+                        setCancelSubAck(false);
+                        setCancelSubChecked(false);
+                        setCancelSubOpen(true);
+                      }
+                      setDeleteLoading(false);
+                    }
+                  }}
+                >
+                  Confirmer la suppression
+                </Button>
+                <Button
+                  type="button"
+                  variant="tertiary"
+                  size="sm"
+                  disabled={deleteLoading}
+                  onClick={resetDelete}
+                >
+                  Annuler
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
       </SettingsSection>
 
         </div>

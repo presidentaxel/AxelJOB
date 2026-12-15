@@ -221,7 +221,7 @@
   gap: var(--ds-space-lg);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .upgrade-screen-hero h2 {
     font-size: var(--ds-font-size-heading-md);
   }
