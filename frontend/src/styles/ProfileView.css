@@ -986,7 +986,7 @@
 }
 
 .linkedin-sync-error {
-  background: var(--danger-light, #fef2f2);
+  background: var(--danger-light);
   color: var(--danger);
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-xs, 6px);
@@ -1183,7 +1183,7 @@
 }
 
 .import-merge-preview--import {
-  background: var(--success-light, #ecfdf5);
+  background: var(--success-light);
   border-color: rgba(5, 150, 105, 0.22);
 }
 
@@ -1306,7 +1306,7 @@
   width: 40px;
   height: 40px;
   margin: 0 auto 1rem;
-  border: 3px solid var(--border, #e5e7eb);
+  border: 3px solid var(--border);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: import-spin 0.8s linear infinite;
@@ -1333,7 +1333,7 @@
   gap: 0.5rem;
   font-size: 0.9rem;
   line-height: 1.4;
-  color: var(--muted, #6b7280);
+  color: var(--muted);
   margin-bottom: 0.5rem;
 }
 .import-cv-loading-step:last-child {
@@ -1345,7 +1345,7 @@
   text-align: left;
 }
 .import-cv-loading-step--done {
-  color: var(--success, #059669);
+  color: var(--success);
 }
 .import-cv-loading-step--current {
   color: var(--text);
@@ -1366,7 +1366,7 @@
   display: block;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--border, #e5e7eb);
+  border: 2px solid var(--border);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: import-spin 0.7s linear infinite;
@@ -1376,11 +1376,11 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--border, #e5e7eb);
+  background: var(--border);
 }
 .import-cv-loading-desc {
   font-size: 0.9rem;
-  color: var(--muted, #6b7280);
+  color: var(--muted);
   margin: 0;
 }
 
@@ -1485,8 +1485,8 @@
 }
 
 .btn-linkedin-sync {
-  background: #0077b5;
-  color: #fff;
+  background: var(--ds-color-action-linkedin-bg);
+  color: var(--ds-color-action-linkedin-fg);
   border: none;
   border-radius: var(--radius-xs, 6px);
   padding: 0.5rem 0.85rem;
@@ -1497,7 +1497,7 @@
 }
 
 .btn-linkedin-sync:hover {
-  background: #005e94;
+  background: var(--ds-color-action-linkedin-bg-hover);
 }
 
 .profile-save-btn {
@@ -1546,7 +1546,7 @@
 .profile-subscription-period {
   font-size: 0.95rem;
   margin: 0 0 0.75rem;
-  color: var(--text, #1e293b);
+  color: var(--text);
 }
 
 .profile-subscription-badge {
@@ -1556,19 +1556,19 @@
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: 6px;
-  background: var(--warning-bg, #fef3c7);
-  color: var(--warning-text, #92400e);
+  background: var(--ds-color-feedback-warning-subtle);
+  color: var(--ds-color-text-warning);
 }
 
 .profile-subscription-legal {
   font-size: 0.8rem;
   line-height: 1.45;
-  color: var(--muted, #64748b);
+  color: var(--muted);
   margin: 0 0 1rem;
   padding: 0.75rem 0.85rem;
-  background: var(--surface-2, #f8fafc);
+  background: var(--ds-color-bg-subtle);
   border-radius: 8px;
-  border-left: 3px solid var(--border, #e2e8f0);
+  border-left: 3px solid var(--border);
 }
 
 .profile-subscription-actions {
@@ -1586,8 +1586,8 @@
 }
 
 .profile-btn-cancel-sub {
-  border-color: var(--danger, #b91c1c);
-  color: var(--danger, #b91c1c);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .profile-btn-cancel-sub:hover:not(:disabled) {
@@ -1595,13 +1595,13 @@
 }
 
 .profile-cancel-sub-modal .profile-change-email-hint strong {
-  color: var(--text, #1e293b);
+  color: var(--text);
 }
 
 .profile-inline-code {
   font-family: ui-monospace, monospace;
   font-size: 0.88em;
-  background: var(--surface-2, #f1f5f9);
+  background: var(--ds-color-bg-subtle);
   padding: 0.1em 0.35em;
   border-radius: 4px;
 }
@@ -1616,12 +1616,12 @@
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
   line-height: 1.4;
-  color: var(--muted, #64748b);
+  color: var(--muted);
 }
 
 .profile-section-hint {
   font-size: 0.88rem;
-  color: var(--muted, #64748b);
+  color: var(--muted);
   margin: 0.75rem 0 0;
   line-height: 1.45;
 }

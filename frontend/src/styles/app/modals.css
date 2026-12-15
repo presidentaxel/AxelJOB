@@ -112,11 +112,11 @@
 }
 
 .btn-detail-validate-poste {
-  color: #16a34a;
+  color: var(--ds-color-feedback-success);
 }
 
 .btn-detail-validate-poste:hover:not(:disabled) {
-  color: #15803d;
+  color: var(--ds-color-feedback-success);
   background: rgba(22, 163, 74, 0.12);
 }
 
@@ -357,7 +357,7 @@
   min-height: 360px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--ds-color-bg-default);
 }
 
 .detail-lettre .letter-html {

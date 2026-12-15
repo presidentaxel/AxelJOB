@@ -215,7 +215,7 @@ export default function SectionComposerModal({
                 alignItems: 'stretch',
                 gap: '0.4rem',
                 paddingBottom: '0.65rem',
-                borderBottom: '1px solid var(--color-hairline, #d9d9dd)',
+                borderBottom: '1px solid var(--color-hairline)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>

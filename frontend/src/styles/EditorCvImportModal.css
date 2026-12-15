@@ -111,7 +111,7 @@
 
 .editor-cv-import-dropzone span {
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--ds-color-text-subtle);
   text-align: center;
   max-width: 28rem;
 }

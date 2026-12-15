@@ -56,7 +56,7 @@
 }
 
 .monitoring-error {
-  color: var(--error, #dc2626);
+  color: var(--ds-color-text-danger);
   font-size: 0.9rem;
 }
 
