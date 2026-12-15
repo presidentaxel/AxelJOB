@@ -36,7 +36,8 @@ test('passer Pro au trimestre : le choix part au checkout', async ({ page }) => 
   await page.locator('#viewSettings').getByRole('button', { name: 'Passer Pro' }).tap();
   // Les deux formules sont dans la fenêtre Pro, sans étape en plus.
   await expect(page.getByRole('button', { name: /Mensuel - 10 €\/mois/ })).toBeVisible();
+  await page.getByRole('checkbox', { name: /commencer tout de suite/ }).check();
   await page.getByRole('button', { name: /Trimestriel - 25 € \/ 3 mois/ }).tap();
   await expect(page).toHaveURL(STRIPE_CHECKOUT);
-  expect(checkoutBody).toEqual({ period: 'quarterly' });
+  expect(checkoutBody).toEqual({ period: 'quarterly', immediate_start: true });
 });

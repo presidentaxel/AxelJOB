@@ -131,3 +131,10 @@ def test_run_retention_purges_one_table_failure_does_not_stop_the_other(
 
     monkeypatch.setattr(rp, "purge_table", fake_purge)
     assert rp.run_retention_purges() == {"jsonl_files": 0, "gemini_usage_log": 4}
+
+
+def test_each_retained_table_has_its_query_with_the_same_duration() -> None:
+    assert set(rp._PURGE_SQL) == set(rp.TABLE_RETENTION_MONTHS)
+    for table, months in rp.TABLE_RETENTION_MONTHS.items():
+        assert f"interval '{months} months'" in rp._PURGE_SQL[table]
+        assert rp._PURGE_SQL[table].count(f"public.{table}") == 2

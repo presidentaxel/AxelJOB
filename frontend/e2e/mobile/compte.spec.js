@@ -45,6 +45,7 @@ test('passer Pro : paiement Stripe dans le même onglet', async ({ page, context
   const cta = page.getByRole('button', { name: 'Mensuel - 10 €/mois' });
   const box = await cta.boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(360);
+  await page.getByRole('checkbox', { name: /commencer tout de suite/ }).check();
   await cta.tap();
   await expect(page).toHaveURL(STRIPE_CHECKOUT);
   expect(context.pages()).toHaveLength(1);
