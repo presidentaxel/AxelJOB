@@ -133,7 +133,7 @@
   outline-offset: 2px;
 }
 
-/* « Tout accepter » : encre pleine, en premier. */
+/* « Tout accepter » et « Tout refuser » : même style, aucun choix mis en avant (AXE-1538). */
 .axel-cookie-banner__btn--primary {
   background: var(--ds-color-bg-inverse);
   color: var(--ds-color-text-inverse);
@@ -141,17 +141,6 @@
 
 .axel-cookie-banner__btn--primary:hover {
   background: var(--ds-color-bg-inverse-raised);
-}
-
-/* « Tout refuser » : contour encre. */
-.axel-cookie-banner__btn--ghost {
-  background: transparent;
-  color: var(--ds-color-text-default);
-  border-color: var(--ds-color-action-secondary-border);
-}
-
-.axel-cookie-banner__btn--ghost:hover {
-  background: var(--ds-color-action-secondary-bg-hover);
 }
 
 /* « Personnaliser » : lien souligné. */

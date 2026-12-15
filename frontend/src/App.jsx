@@ -29,6 +29,7 @@ import { fetchAuthSessionWithTimeout } from './lib/supabaseAuthSession';
 import { analyticsAttrs } from './lib/analyticsAttrs.js';
 import { ADAPT_PLAN_TIMEOUT_MS, ADAPT_RUN_TIMEOUT_MS } from './lib/fetchWithDeadline.js';
 import CvChatComposer from './components/CvChatComposer.jsx';
+import SupportTicketsAdmin from './components/SupportTicketsAdmin.jsx';
 import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
@@ -40,6 +41,7 @@ import Button from './components/ui/Button.jsx';
 import UpgradeScreen from './components/UpgradeScreen.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
+import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from './lib/passwordRule.js';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
 import InterviewFields from './components/InterviewFields.jsx';
 import Combobox from './components/ui/Combobox.jsx';
@@ -206,8 +208,9 @@ function RecoveryPasswordForm({ onDone }) {
     e.preventDefault();
     setError('');
     setInvalidField(null);
-    if (password.length < 6) {
-      setFieldError('password', 'Le mot de passe doit faire au moins 6 caractères.');
+    if (passwordRuleError(password)) {
+      // Le message de règle sous le champ dit déjà ce qui manque.
+      setInvalidField('password');
       return;
     }
     if (password !== confirm) {
@@ -225,6 +228,7 @@ function RecoveryPasswordForm({ onDone }) {
       setLoading(false);
     }
   };
+  const ruleMessage = password || invalidField === 'password' ? passwordRuleError(password) : '';
   return (
     <div className="login-screen">
       <div className="login-screen-card">
@@ -244,9 +248,17 @@ function RecoveryPasswordForm({ onDone }) {
             }}
             className="auth-input"
             autoComplete="new-password"
-            minLength={6}
-            invalid={invalidField === 'password'}
+            minLength={PASSWORD_MIN_LENGTH}
+            invalid={invalidField === 'password' || Boolean(ruleMessage)}
+            aria-describedby="recovery-password-rule"
           />
+          <p
+            className={ruleMessage ? 'ds-field-error' : 'auth-field-hint'}
+            id="recovery-password-rule"
+            aria-live="polite"
+          >
+            {ruleMessage || PASSWORD_RULE_HINT}
+          </p>
           <PasswordInput
             placeholder="Confirmer le mot de passe"
             value={confirm}
@@ -259,7 +271,7 @@ function RecoveryPasswordForm({ onDone }) {
             }}
             className="auth-input"
             autoComplete="new-password"
-            minLength={6}
+            minLength={PASSWORD_MIN_LENGTH}
             invalid={invalidField === 'confirm'}
           />
           {error ? <p className="ds-field-error" role="alert">{error}</p> : null}
@@ -3104,10 +3116,10 @@ export default function App() {
     setProModalVisible(true);
   };
 
-  const handleStartCheckout = async (period) => {
+  const handleStartCheckout = async (period, immediateStart) => {
     setCheckoutLoading(true);
     try {
-      const { url } = await apiPost('/api/create-checkout-session', period ? { period } : {});
+      const { url } = await apiPost('/api/create-checkout-session', { period: period || 'monthly', immediate_start: immediateStart === true });
       if (url) window.location.href = url;
       else setError('Impossible de créer la session de paiement.');
     } catch (e) {
@@ -5448,6 +5460,7 @@ export default function App() {
               templatesList={templatesList}
               onUpgradeClick={handleUpgradeClick}
               onBillingPortalClick={() => setManageSubscriptionModalOpen(true)}
+              onUsageRefresh={loadUsage}
               onCookieSettingsClick={() => {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
@@ -5505,6 +5518,7 @@ export default function App() {
               </div>
             </section>
             <SupportTicketSection />
+            {usage?.is_support && <SupportTicketsAdmin />}
             {usage?.is_support && <SupportReplySection />}
           </div>
         </div>
@@ -5582,7 +5596,7 @@ export default function App() {
         <UpgradeScreen
           open={upgradeScreenOpen}
           onClose={closeUpgradeScreen}
-          onCheckout={(period) => { closeUpgradeScreen(); handleStartCheckout(period); }}
+          onCheckout={(period, immediateStart) => { closeUpgradeScreen(); handleStartCheckout(period, immediateStart); }}
           checkoutLoading={checkoutLoading}
           quarterlyAvailable={Boolean(usage?.pro_quarterly_available)}
         />

@@ -898,6 +898,15 @@ def _probe_gemini_quietly() -> None:
         logger.exception("gemini health probe skipped")
 
 
+def _retention_purges_quietly() -> None:
+    try:
+        from backend.services.retention_purge import run_retention_purges_if_due
+
+        run_retention_purges_if_due()
+    except Exception:
+        logger.exception("retention purges skipped")
+
+
 def get_admin_snapshot() -> dict[str, Any]:
     with _lock:
         active = len(_active_sub_last_seen)
@@ -982,9 +991,11 @@ async def monitoring_ticker_loop() -> None:
     await asyncio.sleep(5)
     while True:
         try:
+            await asyncio.to_thread(_inactive_accounts_quietly)
             tick_system_and_db()
             _probe_gemini_quietly()
             evaluate_alerts()
+            await asyncio.to_thread(_retention_purges_quietly)
             await asyncio.sleep(45)
         except asyncio.CancelledError:
             break
@@ -1000,3 +1011,12 @@ def start_monitoring_background() -> None:
         loop.create_task(monitoring_ticker_loop())
     except Exception as e:
         logger.warning("monitoring background task not started: %s", e)
+
+
+def _inactive_accounts_quietly() -> None:
+    try:
+        from backend.services.inactive_account_purge import run_if_due
+
+        run_if_due()
+    except Exception:
+        logger.exception("inactive accounts pass skipped")

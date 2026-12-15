@@ -1,0 +1,7 @@
+.cv-sensitive-notice {
+  margin: 0 0 var(--ds-space-sm);
+  font-family: var(--ds-font-family-body);
+  font-size: var(--ds-font-size-label-sm);
+  line-height: var(--ds-font-line-height-body);
+  color: var(--ds-color-text-muted);
+}

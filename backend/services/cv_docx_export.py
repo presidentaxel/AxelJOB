@@ -16,6 +16,7 @@ from io import BytesIO
 from typing import Any
 
 from backend.services import layout_bindings as bind
+from backend.services.ai_content_marking import mark_docx_properties
 from backend.services.cv_text_export import (
     _as_str,
     _join_nonempty,
@@ -645,7 +646,7 @@ def _set_core_properties(doc: Any, cv: dict, title: str | None) -> None:
     props.title = title or _join_nonempty(["CV", identity], sep=" - ")
     props.author = identity
     props.last_modified_by = identity
-    props.comments = ""
+    mark_docx_properties(props)
     # Le gabarit python-docx date de 2013.
     props.created = props.modified = datetime.now(timezone.utc)
 

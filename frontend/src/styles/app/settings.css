@@ -17,7 +17,7 @@
   max-width: none;
   width: 100%;
   margin: 0;
-  padding: 0 var(--ds-space-xl) var(--ds-space-2xl);
+  padding: 0 var(--ds-space-xl) var(--ds-space-xxl);
   background: var(--ds-color-bg-default);
   box-sizing: border-box;
 }
@@ -34,7 +34,7 @@
   display: grid;
   grid-template-columns: 12rem minmax(0, 1fr);
   align-items: start;
-  gap: var(--ds-space-lg, 1rem) var(--ds-space-2xl, 2rem);
+  gap: var(--ds-space-lg, 1rem) var(--ds-space-xxl, 2rem);
   margin-top: var(--ds-space-md, 0.75rem);
   width: 100%;
   border: none;
@@ -353,7 +353,7 @@
 .settings-export-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-space-lg, 1rem) var(--ds-space-2xl, 2rem);
+  gap: var(--ds-space-lg, 1rem) var(--ds-space-xxl, 2rem);
   margin-bottom: var(--ds-space-md, 0.75rem);
 }
 
@@ -645,4 +645,58 @@
   .settings-rail {
     display: none;
   }
+}
+
+/* Confidentialité (revue cycle 17) : interrupteur aligné à droite, comme les actions des lignes. */
+.settings-switch-row {
+  position: relative;
+  cursor: pointer;
+}
+
+.settings-switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.settings-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--ds-color-border-default);
+  transition: background-color 150ms ease;
+}
+
+.settings-switch::after {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--ds-color-bg-default);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform 150ms ease;
+}
+
+.settings-switch__input:checked + .settings-switch {
+  background: var(--ds-color-action-primary-bg);
+}
+
+.settings-switch__input:checked + .settings-switch::after {
+  transform: translateX(1rem);
+}
+
+.settings-switch__input:focus-visible + .settings-switch {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 2px;
+}
+
+.settings-links--spaced {
+  margin-top: var(--ds-space-md, 0.75rem);
 }

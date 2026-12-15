@@ -30,6 +30,32 @@ class TestPdfExportAssets(unittest.TestCase):
         self.assertIn("@page", wp.PDF_EXPORT_ALIGN_STYLE)
         self.assertIn("@page", wp.PDF_EXPORT_CUSTOM_BASE_STYLE)
 
+    def test_templates_sans_google_fonts(self) -> None:
+        """AXE-1547 : les modèles chargent leurs polices depuis le front, pas Google."""
+        for path in sorted((self.root / "templates").glob("*/template.*")):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("fonts.googleapis.com", text, path)
+            self.assertNotIn("fonts.gstatic.com", text, path)
+        fonts = self.root / "frontend" / "public" / "fonts"
+        css = (fonts / "cv-fonts.css").read_text(encoding="utf-8")
+        for name in ("inter-latin-wght-normal.woff2", "plus-jakarta-sans-latin-wght-normal.woff2"):
+            self.assertIn(f"/fonts/{name}", css)
+            self.assertTrue((fonts / name).is_file(), name)
+
+    def test_export_pdf_embarque_les_polices_sans_reseau(self) -> None:
+        """L'@import du modèle est retiré, les polices locales sont inlinées en data-URL."""
+        import backend.cv_pdf_weasyprint as wp
+        from backend.cv_html_render import render_cv_html
+
+        html = render_cv_html({"prenom": "A", "nom": "B"}, for_pdf=True, template_id="modern")
+        self.assertIn("/fonts/cv-fonts.css", html)
+        out = wp.prepare_cv_html_for_weasyprint(html, template_id="modern")
+        self.assertNotIn("@import", out)
+        self.assertNotIn("googleapis", out)
+        self.assertIn('id="cv-bot-pdf-export-fonts"', out)
+        self.assertEqual(out.count("font/ttf;base64,"), 7)
+        self.assertIn("font-family:'Plus Jakarta Sans';font-weight:800", out)
+
 
 if __name__ == "__main__":
     unittest.main()

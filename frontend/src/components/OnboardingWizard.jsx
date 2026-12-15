@@ -12,6 +12,7 @@ import {
 import { buildOnboardingImportPersist } from '../lib/onboardingImportPersist.js';
 import '../styles/OnboardingWizard.css';
 import CvImportLoadingOverlay from './CvImportLoadingOverlay.jsx';
+import CvSensitiveDataNotice from './CvSensitiveDataNotice.jsx';
 import Button from './ui/Button.jsx';
 
 const STEPS = ['Importer', 'Vérifier', 'C\'est parti'];
@@ -208,6 +209,7 @@ export default function OnboardingWizard({
                 <span className="onb-method-desc">Remplis ton profil étape par étape</span>
               </button>
             </div>
+            <CvSensitiveDataNotice />
 
             <input
               ref={fileRef}

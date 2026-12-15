@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { apiGet, apiPost } from '../api';
+import { apiDownload, apiGet, apiPost, apiPut } from '../api';
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../analyticsSession';
 import { supabase } from '../lib/supabase';
 import {
   STORAGE_PDF_EXPORT_FILENAME_PATTERN,
@@ -21,6 +22,7 @@ import {
 import BetaModeToggle from './BetaModeToggle.jsx';
 import Button from './ui/Button.jsx';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
+import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from '../lib/passwordRule.js';
 import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 import '../styles/app/settings.css';
 
@@ -72,6 +74,7 @@ export default function SettingsView({
   templatesList = [],
   onUpgradeClick,
   onBillingPortalClick,
+  onUsageRefresh,
   onCookieSettingsClick,
 }) {
   const isMobile = useIsMobileViewport();
@@ -97,6 +100,8 @@ export default function SettingsView({
   const [setPasswordConfirm, setSetPasswordConfirm] = useState('');
   const [setPasswordLoading, setSetPasswordLoading] = useState(false);
   const [setPasswordError, setSetPasswordError] = useState('');
+  const [exportLoading, setExportLoading] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -105,12 +110,14 @@ export default function SettingsView({
   const [cancelSubChecked, setCancelSubChecked] = useState(false);
   const [cancelSubAck, setCancelSubAck] = useState(false);
   const [deleteCopied, setDeleteCopied] = useState(false);
+  const [withdrawLoading, setWithdrawLoading] = useState(false);
   const deleteCopiedTimer = useRef(null);
 
   const pdfPatternInputRef = useRef(null);
   const messageTimerRef = useRef(null);
   const stackRef = useRef(null);
   const [activeSectionId, setActiveSectionId] = useState('settings-account');
+  const [audienceOn, setAudienceOn] = useState(() => !isAnalyticsOptedOut());
 
   const navItems = useMemo(
     () => SETTINGS_NAV.filter((item) => !item.when || item.when(usage)),
@@ -227,6 +234,31 @@ export default function SettingsView({
     };
   }, [session?.user?.id]);
 
+  // L'opposition est aussi enregistrée sur le compte : elle suit l'utilisateur sur ses appareils (AXE-1539).
+  const accountId = session?.user?.id;
+  useEffect(() => {
+    if (!accountId) return;
+    apiGet('/api/account/analytics-opt-out')
+      .then((data) => {
+        if (data?.opt_out) {
+          setAnalyticsOptOut(true);
+          setAudienceOn(false);
+        }
+      })
+      .catch(() => { /* garde le choix du navigateur */ });
+  }, [accountId]);
+
+  const changeAudience = async (on) => {
+    setAnalyticsOptOut(!on);
+    setAudienceOn(on);
+    if (!session) return;
+    try {
+      await apiPut('/api/account/analytics-opt-out', { opt_out: !on });
+    } catch {
+      setError('Impossible d’enregistrer ce choix sur ton compte. Réessaie plus tard.');
+    }
+  };
+
   useEffect(() => () => {
     if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
   }, []);
@@ -236,6 +268,19 @@ export default function SettingsView({
     setMessage(text);
     if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
     messageTimerRef.current = setTimeout(() => setMessage(''), 5000);
+  };
+
+  const downloadMyData = async () => {
+    setExportError('');
+    setExportLoading(true);
+    try {
+      await apiDownload('/api/account/export', 'axeljob-mes-donnees.zip');
+      showSuccess('Tes données sont téléchargées.');
+    } catch (e) {
+      setExportError(e?.message || 'Le téléchargement a échoué. Réessaie dans un moment.');
+    } finally {
+      setExportLoading(false);
+    }
   };
 
   const templateName = useMemo(() => {
@@ -296,6 +341,27 @@ export default function SettingsView({
   const proSubscriptionActive = ['active', 'trialing'].includes(
     String(usage?.stripe_subscription?.status || '').toLowerCase(),
   );
+
+  // Rétractation (AXE-1634) : 14 jours après la souscription, date donnée par le backend.
+  // Heure lue à l'ouverture de la page : passé le délai, le backend refuse de toute façon.
+  const [openedAt] = useState(() => Date.now());
+  const withdrawalUntil = Number(usage?.stripe_subscription?.withdrawal_until || 0);
+  const canWithdraw = isPro && !usage?.paywall_disabled && proSubscriptionActive
+    && withdrawalUntil * 1000 > openedAt;
+
+  const withdraw = async () => {
+    if (!window.confirm('Renoncer au contrat Pro ? L’abonnement s’arrête tout de suite, ton compte repasse en gratuit et tu es remboursé du montant payé moins les jours déjà utilisés.')) return;
+    setWithdrawLoading(true);
+    try {
+      const data = await apiPost('/api/withdraw-subscription', {});
+      showSuccess(`Rétractation enregistrée. Remboursement : ${data?.refund_label || '0,00 €'}. Un e-mail de confirmation t’a été envoyé.`);
+      if (typeof onUsageRefresh === 'function') onUsageRefresh();
+    } catch (e) {
+      setError(e.message || 'Impossible de traiter la rétractation. Réessaie ou contacte le support.');
+    } finally {
+      setWithdrawLoading(false);
+    }
+  };
 
   const resetDelete = useCallback(() => {
     setDeleteOpen(false);
@@ -422,6 +488,11 @@ export default function SettingsView({
           {usage && isPro && usage.stripe_subscription && typeof onBillingPortalClick === 'function' && (
             <Button type="button" variant="secondary" size="sm" onClick={onBillingPortalClick} {...analyticsAttrs('settings-account-cta-billing', 'account', 'secondary', 'cta')}>
               Gérer l&apos;abonnement
+            </Button>
+          )}
+          {usage && canWithdraw && (
+            <Button type="button" variant="tertiary" size="sm" onClick={withdraw} disabled={withdrawLoading} loading={withdrawLoading} {...analyticsAttrs('settings-account-cta-withdraw', 'account', 'tertiary', 'cta')}>
+              Renoncer au contrat ici
             </Button>
           )}
         </div>
@@ -652,16 +723,49 @@ export default function SettingsView({
         </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies et documents légaux.">
-        {typeof onCookieSettingsClick === 'function' && (
-          <div className="settings-actions settings-actions--spaced">
-            <Button type="button" variant="secondary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
-              Paramètres cookies
+      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Tes données, les cookies et les statistiques d’utilisation.">
+        <div>
+          <div className="settings-list-row">
+            <div className="settings-list-row__text">
+              <strong>Mes données</strong>
+              <span>Un fichier ZIP avec ton profil, tes candidatures, CV adaptés, lettres et fichiers déposés.</span>
+            </div>
+            <Button type="button" variant="tertiary" size="sm" loading={exportLoading} onClick={downloadMyData} aria-label="Télécharger mes données">
+              {exportLoading ? 'Préparation…' : 'Télécharger'}
             </Button>
           </div>
-        )}
-        <nav className="settings-links" aria-label="Documents légaux">
-          <Link to="/confidentialite">Confidentialité</Link>
+          {typeof onCookieSettingsClick === 'function' && (
+            <div className="settings-list-row">
+              <div className="settings-list-row__text">
+                <strong>Cookies</strong>
+                <span>Choisis ce que le site peut déposer dans ce navigateur.</span>
+              </div>
+              <Button type="button" variant="tertiary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
+                Gérer
+              </Button>
+            </div>
+          )}
+          <label className="settings-list-row settings-switch-row">
+            <span className="settings-list-row__text">
+              <strong>Statistiques d&apos;utilisation</strong>
+              <span>
+                Pages vues et actions dans l&apos;application, pour l&apos;améliorer. Désactivé : plus
+                rien n&apos;est enregistré pour ton compte ni depuis ce navigateur.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="settings-switch__input"
+              checked={audienceOn}
+              onChange={(e) => changeAudience(e.target.checked)}
+            />
+            <span className="settings-switch" aria-hidden="true" />
+          </label>
+        </div>
+        {exportError && <p className="ds-field-error" role="alert">{exportError}</p>}
+        <nav className="settings-links settings-links--spaced" aria-label="Documents légaux">
+          <Link to="/confidentialite">Politique de confidentialité</Link>
           <Link to="/cgu">CGU</Link>
           <Link to="/mentions-legales">Mentions légales</Link>
         </nav>
@@ -731,10 +835,7 @@ export default function SettingsView({
               onSubmit={async (e) => {
                 e.preventDefault();
                 setSetPasswordError('');
-                if (setPasswordNew.length < 6) {
-                  setSetPasswordError('Au moins 6 caractères.');
-                  return;
-                }
+                if (passwordRuleError(setPasswordNew)) return;
                 if (setPasswordNew !== setPasswordConfirm) {
                   setSetPasswordError('Les mots de passe ne correspondent pas.');
                   return;
@@ -760,10 +861,18 @@ export default function SettingsView({
                   value={setPasswordNew}
                   onChange={(e) => setSetPasswordNew(e.target.value)}
                   autoComplete="new-password"
-                  minLength={6}
-                  aria-invalid={setPasswordError ? 'true' : undefined}
+                  minLength={PASSWORD_MIN_LENGTH}
+                  aria-invalid={setPasswordError || (setPasswordNew && passwordRuleError(setPasswordNew)) ? 'true' : undefined}
+                  aria-describedby="settings-password-rule"
                 />
               </label>
+              <p
+                className={setPasswordNew && passwordRuleError(setPasswordNew) ? 'ds-field-error' : 'settings-field-hint'}
+                id="settings-password-rule"
+                aria-live="polite"
+              >
+                {(setPasswordNew && passwordRuleError(setPasswordNew)) || PASSWORD_RULE_HINT}
+              </p>
               <label className="settings-field">
                 Confirmer
                 <input
@@ -772,7 +881,7 @@ export default function SettingsView({
                   value={setPasswordConfirm}
                   onChange={(e) => setSetPasswordConfirm(e.target.value)}
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={PASSWORD_MIN_LENGTH}
                   aria-invalid={setPasswordError ? 'true' : undefined}
                 />
               </label>
@@ -784,7 +893,7 @@ export default function SettingsView({
                   size="sm"
                   loading={setPasswordLoading}
                   disabled={
-                    setPasswordNew.length < 6
+                    Boolean(passwordRuleError(setPasswordNew))
                     || setPasswordNew !== setPasswordConfirm
                   }
                 >
