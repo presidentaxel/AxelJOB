@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HiBuildingOffice2 } from 'react-icons/hi2';
 
 function getCompanyLogoUrl(companyName) {
   if (!companyName || typeof companyName !== 'string') return null;
@@ -15,14 +16,14 @@ export default function CompanyLogo({ companyName, className, size = 40 }) {
   const [failed, setFailed] = useState(false);
   const url = getCompanyLogoUrl(companyName);
   const trimmed = (companyName || '').trim();
+  // Initiales (lettres ou chiffres) ; entreprise inconnue : icône neutre, jamais « ? » (AXE-1571).
   const monogram = trimmed
-    ? trimmed
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((w) => w.charAt(0))
-        .join('')
-        .toUpperCase()
-    : '?';
+    .split(/\s+/)
+    .map((w) => w.match(/[\p{L}\p{N}]/u)?.[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
   if (failed || !url) {
     return (
       <div
@@ -30,7 +31,7 @@ export default function CompanyLogo({ companyName, className, size = 40 }) {
         style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
         aria-hidden
       >
-        {monogram}
+        {monogram || <HiBuildingOffice2 size="60%" />}
       </div>
     );
   }

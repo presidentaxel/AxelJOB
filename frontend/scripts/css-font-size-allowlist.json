@@ -1,0 +1,4 @@
+{
+  "note": "AXE-1560 : fichiers autorisés à garder un font-size en px ou en rem. La liste ne peut que rétrécir : un fichier sans taille en dur doit en sortir.",
+  "files": []
+}

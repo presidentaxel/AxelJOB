@@ -27,7 +27,7 @@
   border-radius: 30px;
   background: var(--color-pale-blue);
   color: var(--color-action-blue);
-  font-size: 0.68rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -42,7 +42,7 @@
 
 .editor-import-chooser-head h2 {
   margin: 0 0 0.35rem;
-  font-size: 1.2rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 500;
   color: var(--color-ink);
 }
@@ -50,7 +50,7 @@
 .editor-import-chooser-head p {
   margin: 0;
   max-width: 42rem;
-  font-size: 0.84rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.45;
   color: var(--color-body-muted);
 }
@@ -62,7 +62,7 @@
   border: 1px solid var(--color-hairline);
   background: var(--color-pale-blue);
   color: var(--color-dark-navy) !important;
-  font-size: 0.8rem !important;
+  font-size: var(--ds-font-size-label-sm) !important;
 }
 
 .editor-import-chooser-close {
@@ -73,7 +73,7 @@
   border-radius: 8px;
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-size: 1.35rem;
+  font-size: var(--ds-font-size-heading-sm);
   line-height: 1;
   cursor: pointer;
 }
@@ -141,7 +141,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background: #fafafa;
+  background: var(--ds-color-bg-subtle);
 }
 
 .import-layout-mini__block {
@@ -157,7 +157,7 @@
 }
 
 .editor-import-chooser-card__meta strong {
-  font-size: 0.92rem;
+  font-size: var(--ds-font-size-body-sm);
   font-weight: 500;
   color: var(--color-ink);
 }
@@ -166,13 +166,13 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 1.15rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 500;
   color: var(--color-primary);
 }
 
 .editor-import-chooser-score small {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 400;
   color: var(--color-slate);
 }
@@ -190,7 +190,7 @@
 }
 
 .editor-import-chooser-card__sub {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-muted);
 }
 
@@ -208,7 +208,7 @@
   background: transparent;
   color: var(--color-ink);
   padding: 10px 16px;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
@@ -230,7 +230,7 @@
 }
 
 .editor-import-chooser-primary:hover:not(:disabled) {
-  background: #2a2a32 !important;
+  background: var(--color-primary-press) !important;
 }
 
 @media (max-width: 768px) {

@@ -15,6 +15,7 @@ from __future__ import annotations
 from io import BytesIO
 from typing import Any
 
+from backend.config import cv_bullets
 from backend.services.cv_docx_export import (
     _parse_hex_color,
     _set_cell_shading,
@@ -114,7 +115,8 @@ def _display_data(cv: dict, selection_a4: dict | None) -> dict[str, Any]:
                     **{k: _as_str(exp.get(k)) for k in ("poste", "entreprise", "lieu")},
                     **{k: _as_str(exp.get(k)) for k in ("date_debut", "date_fin", "secteur")},
                     "clients": _as_str(exp.get("clients")),
-                    "bullets": [_as_str(b) for b in (exp.get("bullet_points") or [])[:3]],
+                    "contexte": _as_str(exp.get("contexte")).strip(),
+                    "bullets": cv_bullets(exp.get("bullet_points")),
                 }
             )
     forms = [
@@ -545,6 +547,12 @@ def _experience_block(
         bold=t["poste_bold"],
         color=t["poste_color"],
     )
+    # Contexte en petit, comme le HTML : sur la ligne du poste (Élégant) ou dessous (AXE-1656).
+    if exp["contexte"] and t.get("contexte_inline"):
+        _run(p, f" · {exp['contexte']}", size=8, color=t["poste_color"])
+    elif exp["contexte"]:
+        p = _para(cell, after=_px(2), line=t["line"] * 8)
+        _run(p, exp["contexte"], size=8, italic=True, color=t["poste_color"])
     for b in exp["bullets"]:
         if b:
             _bullet(
@@ -1192,6 +1200,7 @@ def _build_elegant(doc: Any, d: dict, st: dict, b: dict) -> None:
         label_color="#999999",
         label_color_poste="#999999",
         poste_label_size=b["fs_body"] * 0.9,
+        contexte_inline=True,
         ent_color="#1A202C",
         form_color="#2D3748",
         dates_bold=False,
@@ -1371,6 +1380,8 @@ def _build_minimal(doc: Any, d: dict, st: dict, b: dict) -> None:
             dates = _exp_dates(exp, with_lieu=False)
             if dates:
                 _run(p, "\t" + dates, size=8.5, bold=True, color="#444444")
+            if exp["contexte"]:
+                line_para([(exp["contexte"], {"italic": True, "color": "#666666"})])
             for bl in exp["bullets"]:
                 if bl:
                     _bullet(

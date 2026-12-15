@@ -185,6 +185,13 @@ body {
   line-height: 1.35;
 }
 
+.exp-contexte {
+  font-style: italic;
+  font-size: 8pt;
+  color: #666;
+  margin: 0 0 2px 0;
+}
+
 .exp-clients {
   font-style: italic;
   font-size: 8pt;

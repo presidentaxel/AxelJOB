@@ -153,6 +153,7 @@ body {
 .exp-dates { font-weight: 600; white-space: nowrap; flex-shrink: 0; color: var(--cv-accent-color); font-size: 8.5pt; }
 .exp-poste { font-size: 9pt; color: #555; margin: 0 0 3px 0; font-style: italic; }
 .experience-item .bullet { margin: 0; font-size: var(--cv-fs-bullet, 8.5pt); line-height: 1.4; color: var(--cv-color-body, #333); }
+.exp-contexte { font-style: italic; font-size: 8pt; color: #777; margin: 0 0 2px 0; }
 .exp-clients { font-style: italic; font-size: 8pt; color: #777; margin: 4px 0 0 0; padding-top: 3px; border-top: 1px solid #eee; }
 
 /* Formation */

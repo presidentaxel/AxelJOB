@@ -52,7 +52,7 @@
   border: 0;
   background: transparent;
   color: var(--ds-color-text-muted);
-  font-size: 1.375rem;
+  font-size: var(--ds-font-size-heading-sm);
   line-height: 1;
   cursor: pointer;
   padding: 0 var(--ds-space-xxs);

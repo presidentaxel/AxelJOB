@@ -5,13 +5,6 @@
    MOBILE / SMALL SCREEN RESPONSIVE
    ============================================ */
 
-/* -- Tablet: reduce CV layout -- */
-@media (max-width: 1100px) {
-  .app-page main.app-content {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* -- Mobile: full overhaul -- */
 @media (max-width: 768px) {
 
@@ -25,7 +18,7 @@
 
   .page-header h1,
   .app-page .page-title {
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
   }
 
   .page-header-actions,
@@ -39,7 +32,7 @@
   .page-header-actions .btn,
   .dashboard-header-actions .ds-button,
   .dashboard-header-actions .btn {
-    font-size: 0.78rem;
+    font-size: var(--ds-font-size-caption);
     padding: 0.38rem 0.6rem;
     flex: 1 1 auto;
     min-width: 0;
@@ -131,7 +124,7 @@
 
   .cv-chat-input {
     /* 16px évite le zoom automatique iOS au focus */
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
     line-height: 1.45;
     padding: 0.65rem 0.75rem;
     min-height: 44px;
@@ -179,13 +172,13 @@
   }
 
   .kanban-column-header {
-    font-size: 0.8rem;
+    font-size: var(--ds-font-size-label-sm);
     padding: 0.5rem 0.6rem;
   }
 
   .application-card {
     padding: 0.65rem 0.75rem;
-    font-size: 0.78rem;
+    font-size: var(--ds-font-size-caption);
   }
 
   .applications-stats {
@@ -205,7 +198,7 @@
   }
 
   .onboarding-banner-text {
-    font-size: 0.85rem;
+    font-size: var(--ds-font-size-label-md);
     min-width: 0;
   }
 
@@ -270,7 +263,7 @@
   }
 
   .login-screen-card h1 {
-    font-size: 1.25rem;
+    font-size: var(--ds-font-size-heading-sm);
   }
 
   .login-reassurance {
@@ -296,13 +289,13 @@
 
   /* AXE-1305 : formulaire de support, 16px évite le zoom automatique iOS au focus */
   .support-ticket-form .ds-input {
-    font-size: 1rem;
+    font-size: var(--ds-font-size-body-md);
   }
 
   /* General buttons tighter on mobile — min-height stays at size.touch.min (44px). */
   .btn,
   .ds-button {
-    font-size: 0.82rem;
+    font-size: var(--ds-font-size-label-sm);
     padding: 0.45rem 0.75rem;
   }
 
@@ -313,11 +306,11 @@
 
   .ds-button--lg {
     padding: 0.55rem 1rem;
-    font-size: 0.88rem;
+    font-size: var(--ds-font-size-label-md);
   }
 
   /* Empty states */
   .applications-empty-state h2 {
-    font-size: 1.1rem;
+    font-size: var(--ds-font-size-body-lg);
   }
 }

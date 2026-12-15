@@ -12,7 +12,7 @@
 
 .journey-muted {
   color: var(--ds-color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .journey-toolbar {
@@ -47,7 +47,7 @@
 }
 
 .journey-kpi-value {
-  font-size: 2.25rem;
+  font-size: var(--ds-font-size-heading-lg);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -57,7 +57,7 @@
 
 .journey-kpi-label {
   color: var(--ds-color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 /* ----- Cartes ----- */
@@ -140,7 +140,7 @@
 .journey-funnel-lost {
   display: block;
   margin-top: var(--ds-space-xxs);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-danger);
 }
 
@@ -190,7 +190,7 @@
   background: var(--ds-color-bg-subtle);
   border: 1px solid var(--ds-color-border-subtle);
   color: var(--ds-color-text-default);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   white-space: nowrap;
 }
 
@@ -246,7 +246,7 @@
 }
 
 .journey-facts dt {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-muted);
 }
 
@@ -314,7 +314,7 @@
 }
 
 .journey-step-when {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-muted);
 }
 
@@ -323,7 +323,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-xs);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--ds-color-text-muted);
   cursor: pointer;
 }
@@ -377,7 +377,7 @@
 
 .journey-event-detail {
   color: var(--ds-color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .journey-event--success .journey-event-dot {

@@ -43,6 +43,14 @@ import {
 import Button from './ui/Button.jsx';
 import InlineEdit from './profile/InlineEdit.jsx';
 import { AUTRES_TITRE_MAX } from '../lib/cvTemplateCopy.js';
+import { MAX_BULLETS_PER_EXPERIENCE } from '../constants.js';
+import {
+  bulletCountLabel,
+  bulletHiddenFlags,
+  bulletLimitHint,
+  filledBulletCount,
+  mergeBulletIntoPrevious,
+} from '../lib/expBullets.js';
 import '../styles/ProfileView.css';
 import '../styles/TemplatePicker.css';
 import '../styles/DesignModeBridgeModal.css';
@@ -197,8 +205,12 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
   }, [profileSection]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Enregistrement automatique (AXE-1562) : 'pending' = modif en attente du debounce, 'saved' = dernière modif envoyée.
+  const [saveStatus, setSaveStatus] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  /** Dernière fusion de points, annulable depuis le toast (AXE-1656). */
+  const [mergeUndo, setMergeUndo] = useState(null);
   const [linkedinModalOpen, setLinkedinModalOpen] = useState(false);
   const [linkedinLoading, setLinkedinLoading] = useState(false);
   const [linkedinApplyLoading, setLinkedinApplyLoading] = useState(false);
@@ -315,11 +327,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     if (action !== 'start') return;
     pendingAutoSaveRef.current = false;
     clearAutoSaveTimer();
-    void saveToApiRef.current?.({ silent: true, keepalive: Boolean(opts.keepalive) });
+    void saveToApiRef.current?.({ keepalive: Boolean(opts.keepalive) });
   }, [clearAutoSaveTimer]);
 
   // Auto-save : sauvegarde automatique après modification (debounce)
-  const saveToApi = useCallback(async ({ silent = false, keepalive = false } = {}) => {
+  const saveToApi = useCallback(async ({ keepalive = false } = {}) => {
     if (decideProfileSaveStart({ saving: savingAutoSaveRef.current }) === 'defer') {
       pendingAutoSaveRef.current = true;
       pendingKeepaliveRef.current = nextKeepalivePending({
@@ -337,12 +349,10 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       await apiPut('/api/cv', payload, {
         keepalive: keepalive && profilePutShouldKeepalive(payload),
       });
-      if (!silent) {
-        setMessage('Sauvegardé');
-        setTimeout(() => setMessage(''), 2000);
-      }
+      setSaveStatus(pendingAutoSaveRef.current ? 'pending' : 'saved');
       onSaveSuccessRef.current?.();
     } catch (e) {
+      setSaveStatus('');
       setError(e.message || 'Erreur lors de l’enregistrement.');
     } finally {
       savingAutoSaveRef.current = false;
@@ -352,7 +362,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           keepalivePending: pendingKeepaliveRef.current,
         });
         pendingKeepaliveRef.current = false;
-        void saveToApiRef.current?.({ silent: true, keepalive: keepaliveReplay });
+        void saveToApiRef.current?.({ keepalive: keepaliveReplay });
       }
     }
   }, [cv, templateId, templateOptions]);
@@ -476,10 +486,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     }
     if (action === 'ignore') return undefined;
     pendingAutoSaveRef.current = true;
+    setSaveStatus('pending');
     clearAutoSaveTimer();
     autoSaveTimerRef.current = setTimeout(() => {
       autoSaveTimerRef.current = null;
-      void saveToApiRef.current?.({ silent: !isActiveRef.current });
+      void saveToApiRef.current?.();
     }, AUTO_SAVE_DELAY_MS);
     return () => clearAutoSaveTimer();
   }, [cv, loading, clearAutoSaveTimer]);
@@ -571,6 +582,8 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           cv,
           template_id: templateId,
           template_options: templateOptions,
+          // AXE-1654 : texte guide grisé dans les champs vides, aperçu seulement (jamais le PDF).
+          guide: true,
           ...betaCanvasRenderFields(templateId, cv?.layout),
         });
         if (cancelled) return;
@@ -686,6 +699,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     setCv((prev) => {
       const next = [...(prev.experiences || [])];
       const bullets = [...displayedBullets(next[expIndex].bullet_points)];
+      if (filledBulletCount(bullets) >= MAX_BULLETS_PER_EXPERIENCE) return prev;
       bullets.push('');
       next[expIndex] = { ...next[expIndex], bullet_points: bullets };
       return { ...prev, experiences: next };
@@ -700,6 +714,36 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       return { ...prev, experiences: next };
     });
   };
+
+  const setExpBullets = (expIndex, expId, bullets) => {
+    setCv((prev) => {
+      const next = [...(prev.experiences || [])];
+      const at = expId ? next.findIndex((e) => e.id === expId) : expIndex;
+      if (at < 0 || !next[at]) return prev;
+      next[at] = { ...next[at], bullet_points: bullets };
+      return { ...prev, experiences: next };
+    });
+  };
+
+  const mergeExpBullet = (expIndex, bulletIndex) => {
+    const exp = (cv.experiences || [])[expIndex];
+    if (!exp) return;
+    const before = displayedBullets(exp.bullet_points);
+    setExpBullets(expIndex, exp.id, mergeBulletIntoPrevious(before, bulletIndex));
+    setMergeUndo({ expIndex, expId: exp.id, bullets: before });
+  };
+
+  const undoMerge = () => {
+    if (!mergeUndo) return;
+    setExpBullets(mergeUndo.expIndex, mergeUndo.expId, mergeUndo.bullets);
+    setMergeUndo(null);
+  };
+
+  useEffect(() => {
+    if (!mergeUndo) return undefined;
+    const timer = setTimeout(() => setMergeUndo(null), 8000);
+    return () => clearTimeout(timer);
+  }, [mergeUndo]);
 
   const removeExpBullet = (expIndex, bulletIndex) => {
     setCv((prev) => {
@@ -869,20 +913,6 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     <OrderButtons index={i} total={total} onMove={(idx, dir) => moveCompList(key, idx, dir)} label={label} />
   );
 
-  const handleSave = async () => {
-    setError('');
-    setMessage('');
-    setSaving(true);
-    try {
-      await apiPut('/api/cv', buildProfileCvPutPayload(cv, templateId, templateOptions));
-      setMessage('CV enregistré.');
-      onSaveSuccess?.();
-    } catch (e) {
-      setError(e.message || 'Erreur lors de l’enregistrement.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const initiateLinkedInOAuth = async (pendingKey) => {
     if (!supabase) return;
@@ -1052,7 +1082,13 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
 
   if (loading) return <div className="profile-loading">Chargement du profil…</div>;
 
-  const renderExpFields = (exp, i) => (
+  const renderExpFields = (exp, i) => {
+    const bullets = displayedBullets(exp.bullet_points);
+    const filledCount = filledBulletCount(bullets);
+    const hidden = bulletHiddenFlags(bullets);
+    const limitHint = bulletLimitHint(filledCount);
+    const limitHintId = `profile-bullets-limit-${i}`;
+    return (
     <>
       <div className="profile-grid">
         <InlineEdit label="Poste" value={exp.poste || ''} onChange={(v) => updateExp(i, 'poste', v)} />
@@ -1062,31 +1098,60 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
         <InlineEdit label="Date fin" value={exp.date_fin || ''} onChange={(v) => updateExp(i, 'date_fin', v)} placeholder="ex. Aujourd'hui, 08/2024" title="Année, mois ou Aujourd'hui (vide = pas affiché)" />
         <InlineEdit label="Lieu" value={exp.lieu || ''} onChange={(v) => updateExp(i, 'lieu', v)} />
       </div>
-      <InlineEdit label="Contexte" value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} />
+      <InlineEdit label="Contexte" multiline value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} placeholder="ex. agence de 30 personnes, clients grands comptes. Aide l'IA et s'affiche sous le poste" title="Aide l'IA et s'affiche en petit sous le poste (vide = pas affiché)" />
       <div className="profile-bullets">
         <div className="profile-bullets-head">
-          <span>Bullet points</span>
-          <button type="button" className="btn btn-add" onClick={() => addExpBullet(i)}>+ Ajouter un point</button>
+          <span>Bullet points <span className="profile-bullets-count">{bulletCountLabel(filledCount)}</span></span>
+          <button
+            type="button"
+            className="btn btn-add"
+            onClick={() => addExpBullet(i)}
+            disabled={Boolean(limitHint)}
+            aria-describedby={limitHint ? limitHintId : undefined}
+          >
+            + Ajouter un point
+          </button>
         </div>
-        {displayedBullets(exp.bullet_points).map((b, j) => (
-          <div key={j} className="profile-bullet-row">
-            <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
-            <OrderButtons index={j} total={displayedBullets(exp.bullet_points).length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
-            <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
+        {bullets.map((b, j) => (
+          <div key={j} className={`profile-bullet-item${hidden[j] ? ' profile-bullet-item--hidden' : ''}`}>
+            <div className="profile-bullet-row">
+              <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
+              <OrderButtons index={j} total={bullets.length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
+              <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
+            </div>
+            {hidden[j] && (
+              <p className="profile-bullet-hidden">
+                Pas affiché dans le CV de base
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => mergeExpBullet(i, j)}
+                  aria-label={`Fusionner le point ${j + 1} avec le point ${j}`}
+                  title="Ajoute ce texte à la fin du point du dessus"
+                >
+                  Fusionner
+                </Button>
+              </p>
+            )}
           </div>
         ))}
+        {limitHint && <p id={limitHintId} className="profile-bullets-limit">{limitHint}</p>}
       </div>
       <InlineEdit label="Clients" value={exp.clients || ''} onChange={(v) => updateExp(i, 'clients', v)} placeholder="ex. L'Oréal, Charal, Herta" title="Liste de clients ou types de clients (vide = pas affiché)" />
     </>
-  );
+    );
+  };
   const mobileExp = isMobile && mobileExpIndex != null ? (cv.experiences || [])[mobileExpIndex] : null;
 
   return (
     <div className={`profile-view profile-view-with-preview${isMobile && mobilePreviewOpen ? ' profile-view--preview-open' : ''}`}>
       <div className="profile-form-pane">
       <div className="profile-header">
-        <h1 className="ds-label-md">Profil</h1>
         <div className="profile-header-actions">
+          {/* Pas de bouton Enregistrer : chaque modification part toute seule après 1,5 s (AXE-1562). */}
+          <span className="profile-save-status ds-body-sm" role="status" aria-live="polite">
+            {saving || saveStatus === 'pending' ? 'Enregistrement…' : saveStatus === 'saved' ? 'Enregistré' : ''}
+          </span>
           {isMobile && (
             <Button type="button" variant="secondary" size="sm" onClick={() => setMobilePreviewOpen(true)} {...analyticsAttrs('profil-mobile-cta-preview', 'header', 'secondary', 'cta')}>
               Aperçu
@@ -1095,9 +1160,6 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           <input ref={importFileRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style={{ display: 'none' }} onChange={handleImportCv} />
           <Button type="button" variant="secondary" size="sm" title="Importer un CV" onClick={() => importFileRef.current?.click()} disabled={importLoading} loading={importLoading} {...analyticsAttrs('profil-header-cta-import', 'header', 'secondary', 'cta')}>
             {importLoading ? 'Import…' : 'Importer'}
-          </Button>
-          <Button type="button" variant="primary" size="sm" className="profile-save-btn" title="Enregistrer les modifications" onClick={handleSave} disabled={saving} loading={saving} {...analyticsAttrs('profil-header-cta-save', 'header', 'primary', 'cta')}>
-            {saving ? 'Enregistrement…' : 'Enregistrer'}
           </Button>
         </div>
       </div>
@@ -1129,11 +1191,13 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
         document.body,
       )}
 
-      <p className="profile-intro">
-        Ton CV de base : chaque adaptation part de ces informations. Plus il est complet, meilleures sont les adaptations.
-      </p>
-
       {message && <div className="profile-toast profile-toast--success" role="status">{message}</div>}
+      {mergeUndo && !message && (
+        <div className="profile-toast profile-toast--success profile-toast--undo" role="status">
+          Fusionné
+          <Button variant="link" size="sm" onClick={undoMerge}>Annuler</Button>
+        </div>
+      )}
       {error && <div className="profile-toast profile-toast--error" role="alert">{error}</div>}
 
       <ProfileCompletion cv={cv} />
@@ -1578,7 +1642,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
             optionsPreviewLoading={profilePreviewLoading}
             profileLayout={cv?.layout}
             onBetaUnavailable={() => {
-              setError('Crée d’abord un design en activant le nouvel éditeur, puis choisis « Nouvel éditeur » ici.');
+              setError('Crée d’abord un design en activant le nouvel éditeur (Paramètres → Éditeur), puis choisis « Nouvel éditeur » ici.');
             }}
             barActions={(
               <button

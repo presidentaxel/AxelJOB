@@ -31,6 +31,12 @@ services:
       - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-}
       - SENTRY_RELEASE=${SENTRY_RELEASE:-}
     restart: unless-stopped
+    # Journaux vers journald de l'hôte, qui les efface au-delà de 6 mois (MaxRetentionSec, AXE-1647).
+    # json-file ne sait borner que la taille. `docker compose logs` marche toujours.
+    logging: &journald-6-mois
+      driver: journald
+      options:
+        tag: "{{.Name}}"
     # Si CV_BOT_PDF_ENGINE=chromium et plantages aléatoires : décommenter
     # shm_size: "256mb"
     expose:
@@ -61,13 +67,8 @@ services:
         # Upload source maps (AXE-368). Vide = skip plugin, build OK.
         SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
     restart: unless-stopped
-    # Journaux d'accès nginx (IP) : l'image nginx les envoie sur stdout, donc dans les logs Docker.
-    # Rotation (AXE-1541) : 3 fichiers de 10 Mo au plus. Borne la taille, pas la durée (cible : 6 mois).
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # Journaux d'accès nginx (IP) : l'image nginx les envoie sur stdout, donc dans le journal de l'hôte.
+    logging: *journald-6-mois
     ports:
       - "3000:80"
     depends_on:

@@ -61,6 +61,7 @@ class TestRunPass(unittest.TestCase):
     def _run(self, rows, *, enabled, recheck=None, claim=1, sent=True):
         with (
             patch(f"{STORE}.inactive_account_rows", side_effect=[rows, recheck or rows]) as load,
+            patch(f"{STORE}.stale_invite_rows", return_value=[]),
             patch(f"{STORE}.claim_deletion_notice", return_value=claim) as claim_mock,
             patch(f"{STORE}.auth_email", return_value="a@example.com"),
             patch(f"{STORE}.release_claim") as release,
@@ -116,12 +117,74 @@ class TestRunPass(unittest.TestCase):
         due = [_row(last_notice_at=NOW - timedelta(days=31)) for _ in range(purge.MAX_PER_PASS + 5)]
         with (
             patch(f"{STORE}.inactive_account_rows", side_effect=lambda *a: due),
+            patch(f"{STORE}.stale_invite_rows", return_value=[]),
             patch("backend.db.get_user_stripe_ids", return_value=("cus_test", None)),
             patch("backend.services.account_delete.delete_my_account") as delete,
             patch.dict("os.environ", {"INACTIVE_ACCOUNT_DELETION_ENABLED": "1"}),
         ):
             purge.run_pass(NOW)
         self.assertEqual(delete.call_count, purge.MAX_PER_PASS)
+
+
+INVITED = NOW - timedelta(days=purge.INVITE_DAYS + 1)
+
+
+def _invite(**overrides):
+    row = {
+        "user_id": UID,
+        "invited_at": INVITED,
+        "last_sign_in_at": None,
+        "email_confirmed_at": None,
+        "pro": False,
+    }
+    row.update(overrides)
+    return row
+
+
+class TestStaleInvites(unittest.TestCase):
+    """AXE-1646 : invitation jamais acceptée, supprimée 6 mois après l'envoi."""
+
+    def test_six_months_old_invite_is_stale(self):
+        self.assertTrue(purge.stale_invite(_invite(), NOW))
+
+    def test_recent_invite_is_kept(self):
+        recent = NOW - timedelta(days=purge.INVITE_DAYS - 1)
+        self.assertFalse(purge.stale_invite(_invite(invited_at=recent), NOW))
+
+    def test_signed_in_or_confirmed_or_pro_is_never_stale(self):
+        self.assertFalse(purge.stale_invite(_invite(last_sign_in_at=INVITED), NOW))
+        self.assertFalse(purge.stale_invite(_invite(email_confirmed_at=INVITED), NOW))
+        self.assertFalse(purge.stale_invite(_invite(pro=True), NOW))
+
+    def test_not_an_invite(self):
+        self.assertFalse(purge.stale_invite(_invite(invited_at=None), NOW))
+
+    def _run(self, invites, *, enabled, recheck=None):
+        with (
+            patch(f"{STORE}.inactive_account_rows", return_value=[]),
+            patch(
+                f"{STORE}.stale_invite_rows",
+                side_effect=[invites, recheck if recheck is not None else invites],
+            ),
+            patch("backend.services.account_delete.delete_my_account") as delete,
+            patch.dict("os.environ", {"INACTIVE_ACCOUNT_DELETION_ENABLED": "1" if enabled else ""}),
+        ):
+            done = purge.run_pass(NOW)
+        return done, delete
+
+    def test_stale_invite_leaves_auth(self):
+        done, delete = self._run([_invite()], enabled=True)
+        delete.assert_called_once_with(UID)
+        self.assertEqual((done["invites_due"], done["invites_deleted"]), (1, 1))
+
+    def test_flag_off_deletes_no_invite(self):
+        done, delete = self._run([_invite()], enabled=False)
+        delete.assert_not_called()
+        self.assertEqual((done["invites_due"], done["invites_deleted"]), (1, 0))
+
+    def test_accepted_since_selection_is_kept(self):
+        _done, delete = self._run([_invite()], enabled=True, recheck=[])
+        delete.assert_not_called()
 
 
 class TestRunIfDue(unittest.TestCase):

@@ -22,7 +22,7 @@
 
 .editor-image-edit-modal__hint {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-body-muted);
   text-align: center;
   line-height: 1.4;
@@ -52,7 +52,7 @@
 }
 
 .editor-image-edit-modal__shape-label {
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-body-muted);
   flex-shrink: 0;
 }
@@ -68,7 +68,7 @@
   color: var(--color-ink);
   border-radius: 30px;
   padding: 6px 12px;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
@@ -122,10 +122,10 @@
   height: 100%;
   background: repeating-linear-gradient(
     45deg,
-    #e5e7eb,
-    #e5e7eb 8px,
-    #f8fafc 8px,
-    #f8fafc 16px
+    var(--ds-color-bg-subtle-deep),
+    var(--ds-color-bg-subtle-deep) 8px,
+    var(--ds-color-bg-subtle) 8px,
+    var(--ds-color-bg-subtle) 16px
   );
 }
 
@@ -155,13 +155,13 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-body-muted);
 }
 
 .editor-image-edit-modal__suffix {
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-muted);
   flex-shrink: 0;
 }

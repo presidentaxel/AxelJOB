@@ -75,9 +75,19 @@ test('accord stocké : GTM chargé tout de suite, une seule fois', () => {
   assert.equal(r.gtmScripts().length, 1);
 });
 
-test('publicité seule acceptée : aucun script GTM', () => {
+test('ancien choix stocké avec publicité acceptée : bandeau pas redemandé, aucun script GTM, ad_* restent denied', () => {
   const r = run({ v: 1, analytics: false, marketing: true, t: Date.now() });
   assert.equal(r.gtmScripts().length, 0);
+  assert.equal(r.store.has(KEY), true);
+  const upd = r.window.dataLayer.find((a) => a[0] === 'consent' && a[1] === 'update');
+  assert.equal(JSON.stringify(upd[2]), '{"analytics_storage":"denied"}');
+});
+
+test('ancien choix stocké « tout accepter » (avec publicité) : GTM chargé, ad_* jamais accordés', () => {
+  const r = run({ v: 1, analytics: true, marketing: true, t: Date.now() });
+  assert.equal(r.gtmScripts().length, 1);
+  const upd = r.window.dataLayer.find((a) => a[0] === 'consent' && a[1] === 'update');
+  assert.equal(JSON.stringify(upd[2]), '{"analytics_storage":"granted"}');
 });
 
 test('accord stocké depuis plus de 6 mois : ignoré et effacé', () => {
@@ -99,6 +109,14 @@ test('clic « Tout accepter » : GTM chargé à la volée après le consent upda
   const updateIdx = r.window.dataLayer.findIndex((a) => a[0] === 'consent' && a[1] === 'update');
   const startIdx = r.window.dataLayer.findIndex((a) => a.event === 'gtm.js');
   assert.ok(updateIdx >= 0 && updateIdx < startIdx);
+  assert.equal(r.window.dataLayer[updateIdx][2].ad_storage, undefined);
+  assert.equal(JSON.parse(r.store.get(KEY)).marketing, undefined);
+});
+
+test('bandeau : plus de case « publicité », seulement la mesure d\'audience', () => {
+  assert.ok(!SCRIPT.includes('axel-cookie-marketing'));
+  assert.ok(!/publicit/i.test(SCRIPT.replace(/^\s*(\/\/|\*).*$/gm, '')));
+  assert.ok(SCRIPT.includes('axel-cookie-analytics'));
 });
 
 test('retrait du consentement après chargement de GTM : la page se recharge', () => {

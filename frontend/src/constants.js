@@ -10,6 +10,9 @@ export const STORAGE_EXPORT_ATS_BLOCK_SNOOZE = 'export_ats_block_prompt_snooze_u
 /** Une fois à « 1 », ne plus ouvrir le panneau « Personnaliser le CV » avant le premier rappel ATS à l’export. */
 export const STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE = 'cv_bot_pre_export_template_options_done';
 
+/** Puces affichées par expérience dans le CV. Même valeur que MAX_BULLETS_PER_EXPERIENCE dans backend/config.py (AXE-1656). */
+export const MAX_BULLETS_PER_EXPERIENCE = 5;
+
 /** Email de contact public (légales, landing, support). */
 export const CONTACT_EMAIL = 'contact@axelproject.fr';
 
