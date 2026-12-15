@@ -287,7 +287,8 @@
   }
 }
 
-/* Page Compte : onglets Paramètres / Support (AXE-1019) */
+/* Page Compte : onglets Paramètres / Support (AXE-1019). Téléphone seulement : sur ordinateur,
+   Support est dans la barre latérale des Paramètres, une seule navigation (AXE-1563). */
 .account-tabs {
   flex-shrink: 0;
   display: flex;
@@ -319,6 +320,12 @@
 .account-tab:focus-visible {
   outline: 2px solid var(--ds-color-border-focus);
   outline-offset: -2px;
+}
+
+@media not all and (max-width: 768px) {
+  .account-tabs {
+    display: none;
+  }
 }
 
 /* Téléphone (AXE-1305) : l'onglet « Paramètres » sert déjà de titre. L'en-tête reste lu
