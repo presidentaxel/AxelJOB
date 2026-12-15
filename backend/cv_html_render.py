@@ -22,7 +22,7 @@ CV_BOT_ROOT = Path(__file__).resolve().parent.parent
 if str(CV_BOT_ROOT) not in sys.path:
     sys.path.insert(0, str(CV_BOT_ROOT))
 
-from backend.config import API_BASE_URL
+from backend.config import API_BASE_URL, MAX_BULLETS_PER_EXPERIENCE
 from backend.css_sanitize import sanitize_css_for_style_tag
 from backend.cv_pdf_dispatch import pdf_engine_is_chromium
 from backend.services import cv_guide, cv_render_helpers
@@ -205,7 +205,7 @@ def render_cv_html(
 
     use_selection = bool(selection_a4)
     max_exp = 20 if use_selection else 15
-    max_bullets = 3 if use_selection else 3
+    max_bullets = MAX_BULLETS_PER_EXPERIENCE
     max_form = 10 if use_selection else 8
     max_proj = 10 if use_selection else 5
 
@@ -252,6 +252,7 @@ def render_cv_html(
             "lieu_display": _hl("lieu"),
             "secteur_display": _hl("secteur"),
             "clients_display": _hl("clients"),
+            "contexte_display": _hl("contexte"),
         }
         experiences_for_display.append(exp_display)
     ctx["experiences_for_display"] = experiences_for_display

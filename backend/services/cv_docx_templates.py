@@ -15,6 +15,7 @@ from __future__ import annotations
 from io import BytesIO
 from typing import Any
 
+from backend.config import MAX_BULLETS_PER_EXPERIENCE
 from backend.services.cv_docx_export import (
     _parse_hex_color,
     _set_cell_shading,
@@ -114,7 +115,10 @@ def _display_data(cv: dict, selection_a4: dict | None) -> dict[str, Any]:
                     **{k: _as_str(exp.get(k)) for k in ("poste", "entreprise", "lieu")},
                     **{k: _as_str(exp.get(k)) for k in ("date_debut", "date_fin", "secteur")},
                     "clients": _as_str(exp.get("clients")),
-                    "bullets": [_as_str(b) for b in (exp.get("bullet_points") or [])[:3]],
+                    "bullets": [
+                        _as_str(b)
+                        for b in (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE]
+                    ],
                 }
             )
     forms = [

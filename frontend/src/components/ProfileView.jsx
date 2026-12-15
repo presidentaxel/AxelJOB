@@ -43,6 +43,8 @@ import {
 import Button from './ui/Button.jsx';
 import InlineEdit from './profile/InlineEdit.jsx';
 import { AUTRES_TITRE_MAX } from '../lib/cvTemplateCopy.js';
+import { MAX_BULLETS_PER_EXPERIENCE } from '../constants.js';
+import { bulletCountLabel, bulletLimitHint } from '../lib/expBullets.js';
 import '../styles/ProfileView.css';
 import '../styles/TemplatePicker.css';
 import '../styles/DesignModeBridgeModal.css';
@@ -689,6 +691,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     setCv((prev) => {
       const next = [...(prev.experiences || [])];
       const bullets = [...displayedBullets(next[expIndex].bullet_points)];
+      if (bullets.length >= MAX_BULLETS_PER_EXPERIENCE) return prev;
       bullets.push('');
       next[expIndex] = { ...next[expIndex], bullet_points: bullets };
       return { ...prev, experiences: next };
@@ -1041,7 +1044,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
 
   if (loading) return <div className="profile-loading">Chargement du profil…</div>;
 
-  const renderExpFields = (exp, i) => (
+  const renderExpFields = (exp, i) => {
+    const bullets = displayedBullets(exp.bullet_points);
+    const limitHint = bulletLimitHint(bullets.length);
+    const limitHintId = `profile-bullets-limit-${i}`;
+    return (
     <>
       <div className="profile-grid">
         <InlineEdit label="Poste" value={exp.poste || ''} onChange={(v) => updateExp(i, 'poste', v)} />
@@ -1051,23 +1058,34 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
         <InlineEdit label="Date fin" value={exp.date_fin || ''} onChange={(v) => updateExp(i, 'date_fin', v)} placeholder="ex. Aujourd'hui, 08/2024" title="Année, mois ou Aujourd'hui (vide = pas affiché)" />
         <InlineEdit label="Lieu" value={exp.lieu || ''} onChange={(v) => updateExp(i, 'lieu', v)} />
       </div>
-      <InlineEdit label="Contexte" value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} />
+      <InlineEdit label="Contexte" multiline value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} placeholder="ex. agence de 30 personnes, clients grands comptes. Aide l'IA et s'affiche sous le poste" title="Aide l'IA et s'affiche en petit sous le poste (vide = pas affiché)" />
       <div className="profile-bullets">
         <div className="profile-bullets-head">
-          <span>Bullet points</span>
-          <button type="button" className="btn btn-add" onClick={() => addExpBullet(i)}>+ Ajouter un point</button>
+          <span>Bullet points <span className="profile-bullets-count">{bulletCountLabel(bullets.length)}</span></span>
+          <button
+            type="button"
+            className="btn btn-add"
+            onClick={() => addExpBullet(i)}
+            disabled={Boolean(limitHint)}
+            aria-describedby={limitHint ? limitHintId : undefined}
+          >
+            + Ajouter un point
+          </button>
         </div>
-        {displayedBullets(exp.bullet_points).map((b, j) => (
-          <div key={j} className="profile-bullet-row">
+        {bullets.map((b, j) => (
+          <div key={j} className={`profile-bullet-row${j >= MAX_BULLETS_PER_EXPERIENCE ? ' profile-bullet-row--hidden' : ''}`}>
             <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
-            <OrderButtons index={j} total={displayedBullets(exp.bullet_points).length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
+            {j >= MAX_BULLETS_PER_EXPERIENCE && <span className="profile-bullet-hidden-tag">Pas affiché dans le CV</span>}
+            <OrderButtons index={j} total={bullets.length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
             <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
           </div>
         ))}
+        {limitHint && <p id={limitHintId} className="profile-bullets-limit">{limitHint}</p>}
       </div>
       <InlineEdit label="Clients" value={exp.clients || ''} onChange={(v) => updateExp(i, 'clients', v)} placeholder="ex. L'Oréal, Charal, Herta" title="Liste de clients ou types de clients (vide = pas affiché)" />
     </>
-  );
+    );
+  };
   const mobileExp = isMobile && mobileExpIndex != null ? (cv.experiences || [])[mobileExpIndex] : null;
 
   return (

@@ -722,6 +722,31 @@
   justify-self: end;
 }
 
+/* Plafond de points par expérience (AXE-1656). */
+.profile-bullets-count {
+  display: block;
+  font-weight: 400;
+  color: var(--ds-color-text-subtle);
+}
+
+.profile-bullets-limit {
+  margin: 0.25rem 0 0 calc(var(--profile-label, 9.5rem) + var(--ds-space-sm));
+  font-size: var(--ds-font-size-caption);
+  color: var(--ds-color-text-muted);
+}
+
+.profile-bullet-hidden-tag {
+  flex: none;
+  align-self: center;
+  font-size: var(--ds-font-size-caption);
+  color: var(--ds-color-text-warning);
+  white-space: nowrap;
+}
+
+.profile-bullet-row--hidden .profile-inline-line {
+  color: var(--ds-color-text-muted);
+}
+
 .profile-bullet-row {
   display: flex;
   gap: 0.35rem;
@@ -1516,6 +1541,14 @@
   border-color: var(--accent);
 }
 
+.btn-add:disabled,
+.btn-add:disabled:hover {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--ds-color-text-subtle);
+  cursor: not-allowed;
+}
+
 .btn-remove {
   background: transparent;
   border: none;
@@ -1818,8 +1851,15 @@
     flex: 1;
     min-width: 0;
   }
-  .profile-bullet-row .profile-inline-line {
+  .profile-bullet-row .profile-inline-line,
+  .profile-bullets-limit {
     margin-left: 0;
+  }
+  /* Étroit : le libellé passe sur deux lignes pour laisser la place au texte du point. */
+  .profile-bullet-hidden-tag {
+    max-width: 5.5rem;
+    white-space: normal;
+    text-align: right;
   }
   /* Flèches et croix collées entre elles, à droite du champ. */
   .profile-bullet-row,

@@ -42,6 +42,7 @@ from backend.config import (
     GEMINI_MODEL_IMPORT,
     GEMINI_MODEL_IMPORT_FALLBACK,
     IS_PRODUCTION,
+    MAX_BULLETS_PER_EXPERIENCE,
     METRICS_AUTH_TOKEN,
     RESEND_API_KEY,
     RESEND_FROM_EMAIL,
@@ -3932,7 +3933,10 @@ def _normalize_selected_step_ids(selected_step_ids: list[str] | None) -> set[str
 
 def _keep_original_experiences_tweaks(cv_base: dict) -> list[dict]:
     return [
-        {"id": exp.get("id"), "bullet_points": (exp.get("bullet_points") or [])[:3]}
+        {
+            "id": exp.get("id"),
+            "bullet_points": (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE],
+        }
         for exp in (cv_base.get("experiences") or [])
     ]
 

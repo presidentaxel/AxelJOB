@@ -22,6 +22,10 @@ SUPABASE_DATABASE_URL = _env("SUPABASE_DATABASE_URL")
 USE_SUPABASE = bool(SUPABASE_URL and SUPABASE_SERVICE_KEY)
 USE_SUPABASE_PG = bool(USE_SUPABASE and SUPABASE_DATABASE_URL)
 
+# Puces affichées par expérience dans le CV (rendu, adaptation, Word). Même valeur côté front :
+# frontend/src/constants.js (AXE-1656).
+MAX_BULLETS_PER_EXPERIENCE = 5
+
 
 def _session_mode_database_url(url: str) -> bool:
     """True pour le pooler session (port 5432, plafond projet ~15 clients).
