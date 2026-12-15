@@ -1,32 +1,9 @@
 {
-  "note": "AXE-355: retirer chaque fichier dès qu’il n’a plus de hex (ni fallback var(--token, #hex)). L’allowlist doit finir vide. ds-tokens.generated.css n’appartient PAS à cette liste : exception permanente dans lint-css-hex.mjs.",
+  "note": "AXE-1569 : seuls les fichiers de rendu des CV (gabarits, aperçu, canvas) gardent des hex. L'interface passe par les tokens --ds-*. La liste ne peut que rétrécir. ds-tokens.generated.css n'appartient PAS à cette liste : exception permanente dans lint-css-hex.mjs.",
   "files": [
     "components/CvEditablePreview.css",
-    "index.css",
-    "styles/BetaModeToggle.css",
     "styles/CanvasTemplateFidelity.css",
-    "styles/CvEditorBeta.css",
-    "styles/DesignModeBridgeModal.css",
-    "styles/EditorBlockChromeToolbar.css",
-    "styles/EditorCanvaSidebar.css",
-    "styles/EditorCanvaTransferModal.css",
-    "styles/EditorCvImportModal.css",
-    "styles/EditorImageEditPopover.css",
-    "styles/EditorImportLayoutChooserModal.css",
-    "styles/EditorInsertToolbar.css",
-    "styles/EditorInspector.css",
     "styles/FreeCanvas.css",
-    "styles/GuidedTour.css",
-    "styles/OnboardingWizard.css",
-    "styles/ProfileView.css",
-    "styles/TemplateMiniPreview.css",
-    "styles/TemplatePicker.css",
-    "styles/app/applications.css",
-    "styles/app/billing.css",
-    "styles/app/chat.css",
-    "styles/app/forms.css",
-    "styles/app/modals.css",
-    "styles/app/monitoring.css",
-    "styles/app/widgets.css"
+    "styles/TemplateMiniPreview.css"
   ]
 }

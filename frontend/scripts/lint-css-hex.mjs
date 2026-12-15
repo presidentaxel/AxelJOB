@@ -1,8 +1,9 @@
 /**
- * Refuse les hex dans frontend/src CSS.
+ * Refuse les hex dans frontend/src, CSS et JSX.
  *
  * Exception permanente : styles/ds-tokens.generated.css (sortie de tokens.json).
- * Allowlist transitoire : scripts/css-hex-allowlist.json (vidée par AXE-355).
+ * Listes d'exceptions, réservées au rendu des CV (AXE-1569) :
+ * scripts/css-hex-allowlist.json et scripts/jsx-hex-allowlist.json.
  *
  * Usage: node scripts/lint-css-hex.mjs
  */
@@ -14,6 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = join(__dirname, '..');
 const SRC_ROOT = join(FRONTEND_ROOT, 'src');
 const ALLOWLIST_PATH = join(__dirname, 'css-hex-allowlist.json');
+const JSX_ALLOWLIST_PATH = join(__dirname, 'jsx-hex-allowlist.json');
 
 export const GENERATED_TOKENS_CSS = 'styles/ds-tokens.generated.css';
 
@@ -28,24 +30,26 @@ export function findHexMatches(cssText) {
 export function loadAllowlist(jsonText) {
   const data = JSON.parse(jsonText);
   if (!Array.isArray(data.files)) {
-    throw new Error('css-hex-allowlist.json: missing "files" array');
+    throw new Error('hex allowlist: missing "files" array');
   }
   return data.files;
 }
 
-export async function listCssFiles(dir = SRC_ROOT) {
+export async function listFiles(dir = SRC_ROOT, ext = '.css') {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
-      files.push(...await listCssFiles(full));
-    } else if (entry.name.endsWith('.css')) {
+      files.push(...await listFiles(full, ext));
+    } else if (entry.name.endsWith(ext)) {
       files.push(full);
     }
   }
   return files;
 }
+
+export const listCssFiles = (dir = SRC_ROOT) => listFiles(dir, '.css');
 
 /**
  * @returns {{
@@ -89,38 +93,44 @@ export function evaluateHexLint({ files, allowlist, generatedRel = GENERATED_TOK
   };
 }
 
-async function main() {
-  const allowlist = loadAllowlist(await readFile(ALLOWLIST_PATH, 'utf8'));
-  const cssPaths = await listCssFiles();
+async function readSources(ext) {
   const files = [];
-  for (const full of cssPaths) {
+  for (const full of await listFiles(SRC_ROOT, ext)) {
     const rel = relative(SRC_ROOT, full).split('\\').join('/');
     files.push({ rel, text: await readFile(full, 'utf8') });
   }
+  return files;
+}
 
-  const { offenders, cleanAllowlist, missingAllowlist, generatedOnAllowlist } = evaluateHexLint({
-    files,
-    allowlist,
-  });
-
+async function main() {
   const errors = [];
-  if (generatedOnAllowlist) {
-    errors.push(
-      `${GENERATED_TOKENS_CSS} est une exception permanente — le retirer de css-hex-allowlist.json`,
-    );
-  }
-  for (const item of offenders) {
-    errors.push(
-      `${item.file}: hex interdit (${item.matches.join(', ')}). Ajouter un token sémantique, pas un fallback #hex.`,
-    );
-  }
-  if (cleanAllowlist.length > 0) {
-    errors.push(
-      `Allowlist périmée (plus de hex, à retirer pour AXE-355) : ${cleanAllowlist.join(', ')}`,
-    );
-  }
-  if (missingAllowlist.length > 0) {
-    errors.push(`Allowlist : fichier introuvable : ${missingAllowlist.join(', ')}`);
+  const summary = [];
+  for (const { ext, path, name } of [
+    { ext: '.css', path: ALLOWLIST_PATH, name: 'css-hex-allowlist.json' },
+    { ext: '.jsx', path: JSX_ALLOWLIST_PATH, name: 'jsx-hex-allowlist.json' },
+  ]) {
+    const allowlist = loadAllowlist(await readFile(path, 'utf8'));
+    const files = await readSources(ext);
+    const { offenders, cleanAllowlist, missingAllowlist, generatedOnAllowlist } = evaluateHexLint({
+      files,
+      allowlist,
+    });
+
+    if (generatedOnAllowlist) {
+      errors.push(`${GENERATED_TOKENS_CSS} est une exception permanente — le retirer de ${name}`);
+    }
+    for (const item of offenders) {
+      errors.push(
+        `${item.file}: hex interdit (${item.matches.join(', ')}). Ajouter un token sémantique, pas un fallback #hex.`,
+      );
+    }
+    if (cleanAllowlist.length > 0) {
+      errors.push(`${name} périmée (plus de hex, à retirer) : ${cleanAllowlist.join(', ')}`);
+    }
+    if (missingAllowlist.length > 0) {
+      errors.push(`${name} : fichier introuvable : ${missingAllowlist.join(', ')}`);
+    }
+    summary.push(`${files.length} ${ext.slice(1)}, exceptions ${allowlist.length}`);
   }
 
   if (errors.length > 0) {
@@ -128,9 +138,7 @@ async function main() {
     process.exit(1);
   }
 
-  process.stdout.write(
-    `lint-css-hex: OK (${files.length} css, allowlist ${allowlist.length}, skip ${GENERATED_TOKENS_CSS})\n`,
-  );
+  process.stdout.write(`lint-css-hex: OK (${summary.join(' ; ')}, skip ${GENERATED_TOKENS_CSS})\n`);
 }
 
 const isDirect = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

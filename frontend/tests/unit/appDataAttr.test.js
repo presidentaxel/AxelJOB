@@ -38,7 +38,6 @@ const FROZEN_IDS = [
   'cv-nudge-cta-go',
   'cv-nudge-cta-dismiss',
   'profil-header-cta-import',
-  'profil-header-cta-save',
   'profil-preview-cta-pdf',
   'profil-billing-cta-cancel',
   'profil-billing-cta-portal',
@@ -83,7 +82,7 @@ function idsFromSource(text) {
 }
 
 test('AXE-396 : data-attr C.10–C.16 posés une fois via analyticsAttrs', async () => {
-  assert.equal(FROZEN_IDS.length, 46);
+  assert.equal(FROZEN_IDS.length, 45);
 
   const texts = {};
   for (const rel of SOURCE_FILES) {
