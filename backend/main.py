@@ -5647,7 +5647,8 @@ def api_invite(request: Request, body: InviteBody):
     try:
         db_invite_user_by_email(email, redirect_to=redirect_to)
     except Exception as e:
-        logger.warning("Invite failed for %s: %s", email, e)
+        # Ni l'adresse ni le message (qui peut la contenir) dans le journal (AXE-1646).
+        logger.warning("Invite failed: %s", type(e).__name__)
         raise HTTPException(
             status_code=400,
             detail="Impossible d'envoyer l'invitation. Vérifie que l'email n'est pas déjà utilisé.",

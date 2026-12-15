@@ -8,6 +8,10 @@ La suppression appelle `delete_my_account`, comme la suppression demandée par
 l'utilisateur. Tant que INACTIVE_ACCOUNT_DELETION_ENABLED n'est pas à 1, la passe
 n'envoie rien et ne supprime rien : elle compte seulement les comptes éligibles.
 Les journaux ne contiennent que des totaux.
+
+Invitations jamais acceptées (AXE-1646) : un utilisateur Auth invité, jamais connecté
+et sans adresse confirmée, est supprimé 6 mois après l'invitation (`invited_at`), sans
+prévenance. Même interrupteur et même plafond par passe que les comptes inactifs.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ logger = logging.getLogger(__name__)
 INACTIVE_DAYS = 3 * 365
 NOTICE_DAYS = 30
 MAX_PER_PASS = 50
+INVITE_DAYS = 183  # 6 mois
 _INTERVAL_SEC = 24 * 3600
 
 _last_run: float | None = None
@@ -54,6 +59,14 @@ def due_for_deletion(row: dict, now: datetime) -> bool:
     if row.get("pro") or seen is None or notice is None:
         return False
     return seen < notice and notice <= now - timedelta(days=NOTICE_DAYS)
+
+
+def stale_invite(row: dict, now: datetime) -> bool:
+    """Invité il y a 6 mois, jamais connecté, adresse jamais confirmée, pas Pro."""
+    invited = as_utc(row.get("invited_at"))
+    if row.get("pro") or row.get("last_sign_in_at") or row.get("email_confirmed_at"):
+        return False
+    return invited is not None and invited <= now - timedelta(days=INVITE_DAYS)
 
 
 def deletion_date_label(notice_at: datetime) -> str:
@@ -100,6 +113,18 @@ def _delete_if_still_due(user_id: str, now: datetime) -> bool:
     return True
 
 
+def _delete_invite_if_still_stale(user_id: str, now: datetime) -> bool:
+    from backend.services import inactivity_reminder_store as store
+    from backend.services.account_delete import delete_my_account
+
+    # Relecture juste avant : une acceptation depuis la sélection annule la suppression.
+    rows = store.stale_invite_rows(now - timedelta(days=INVITE_DAYS), user_id)
+    if not rows or not stale_invite(rows[0], now):
+        return False
+    delete_my_account(user_id)
+    return True
+
+
 def run_pass(now: datetime | None = None) -> dict[str, int]:
     from backend.services import inactivity_reminder_store as store
 
@@ -107,7 +132,20 @@ def run_pass(now: datetime | None = None) -> dict[str, int]:
     rows = store.inactive_account_rows(moment - timedelta(days=INACTIVE_DAYS))
     to_notice = [r for r in rows if needs_notice(r, moment)]
     due = [r for r in rows if due_for_deletion(r, moment)]
-    done = {"to_notice": len(to_notice), "due": len(due), "notices": 0, "deleted": 0, "failed": 0}
+    invites = [
+        r
+        for r in store.stale_invite_rows(moment - timedelta(days=INVITE_DAYS))
+        if stale_invite(r, moment)
+    ]
+    done = {
+        "to_notice": len(to_notice),
+        "due": len(due),
+        "invites_due": len(invites),
+        "notices": 0,
+        "deleted": 0,
+        "invites_deleted": 0,
+        "failed": 0,
+    }
     # Une prévenance ne doit jamais annoncer une suppression qui n'aura pas lieu.
     if not deletion_enabled():
         logger.info("comptes inactifs (suppression coupée, rien envoyé): %s", done)
@@ -126,6 +164,13 @@ def run_pass(now: datetime | None = None) -> dict[str, int]:
         except Exception as exc:
             done["failed"] += 1
             logger.warning("inactive account delete failed: %s", type(exc).__name__)
+    for row in invites[:MAX_PER_PASS]:
+        try:
+            if _delete_invite_if_still_stale(str(row["user_id"]), moment):
+                done["invites_deleted"] += 1
+        except Exception as exc:
+            done["failed"] += 1
+            logger.warning("stale invite delete failed: %s", type(exc).__name__)
     logger.info("comptes inactifs: %s", done)
     return done
 
