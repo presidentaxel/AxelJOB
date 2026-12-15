@@ -222,6 +222,38 @@ def inactive_account_rows(cutoff: datetime, user_id: str | None = None) -> list[
         raise InactivityReminderUnavailable("unavailable") from exc
 
 
+# AXE-1646 : invitations (`/api/invite`) jamais acceptées. Un compte qui s'est connecté
+# ou a confirmé son adresse une seule fois n'est jamais retourné.
+_STALE_INVITES_SQL = """
+    SELECT
+      u.id::text AS user_id,
+      u.invited_at AS invited_at,
+      u.last_sign_in_at AS last_sign_in_at,
+      u.email_confirmed_at AS email_confirmed_at,
+      (COALESCE(p.plan, 'free') = 'pro') AS pro
+    FROM auth.users u
+    LEFT JOIN public.user_plans p ON p.user_id = u.id::text
+    WHERE u.invited_at <= %s
+      AND u.last_sign_in_at IS NULL
+      AND u.email_confirmed_at IS NULL
+      AND (%s::uuid IS NULL OR u.id = %s::uuid)
+    ORDER BY u.invited_at
+"""
+
+
+def stale_invite_rows(cutoff: datetime, user_id: str | None = None) -> list[dict]:
+    pool = _pool()
+    try:
+        from psycopg.rows import dict_row
+
+        with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(_STALE_INVITES_SQL, (cutoff, user_id, user_id))
+            return list(cur.fetchall() or [])
+    except Exception as exc:
+        logger.info("stale invites load failed: %s", type(exc).__name__)
+        raise InactivityReminderUnavailable("unavailable") from exc
+
+
 def claim_deletion_notice(user_id: str, *, cutoff: datetime, accept) -> int | None:
     """Réserve la prévenance avant Resend. None si le compte n'est plus concerné."""
     uid = (user_id or "").strip()
