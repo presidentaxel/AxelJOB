@@ -13,7 +13,7 @@
   border: 1px solid var(--color-hairline);
   border-radius: 12px;
   font-family: var(--editor-font-family, var(--app-font-family));
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   /* Effet « détaché » sans box-shadow (Cohere) : carte blanche sur fond stone */
   outline: 1px solid var(--color-card-border);
   outline-offset: 0;
@@ -30,7 +30,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--color-ink);
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -106,13 +106,13 @@
 
 .editor-format-bar__case-a {
   display: inline-block;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   line-height: 1;
 }
 
 .editor-format-bar__case-a--small {
-  font-size: 0.62rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   margin-left: -1px;
   align-self: flex-end;
@@ -142,13 +142,13 @@
 }
 
 .editor-format-bar__opacity-label {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-body-muted);
 }
 
 .editor-format-bar__opacity-suffix {
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-muted);
 }
 

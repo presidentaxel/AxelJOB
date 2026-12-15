@@ -21,13 +21,13 @@
 }
 .support-hero-title {
   margin: 0 0 0.35rem 0;
-  font-size: 1.75rem;
+  font-size: var(--ds-font-size-heading-md);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
 .support-hero-subtitle {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   opacity: 0.95;
   max-width: 420px;
   margin-left: auto;
@@ -43,7 +43,7 @@
   padding-top: 2rem;
 }
 .support-section-title {
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 600;
   color: var(--muted);
   margin: 0 0 1rem 0;
@@ -100,13 +100,13 @@
   height: 1.5rem;
 }
 .support-usecase-title {
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   font-weight: 600;
   margin: 0 0 0.4rem 0;
   color: var(--text);
 }
 .support-usecase-desc {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
   line-height: 1.5;
   margin: 0;

@@ -8,7 +8,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--app-font-family);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: #696969;
   user-select: none;
@@ -86,7 +86,7 @@
   color: white;
   padding: 0.1rem 0.35rem;
   border-radius: 0.3rem;
-  font-size: 0.6rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   letter-spacing: 0.04em;
   margin-left: 0.3rem;
