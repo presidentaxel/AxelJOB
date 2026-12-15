@@ -47,7 +47,7 @@ import InterviewFields from './components/InterviewFields.jsx';
 import Combobox from './components/ui/Combobox.jsx';
 import PageHeader from './components/ui/PageHeader.jsx';
 import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
-import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
+import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, MAX_BULLETS_PER_EXPERIENCE, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
 import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquare, HiCheck, HiSwatch, HiChevronDown, HiChevronUp, HiPlus, HiArrowPath, HiArrowUturnLeft, HiArrowLeft, HiPhoto } from 'react-icons/hi2';
@@ -313,7 +313,7 @@ function CvEditPanel({ cv, onSave, onClose }) {
     const out = { ...edited };
     out.experiences = (edited.experiences || []).map((e) => ({
       ...e,
-      bullet_points: (e.bullet_points || []).filter((b) => (b || '').trim()).slice(0, 3),
+      bullet_points: (e.bullet_points || []).filter((b) => (b || '').trim()).slice(0, MAX_BULLETS_PER_EXPERIENCE),
     }));
     onSave(out);
   };
@@ -341,7 +341,7 @@ function CvEditPanel({ cv, onSave, onClose }) {
           {(edited.experiences || []).map((exp, i) => (
             <div key={exp.id || i} className="cv-edit-exp">
               <span className="cv-edit-exp-title">{exp.poste || exp.entreprise || `Expérience ${i + 1}`}</span>
-              {(exp.bullet_points || ['', '', '']).slice(0, 3).map((b, j) => (
+              {(exp.bullet_points || ['', '', '']).slice(0, MAX_BULLETS_PER_EXPERIENCE).map((b, j) => (
                 <textarea key={j} className="input-field" rows={2} value={b} onChange={(e) => setExpBullet(i, j, e.target.value)} placeholder={`Point ${j + 1}`} />
               ))}
             </div>
