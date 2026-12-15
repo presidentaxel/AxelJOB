@@ -253,6 +253,10 @@ def trusted_host_names() -> list[str]:
 GEMINI_BUDGET_EUR = float(os.environ.get("GEMINI_BUDGET_EUR", "10"))
 # Taux USD/EUR pour convertir le budget en coût API (USD)
 GEMINI_USD_PER_EUR = float(os.environ.get("GEMINI_USD_PER_EUR", "1.08"))
+# Plafond IA par compte (€), tous fournisseurs, au tarif de chaque modèle (AXE-1576).
+# Repli sur les anciennes variables GEMINI_* tant qu'elles sont posées en prod.
+LLM_BUDGET_EUR = float(os.environ.get("LLM_BUDGET_EUR") or GEMINI_BUDGET_EUR)
+LLM_USD_PER_EUR = float(os.environ.get("LLM_USD_PER_EUR") or GEMINI_USD_PER_EUR)
 # Modèles Gemini configurables (évite les IDs hardcodés dans le code)
 GEMINI_MODEL_DEFAULT = _env("GEMINI_MODEL", "gemini-2.5-flash-lite")
 GEMINI_MODEL_LINKEDIN = _env("GEMINI_MODEL_LINKEDIN", GEMINI_MODEL_DEFAULT)
