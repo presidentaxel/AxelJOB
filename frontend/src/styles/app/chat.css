@@ -1522,13 +1522,12 @@ textarea {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-textarea:focus {
-  border-color: var(--accent);
-}
-
+/* Même focus que .ds-input : bordure et halo, pas de contour carré pendant la frappe. */
+textarea:focus,
 textarea:focus-visible {
-  outline: 2px solid var(--ds-color-border-focus);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--ds-color-border-input-focus);
+  box-shadow: 0 0 0 3px var(--ds-color-accent-highlight);
 }
 
 textarea::placeholder {
