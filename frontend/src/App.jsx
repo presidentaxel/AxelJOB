@@ -35,7 +35,6 @@ import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
 import AppTopbar, { AppMobileTabbar } from './components/AppTopbar';
-import TopbarPartnerCode from './components/TopbarPartnerCode';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
@@ -4061,7 +4060,6 @@ export default function App() {
           if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
         }}
         onSignOutClick={() => setSignOutConfirmOpen(true)}
-        onPromoRedeemed={loadUsage}
       />
 
       <main className="app-main" id="main-content">
@@ -4499,7 +4497,7 @@ export default function App() {
                   optionsPreviewLoading={false}
                   profileLayout={profileLayout}
                   onBetaUnavailable={() => {
-                    showError('Crée d’abord un design dans Profil → active le nouvel éditeur, puis reviens choisir « Nouvel éditeur » ici.');
+                    showError('Crée d’abord un design : active le nouvel éditeur dans Paramètres → Éditeur, puis reviens choisir « Nouvel éditeur » ici.');
                   }}
                   barActions={(
                     <button
@@ -5506,12 +5504,7 @@ export default function App() {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
             />
-            {/* Téléphone : pas de menu compte dans la barre du haut, code partenaire et déconnexion sont ici (AXE-1302, AXE-1305). */}
-            {mobileViewportTooNarrow && (
-              <div className="account-mobile-code">
-                <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) loadUsage(); }} />
-              </div>
-            )}
+            {/* Téléphone : pas de menu compte dans la barre du haut, la déconnexion est ici (AXE-1302). */}
             {mobileViewportTooNarrow && (
               <div className="account-mobile-signout">
                 <Button type="button" variant="secondary" fullWidth onClick={() => setSignOutConfirmOpen(true)} {...analyticsAttrs('settings-cta-signout-mobile', 'account', 'secondary', 'cta')}>
