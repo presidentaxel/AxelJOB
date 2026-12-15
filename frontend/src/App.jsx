@@ -938,6 +938,8 @@ export default function App() {
   const [candidaturesMetricFilter, setCandidaturesMetricFilter] = useState(null);
   /** Erreur locale Mes candidatures (ne touche pas `error`/`rapport` de la vue CV) */
   const [candidaturesError, setCandidaturesError] = useState('');
+  /** Annonce lecteur d'écran après un changement de statut (AXE-1570). */
+  const [statutAnnounce, setStatutAnnounce] = useState('');
   /* sidebar removed - now using topbar layout */
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(!!supabase);
@@ -3600,6 +3602,8 @@ export default function App() {
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(id)}`, { statut, ...extra });
       setCandidaturesError('');
+      const poste = applications.find((a) => a.id === id)?.poste;
+      setStatutAnnounce(`${poste ? `${poste} : s` : 'S'}tatut changé en « ${STATUT_LABELS[statut] || statut} ».`);
       loadApplications();
     } catch (e) {
       setCandidaturesError(e?.message || 'Impossible de mettre à jour le statut.');
@@ -4897,6 +4901,7 @@ export default function App() {
           )}
           <div className="page-content applications-full candidatures-page" data-section="candidatures" data-analytics-section="candidatures_board">
             <div className="candidatures-page-inner">
+              <p className="app-card-statut-sr" aria-live="polite">{statutAnnounce}</p>
               {candidaturesError && (
                 <div
                   className="candidatures-error"
@@ -5090,6 +5095,7 @@ export default function App() {
                               onArchive={() => handleArchive(app.id, true)}
                               onAdapt={() => adaptSavedOffer(app)}
                               onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
+                              onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
