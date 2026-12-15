@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiDownload, apiGet, apiPost, apiPut } from '../api';
 import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../analyticsSession';
 import { supabase } from '../lib/supabase';
+import ConfirmDialog from './ui/ConfirmDialog.jsx';
 import {
   STORAGE_PDF_EXPORT_FILENAME_PATTERN,
   STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE,
@@ -330,14 +331,24 @@ export default function SettingsView({
     });
   }, [pdfPattern]);
 
+  // Confirmation en cours : { title, message, confirmLabel, onConfirm } (AXE-1564).
+  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const closeConfirm = useCallback(() => setPendingConfirm(null), []);
+
   const runLocalClear = useCallback((label, fn) => {
-    if (!window.confirm(`Effacer ${label} sur cet appareil ? Cette action est irréversible.`)) return;
-    if (fn()) {
-      refreshLocalSummary();
-      showSuccess(`${label} effacé.`);
-    } else {
-      setError(`Impossible d’effacer ${label}.`);
-    }
+    setPendingConfirm({
+      title: `Effacer ${label} sur cet appareil ?`,
+      message: 'Cette action est irréversible.',
+      confirmLabel: 'Effacer',
+      onConfirm: () => {
+        if (fn()) {
+          refreshLocalSummary();
+          showSuccess(`${label} effacé.`);
+        } else {
+          setError(`Impossible d’effacer ${label}.`);
+        }
+      },
+    });
   }, [refreshLocalSummary]);
 
   const accountEmail = session?.user?.email || '-';
@@ -354,7 +365,6 @@ export default function SettingsView({
     && withdrawalUntil * 1000 > openedAt;
 
   const withdraw = async () => {
-    if (!window.confirm('Renoncer au contrat Pro ? L’abonnement s’arrête tout de suite, ton compte repasse en gratuit et tu es remboursé du montant payé moins les jours déjà utilisés.')) return;
     setWithdrawLoading(true);
     try {
       const data = await apiPost('/api/withdraw-subscription', {});
@@ -503,7 +513,12 @@ export default function SettingsView({
             </Button>
           )}
           {usage && canWithdraw && (
-            <Button type="button" variant="tertiary" size="sm" onClick={withdraw} disabled={withdrawLoading} loading={withdrawLoading} {...analyticsAttrs('settings-account-cta-withdraw', 'account', 'tertiary', 'cta')}>
+            <Button type="button" variant="tertiary" size="sm" onClick={() => setPendingConfirm({
+              title: 'Renoncer au contrat Pro ?',
+              message: 'L’abonnement s’arrête tout de suite, ton compte repasse en gratuit et tu es remboursé du montant payé moins les jours déjà utilisés.',
+              confirmLabel: 'Renoncer au contrat',
+              onConfirm: withdraw,
+            })} disabled={withdrawLoading} loading={withdrawLoading} {...analyticsAttrs('settings-account-cta-withdraw', 'account', 'tertiary', 'cta')}>
               Renoncer au contrat ici
             </Button>
           )}
@@ -927,6 +942,19 @@ export default function SettingsView({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingConfirm)}
+        title={pendingConfirm?.title || ''}
+        message={pendingConfirm?.message || ''}
+        confirmLabel={pendingConfirm?.confirmLabel || 'Confirmer'}
+        confirmVariant="danger"
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          const action = pendingConfirm?.onConfirm;
+          setPendingConfirm(null);
+          action?.();
+        }}
+      />
     </div>
   );
 }
