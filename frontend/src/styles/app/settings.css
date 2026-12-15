@@ -17,7 +17,7 @@
   max-width: none;
   width: 100%;
   margin: 0;
-  padding: 0 var(--ds-space-xl) var(--ds-space-2xl);
+  padding: 0 var(--ds-space-xl) var(--ds-space-xxl);
   background: var(--ds-color-bg-default);
   box-sizing: border-box;
 }
@@ -34,7 +34,7 @@
   display: grid;
   grid-template-columns: 12rem minmax(0, 1fr);
   align-items: start;
-  gap: var(--ds-space-lg, 1rem) var(--ds-space-2xl, 2rem);
+  gap: var(--ds-space-lg, 1rem) var(--ds-space-xxl, 2rem);
   margin-top: var(--ds-space-md, 0.75rem);
   width: 100%;
   border: none;
@@ -353,7 +353,7 @@
 .settings-export-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-space-lg, 1rem) var(--ds-space-2xl, 2rem);
+  gap: var(--ds-space-lg, 1rem) var(--ds-space-xxl, 2rem);
   margin-bottom: var(--ds-space-md, 0.75rem);
 }
 
