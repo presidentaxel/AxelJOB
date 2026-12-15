@@ -487,6 +487,21 @@ button.ats-score-trigger {
   font-weight: var(--ds-font-weight-semibold);
 }
 
+/* Écran vide (AXE-1572) : une action sous les 3 étapes. */
+.cv-chat-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-xs);
+  margin-top: var(--ds-space-md);
+}
+
+.cv-chat-starters-title {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-color-text-muted);
+}
+
 .cv-chat-placeholder .usage-hint {
   margin-top: 0.5rem;
   font-size: 0.8125rem;
@@ -1331,6 +1346,65 @@ button.ats-score-trigger {
 }
 
 /* Adaptation en flux : transitions douces à chaque mise à jour du srcdoc */
+/* Avant le premier HTML (AXE-1572) : page A4 vide en squelette, pour que la mise en page ne saute pas. */
+.preview-iframe-wrap--loading {
+  position: relative;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+}
+
+.preview-wrap .preview-iframe-wrap--loading iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.preview-a4-skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 12% 10%;
+  animation: preview-a4-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.preview-a4-skeleton span {
+  height: 0.7rem;
+  background: var(--ds-color-bg-subtle);
+  border-radius: var(--ds-radius-sm, 0.375rem);
+}
+
+.preview-a4-skeleton span:first-child {
+  width: 45%;
+  height: 1.4rem;
+}
+
+.preview-a4-skeleton span:nth-child(2) {
+  width: 30%;
+  margin-bottom: 1.5rem;
+}
+
+.preview-a4-skeleton span:nth-child(n + 3) {
+  width: 90%;
+}
+
+.preview-a4-skeleton span:nth-child(4) {
+  width: 75%;
+}
+
+@keyframes preview-a4-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-a4-skeleton {
+    animation: none;
+  }
+}
+
 .preview-iframe-wrap--adapt-live iframe {
   transition: opacity 0.22s ease-out, filter 0.28s ease;
 }

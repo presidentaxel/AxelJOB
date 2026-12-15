@@ -495,6 +495,25 @@ function TourCvExcerpt({ cv }) {
   );
 }
 
+/**
+ * Écran vide d'« Adapter mon CV » (AXE-1572) : annonces fictives, sans entreprise réelle, pour essayer en un clic.
+ * Le clic remplit seulement le champ : rien n'est envoyé sans « Entrée ».
+ */
+const EXEMPLES_ANNONCES = [
+  {
+    label: 'Chargé·e de communication',
+    text: "Chargé·e de communication (CDI, Lyon)\nPME du secteur culturel. Missions : réseaux sociaux, newsletter, relations presse, organisation d'événements. Profil : 2 ans d'expérience, aisance rédactionnelle, Canva et suite Adobe appréciés.",
+  },
+  {
+    label: 'Développeur·se web React',
+    text: 'Développeur·se web React (CDI, télétravail partiel)\nÉquipe produit de 8 personnes. Missions : nouvelles fonctionnalités en React et TypeScript, tests, revue de code. Profil : 3 ans d’expérience, API REST, Git, goût du travail en équipe.',
+  },
+  {
+    label: 'Assistant·e commercial·e',
+    text: 'Assistant·e commercial·e (alternance, Paris)\nService ventes d’une entreprise de distribution. Missions : devis, suivi des commandes, relation client par téléphone et e-mail, mise à jour du CRM. Profil : Bac+2 en cours, rigueur, Excel.',
+  },
+];
+
 /** Aperçu démo vert instantané (pas d’appel API) si le profil est encore vide à l’étape 3 du tutoriel. */
 const TOUR_INSTANT_GREEN_DEMO_HTML = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -912,6 +931,8 @@ export default function App() {
   const [modifiedPreviewHtml, setModifiedPreviewHtml] = useState('');
   /** HTML du dernier rendu passé par setPreviewHtml (aperçu sans CV adapté, ex. GET /api/cv/preview) */
   const [previewHtmlFallback, setPreviewHtmlFallback] = useState('');
+  /** Faux tant que l'iframe de l'aperçu n'a reçu aucun HTML : page A4 en squelette (AXE-1572). */
+  const [previewFrameReady, setPreviewFrameReady] = useState(false);
   const [rapport, setRapport] = useState(null);
   const [rapportBefore, setRapportBefore] = useState(null);
   const [error, setError] = useState('');
@@ -4142,6 +4163,50 @@ export default function App() {
                           <li><strong>L&apos;IA adapte ton CV</strong> à partir de ton profil. {mobileViewportTooNarrow ? 'Ton CV s’ouvre ensuite depuis le chat.' : 'L’aperçu s’affiche à côté.'}</li>
                           <li><strong>Affine par message</strong> si besoin, puis télécharge le PDF.</li>
                         </ol>
+                        {(() => {
+                          // Offre gardée « À postuler » la plus récente : on la reprend (même action que sa carte).
+                          const saved = allApplications
+                            .filter((a) => !a.archived && a.statut === 'a_postuler')
+                            .sort((a, b) => String(b.created_at || b.date || '').localeCompare(String(a.created_at || a.date || '')))[0];
+                          if (saved) {
+                            return (
+                              <div className="cv-chat-starters">
+                                <p className="cv-chat-starters-title">Reprendre une offre gardée</p>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  className="cv-chat-starter"
+                                  onClick={() => adaptSavedOffer(saved)}
+                                  {...analyticsAttrs('cv-empty-cta-resume-saved', 'empty', 'secondary', 'cta')}
+                                >
+                                  {[saved.poste || saved.poste_offre || 'Sans intitulé', saved.entreprise].filter(Boolean).join(' - ')}
+                                </Button>
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="cv-chat-starters">
+                              <p className="cv-chat-starters-title">Pas d’annonce sous la main ? Essaie avec un exemple :</p>
+                              {EXEMPLES_ANNONCES.map((ex) => (
+                                <Button
+                                  key={ex.label}
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  className="cv-chat-starter"
+                                  onClick={() => {
+                                    cvChatComposerRef.current?.setValue(ex.text);
+                                    cvChatComposerRef.current?.focus();
+                                  }}
+                                  {...analyticsAttrs('cv-empty-cta-example', 'empty', 'secondary', 'cta')}
+                                >
+                                  {ex.label}
+                                </Button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </>
                     )}
                     {usage && usage.plan === 'free' && (
@@ -4634,14 +4699,23 @@ export default function App() {
                   />
                 ) : (
                   <div
-                    className={`preview-iframe-wrap${adapting && adaptStreamMode ? ' preview-iframe-wrap--adapt-live' : ''}${!lastAdaptedCv && languagePreviewStatus === 'loading' ? ' preview-iframe-wrap--lang-preview' : ''}`}
+                    className={`preview-iframe-wrap${adapting && adaptStreamMode ? ' preview-iframe-wrap--adapt-live' : ''}${!lastAdaptedCv && languagePreviewStatus === 'loading' ? ' preview-iframe-wrap--lang-preview' : ''}${previewFrameReady ? '' : ' preview-iframe-wrap--loading'}`}
+                    aria-busy={previewFrameReady ? undefined : true}
                   >
                     <iframe
                       ref={iframeRef}
                       key={`adapt-preview-${previewVariant}-${templateKey}`}
                       title="Aperçu du CV"
-                      onLoad={(e) => resizeIframeToContent(e.target)}
+                      onLoad={(e) => {
+                        resizeIframeToContent(e.target);
+                        if (e.target.srcdoc) setPreviewFrameReady(true);
+                      }}
                     />
+                    {previewFrameReady ? null : (
+                      <div className="preview-a4-skeleton" aria-hidden="true">
+                        <span /><span /><span /><span /><span /><span />
+                      </div>
+                    )}
                     {!lastAdaptedCv && languagePreviewStatus === 'loading' ? (
                       <div className="preview-lang-loading" role="status" aria-live="polite">
                         <span className="cv-lang-spinner" aria-hidden="true" />
