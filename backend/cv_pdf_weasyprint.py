@@ -9,8 +9,10 @@ Règles à respecter (toute refonte doit les préserver ou les documenter explic
 
 2) Ordre de cascade CSS (du plus faible au plus fort pour l’export)
    - CSS du template déjà inliné dans le HTML (render_cv_html) : :root, typo, scale éventuel.
-   - Retrait des @import dans tout le document : un @import Google Fonts qui échoue au fetch
+   - Retrait des @import dans tout le document : un @import qui échoue au fetch
      peut invalider tout le bloc <style> suivant → PDF « vide » ou sans couleurs.
+     Les modèles importent /fonts/cv-fonts.css (front) : à la place, le bundle embarque
+     Inter et Plus Jakarta Sans de pdf_export/fonts en data-URL (aucun réseau, AXE-1547).
    - Suppression des <link href="…template.css"> : WeasyPrint les résoudrait avec base_url
      (racine projet) et pourrait charger le mauvais fichier ou écraser le bundle pdf_export.
    - Injection en fin de <body> (préférée) ou avant </head> :
@@ -39,6 +41,8 @@ Règles à respecter (toute refonte doit les préserver ou les documenter explic
 
 from __future__ import annotations
 
+import base64
+from functools import cache
 from pathlib import Path
 
 # Racine cv-bot (parent de backend/)
@@ -143,6 +147,27 @@ PDF_EXPORT_LAYOUT_STYLE, PDF_EXPORT_ALIGN_STYLE, PDF_EXPORT_CUSTOM_BASE_STYLE = 
 )
 
 
+@cache
+def pdf_export_fonts_style() -> str:
+    """@font-face des polices des modèles, lues sur disque et inlinées (WeasyPrint et Chromium).
+
+    Data-URL plutôt que file:// : Chromium refuse file:// depuis un document servi en http.
+    """
+    from backend.services.layout_renderer import LOCAL_PDF_FONTS
+
+    faces: list[str] = []
+    for family, weight, filename in LOCAL_PDF_FONTS:
+        path = PDF_EXPORT_DIR / "fonts" / filename
+        if not path.is_file():
+            continue  # police absente : repli sur les polices système, l'export continue
+        data = base64.b64encode(path.read_bytes()).decode("ascii")
+        faces.append(
+            f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:normal;"
+            f"src:url(data:font/ttf;base64,{data}) format('truetype');}}"
+        )
+    return f'<style id="cv-bot-pdf-export-fonts">{"".join(faces)}</style>'
+
+
 def inject_weasyprint_export_bundle(
     html_str: str,
     *,
@@ -161,7 +186,13 @@ def inject_weasyprint_export_bundle(
         return html_str
 
     custom_lead = PDF_EXPORT_CUSTOM_BASE_STYLE if is_custom_template_id(template_id) else ""
-    bundle = prepend_to_bundle + custom_lead + PDF_EXPORT_LAYOUT_STYLE + PDF_EXPORT_ALIGN_STYLE
+    bundle = (
+        pdf_export_fonts_style()
+        + prepend_to_bundle
+        + custom_lead
+        + PDF_EXPORT_LAYOUT_STYLE
+        + PDF_EXPORT_ALIGN_STYLE
+    )
 
     lower = html_str.lower()
     i = lower.rfind("</body>")

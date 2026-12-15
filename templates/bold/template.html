@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CV - {{ prenom }} {{ nom }}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="template.css">
 </head>
 <body class="{% if for_preview %}cv-preview{% endif %}{% if for_pdf %} cv-pdf-page-stripe-right{% endif %}">
@@ -47,6 +44,7 @@
               <span class="exp-dates">{% if exp.date_debut or exp.date_fin %}{{ exp.date_debut_display|safe }} - {{ exp.date_fin_display|safe }}{% endif %}{% if exp.lieu %}{% if exp.date_debut or exp.date_fin %} · {% endif %}{{ exp.lieu_display|safe }}{% endif %}</span>
             </div>
             <p class="exp-poste"><span class="ats-label">{{ st.function }}</span><span itemprop="name">{{ exp.poste_display|safe }}{% if exp.secteur %} - {{ exp.secteur_display|safe }}{% endif %}</span></p>
+            {% if exp.contexte|trim %}<p class="exp-contexte">{{ exp.contexte_display|safe }}</p>{% endif %}
             {% for bullet in exp.bullet_points %}
             <p class="bullet">- {{ bullet.html|safe }}</p>
             {% endfor %}

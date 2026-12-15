@@ -10,8 +10,8 @@ from datetime import datetime, timezone
 
 from backend.config import (
     BASE_DIR,
-    GEMINI_BUDGET_EUR,
-    GEMINI_USD_PER_EUR,
+    LLM_BUDGET_EUR,
+    LLM_USD_PER_EUR,
     SUPABASE_SERVICE_KEY,
     SUPABASE_URL,
     USE_SUPABASE,
@@ -1436,8 +1436,10 @@ def update_adaptation(adaptation_id: str, updates: dict, user_id: str | None = N
     return current
 
 
-# --- Usage Gemini (tokens par requête + par compte, limite ~10 €) ---
-# Tarifs Standard (USD / million tokens) : entrée 0.10, sortie 0.40
+# --- Usage IA (tokens et coût par requête + par compte, limite LLM_BUDGET_EUR) ---
+# Tables historiques gemini_usage / gemini_usage_log, devenues génériques (AXE-1576).
+# Tarif Gemini (USD / million tokens) : entrée 0.10, sortie 0.40. Sert de coût par défaut
+# et pour les agrégats écrits avant la colonne total_cost_usd.
 GEMINI_COST_INPUT_PER_M = 0.10
 GEMINI_COST_OUTPUT_PER_M = 0.40
 
@@ -1453,23 +1455,32 @@ def record_gemini_usage(
     operation: str,
     input_tokens: int,
     output_tokens: int,
+    *,
+    provider: str = "gemini",
+    model: str | None = None,
+    cost_usd: float | None = None,
 ) -> float:
-    """Enregistre l'usage Gemini pour une requête (table log) et met à jour le total par compte.
-    Retourne le coût USD de cette requête. Sans Supabase : no-op, retourne 0."""
+    """Enregistre l'usage IA d'une requête (table log) et met à jour le total par compte.
+    `cost_usd` absent = tarif Gemini. Retourne le coût USD. Sans Supabase : no-op."""
     if not input_tokens and not output_tokens:
         return 0.0
     uid = (user_id or "default").strip() or "default"
-    cost_usd = _gemini_cost_usd(input_tokens, output_tokens)
+    if cost_usd is None:
+        cost_usd = _gemini_cost_usd(input_tokens, output_tokens)
     sb = _get_supabase()
     if not sb:
         return cost_usd
     op = (operation or "unknown")[:64]
+    prov = (provider or "gemini")[:32]
+    mod = (model or "")[:80] or None
     cost_rounded = round(cost_usd, 6)
     if USE_SUPABASE_PG:
         try:
             from backend import supabase_pg as spg
 
-            spg.record_gemini_usage_pg(uid, op, input_tokens, output_tokens, cost_rounded)
+            spg.record_gemini_usage_pg(
+                uid, op, input_tokens, output_tokens, cost_rounded, provider=prov, model=mod
+            )
             return cost_usd
         except Exception as e:
             _warn_pg_fallback("record_gemini_usage", e)
@@ -1478,6 +1489,8 @@ def record_gemini_usage(
             {
                 "user_id": uid,
                 "operation": op,
+                "provider": prov,
+                "model": mod,
                 "input_tokens": input_tokens,
                 "output_tokens": output_tokens,
                 "cost_usd": cost_rounded,
@@ -1486,22 +1499,19 @@ def record_gemini_usage(
     except Exception:
         pass
     try:
-        r = (
-            sb.table("gemini_usage")
-            .select("total_input_tokens, total_output_tokens")
-            .eq("user_id", uid)
-            .limit(1)
-            .execute()
-        )
+        r = sb.table("gemini_usage").select("*").eq("user_id", uid).limit(1).execute()
         prev_input = prev_output = 0
+        prev_cost = 0.0
         if r.data and len(r.data) > 0:
             prev_input = int(r.data[0].get("total_input_tokens") or 0)
             prev_output = int(r.data[0].get("total_output_tokens") or 0)
+            prev_cost = _row_cost_usd(r.data[0], prev_input, prev_output)
         sb.table("gemini_usage").upsert(
             {
                 "user_id": uid,
                 "total_input_tokens": prev_input + input_tokens,
                 "total_output_tokens": prev_output + output_tokens,
+                "total_cost_usd": round(prev_cost + cost_usd, 6),
                 "updated_at": datetime.now(timezone.utc).isoformat(),
             },
             on_conflict="user_id",
@@ -1509,6 +1519,14 @@ def record_gemini_usage(
     except Exception:
         pass
     return cost_usd
+
+
+def _row_cost_usd(row: dict, total_input: int, total_output: int) -> float:
+    """Coût cumulé d'un agrégat ; sans colonne total_cost_usd (avant migration), tarif Gemini."""
+    cost = row.get("total_cost_usd")
+    if cost is None:
+        return _gemini_cost_usd(total_input, total_output)
+    return float(cost)
 
 
 def get_gemini_usage(user_id: str | None) -> tuple[int, int, float]:
@@ -1521,33 +1539,28 @@ def get_gemini_usage(user_id: str | None) -> tuple[int, int, float]:
         try:
             from backend import supabase_pg as spg
 
-            totals = spg.get_gemini_usage_totals(uid)
-            if totals is not None:
-                ti, to = totals
-                return ti, to, _gemini_cost_usd(ti, to)
+            row = spg.get_gemini_usage_totals(uid)
+            if row is not None:
+                ti = int(row.get("total_input_tokens") or 0)
+                to = int(row.get("total_output_tokens") or 0)
+                return ti, to, _row_cost_usd(row, ti, to)
         except Exception as e:
             _warn_pg_fallback("get_gemini_usage", e)
     try:
-        r = (
-            sb.table("gemini_usage")
-            .select("total_input_tokens, total_output_tokens")
-            .eq("user_id", uid)
-            .limit(1)
-            .execute()
-        )
+        r = sb.table("gemini_usage").select("*").eq("user_id", uid).limit(1).execute()
         if r.data and len(r.data) > 0:
             row = r.data[0]
             ti = int(row.get("total_input_tokens") or 0)
             to = int(row.get("total_output_tokens") or 0)
-            return ti, to, _gemini_cost_usd(ti, to)
+            return ti, to, _row_cost_usd(row, ti, to)
     except Exception:
         pass
     return 0, 0, 0.0
 
 
 def check_gemini_budget(user_id: str | None) -> tuple[bool, float, float]:
-    """Vérifie si le compte est sous la limite (€). Retourne (allowed, used_usd, limit_usd)."""
-    limit_usd = GEMINI_BUDGET_EUR * GEMINI_USD_PER_EUR
+    """Vérifie si le compte est sous le plafond IA (€). Retourne (allowed, used_usd, limit_usd)."""
+    limit_usd = LLM_BUDGET_EUR * LLM_USD_PER_EUR
     _, _, used_usd = get_gemini_usage(user_id)
     return (used_usd < limit_usd, used_usd, limit_usd)
 

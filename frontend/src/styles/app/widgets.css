@@ -13,7 +13,7 @@
 }
 
 .applications-empty-state h3 {
-  font-size: 1.1rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 700;
   margin: 0;
   color: var(--text);
@@ -24,13 +24,13 @@
   color: var(--muted);
   margin: 0 0 1.5rem;
   max-width: 340px;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.5;
 }
 
 .applications-empty-state .ds-button--lg {
   padding: 0.7rem 1.75rem;
-  font-size: 0.95rem;
+  font-size: var(--ds-font-size-body-sm);
 }
 
 /* Adaptation rating widget */
@@ -42,11 +42,11 @@
   padding: 0.45rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .adapt-rating-bar--done {
-  background: var(--success-light, #ecfdf5);
+  background: var(--success-light);
 }
 
 .adapt-rating-label {
@@ -86,13 +86,13 @@
 
 .adapt-rating-btn--up:hover {
   border-color: var(--success);
-  background: var(--success-light, #ecfdf5);
+  background: var(--success-light);
   color: var(--success);
 }
 
 .adapt-rating-btn--down:hover {
   border-color: var(--danger);
-  background: var(--danger-light, #fef2f2);
+  background: var(--danger-light);
   color: var(--danger);
 }
 

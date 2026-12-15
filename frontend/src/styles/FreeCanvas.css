@@ -15,10 +15,10 @@
 .free-canvas-readonly-banner {
   margin: 0 0 0.75rem;
   padding: 0.35rem 0.75rem;
-  font-size: 0.78rem;
-  color: #475569;
-  background: #e0e7ff;
-  border: 1px solid #c7d2fe;
+  font-size: var(--ds-font-size-caption);
+  color: var(--ds-color-text-muted);
+  background: var(--ds-color-bg-accent);
+  border: 1px solid var(--ds-color-accent-editorial-soft);
   border-radius: 0.35rem;
   text-align: center;
   max-width: 42rem;
@@ -107,9 +107,9 @@
 }
 
 .free-canvas-add-page-hint {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
-  color: #64748b;
+  color: var(--ds-color-text-subtle);
   letter-spacing: 0.01em;
 }
 
@@ -126,20 +126,20 @@
   top: -2rem;
   right: max(0.75rem, calc(50% - 105mm));
   z-index: 5;
-  border: 1px solid #fecaca;
+  border: 1px solid color-mix(in srgb, var(--ds-color-feedback-error) 30%, var(--ds-color-bg-default));
   border-radius: 999px;
-  background: #ffffff;
-  color: #b91c1c;
+  background: var(--ds-color-bg-default);
+  color: var(--ds-color-text-danger);
   padding: 0.3rem 0.65rem;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .free-canvas-remove-page-btn:hover {
-  background: #fef2f2;
-  border-color: #fca5a5;
+  background: var(--ds-color-feedback-error-subtle);
+  border-color: color-mix(in srgb, var(--ds-color-feedback-error) 50%, var(--ds-color-bg-default));
 }
 
 .free-canvas-page--interactive {
@@ -208,7 +208,7 @@
   border-radius: 32px;
   background: transparent;
   color: var(--color-primary);
-  font-size: 12px;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   cursor: pointer;
 }
@@ -249,7 +249,7 @@
   top: 0;
   bottom: 0;
   width: 0;
-  border-left: 1px dashed #e11d48;
+  border-left: 1px dashed var(--ds-color-feedback-error);
   opacity: 0.9;
 }
 
@@ -257,7 +257,7 @@
   left: 0;
   right: 0;
   height: 0;
-  border-top: 1px dashed #e11d48;
+  border-top: 1px dashed var(--ds-color-feedback-error);
   opacity: 0.9;
 }
 
@@ -361,11 +361,11 @@
   justify-content: center;
   background: #f1f5f9;
   color: #94a3b8;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
 }
 
 .free-canvas-block--locked {
-  outline: 1px dashed #94a3b8;
+  outline: 1px dashed var(--ds-color-border-input);
 }
 
 .free-canvas-marquee {
@@ -404,7 +404,7 @@
   background: var(--color-soft-stone);
   color: var(--color-slate);
   font-family: var(--ds-font-family-mono);
-  font-size: 9px;
+  font-size: var(--ds-font-size-caption);
   font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1.3;
@@ -416,7 +416,7 @@
 
 .free-canvas-block__pdf-fidelity-badge--unsupported {
   border-color: var(--color-coral-soft);
-  background: #fff5f2;
+  background: var(--ds-color-feedback-error-subtle);
   color: var(--color-error);
 }
 
@@ -1057,7 +1057,7 @@
   gap: 2px;
   max-width: 220px;
   padding: 6px 10px;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-primary);
   background: var(--color-canvas);
@@ -1072,7 +1072,7 @@
 }
 
 .free-canvas-placement-ghost__hint {
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 400;
   color: var(--color-muted);
 }
@@ -1091,8 +1091,8 @@
   max-width: 32rem;
   margin: 0 auto 1rem;
   padding: 1rem 1.25rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--ds-color-bg-default);
+  border: 1px solid var(--ds-color-border-subtle);
   border-radius: 0.5rem;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
   text-align: center;
@@ -1100,9 +1100,9 @@
 
 .free-canvas-starter-picker__title {
   margin: 0 0 0.75rem;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
-  color: #1e293b;
+  color: var(--ds-color-text-default);
 }
 
 .free-canvas-starter-picker__actions {
@@ -1116,7 +1116,7 @@
   border: none;
   border-radius: 32px;
   padding: 0.45rem 0.85rem;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   cursor: pointer;
   background: var(--color-primary);
@@ -1129,13 +1129,13 @@
 }
 
 .free-canvas-starter-picker__btn--secondary {
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
+  background: var(--ds-color-bg-subtle);
+  color: var(--ds-color-text-muted);
+  border: 1px solid var(--ds-color-border-default);
 }
 
 .free-canvas-starter-picker__btn--secondary:hover {
-  background: #e2e8f0;
+  background: var(--ds-color-bg-subtle-deep);
   filter: none;
 }
 

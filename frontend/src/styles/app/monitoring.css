@@ -42,7 +42,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -56,8 +56,8 @@
 }
 
 .monitoring-error {
-  color: var(--error, #dc2626);
-  font-size: 0.9rem;
+  color: var(--ds-color-text-danger);
+  font-size: var(--ds-font-size-label-md);
 }
 
 .monitoring-section {
@@ -155,7 +155,7 @@
 
 .monitoring-card h3 {
   margin: 0 0 0.5rem 0;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -164,21 +164,21 @@
 
 .monitoring-card-metric {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--ds-font-size-heading-sm);
   font-weight: 500;
   color: var(--text);
 }
 
 .monitoring-muted {
   margin: 0.35rem 0 0 0;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--text-secondary);
   line-height: 1.45;
 }
 
 .monitoring-pre {
   margin: 0.5rem 0 0 0;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   max-height: 120px;
   overflow: auto;
   background: var(--bg-page);
@@ -189,13 +189,13 @@
 
 .monitoring-hint {
   margin: 0.5rem 0 0 0;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--text);
   line-height: 1.5;
 }
 
 .monitoring-code {
-  font-size: 0.8em;
+  font-size: var(--ds-font-size-caption);
   padding: 0.1em 0.35em;
   border-radius: 4px;
   background: var(--bg-page);
@@ -216,7 +216,7 @@
 
 .monitoring-subhead {
   margin: 0 0 0.5rem 0;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -225,7 +225,7 @@
 }
 
 .monitoring-badge {
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -247,7 +247,7 @@
   gap: 0.5rem 0.65rem;
   align-items: center;
   margin-bottom: 0.45rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .monitoring-bar-label {
@@ -303,7 +303,7 @@
 }
 
 .monitoring-news-date {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -311,19 +311,19 @@
 }
 
 .monitoring-news-link {
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--accent);
 }
 
 .monitoring-news-title {
   margin: 0 0 0.35rem 0;
-  font-size: 1.05rem;
+  font-size: var(--ds-font-size-body-md);
 }
 
 .monitoring-news-summary {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--text-secondary);
   line-height: 1.5;
   white-space: pre-wrap;
@@ -340,7 +340,7 @@
 .monitoring-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .monitoring-table th,
@@ -353,7 +353,7 @@
 .monitoring-table th {
   font-weight: 600;
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }

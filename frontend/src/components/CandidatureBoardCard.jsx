@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { HiChevronDown } from 'react-icons/hi2';
+import { HiArrowsRightLeft, HiChevronDown } from 'react-icons/hi2';
 import CompanyLogo from './CompanyLogo';
 import CandidatureStatutSheet from './CandidatureStatutSheet.jsx';
 import Button from './ui/Button.jsx';
@@ -12,7 +12,7 @@ import { getLastInterviewStage } from '../lib/interviews.js';
 const STATUT_PILL_LABELS = { candidature_envoyee: 'Envoyée' };
 
 /**
- * Carte candidature — kanban (drag) ou liste mobile (statut choisi dans une feuille du bas, AXE-1512).
+ * Carte candidature — kanban (drag, ou « Déplacer vers… » au clavier, AXE-1570) ou liste mobile (statut choisi dans une feuille du bas, AXE-1512).
  * Archivée : rendu atténué, badge « Archivée » et bouton « Désarchiver » (onUnarchive) au lieu d'« Archiver ».
  * @param {'kanban' | 'list'} [props.variant]
  */
@@ -75,6 +75,25 @@ export default function CandidatureBoardCard({
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </Button>
+        {!isList && onStatutChange ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            iconOnly
+            className="app-card-action"
+            onClick={() => setSheetOpen(true)}
+            title="Déplacer vers…"
+            aria-label={`Déplacer vers… Statut : ${STATUT_LABELS[statutKey]}. Changer le statut de ${titre}`}
+            aria-haspopup="dialog"
+            data-attr="candidatures-kanban-input-statut"
+            data-track="input"
+            data-zone="board"
+            data-level="tertiary"
+          >
+            <HiArrowsRightLeft aria-hidden="true" />
+          </Button>
+        ) : null}
         {onArchive ? (
           <Button
             type="button"
@@ -163,20 +182,20 @@ export default function CandidatureBoardCard({
               <HiChevronDown aria-hidden="true" />
             </span>
           </button>
-          {sheetOpen ? (
-            <CandidatureStatutSheet
-              titre={titre}
-              value={statutKey}
-              onSelect={(statut) => onStatutChange?.(statut)}
-              onView={onView}
-              onArchive={onArchive}
-              onClose={closeSheet}
-            />
-          ) : null}
         </>
       ) : (
         <span className="app-card-statut-sr">{STATUT_LABELS[statutKey]}</span>
       )}
+      {sheetOpen ? (
+        <CandidatureStatutSheet
+          titre={titre}
+          value={statutKey}
+          onSelect={(statut) => onStatutChange?.(statut)}
+          onView={onView}
+          onArchive={onArchive}
+          onClose={closeSheet}
+        />
+      ) : null}
       {app.archived && onUnarchive ? (
         <Button type="button" variant="secondary" size="sm" className="app-card-unarchive" onClick={onUnarchive}>
           Désarchiver

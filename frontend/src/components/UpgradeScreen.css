@@ -221,7 +221,7 @@
   gap: var(--ds-space-lg);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .upgrade-screen-hero h2 {
     font-size: var(--ds-font-size-heading-md);
   }
@@ -254,4 +254,31 @@
 .upgrade-screen-legal a {
   color: inherit;
   text-decoration: underline;
+}
+
+/* Case « commencer tout de suite » (AXE-1634). */
+.upgrade-screen-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-xs);
+  margin: 0 0 var(--ds-space-sm);
+  font-size: var(--ds-font-size-label-sm);
+  line-height: 1.4;
+  min-height: var(--ds-size-touch-min);
+  color: var(--ds-color-text-default);
+  cursor: pointer;
+}
+
+.upgrade-screen-consent input {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1rem;
+  accent-color: var(--ds-color-action-primary-bg);
+}
+
+.upgrade-screen-consent-error {
+  margin: 0 0 var(--ds-space-sm);
+  font-size: var(--ds-font-size-label-sm);
+  color: var(--ds-color-text-danger);
 }

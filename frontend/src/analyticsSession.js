@@ -29,16 +29,66 @@ function newSessionId() {
   return `sess_${Date.now().toString(36)}_fallback`;
 }
 
-/** UUID navigateur : stable jusqu’à clear du site. */
-export function getOrCreateAnalyticsSessionId() {
+// Durée de vie max d'un traceur de mesure d'audience (CNIL) : 13 mois, sans prolongation.
+export const TRACKER_MAX_AGE_MS = 395 * 24 * 60 * 60 * 1000;
+const VISITOR_KEY = 'cv_bot_audience_visitor_v1';
+export const OPT_OUT_KEY = 'cv_bot_analytics_opt_out_v1';
+
+/** Identifiant stocké avec sa date de création ; recréé après 13 mois (ancien format : recréé). */
+function getOrCreateStoredId(key) {
   try {
-    let id = localStorage.getItem(SESSION_KEY);
-    if (id && id.length >= 8 && id.length <= 128) return id;
-    id = newSessionId();
-    localStorage.setItem(SESSION_KEY, id);
-    return id;
+    const stored = JSON.parse(localStorage.getItem(key) || 'null');
+    if (
+      stored
+      && typeof stored.id === 'string'
+      && stored.id.length >= 8
+      && stored.id.length <= 128
+      && Date.now() - stored.t < TRACKER_MAX_AGE_MS
+    ) {
+      return stored.id;
+    }
   } catch {
-    return newSessionId();
+    /* ancien format ou JSON invalide : on recrée */
+  }
+  const id = newSessionId();
+  try {
+    localStorage.setItem(key, JSON.stringify({ id, t: Date.now() }));
+  } catch {
+    /* storage indisponible */
+  }
+  return id;
+}
+
+/** UUID navigateur de l'app (événements liés au compte), 13 mois max. */
+export function getOrCreateAnalyticsSessionId() {
+  return getOrCreateStoredId(SESSION_KEY);
+}
+
+/** Identifiant de visiteur dédié à la mesure d'audience, jamais relié au compte (AXE-1539). */
+export function getOrCreateAudienceVisitorId() {
+  return getOrCreateStoredId(VISITOR_KEY);
+}
+
+/** Opposition à la mesure d'audience sur ce navigateur (Paramètres > Confidentialité). */
+export function isAnalyticsOptedOut() {
+  try {
+    return localStorage.getItem(OPT_OUT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** S'opposer efface aussi les identifiants déjà posés. */
+export function setAnalyticsOptOut(optOut) {
+  try {
+    if (optOut) {
+      localStorage.setItem(OPT_OUT_KEY, '1');
+      [SESSION_KEY, VISITOR_KEY, ATTRIB_KEY].forEach((k) => localStorage.removeItem(k));
+    } else {
+      localStorage.removeItem(OPT_OUT_KEY);
+    }
+  } catch {
+    /* storage indisponible */
   }
 }
 
@@ -50,10 +100,6 @@ function parseUtmFromSearch(search) {
     const v = (params.get(k) || '').trim();
     if (v) out[k.replace('utm_', '')] = v.slice(0, 200);
   }
-  const gclid = (params.get('gclid') || '').trim();
-  if (gclid) out.gclid = gclid.slice(0, 120);
-  const fbclid = (params.get('fbclid') || '').trim();
-  if (fbclid) out.fbclid = fbclid.slice(0, 120);
   // Code partenaire (BDE) supporte plusieurs aliases de lien.
   const partnerRaw = (
     params.get('partner_code')
@@ -82,7 +128,7 @@ function referrerHost() {
  */
 export function ensureAnalyticsFirstTouch() {
   try {
-    if (localStorage.getItem(ATTRIB_KEY)) return;
+    if (isAnalyticsOptedOut() || localStorage.getItem(ATTRIB_KEY)) return;
     if (typeof window === 'undefined') return;
     const utm = parseUtmFromSearch(window.location.search);
     const refHost = referrerHost();
@@ -106,7 +152,11 @@ export function getStoredAttribution() {
     const raw = localStorage.getItem(ATTRIB_KEY);
     if (!raw) return null;
     const o = JSON.parse(raw);
-    return typeof o === 'object' && o !== null ? o : null;
+    if (typeof o !== 'object' || o === null) return null;
+    // Traceur de 1er contact : 13 mois max après sa pose (CNIL).
+    if (Date.now() - Date.parse(o.captured_at) < TRACKER_MAX_AGE_MS) return o;
+    localStorage.removeItem(ATTRIB_KEY);
+    return null;
   } catch {
     return null;
   }

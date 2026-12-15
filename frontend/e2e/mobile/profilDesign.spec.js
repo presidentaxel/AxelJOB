@@ -102,11 +102,13 @@ test('Profil à 360 px : rubriques sur une ligne, aperçu à la demande, expéri
   await nav.getByRole('button', { name: 'Compétences', exact: true }).tap();
   await expectFitsScreen(page);
   await page.getByRole('button', { name: 'Monter cette compétence' }).nth(1).tap();
-  await actions.getByRole('button', { name: 'Enregistrer' }).tap();
+  // Enregistrement automatique : pas de bouton, l'état s'affiche dans la barre (AXE-1562).
+  await expect(actions.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
   await expect.poll(() => puts.at(-1)?.competences?.techniques).toEqual(['SEO', 'Rédaction web']);
   const last = puts.at(-1);
   expect(last.experiences.map((e) => e.poste)).toEqual(['Assistante communication', 'Chargée de communication']);
   expect(last.experiences[1].bullet_points).toEqual(['Pilotage des réseaux sociaux']);
   expect(last.formations[0].diplome).toBe('Master Communication');
   expect(last.competences.logiciels).toEqual(['Canva']);
+  await expect(actions.getByRole('status')).toHaveText('Enregistré');
 });

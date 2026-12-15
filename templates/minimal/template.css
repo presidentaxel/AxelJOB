@@ -2,7 +2,7 @@
    CV Template "Minimal" - single column, serif
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+@import url('/fonts/cv-fonts.css');
 
 :root {
   --cv-header-color: #ffffff;
@@ -183,6 +183,13 @@ body {
   color: var(--cv-color-body, #1a1a1a);
   font-size: var(--cv-fs-bullet, 8.5pt);
   line-height: 1.35;
+}
+
+.exp-contexte {
+  font-style: italic;
+  font-size: 8pt;
+  color: #666;
+  margin: 0 0 2px 0;
 }
 
 .exp-clients {

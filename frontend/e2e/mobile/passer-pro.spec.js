@@ -15,10 +15,15 @@ test('depuis Paramètres : plein écran, fermer, puis payer au mois', async ({ p
   await expect(screen).toBeHidden();
 
   await page.locator('#viewSettings').getByRole('button', { name: 'Passer Pro' }).tap();
+  // Sans la case « commencer tout de suite » (AXE-1634), pas de paiement.
+  await page.getByRole('button', { name: 'Mensuel - 10 €/mois' }).tap();
+  await expect(page.locator('#upgrade-consent-error')).toBeVisible();
+  expect(checkout).toEqual([]);
+  await page.getByRole('checkbox', { name: /commencer tout de suite/ }).check();
   await page.getByRole('button', { name: 'Mensuel - 10 €/mois' }).tap();
   await expect(page).toHaveURL(STRIPE_CHECKOUT);
   expect(context.pages()).toHaveLength(1);
-  expect(checkout).toEqual([{ period: 'monthly' }]);
+  expect(checkout).toEqual([{ period: 'monthly', immediate_start: true }]);
   expect(stripeRequests).toEqual([]);
 });
 
@@ -27,9 +32,10 @@ test('quota épuisé : l’écran s’ouvre et propose le trimestriel', async ({
   await sendOffer(page);
   const screen = await expectFullScreen(page);
   await expect(page.getByRole('dialog', { name: 'Colle une première offre' })).toHaveCount(0);
+  await screen.getByRole('checkbox', { name: /commencer tout de suite/ }).check();
   await screen.getByRole('button', { name: 'Trimestriel - 25 € / 3 mois' }).tap();
   await expect(page).toHaveURL(STRIPE_CHECKOUT);
-  expect(checkout).toEqual([{ period: 'quarterly' }]);
+  expect(checkout).toEqual([{ period: 'quarterly', immediate_start: true }]);
   expect(stripeRequests).toEqual([]);
 });
 
@@ -46,7 +52,8 @@ test('bouton fixé en bas : visible tout en bas de l’écran, il prend le trime
   await expect(cgu).toBeInViewport();
   await expect(cgu).toHaveAttribute('href', '/cgu');
   await expect(cgu).toHaveAttribute('target', '_blank');
+  await screen.getByRole('checkbox', { name: /commencer tout de suite/ }).check();
   await sticky.tap();
   await expect(page).toHaveURL(STRIPE_CHECKOUT);
-  expect(checkout).toEqual([{ period: 'quarterly' }]);
+  expect(checkout).toEqual([{ period: 'quarterly', immediate_start: true }]);
 });

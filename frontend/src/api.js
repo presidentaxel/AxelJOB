@@ -1,7 +1,12 @@
 /**
  * Base URL de l'API backend (FastAPI). En dev : http://localhost:8000
  */
-import { getOrCreateAnalyticsSessionId, ANALYTICS_SESSION_HEADER } from './analyticsSession';
+import {
+  getOrCreateAnalyticsSessionId,
+  getOrCreateAudienceVisitorId,
+  isAnalyticsOptedOut,
+  ANALYTICS_SESSION_HEADER,
+} from './analyticsSession';
 
 import {
   closePreopenedDownloadWindow,
@@ -57,7 +62,7 @@ function getHeaders(extra = {}) {
   const h = { ...extra };
   if (authToken) h.Authorization = `Bearer ${authToken}`;
   try {
-    const sid = getOrCreateAnalyticsSessionId();
+    const sid = isAnalyticsOptedOut() ? null : getOrCreateAnalyticsSessionId();
     if (sid) h[ANALYTICS_SESSION_HEADER] = sid;
   } catch {
     /* analytics session optional */
@@ -363,15 +368,21 @@ export async function apiGetBlob(path) {
   return { blob, filename };
 }
 
+const AUDIENCE_EVENTS = new Set(['page_view', 'page_engagement']);
+
 /**
  * Fire-and-forget event tracking for analytics / mémoire.
  * Never throws - silently drops on error.
  */
 export function trackEvent(eventType, context = {}) {
   try {
+    if (isAnalyticsOptedOut()) return;
     let session_id = null;
     try {
-      session_id = getOrCreateAnalyticsSessionId();
+      // Mesure d'audience : identifiant de visiteur séparé, jamais relié au compte (AXE-1539).
+      session_id = AUDIENCE_EVENTS.has(eventType)
+        ? getOrCreateAudienceVisitorId()
+        : getOrCreateAnalyticsSessionId();
     } catch {
       /* ignore */
     }

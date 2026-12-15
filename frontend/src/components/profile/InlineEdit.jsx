@@ -29,6 +29,27 @@ export default function InlineEdit({
   useEffect(() => {
     fitLine(inputRef.current);
   }, [shown, multiline]);
+
+  // Mesuré pendant que l'onglet était masqué (hauteur 0) ou avant un changement de largeur :
+  // on remesure quand la largeur change, sinon les dernières lignes sont coupées (AXE-1571).
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!multiline || !el || typeof ResizeObserver === 'undefined') return undefined;
+    let width = el.offsetWidth;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (el.offsetWidth === width) return;
+      width = el.offsetWidth;
+      // Hors du rappel : changer la hauteur dedans relance l'observateur (erreur « ResizeObserver loop »).
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitLine(el));
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [multiline]);
   const focus = () => {
     const el = inputRef.current;
     if (!el) return;

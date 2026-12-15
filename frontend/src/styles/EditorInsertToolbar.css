@@ -3,19 +3,19 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.5rem 1rem;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--ds-color-bg-default);
+  border-bottom: 1px solid var(--ds-color-border-subtle);
   flex-shrink: 0;
   flex-wrap: wrap;
   font-family: var(--editor-font-family, inherit);
 }
 
 .editor-insert-toolbar-label {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--ds-color-text-subtle);
 }
 
 .editor-insert-toolbar-actions {
@@ -28,12 +28,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #334155;
+  border: 1px solid var(--ds-color-border-default);
+  background: var(--ds-color-bg-subtle);
+  color: var(--ds-color-text-muted);
   border-radius: 0.4rem;
   padding: 0.3rem 0.55rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -41,9 +41,9 @@
 }
 
 .editor-insert-toolbar-btn:hover:not(:disabled) {
-  background: #eef2ff;
-  border-color: #a5b4fc;
-  color: #3730a3;
+  background: var(--ds-color-bg-accent);
+  border-color: var(--ds-color-accent-editorial-soft);
+  color: var(--ds-color-text-link);
 }
 
 .editor-insert-toolbar-btn:disabled {

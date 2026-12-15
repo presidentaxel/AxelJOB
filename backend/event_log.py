@@ -64,10 +64,11 @@ EVENT_PROMO_CODE_REDEEMED = "promo_code_redeemed"
 EVENT_BASE_CV_PDF_DOWNLOADED = "base_cv_pdf_downloaded"
 EVENT_FIRST_OFFER_NUDGE_CTA = "first_offer_nudge_cta"
 EVENT_NEW_CANDIDATURE_WORKSPACE = "new_candidature_workspace"
+EVENT_FIRST_TOUCH_ATTRIBUTION = "first_touch_attribution"
 
 
 def _anon_user_id(user_id: str | None) -> str:
-    """Anonymise user_id pour les logs (hash si besoin pour mémoire)."""
+    """Pseudonymise user_id (hash recalculable : donnée personnelle, pas anonyme)."""
     if not user_id or user_id == "default":
         return "anonymous"
     try:
@@ -228,11 +229,21 @@ def _flush_batch_to_supabase(items: list[tuple[dict, str | None, str | None, dic
         pass
 
 
+def _without_opted_out(
+    items: list[tuple[dict, str | None, str | None, dict | None]],
+) -> list[tuple[dict, str | None, str | None, dict | None]]:
+    """Retire les événements des comptes opposés (AXE-1539). Lu dans le worker, pas dans la requête."""
+    from backend.services.analytics_opt_out import is_opted_out
+
+    return [it for it in items if not is_opted_out(it[2])]
+
+
 def _writer_loop() -> None:
     batch_size = _event_log_batch_size()
     batch_wait = _event_log_batch_wait_sec()
     while not _writer_stop.is_set():
         items = _drain_batch(batch_size, batch_wait)
+        items = _without_opted_out(items)
         if not items:
             continue
         try:
@@ -268,6 +279,7 @@ def _shutdown_writer(timeout_sec: float = 3.0) -> None:
             break
         if len(items) >= 2000:
             try:
+                items = _without_opted_out(items)
                 _flush_batch_to_disk(items)
                 _flush_batch_to_supabase(items)
             except Exception:
@@ -275,6 +287,7 @@ def _shutdown_writer(timeout_sec: float = 3.0) -> None:
             items = []
     if items:
         try:
+            items = _without_opted_out(items)
             _flush_batch_to_disk(items)
             _flush_batch_to_supabase(items)
         except Exception:
@@ -322,6 +335,8 @@ def log_event(
 
     if _event_log_disabled_async():
         # Mode legacy/synchrone : utile en debug si on veut vérifier l'écriture immédiate.
+        if not _without_opted_out([(payload, event_type, user_id, None)]):
+            return
         line = json.dumps(payload, ensure_ascii=False) + "\n"
         try:
             with open(_today_file(), "a", encoding="utf-8") as f:

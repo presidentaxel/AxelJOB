@@ -24,27 +24,30 @@ import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
+import { isLinkedInSyncRefusal, isLinkedInSyncReturn } from './lib/linkedinSync.js';
 import { supabaseConfigMessage } from './lib/userFacingError.js';
 import { fetchAuthSessionWithTimeout } from './lib/supabaseAuthSession';
 import { analyticsAttrs } from './lib/analyticsAttrs.js';
 import { ADAPT_PLAN_TIMEOUT_MS, ADAPT_RUN_TIMEOUT_MS } from './lib/fetchWithDeadline.js';
 import CvChatComposer from './components/CvChatComposer.jsx';
+import SupportTicketsAdmin from './components/SupportTicketsAdmin.jsx';
 import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
 import AppTopbar, { AppMobileTabbar } from './components/AppTopbar';
-import TopbarPartnerCode from './components/TopbarPartnerCode';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
 import UpgradeScreen from './components/UpgradeScreen.jsx';
 import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
+import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from './lib/passwordRule.js';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
 import InterviewFields from './components/InterviewFields.jsx';
 import Combobox from './components/ui/Combobox.jsx';
+import PageHeader from './components/ui/PageHeader.jsx';
 import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
-import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
+import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, MAX_BULLETS_PER_EXPERIENCE, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
 import { getPdfSaveStartInDirectoryHandle } from './lib/pdfExportStartDirIdb';
 import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquare, HiCheck, HiSwatch, HiChevronDown, HiChevronUp, HiPlus, HiArrowPath, HiArrowUturnLeft, HiArrowLeft, HiPhoto } from 'react-icons/hi2';
@@ -52,6 +55,7 @@ import ChatAttachMenu from './components/ChatAttachMenu.jsx';
 import './styles/chat-attach.css';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
 import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
+import { shouldShowCguGate } from './lib/cguGate.js';
 import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
 import AccountTabs from './components/AccountTabs.jsx';
 import {
@@ -87,6 +91,7 @@ const SettingsView = lazyWithChunkReload(() => import('./components/SettingsView
 const NotFoundPage = lazyWithChunkReload(() => import('./components/NotFoundPage'));
 const LandingPage = lazyWithChunkReload(() => import('./components/LandingPage'));
 const LegalPages = lazyWithChunkReload(() => import('./components/LegalPages'));
+const CguUpdateGate = lazyWithChunkReload(() => import('./components/CguUpdateGate'));
 const AtsPage = lazyWithChunkReload(() => import('./components/AtsPage'));
 const ArticlesPages = lazyWithChunkReload(() => import('./components/ArticlesPages'));
 const FaqPage = lazyWithChunkReload(() => import('./components/FaqPage'));
@@ -129,6 +134,7 @@ const TPL_FONT_SAFE = { 'Plus Jakarta Sans': "'Plus Jakarta Sans', Arial, sans-s
 /** Évite de rappeler render-html à chaque pas de curseur (réglages template). */
 const TEMPLATE_PREVIEW_DEBOUNCE_MS = 150;
 const REGENERATE_FREE_CAP_MESSAGE = 'Tu as utilisé tes 3 relances gratuites pour cette offre. Avec le plan Pro, tu relances ton CV autant de fois que tu veux.';
+const ADAPT_STOPPED_MESSAGE = 'Adaptation arrêtée. Elle n’a pas été comptée : tu peux la relancer quand tu veux.';
 const ADAPT_PLAN_STORAGE_PREFIX = 'cv_bot_adapt_plan_id_';
 const ADAPT_DRAFT_STORAGE_PREFIX = 'cv_bot_adapt_draft_';
 
@@ -206,8 +212,9 @@ function RecoveryPasswordForm({ onDone }) {
     e.preventDefault();
     setError('');
     setInvalidField(null);
-    if (password.length < 6) {
-      setFieldError('password', 'Le mot de passe doit faire au moins 6 caractères.');
+    if (passwordRuleError(password)) {
+      // Le message de règle sous le champ dit déjà ce qui manque.
+      setInvalidField('password');
       return;
     }
     if (password !== confirm) {
@@ -225,6 +232,7 @@ function RecoveryPasswordForm({ onDone }) {
       setLoading(false);
     }
   };
+  const ruleMessage = password || invalidField === 'password' ? passwordRuleError(password) : '';
   return (
     <div className="login-screen">
       <div className="login-screen-card">
@@ -244,9 +252,17 @@ function RecoveryPasswordForm({ onDone }) {
             }}
             className="auth-input"
             autoComplete="new-password"
-            minLength={6}
-            invalid={invalidField === 'password'}
+            minLength={PASSWORD_MIN_LENGTH}
+            invalid={invalidField === 'password' || Boolean(ruleMessage)}
+            aria-describedby="recovery-password-rule"
           />
+          <p
+            className={ruleMessage ? 'ds-field-error' : 'auth-field-hint'}
+            id="recovery-password-rule"
+            aria-live="polite"
+          >
+            {ruleMessage || PASSWORD_RULE_HINT}
+          </p>
           <PasswordInput
             placeholder="Confirmer le mot de passe"
             value={confirm}
@@ -259,7 +275,7 @@ function RecoveryPasswordForm({ onDone }) {
             }}
             className="auth-input"
             autoComplete="new-password"
-            minLength={6}
+            minLength={PASSWORD_MIN_LENGTH}
             invalid={invalidField === 'confirm'}
           />
           {error ? <p className="ds-field-error" role="alert">{error}</p> : null}
@@ -300,7 +316,7 @@ function CvEditPanel({ cv, onSave, onClose }) {
     const out = { ...edited };
     out.experiences = (edited.experiences || []).map((e) => ({
       ...e,
-      bullet_points: (e.bullet_points || []).filter((b) => (b || '').trim()).slice(0, 3),
+      bullet_points: (e.bullet_points || []).filter((b) => (b || '').trim()).slice(0, MAX_BULLETS_PER_EXPERIENCE),
     }));
     onSave(out);
   };
@@ -328,7 +344,7 @@ function CvEditPanel({ cv, onSave, onClose }) {
           {(edited.experiences || []).map((exp, i) => (
             <div key={exp.id || i} className="cv-edit-exp">
               <span className="cv-edit-exp-title">{exp.poste || exp.entreprise || `Expérience ${i + 1}`}</span>
-              {(exp.bullet_points || ['', '', '']).slice(0, 3).map((b, j) => (
+              {(exp.bullet_points || ['', '', '']).slice(0, MAX_BULLETS_PER_EXPERIENCE).map((b, j) => (
                 <textarea key={j} className="input-field" rows={2} value={b} onChange={(e) => setExpBullet(i, j, e.target.value)} placeholder={`Point ${j + 1}`} />
               ))}
             </div>
@@ -482,13 +498,33 @@ function TourCvExcerpt({ cv }) {
   );
 }
 
+/**
+ * Écran vide d'« Adapter mon CV » (AXE-1572) : annonces fictives, sans entreprise réelle, pour essayer en un clic.
+ * Le clic remplit seulement le champ : rien n'est envoyé sans « Entrée ».
+ */
+const EXEMPLES_ANNONCES = [
+  {
+    label: 'Chargé·e de communication',
+    text: "Chargé·e de communication (CDI, Lyon)\nPME du secteur culturel. Missions : réseaux sociaux, newsletter, relations presse, organisation d'événements. Profil : 2 ans d'expérience, aisance rédactionnelle, Canva et suite Adobe appréciés.",
+  },
+  {
+    label: 'Développeur·se web React',
+    text: 'Développeur·se web React (CDI, télétravail partiel)\nÉquipe produit de 8 personnes. Missions : nouvelles fonctionnalités en React et TypeScript, tests, revue de code. Profil : 3 ans d’expérience, API REST, Git, goût du travail en équipe.',
+  },
+  {
+    label: 'Assistant·e commercial·e',
+    text: 'Assistant·e commercial·e (alternance, Paris)\nService ventes d’une entreprise de distribution. Missions : devis, suivi des commandes, relation client par téléphone et e-mail, mise à jour du CRM. Profil : Bac+2 en cours, rigueur, Excel.',
+  },
+];
+
 /** Aperçu démo vert instantané (pas d’appel API) si le profil est encore vide à l’étape 3 du tutoriel. */
 const TOUR_INSTANT_GREEN_DEMO_HTML = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="/ds-tokens.css"/>
 <style>
-  body{font-family:Plus Jakarta Sans,system-ui,sans-serif;padding:1.5rem;max-width:520px;margin:0 auto;background:#fafafa;color:#1e293b;line-height:1.55;font-size:15px;}
+  body{font-family:Plus Jakarta Sans,system-ui,sans-serif;padding:1.5rem;max-width:520px;margin:0 auto;background:var(--ds-color-bg-subtle);color:var(--ds-color-text-default);line-height:1.55;font-size:15px;}
   .fake-h{font-size:1.05rem;font-weight:700;margin:0 0 0.75rem;}
-  .fake-p{margin:0.4rem 0;font-size:0.88rem;color:#475569;}
+  .fake-p{margin:0.4rem 0;font-size:0.88rem;color:var(--ds-color-text-muted);}
   .cv-changed{background:rgba(34,197,94,0.38);padding:0 3px;border-radius:3px;}
 </style></head><body>
   <p class="fake-h">Exemple : surlignage vert</p>
@@ -899,6 +935,8 @@ export default function App() {
   const [modifiedPreviewHtml, setModifiedPreviewHtml] = useState('');
   /** HTML du dernier rendu passé par setPreviewHtml (aperçu sans CV adapté, ex. GET /api/cv/preview) */
   const [previewHtmlFallback, setPreviewHtmlFallback] = useState('');
+  /** Faux tant que l'iframe de l'aperçu n'a reçu aucun HTML : page A4 en squelette (AXE-1572). */
+  const [previewFrameReady, setPreviewFrameReady] = useState(false);
   const [rapport, setRapport] = useState(null);
   const [rapportBefore, setRapportBefore] = useState(null);
   const [error, setError] = useState('');
@@ -925,6 +963,8 @@ export default function App() {
   const [candidaturesMetricFilter, setCandidaturesMetricFilter] = useState(null);
   /** Erreur locale Mes candidatures (ne touche pas `error`/`rapport` de la vue CV) */
   const [candidaturesError, setCandidaturesError] = useState('');
+  /** Annonce lecteur d'écran après un changement de statut (AXE-1570). */
+  const [statutAnnounce, setStatutAnnounce] = useState('');
   /* sidebar removed - now using topbar layout */
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(!!supabase);
@@ -1042,6 +1082,8 @@ export default function App() {
   const [profileRefreshKey, setProfileRefreshKey] = useState(0);
   /** Évite de repasser onboardingChecked à false (écran « Chargement… ») sur un simple refresh profil / même user. */
   const profileGateIdentityRef = useRef('');
+  /** Retour de « Partir de LinkedIn » : un CV encore vide ne doit pas renvoyer à Bienvenue. */
+  const linkedinStartRef = useRef(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [mfaChallengeRequired, setMfaChallengeRequired] = useState(false);
   const [mfaChallengeChecked, setMfaChallengeChecked] = useState(false);
@@ -1067,6 +1109,28 @@ export default function App() {
     ),
   }), []);
 
+  /* AXE-1419 : la fiche candidature rend la mise en page enregistrée. On lui donne celle que
+     l'éditeur télécharge, à chaque changement du CV ou de la mise en page. Sans expériences au
+     profil, le serveur a déjà peint le texte lui-même. */
+  const savedCanvasRef = useRef(null);
+  /** Enregistrement du CV en cours : la mise en page passe après, sinon il l'écraserait. */
+  const cvPatchRef = useRef(null);
+  useEffect(() => {
+    if (!lastAdaptationId || !lastAdaptedCv || !lastBaseCv?.experiences?.length) return undefined;
+    const { layout } = betaCanvasRenderFieldsForCv(templateId, profileLayout, lastBaseCv, lastAdaptedCv);
+    if (!layout) return undefined;
+    const sent = JSON.stringify(layout);
+    const saved = savedCanvasRef.current;
+    if (saved?.cv === lastAdaptedCv && saved.sent === sent) return undefined;
+    const timer = window.setTimeout(async () => {
+      savedCanvasRef.current = { cv: lastAdaptedCv, sent };
+      await cvPatchRef.current?.catch(() => {});
+      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { canvas_layout: layout })
+        .catch(() => { savedCanvasRef.current = null; });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [lastAdaptationId, lastAdaptedCv, lastBaseCv, templateId, profileLayout]);
+
   const postPdfBlob = useCallback((body) => apiPostBlob('/api/pdf', {
     ...body,
     ...betaCanvasRenderFieldsForCv(
@@ -1084,7 +1148,7 @@ export default function App() {
    *
    * Probleme resolu : les `templateOptions` (couleurs, polices, booleens
    * d affichage) sont specifiques a chaque template. Si l user passe d un
-   * template avec en-tete fonce (header_color: #1e293b par exemple) a un
+   * template avec en-tete fonce (header_color sombre par exemple) a un
    * template a en-tete blanc, l ancienne couleur reste appliquee via
    * `--cv-header-color`, ce qui peut rendre le header illisible (texte
    * blanc sur fond blanc).
@@ -1417,12 +1481,16 @@ export default function App() {
       setOnboardingChecked(false);
     }
     setProfileCvLoadError(null);
+    // Lu avant le chargement : ProfileView efface l'intention dès qu'il ouvre la fenêtre.
+    if (session.provider_token && isLinkedInSyncReturn({ storage: localStorage, url: window.location.href })) {
+      linkedinStartRef.current = true;
+    }
     const controller = new AbortController();
     apiGet('/api/cv?profile=1', { signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
         const empty = !data || (typeof data === 'object' && Object.keys(data).length === 0);
-        setNeedsOnboarding(empty);
+        setNeedsOnboarding(empty && !linkedinStartRef.current);
         if (data?.template_id !== undefined && (data.template_id || '').trim()) setTemplateId((data.template_id || '').trim() || 'minimal');
         if (data?.template_options !== undefined && typeof data.template_options === 'object') setTemplateOptions(data.template_options || {});
         if (data && typeof data === 'object' && 'layout' in data) {
@@ -1496,6 +1564,11 @@ export default function App() {
     if (!supabase) return;
     if (!session) sawNoSessionRef.current = true;
     if (session) {
+      /* AXE-1420 : refus chez LinkedIn, on retourne au profil (Bienvenue s'il est vide). */
+      if (isLinkedInSyncRefusal({ storage: localStorage, url: window.location.href })) {
+        navigate('/app/profil', { replace: true });
+        return;
+      }
       const params = new URLSearchParams(location.search);
       /* Session apparue pendant cette visite (formulaire soumis) : l'utilisateur vient de se connecter. */
       const entry = decidePublicEntry({
@@ -1639,7 +1712,7 @@ export default function App() {
 
   const loadInitialPreview = async (tid = templateId, opts = templateOptions) => {
     if (!session) {
-      setPreviewHtml('<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Connecte-toi pour voir l\'aperçu de ton CV.</p></div>');
+      setPreviewHtml('<link rel="stylesheet" href="/ds-tokens.css"><div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ds-color-text-subtle);font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Connecte-toi pour voir l\'aperçu de ton CV.</p></div>');
       return;
     }
     try {
@@ -1650,7 +1723,7 @@ export default function App() {
       const html = await apiGet(`/api/cv/preview?${params.toString()}`);
       setPreviewHtml(html);
     } catch {
-      setPreviewHtml('<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Complète ton profil pour voir l\'aperçu de ton CV ici.</p></div>');
+      setPreviewHtml('<link rel="stylesheet" href="/ds-tokens.css"><div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ds-color-text-subtle);font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Complète ton profil pour voir l\'aperçu de ton CV ici.</p></div>');
     }
   };
 
@@ -1697,7 +1770,7 @@ export default function App() {
       if (adaptChanged && suppressAdaptedPreviewRef.current && lastAdaptedCv) {
         suppressAdaptedPreviewRef.current = false;
         if (lastBaseCv) {
-          postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts })
+          postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts, guide: true })
             .then((html) => setOriginalPreviewHtml(html))
             .catch(() => {
         /* ignore */
@@ -1747,7 +1820,7 @@ export default function App() {
         loadInitialPreview(tid, opts);
       }
       if (lastBaseCv) {
-        postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts })
+        postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts, guide: true })
           .then((html) => setOriginalPreviewHtml(html))
           .catch(() => {
         /* ignore */
@@ -2478,6 +2551,12 @@ export default function App() {
         setAdaptStreamMode(false);
         setAdaptStreamRunningStepId(null);
         setAdaptStreamDoneStepIds([]);
+        setAdaptLiveCv(null);
+        openPhase2AfterFirstAdaptRef.current = false;
+        // Arrêt demandé (bouton « Arrêter ») : rien n'est sauvegardé côté serveur, donc rien n'est compté.
+        if (adaptSignal.aborted) {
+          setChatMessages((prev) => [...prev, { role: 'assistant', kind: 'adapt_stopped', content: ADAPT_STOPPED_MESSAGE }]);
+        }
         setAdapting(false);
         return;
       }
@@ -2984,7 +3063,8 @@ export default function App() {
           if (lastSelectionA4 && typeof lastSelectionA4 === 'object') {
             patch.selection_a4 = lastSelectionA4;
           }
-          await apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, patch);
+          cvPatchRef.current = apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, patch);
+          await cvPatchRef.current;
         } catch (persistErr) {
           showError(persistErr.message || 'CV affiné en local - enregistrement serveur incomplet. Réessaie ou exporte le dossier.');
         }
@@ -3052,7 +3132,7 @@ export default function App() {
     if (!cv || adapting) return;
     handleSaveCvEdits(cv);
     if (lastAdaptationId) {
-      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
+      cvPatchRef.current = apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
         .catch((err) => showError(err.message || 'Version rétablie ici, mais pas enregistrée. Réessaie.'));
     }
     trackEvent('adapt_version_restored', { adaptation_id: lastAdaptationId });
@@ -3104,10 +3184,10 @@ export default function App() {
     setProModalVisible(true);
   };
 
-  const handleStartCheckout = async (period) => {
+  const handleStartCheckout = async (period, immediateStart) => {
     setCheckoutLoading(true);
     try {
-      const { url } = await apiPost('/api/create-checkout-session', period ? { period } : {});
+      const { url } = await apiPost('/api/create-checkout-session', { period: period || 'monthly', immediate_start: immediateStart === true });
       if (url) window.location.href = url;
       else setError('Impossible de créer la session de paiement.');
     } catch (e) {
@@ -3495,6 +3575,7 @@ export default function App() {
         cv: lastBaseCv,
         template_id: templateId,
         template_options: templateOptions,
+        guide: true,
       })
         .then((html) => {
           setOriginalPreviewHtml(html);
@@ -3553,6 +3634,8 @@ export default function App() {
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(id)}`, { statut, ...extra });
       setCandidaturesError('');
+      const poste = applications.find((a) => a.id === id)?.poste;
+      setStatutAnnounce(`${poste ? `${poste} : s` : 'S'}tatut changé en « ${STATUT_LABELS[statut] || statut} ».`);
       loadApplications();
     } catch (e) {
       setCandidaturesError(e?.message || 'Impossible de mettre à jour le statut.');
@@ -3687,14 +3770,40 @@ export default function App() {
     if (supabase) await supabase.auth.signOut();
   };
 
+  // CGU (AXE-1636) : version en vigueur et accord du compte, lus à chaque ouverture de session.
+  const [cguStatus, setCguStatus] = useState(null);
+  useEffect(() => {
+    setCguStatus(null);
+    if (!sessionUserId) return undefined;
+    let cancelled = false;
+    apiGet('/api/account/cgu')
+      .then((data) => {
+        if (!cancelled) setCguStatus(data || null);
+      })
+      .catch(() => {
+        /* API indisponible : on ne bloque pas l'app, l'écran reviendra à la prochaine connexion */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionUserId]);
+
   /** Prod : sur téléphone, seuls les écrans de MOBILE_READY_APP_ROUTES sont ouverts (AXE-1306). Opt-out : VITE_ALLOW_MOBILE_APP=true */
   const mobileAppGateActive =
     import.meta.env.PROD &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== 'true' &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
   const mobileViewportTooNarrow = useIsMobileViewport();
-  // Adaptation lancée depuis le plan (dernier message) : le plan suit déjà les étapes, pas de second bloc.
-  const planRunInChat = adapting && chatMessages[chatMessages.length - 1]?.kind === 'todo_plan';
+  // Adaptation lancée depuis le plan (dernier message, hors avis d'arrêt) : le plan suit déjà les étapes, pas de second bloc.
+  const planRunInChat = adapting && chatMessages.findLast((m) => m.kind !== 'adapt_stopped')?.kind === 'todo_plan';
+  // Plus d'arrêt une fois sur « Finalisation » : la sauvegarde (qui compte l'adaptation) peut déjà être en cours.
+  const adaptStopAction = adaptStepIndex < adaptStepLabels.length - 1 ? (
+    <div className="cv-chat-todo-actions">
+      <Button type="button" variant="secondary" size="sm" onClick={() => adaptRunAbortRef.current?.abort()}>
+        Arrêter
+      </Button>
+    </div>
+  ) : null;
 
   // Téléphone (AXE-1303) : la feuille A4 de l'aperçu est mise à l'échelle de l'écran (--cv-preview-scale) ;
   // on lit le détail en pinçant (zoom natif du navigateur).
@@ -3965,6 +4074,14 @@ export default function App() {
           </div>
         </div>
       )}
+      {shouldShowCguGate(cguStatus, pathname) && (
+        <CguUpdateGate
+          status={cguStatus}
+          onAccepted={() => setCguStatus({ ...cguStatus, accepted: true })}
+          onOpenAccount={() => navigate(APP_ROUTES.compteParametres)}
+          onSignOut={handleSignOut}
+        />
+      )}
       {showProfileCvLoadError && (
         <div className="app-mobile-gate" role="alertdialog" aria-modal="true" aria-labelledby="profile-load-err-title">
           <div className="app-mobile-gate-card">
@@ -4010,7 +4127,6 @@ export default function App() {
           if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
         }}
         onSignOutClick={() => setSignOutConfirmOpen(true)}
-        onPromoRedeemed={loadUsage}
       />
 
       <main className="app-main" id="main-content">
@@ -4035,18 +4151,15 @@ export default function App() {
           />
         )}
         <div id="viewCv" className={`view-panel app-page cv-chat-page ${isCvView ? 'active' : ''}`} style={{ display: isCvView ? 'flex' : 'none' }}>
-          <header className="page-header">
-            <div className="page-title-row">
-              <div className="page-title-row-left">
-                <h1 className="page-title">Adapter mon CV</h1>
-                <button type="button" className="page-tour-help" onClick={handleRestartTour} title="Revoir le tutoriel" aria-label="Revoir le tutoriel">
-                  ?
-                </button>
-              </div>
-              <p className="page-subtitle" title="Colle une offre d'emploi : l'IA adapte ton CV à ce poste, puis tu l'exportes en PDF.">
-                Colle une offre d&apos;emploi : l&apos;IA adapte ton CV à ce poste, puis tu l&apos;exportes en PDF.
-              </p>
-              <div className="page-title-row-actions">
+          <PageHeader
+            title="Adapter mon CV"
+            titleExtra={(
+              <button type="button" className="page-tour-help" onClick={handleRestartTour} title="Revoir le tutoriel" aria-label="Revoir le tutoriel">
+                ?
+              </button>
+            )}
+            subtitle="Colle une offre d'emploi : l'IA adapte ton CV à ce poste, puis tu l'exportes en PDF."
+            actions={(
                 <Button
                   type="button"
                   variant="secondary"
@@ -4059,9 +4172,8 @@ export default function App() {
                 >
                   Nouvelle candidature
                 </Button>
-              </div>
-            </div>
-          </header>
+            )}
+          />
           {usage && usage.plan === 'free' && usage.adaptations_used >= 2 && (
             <div className="free-plan-banner">
               <span>{(() => {
@@ -4095,6 +4207,50 @@ export default function App() {
                           <li><strong>L&apos;IA adapte ton CV</strong> à partir de ton profil. {mobileViewportTooNarrow ? 'Ton CV s’ouvre ensuite depuis le chat.' : 'L’aperçu s’affiche à côté.'}</li>
                           <li><strong>Affine par message</strong> si besoin, puis télécharge le PDF.</li>
                         </ol>
+                        {(() => {
+                          // Offre gardée « À postuler » la plus récente : on la reprend (même action que sa carte).
+                          const saved = allApplications
+                            .filter((a) => !a.archived && a.statut === 'a_postuler')
+                            .sort((a, b) => String(b.created_at || b.date || '').localeCompare(String(a.created_at || a.date || '')))[0];
+                          if (saved) {
+                            return (
+                              <div className="cv-chat-starters">
+                                <p className="cv-chat-starters-title">Reprendre une offre gardée</p>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  className="cv-chat-starter"
+                                  onClick={() => adaptSavedOffer(saved)}
+                                  {...analyticsAttrs('cv-empty-cta-resume-saved', 'empty', 'secondary', 'cta')}
+                                >
+                                  {[saved.poste || saved.poste_offre || 'Sans intitulé', saved.entreprise].filter(Boolean).join(' - ')}
+                                </Button>
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="cv-chat-starters">
+                              <p className="cv-chat-starters-title">Pas d’annonce sous la main ? Essaie avec un exemple :</p>
+                              {EXEMPLES_ANNONCES.map((ex) => (
+                                <Button
+                                  key={ex.label}
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  className="cv-chat-starter"
+                                  onClick={() => {
+                                    cvChatComposerRef.current?.setValue(ex.text);
+                                    cvChatComposerRef.current?.focus();
+                                  }}
+                                  {...analyticsAttrs('cv-empty-cta-example', 'empty', 'secondary', 'cta')}
+                                >
+                                  {ex.label}
+                                </Button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </>
                     )}
                     {usage && usage.plan === 'free' && (
@@ -4241,7 +4397,10 @@ export default function App() {
                             </div>
                           )}
                           {planRunInChat ? (
-                            <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                            <>
+                              <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                              {adaptStopAction}
+                            </>
                           ) : null}
                           {adaptTodoLastAction ? <p className="cv-chat-todo-last-action">{adaptTodoLastAction}</p> : null}
                         </div>
@@ -4359,6 +4518,7 @@ export default function App() {
                           ))}
                         </div>
                         <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                        {adaptStopAction}
                       </div>
                     </div>
                   </div>
@@ -4448,7 +4608,7 @@ export default function App() {
                   optionsPreviewLoading={false}
                   profileLayout={profileLayout}
                   onBetaUnavailable={() => {
-                    showError('Crée d’abord un design dans Profil → active le nouvel éditeur, puis reviens choisir « Nouvel éditeur » ici.');
+                    showError('Crée d’abord un design : active le nouvel éditeur dans Paramètres → Éditeur, puis reviens choisir « Nouvel éditeur » ici.');
                   }}
                   barActions={(
                     <button
@@ -4587,14 +4747,23 @@ export default function App() {
                   />
                 ) : (
                   <div
-                    className={`preview-iframe-wrap${adapting && adaptStreamMode ? ' preview-iframe-wrap--adapt-live' : ''}${!lastAdaptedCv && languagePreviewStatus === 'loading' ? ' preview-iframe-wrap--lang-preview' : ''}`}
+                    className={`preview-iframe-wrap${adapting && adaptStreamMode ? ' preview-iframe-wrap--adapt-live' : ''}${!lastAdaptedCv && languagePreviewStatus === 'loading' ? ' preview-iframe-wrap--lang-preview' : ''}${previewFrameReady ? '' : ' preview-iframe-wrap--loading'}`}
+                    aria-busy={previewFrameReady ? undefined : true}
                   >
                     <iframe
                       ref={iframeRef}
                       key={`adapt-preview-${previewVariant}-${templateKey}`}
                       title="Aperçu du CV"
-                      onLoad={(e) => resizeIframeToContent(e.target)}
+                      onLoad={(e) => {
+                        resizeIframeToContent(e.target);
+                        if (e.target.srcdoc) setPreviewFrameReady(true);
+                      }}
                     />
+                    {previewFrameReady ? null : (
+                      <div className="preview-a4-skeleton" aria-hidden="true">
+                        <span /><span /><span /><span /><span /><span />
+                      </div>
+                    )}
                     {!lastAdaptedCv && languagePreviewStatus === 'loading' ? (
                       <div className="preview-lang-loading" role="status" aria-live="polite">
                         <span className="cv-lang-spinner" aria-hidden="true" />
@@ -4764,13 +4933,13 @@ export default function App() {
         </div>
 
         <div id="viewCandidatures" className={`view-panel app-page view-candidatures ${view === 'candidatures' ? 'active' : ''}`} style={{ display: view === 'candidatures' ? 'flex' : 'none' }}>
-          <header className="page-header page-header-dashboard">
-            <div className="page-title-row">
-              <h1 className="page-title">Mes candidatures</h1>
-              <p className="page-subtitle" title="Suis toutes tes candidatures ici. Glisse les cartes pour changer le statut.">
-                Suis toutes tes candidatures ici. Glisse les cartes pour changer le statut.
-              </p>
-              <div className="dashboard-header-actions page-title-row-actions">
+          <PageHeader
+            className="page-header-dashboard"
+            title="Mes candidatures"
+            subtitle="Suis toutes tes candidatures ici. Glisse les cartes pour changer le statut."
+            actionsClassName="dashboard-header-actions"
+            actions={(
+              <>
                 <div className="candidatures-add-menu" ref={candidaturesAddMenuRef}>
                   <Button
                     type="button"
@@ -4826,9 +4995,9 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-          </header>
+              </>
+            )}
+          />
           {usage && usage.adaptations_used === 0 && (
             <div className="zero-adapt-banner zero-adapt-banner--compact" role="status">
               <span>Tes candidatures apparaîtront ici après une adaptation. Commence par coller une offre sur </span>
@@ -4850,6 +5019,7 @@ export default function App() {
           )}
           <div className="page-content applications-full candidatures-page" data-section="candidatures" data-analytics-section="candidatures_board">
             <div className="candidatures-page-inner">
+              <p className="app-card-statut-sr" aria-live="polite">{statutAnnounce}</p>
               {candidaturesError && (
                 <div
                   className="candidatures-error"
@@ -4986,7 +5156,8 @@ export default function App() {
                     <input
                       type="search"
                       className="applications-search"
-                      placeholder="Rechercher par poste, entreprise, source, date…"
+                      placeholder="Rechercher"
+                      title="Rechercher par poste, entreprise, source ou date"
                       value={applicationSearchQuery}
                       onChange={(e) => setApplicationSearchQuery(e.target.value)}
                       aria-label="Filtrer les candidatures"
@@ -5043,6 +5214,7 @@ export default function App() {
                               onArchive={() => handleArchive(app.id, true)}
                               onAdapt={() => adaptSavedOffer(app)}
                               onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
+                              onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
@@ -5410,13 +5582,7 @@ export default function App() {
         )}
 
         <div id="viewProfil" className={`view-panel app-page view-profil ${view === 'profil' ? 'active' : ''}`} style={{ display: view === 'profil' ? 'flex' : 'none' }}>
-          <header className="page-header">
-            <div className="page-title-row">
-              <h1 className="page-title">Profil</h1>
-              <p className="page-subtitle" title="Ton CV de base. Modifications enregistrées automatiquement.">
-                Ton CV de base. Modifications enregistrées automatiquement.
-              </p>
-            </div>
+          <PageHeader title="Profil" subtitle="Ton CV de base : chaque adaptation part de ces informations.">
             {usage && usage.adaptations_used === 0 && (
               <div className="zero-adapt-banner zero-adapt-banner--compact" role="status">
                 <span>Pour adapter ton CV à une offre, va sur </span>
@@ -5424,7 +5590,7 @@ export default function App() {
                 <span> et colle l’annonce.</span>
               </div>
             )}
-          </header>
+          </PageHeader>
           <div className="page-content" data-analytics-section="profil_editor">
             <ProfileView isActive={view === 'profil'} onSaveSuccess={handleProfileSaveSuccess} session={session} refreshKey={profileRefreshKey} usage={usage} onUpgradeClick={handleUpgradeClick} onUsageRefresh={loadUsage} onBillingPortalClick={() => setManageSubscriptionModalOpen(true)} templatesList={templatesList} templateId={templateId} templateOptions={templateOptions} onTemplateIdChange={handleUserPickTemplate} onTemplateOptionsChange={setTemplateOptions} onPhotoSessionExpired={handlePhotoSessionExpired} />
           </div>
@@ -5432,14 +5598,7 @@ export default function App() {
 
         <div id="viewSettings" className={`view-panel app-page view-settings ${view === 'settings' ? 'active' : ''}`} style={{ display: view === 'settings' ? 'flex' : 'none' }} data-analytics-section="settings_page">
           <AccountTabs />
-          <header className="page-header">
-            <div className="page-title-row">
-              <h1 className="page-title">Paramètres</h1>
-              <p className="page-subtitle" title="Compte, export PDF, éditeur et confidentialité.">
-                Compte, export PDF, éditeur et confidentialité.
-              </p>
-            </div>
-          </header>
+          <PageHeader title="Paramètres" subtitle="Compte, export PDF, éditeur et confidentialité." />
           <div className="page-content">
             <SettingsView
               session={session}
@@ -5448,16 +5607,12 @@ export default function App() {
               templatesList={templatesList}
               onUpgradeClick={handleUpgradeClick}
               onBillingPortalClick={() => setManageSubscriptionModalOpen(true)}
+              onUsageRefresh={loadUsage}
               onCookieSettingsClick={() => {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
             />
-            {/* Téléphone : pas de menu compte dans la barre du haut, code partenaire et déconnexion sont ici (AXE-1302, AXE-1305). */}
-            {mobileViewportTooNarrow && (
-              <div className="account-mobile-code">
-                <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) loadUsage(); }} />
-              </div>
-            )}
+            {/* Téléphone : pas de menu compte dans la barre du haut, la déconnexion est ici (AXE-1302). */}
             {mobileViewportTooNarrow && (
               <div className="account-mobile-signout">
                 <Button type="button" variant="secondary" fullWidth onClick={() => setSignOutConfirmOpen(true)} {...analyticsAttrs('settings-cta-signout-mobile', 'account', 'secondary', 'cta')}>
@@ -5505,6 +5660,7 @@ export default function App() {
               </div>
             </section>
             <SupportTicketSection />
+            {usage?.is_support && <SupportTicketsAdmin />}
             {usage?.is_support && <SupportReplySection />}
           </div>
         </div>
@@ -5582,7 +5738,7 @@ export default function App() {
         <UpgradeScreen
           open={upgradeScreenOpen}
           onClose={closeUpgradeScreen}
-          onCheckout={(period) => { closeUpgradeScreen(); handleStartCheckout(period); }}
+          onCheckout={(period, immediateStart) => { closeUpgradeScreen(); handleStartCheckout(period, immediateStart); }}
           checkoutLoading={checkoutLoading}
           quarterlyAvailable={Boolean(usage?.pro_quarterly_available)}
         />

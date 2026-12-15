@@ -1,9 +1,14 @@
 /**
  * Consent Mode v2 (RGPD / EEE) + chargement Google Tag Manager.
  * Stockage : localStorage clé axel_job_consent_v1
+ * gtm.js n'est inséré qu'après accord à la mesure d'audience : aucun appel Google avant (AXE-1538).
+ * Pas de finalité publicité (AXE-1648) : ad_* et personalization_storage restent denied en permanence.
+ * Un ancien choix stocké avec une clé `marketing` reste valide : seule `analytics` est lue.
  */
 (function () {
   var STORAGE_KEY = 'axel_job_consent_v1';
+  // Choix redemandé au bout de 6 mois (recommandation CNIL), 182 jours pour rester en dessous.
+  var CONSENT_MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
   var GTM_ID = (window.__AXEL_GTM_ID__ || '').trim();
 
   window.dataLayer = window.dataLayer || [];
@@ -33,7 +38,11 @@
     return true;
   }
 
-  if (validGtmId(GTM_ID)) {
+  var gtmLoaded = false;
+
+  function loadGtm() {
+    if (gtmLoaded || !validGtmId(GTM_ID)) return;
+    gtmLoaded = true;
     (function (w, d, s, l, i) {
       w[l] = w[l] || [];
       w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
@@ -53,6 +62,10 @@
       var o = JSON.parse(raw);
       if (!o || typeof o !== 'object') return null;
       if (o.v !== 1) return null;
+      if (typeof o.t !== 'number' || Date.now() - o.t > CONSENT_MAX_AGE_MS) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
       return o;
     } catch (_) {
       return null;
@@ -63,32 +76,28 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
   }
 
-  function pushConsentUpdate(analytics, marketing) {
+  function pushConsentUpdate(analytics) {
     gtag('consent', 'update', {
       analytics_storage: analytics ? 'granted' : 'denied',
-      ad_storage: marketing ? 'granted' : 'denied',
-      ad_user_data: marketing ? 'granted' : 'denied',
-      ad_personalization: marketing ? 'granted' : 'denied',
-      personalization_storage: marketing ? 'granted' : 'denied',
     });
     window.dataLayer.push({
       event: 'axel_consent_update',
       axel_analytics: analytics,
-      axel_marketing: marketing,
     });
     try {
       window.dispatchEvent(
         new CustomEvent('axel_consent_update', {
-          detail: { analytics: !!analytics, marketing: !!marketing },
+          detail: { analytics: !!analytics },
         }),
       );
     } catch (_) {
       /* CustomEvent indisponible */
     }
+    if (analytics) loadGtm();
   }
 
   function applySaved(c) {
-    pushConsentUpdate(!!c.analytics, !!c.marketing);
+    pushConsentUpdate(!!c.analytics);
   }
 
   var saved = readConsent();
@@ -103,7 +112,6 @@
   var bannerEl;
   var prefsEl;
   var analyticsCb;
-  var marketingCb;
 
   function hideBanner() {
     if (bannerEl) bannerEl.setAttribute('hidden', '');
@@ -141,9 +149,30 @@
     else prefsEl.classList.remove('axel-cookie-banner__prefs--open');
   }
 
-  function commitConsent(analytics, marketing) {
-    writeConsent({ v: 1, analytics: !!analytics, marketing: !!marketing, t: Date.now() });
-    pushConsentUpdate(!!analytics, !!marketing);
+  /** Efface _ga et _ga_* sur le domaine courant et ses domaines parents (ex. .axelproject.fr). */
+  function clearGaCookies() {
+    var host = (window.location && window.location.hostname) || '';
+    var parts = host.split('.');
+    var domains = [''];
+    for (var i = 0; i < parts.length - 1; i++) domains.push(';domain=.' + parts.slice(i).join('.'));
+    (document.cookie || '').split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^_ga(_|$)/.test(name)) return;
+      domains.forEach(function (d) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/' + d;
+      });
+    });
+  }
+
+  function commitConsent(analytics) {
+    writeConsent({ v: 1, analytics: !!analytics, t: Date.now() });
+    if (!analytics) clearGaCookies();
+    // Retrait du consentement : un GTM déjà chargé ne se décharge pas, on recharge la page sans lui.
+    if (gtmLoaded && !analytics) {
+      window.location.reload();
+      return;
+    }
+    pushConsentUpdate(!!analytics);
     var saveBtn = document.getElementById('axel-cookie-save');
     if (saveBtn) saveBtn.hidden = true;
     setPrefsOpen(false);
@@ -154,7 +183,6 @@
   function openPreferences() {
     var c = readConsent();
     if (analyticsCb) analyticsCb.checked = c ? !!c.analytics : false;
-    if (marketingCb) marketingCb.checked = c ? !!c.marketing : false;
     setPrefsOpen(true);
     var saveBtn = document.getElementById('axel-cookie-save');
     if (saveBtn) saveBtn.hidden = false;
@@ -175,7 +203,7 @@
       '<div class="axel-cookie-banner__panel">' +
       '<h2 id="axel-cookie-title" class="axel-cookie-banner__title">Cookies et données personnelles</h2>' +
       '<p class="axel-cookie-banner__text">Nous utilisons des cookies strictement nécessaires au service. ' +
-      'Avec votre accord, nous mesurons l’audience (Google Analytics via Tag Manager) et, le cas échéant, la publicité. ' +
+      'Avec votre accord, nous mesurons l’audience (Google Analytics via Tag Manager). ' +
       'Vous pouvez accepter, refuser ou personnaliser. ' +
       '<a href="' +
       privacyHref() +
@@ -184,14 +212,10 @@
       '<div class="axel-cookie-banner__row">' +
       '<input type="checkbox" id="axel-cookie-analytics" />' +
       '<label for="axel-cookie-analytics"><strong>Mesure d’audience</strong>' +
-      '<span>Statistiques de fréquentation (anonymisées lorsque possible), amélioration du site.</span></label></div>' +
-      '<div class="axel-cookie-banner__row">' +
-      '<input type="checkbox" id="axel-cookie-marketing" />' +
-      '<label for="axel-cookie-marketing"><strong>Publicité et personnalisation</strong>' +
-      '<span>Publicité pertinente et mesure des campagnes (si activé dans Tag Manager).</span></label></div></div>' +
+      '<span>Statistiques de fréquentation (anonymisées lorsque possible), amélioration du site.</span></label></div></div>' +
       '<div class="axel-cookie-banner__actions">' +
       '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--primary" id="axel-cookie-accept-all">Tout accepter</button>' +
-      '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--ghost" id="axel-cookie-reject">Tout refuser</button>' +
+      '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--primary" id="axel-cookie-reject">Tout refuser</button>' +
       '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--link" id="axel-cookie-customize">Personnaliser</button>' +
       '<button type="button" class="axel-cookie-banner__btn axel-cookie-banner__btn--primary" id="axel-cookie-save" hidden>Enregistrer mes choix</button>' +
       '</div></div>';
@@ -207,7 +231,6 @@
     bannerEl = wrap;
     prefsEl = document.getElementById('axel-cookie-prefs');
     analyticsCb = document.getElementById('axel-cookie-analytics');
-    marketingCb = document.getElementById('axel-cookie-marketing');
     var btnAccept = document.getElementById('axel-cookie-accept-all');
     var btnReject = document.getElementById('axel-cookie-reject');
     var btnCustomize = document.getElementById('axel-cookie-customize');
@@ -215,10 +238,10 @@
     var btnReopen = document.getElementById('axel-cookie-reopen');
 
     btnAccept.addEventListener('click', function () {
-      commitConsent(true, true);
+      commitConsent(true);
     });
     btnReject.addEventListener('click', function () {
-      commitConsent(false, false);
+      commitConsent(false);
     });
     btnCustomize.addEventListener('click', function () {
       var open = !prefsEl.classList.contains('axel-cookie-banner__prefs--open');
@@ -226,7 +249,7 @@
       btnSave.hidden = !open;
     });
     btnSave.addEventListener('click', function () {
-      commitConsent(analyticsCb.checked, marketingCb.checked);
+      commitConsent(analyticsCb.checked);
     });
     btnReopen.addEventListener('click', openPreferences);
   }

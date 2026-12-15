@@ -49,7 +49,7 @@
 
 .detail-header-text .detail-entreprise {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
   margin-bottom: 0.2rem;
 }
@@ -57,7 +57,7 @@
 .detail-header-title-heading {
   display: inline;
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 500;
   line-height: 1.3;
   color: var(--text);
@@ -82,7 +82,7 @@
   max-width: 100%;
   flex: 0 1 auto;
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   padding: 0.35rem 0.5rem;
   field-sizing: content;
   box-sizing: border-box;
@@ -112,11 +112,11 @@
 }
 
 .btn-detail-validate-poste {
-  color: #16a34a;
+  color: var(--ds-color-feedback-success);
 }
 
 .btn-detail-validate-poste:hover:not(:disabled) {
-  color: #15803d;
+  color: var(--ds-color-feedback-success);
   background: rgba(22, 163, 74, 0.12);
 }
 
@@ -126,14 +126,14 @@
 
 .detail-date {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--accent);
   margin-top: 0.25rem;
 }
 
 .detail-entreprise {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   flex-shrink: 0;
 }
 
@@ -142,7 +142,7 @@
   height: 2.25rem;
   border: none;
   background: transparent;
-  font-size: 1.5rem;
+  font-size: var(--ds-font-size-heading-md);
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
@@ -166,7 +166,7 @@
 .application-detail-tabs button {
   font-family: 'Plus Jakarta Sans', sans-serif;
   padding: 0.6rem 1rem;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   border: none;
   background: transparent;
   color: var(--muted);
@@ -195,7 +195,7 @@
 }
 
 .application-detail-downloads .btn-download {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   padding: 0.4rem 0.75rem;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -246,12 +246,12 @@
 }
 
 .application-detail-docs-toggle-label {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
 }
 
 .application-detail-docs-count {
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
@@ -276,7 +276,7 @@
 }
 
 .application-detail-docs-hint {
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--muted);
   margin: 0 0 0.4rem 0;
   line-height: 1.35;
@@ -296,13 +296,13 @@
 }
 
 .application-detail-doc-label {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   min-width: 8rem;
   color: var(--text);
 }
 
 .application-detail-doc-row .btn-doc-link {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   padding: 0.25rem 0.5rem;
   color: var(--accent);
   text-decoration: none;
@@ -314,7 +314,7 @@
 }
 
 .application-detail-doc-row .btn-doc-upload {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   padding: 0.25rem 0.5rem;
   cursor: pointer;
   border: 1px dashed var(--border);
@@ -348,7 +348,7 @@
 
 .detail-pane p {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
 }
 
 .detail-pane .detail-iframe {
@@ -357,11 +357,11 @@
   min-height: 360px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--ds-color-bg-default);
 }
 
 .detail-lettre .letter-html {
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   line-height: 1.65;
   color: var(--text);
   max-width: 42rem;
@@ -413,7 +413,7 @@
 
 .detail-interview-meta {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .detail-pane .detail-interview-ressenti {
@@ -430,7 +430,7 @@
 .detail-fiche .fiche-text {
   font-family: 'Plus Jakarta Sans', sans-serif;
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;

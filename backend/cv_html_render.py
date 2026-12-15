@@ -22,10 +22,10 @@ CV_BOT_ROOT = Path(__file__).resolve().parent.parent
 if str(CV_BOT_ROOT) not in sys.path:
     sys.path.insert(0, str(CV_BOT_ROOT))
 
-from backend.config import API_BASE_URL
+from backend.config import API_BASE_URL, cv_bullets
 from backend.css_sanitize import sanitize_css_for_style_tag
 from backend.cv_pdf_dispatch import pdf_engine_is_chromium
-from backend.services import cv_render_helpers
+from backend.services import cv_guide, cv_render_helpers
 from backend.template_registry import DEFAULT_TEMPLATE_ID
 
 # Caches Jinja & CSS partagés entre tous les renders.
@@ -116,6 +116,7 @@ def render_cv_html(
     template_id: str | None = None,
     template_options: dict | None = None,
     selection_a4: dict | None = None,
+    guide: bool = False,
 ) -> str:
     """
     Rend le HTML complet du CV (template + CSS inliné + variables :root + options preview/PDF).
@@ -124,6 +125,8 @@ def render_cv_html(
     - for_preview et for_pdf sont indépendants ; pour un PDF aligné sur l’aperçu : for_preview=True, for_pdf=True.
     - for_pdf=True désactive preview_responsive (overflow/hauteurs qui cassent WeasyPrint).
     - Les chemins photo et assets utilisent CV_BOT_ROOT comme dans l’API.
+    - guide=True (aperçu du CV de base seulement, AXE-1654) : champs vides remplacés par un texte
+      guide grisé. Jamais pour un PDF ni un export.
     """
     from backend.services.adapter import _strip_h_f
     from backend.services.photo_assets import ensure_compressed_photo, get_photo_url_for_cv
@@ -170,6 +173,9 @@ def render_cv_html(
     if not show_photo:
         cv = {**cv, "photo_url": None}
 
+    if guide and not for_pdf:
+        cv = cv_guide.with_guide(cv)
+
     ctx = dict(cv)
     ctx["for_preview"] = for_preview
     ctx["for_pdf"] = bool(for_pdf)
@@ -199,7 +205,6 @@ def render_cv_html(
 
     use_selection = bool(selection_a4)
     max_exp = 20 if use_selection else 15
-    max_bullets = 3 if use_selection else 3
     max_form = 10 if use_selection else 8
     max_proj = 10 if use_selection else 5
 
@@ -221,8 +226,8 @@ def render_cv_html(
                 return cv_render_helpers.diff_highlight_html(b_val, c_val)
             return html_module.escape(c_val)
 
-        bullets_raw = (exp.get("bullet_points") or [])[:max_bullets]
-        base_bullets = base_exp.get("bullet_points") or []
+        bullets_raw = cv_bullets(exp.get("bullet_points"))
+        base_bullets = cv_bullets(base_exp.get("bullet_points"))
         bullets_with_hl = []
         for j, b in enumerate(bullets_raw):
             base_b = base_bullets[j] if j < len(base_bullets) else ""
@@ -246,6 +251,7 @@ def render_cv_html(
             "lieu_display": _hl("lieu"),
             "secteur_display": _hl("secteur"),
             "clients_display": _hl("clients"),
+            "contexte_display": _hl("contexte"),
         }
         experiences_for_display.append(exp_display)
     ctx["experiences_for_display"] = experiences_for_display
@@ -472,6 +478,8 @@ def render_cv_html(
         html_str = html_str.replace("</head>", preview_responsive + "</head>", 1)
         if preview_ats_keywords and not for_pdf:
             html_str = cv_render_helpers.ats_highlight_preview_body(html_str, preview_ats_keywords)
+    if guide and not for_pdf:
+        html_str = cv_guide.mark_guide_html(html_str)
     return html_str
 
 

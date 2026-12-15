@@ -2,7 +2,7 @@
    CV Template "Élégant" - Refined single-column
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Georgia&family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+@import url('/fonts/cv-fonts.css');
 
 :root {
   --cv-header-color: #ffffff;
@@ -127,6 +127,8 @@ body {
 .exp-poste { font-size: 9pt; color: #718096; margin: 1px 0 3px 0; font-style: italic; }
 .bullet { margin: 0; padding-left: 10px; font-size: var(--cv-fs-bullet, 8.5pt); line-height: 1.4; color: var(--cv-color-body, #2d3748); position: relative; }
 .bullet::before { content: '-'; position: absolute; left: 0; color: var(--cv-accent-color); }
+/* Contexte sur la ligne du poste : ce modèle est déjà presque plein (AXE-1656). */
+.exp-contexte { font-size: 8pt; color: #a0aec0; }
 .exp-clients { font-style: italic; font-size: 8pt; color: #a0aec0; margin: 3px 0 0 0; }
 
 /* Formation */

@@ -10,7 +10,12 @@ import os
 import re
 from pathlib import Path
 
-from backend.config import GEMINI_MODEL_DEFAULT, gemini_client
+from backend.config import (
+    GEMINI_MODEL_DEFAULT,
+    MAX_BULLETS_PER_EXPERIENCE,
+    cv_bullets,
+    gemini_client,
+)
 
 try:
     from dotenv import load_dotenv
@@ -19,14 +24,14 @@ try:
 except ImportError:
     pass
 
-SELECT_A4_SYSTEM = """Tu es un expert en recrutement et en rédaction de CV.
+SELECT_A4_SYSTEM = f"""Tu es un expert en recrutement et en rédaction de CV.
 Le CV doit tenir sur UNE SEULE page A4. On te donne un CV complet et (optionnellement) une offre d'emploi.
 Tu dois choisir QUELS éléments garder pour que le CV reste percutant et tienne sur une page.
 
 Règles :
 - Si une offre est fournie : privilégie les expériences, formations, compétences et projets les plus PERTINENTS pour ce poste (mots-clés, secteur, métier).
 - Sans offre : privilégie les éléments les plus représentatifs du profil (récence, niveau de responsabilité, diversité).
-- Expériences : garde entre 4 et 7 maximum, dans l'ordre chronologique inverse (plus récent en premier). Pour chaque expérience tu peux indiquer 1 ou 2 bullet points max.
+- Expériences : garde entre 4 et 7 maximum, dans l'ordre chronologique inverse (plus récent en premier). Pour chaque expérience indique combien de bullet points garder (1 à {MAX_BULLETS_PER_EXPERIENCE}, dans l'ordre fourni) : plus pour les expériences les plus pertinentes, moins pour les autres, pour que la page ne déborde pas. Un contexte rempli prend une ligne de plus sous le poste : compte-le.
 - Formations : garde 2 à 4 maximum (les plus significatives ou les plus en lien avec l'offre).
 - Projets : 0 à 2 maximum si très pertinents.
 - Compétences techniques et logiciels : garde 6 à 12 items au total (les plus en phase avec l'offre ou les plus valorisants).
@@ -46,7 +51,8 @@ def _build_select_prompt(cv: dict, offre: dict | None) -> str:
                 "id": exp_id,
                 "poste": (exp.get("poste") or "").strip(),
                 "entreprise": (exp.get("entreprise") or "").strip(),
-                "bullet_points": (exp.get("bullet_points") or [])[:3],
+                "contexte": (exp.get("contexte") or "").strip(),
+                "bullet_points": cv_bullets(exp.get("bullet_points")),
             }
         )
 
@@ -145,7 +151,7 @@ Retourne UNIQUEMENT un JSON avec exactement ces clés (utilise les ids des expé
 }}
 
 - experience_ids : liste des id d'expériences à garder, dans l'ordre d'affichage (plus récent en premier).
-- experience_bullets : pour chaque id, nombre de bullet points à garder (1 ou 2).
+- experience_bullets : pour chaque id, nombre de bullet points à garder (1 à {MAX_BULLETS_PER_EXPERIENCE}).
 - formation_indices, projet_indices, certification_indices, langue_indices : indices dans les listes fournies (0-based).
 - competence_techniques et competence_logiciels : sous-ensemble des listes fournies (recopie les chaînes à l'identique).
 </instructions>"""
@@ -253,7 +259,7 @@ def select_cv_content_for_a4(
         out["experience_bullets"] = {
             str(k): int(v)
             for k, v in exp_bullets.items()
-            if isinstance(v, int | float) and 1 <= int(v) <= 3
+            if isinstance(v, int | float) and 1 <= int(v) <= MAX_BULLETS_PER_EXPERIENCE
         }
     else:
         out["experience_bullets"] = {}
@@ -303,10 +309,10 @@ def apply_selection_to_cv(cv: dict, selection: dict | None) -> dict:
             e = by_id[eid]
             n_bullets = exp_bullets.get(eid, 2)
             if isinstance(n_bullets, int | float):
-                n_bullets = max(1, min(3, int(n_bullets)))
+                n_bullets = max(1, min(MAX_BULLETS_PER_EXPERIENCE, int(n_bullets)))
             else:
                 n_bullets = 2
-            bullets = (e.get("bullet_points") or [])[:n_bullets]
+            bullets = cv_bullets(e.get("bullet_points"))[:n_bullets]
             kept.append({**e, "bullet_points": bullets})
         out["experiences"] = kept
 

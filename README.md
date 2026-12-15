@@ -170,6 +170,9 @@ Secrets minimum pour un local utile : `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABAS
 | `GEMINI_MODEL_LINKEDIN` | Modèle Gemini pour adaptation des champs LinkedIn | Non |
 | `GEMINI_MODEL_IMPORT` | Modèle Gemini pour l'import CV texte -> JSON | Non |
 | `GEMINI_MODELS_VISION` | Liste CSV ordonnée de modèles Gemini vision (import PDF -> template) | Non |
+| `ANTHROPIC_API_KEY` | Clé API Anthropic (Claude), lue par `backend/llm.py` | Si un `LLM_*` vise `anthropic` |
+| `LLM_<USAGE>` | Fournisseur et modèle d'un usage IA, `fournisseur:modèle` (ex. `LLM_LINKEDIN=anthropic:claude-haiku-5-5`). Absent = modèle Gemini actuel. Usages : `LINKEDIN`, `ADAPT`, `SELECT_A4`, `LETTER`, `IMPORT`, `IMPORT_FALLBACK`, `VISION`, `CONTEXT_DOCS`, `HEALTH` | Non |
+| `LLM_BUDGET_EUR` / `LLM_USD_PER_EUR` | Plafond IA par compte (€), tous fournisseurs, au tarif de chaque modèle. Repli : `GEMINI_BUDGET_EUR` / `GEMINI_USD_PER_EUR` | Non |
 | `SUPABASE_URL` | URL du projet Supabase | Oui (prod) |
 | `SUPABASE_SERVICE_KEY` | Cle `service_role` Supabase | Oui (prod) |
 | `SUPABASE_JWT_SECRET` | JWT Secret (Dashboard > API) | Oui (prod) |
@@ -220,6 +223,10 @@ Executer dans Supabase Dashboard > SQL Editor :
 | `supabase_migration_storage_application_docs.sql` | Bucket Storage `application_docs` |
 | `supabase_migration_cv_templates.sql` | Table `cv_templates` (templates perso HTML/CSS, owner + allowed_user_ids) |
 | `supabase_migration_rls_service_role_only.sql` | RLS : politiques limitées au rôle `service_role` (corrige le linter) |
+| `supabase_migration_inactive_account_notices.sql` | Type `deletion_notice` dans `inactivity_reminder_sends` (comptes inactifs 3 ans, AXE-1633) |
+| `supabase_migration_analytics_opt_outs.sql` | Table `analytics_opt_outs` : comptes opposés au suivi d'usage et à la mesure d'audience (AXE-1539) |
+| `supabase_migration_support_tickets.sql` | Table `support_tickets` (tickets support et retours de résiliation, 12 mois, admin seulement) |
+| `supabase_migration_cgu_acceptances.sql` | Table `cgu_acceptances` : version des CGU acceptée et date, remplie à la création du compte (AXE-1543) |
 
 ---
 

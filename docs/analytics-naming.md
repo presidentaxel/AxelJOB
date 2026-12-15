@@ -16,7 +16,7 @@ Recette GA4 : [`docs/ga4-recette.md`](ga4-recette.md).
 | Périmètre | `/`, `/login`, FAQ, ATS, articles, légales, 404/500 | `/app/*` une fois session OK |
 | Transport | `track.js` + `signupAttribution.js` → `dataLayer` / `gtag` | `trackEvent()` → `POST /api/events/track` → `event_log` (JSONL + Supabase) |
 | Outil | **GA4** `G-7524WTRGSY` via GTM (`VITE_AXEL_GTM_ID` au **build**) | First-party `event_log` — **pas** GA4, **pas** de SDK PostHog |
-| Consentement | CMP `axel_job_consent_v1` `{v:1, analytics, marketing}`. Aucun event marketing si `analytics` false | Session authentifiée. **Pas** derrière la CMP (déjà connecté) |
+| Consentement | CMP `axel_job_consent_v1` `{v:1, analytics, t}` (ancienne clé `marketing` ignorée, AXE-1648). Aucun event marketing si `analytics` false | Session authentifiée. **Pas** derrière la CMP (déjà connecté) |
 | Identifiants DOM | `data-attr` / `data-track` / `data-zone` / `data-level` / `data-section` | Events explicites. `data-attr` C.9 (7) + C.10–C.16 (49) **non lus** par `track.js` (ignore `/app`). `data-analytics-section` → `page_engagement.sections` |
 
 **PostHog :** no-go v1 ([AXE-363](https://linear.app/axel-project/issue/AXE-363), [AXE-364](https://linear.app/axel-project/issue/AXE-364) canceled). Si un go futur (A/B Cloud EU) : **réutiliser les mêmes noms** (exemples § 8), même case CMP « Mesure d’audience », pas d’autocapture sur `/app`.
@@ -131,7 +131,7 @@ SPA bundle (`entry-conditional.js`) seulement sur `/`, `/login`, `/app/*`. Le re
 
 | Event | Props typiques | Où |
 |---|---|---|
-| `onboarding_method_chosen` | `method` = `file_upload` \| `manual` | OnboardingWizard |
+| `onboarding_method_chosen` | `method` = `file_upload` \| `manual` \| `linkedin` | OnboardingWizard |
 | `onboarding_completed` | `method` | idem |
 | `onboarding_skipped` | — | idem |
 | `page_view` | `view`, `path`, `attribution?` (1× / session auth) | `useViewAnalytics` |
@@ -172,7 +172,7 @@ SPA bundle (`entry-conditional.js`) seulement sur `/`, `/login`, `/app/*`. Le re
 | `cta_zone` / `zone` | mkt | kebab |
 | `cta_level` | mkt | `primary` \| `secondary` \| `tertiary` |
 | `plan` / `plan_intent` | mkt | `free` \| `pro` |
-| `method` | les deux | auth : `form` \| `email` \| `google` \| `linkedin` ; onboarding : `file_upload` \| `manual` |
+| `method` | les deux | auth : `form` \| `email` \| `google` \| `linkedin` ; onboarding : `file_upload` \| `manual` \| `linkedin` |
 | `view` | produit | screen § 2.3 |
 | `path` | produit | pathname `/app/…` |
 | `template_id` | produit | id template canvas |
@@ -188,7 +188,7 @@ Interdit dans les props : email, téléphone, nom, contenu d’offre, contenu de
 
 | Signal | Clé / comportement |
 |---|---|
-| CMP | `localStorage.axel_job_consent_v1` = `{v:1, analytics, marketing}` |
+| CMP | `localStorage.axel_job_consent_v1` = `{v:1, analytics, t}` |
 | Event interne | `axel_consent_update` (dataLayer) — pas un event GA4 métier |
 | Marketing | `hasAnalyticsConsent` obligatoire avant tout `cta_click` / `sign_up*` |
 | Produit | pas de gate CMP ; l’utilisateur est dans l’app. Pas de tracking marketing `track.js` sur `/app` |

@@ -934,7 +934,7 @@ def upsert_free_adaptation_count_anchor(uid: str, anchor: int) -> None:
             )
 
 
-# --- gemini usage ---
+# --- usage IA (tables gemini_usage*, génériques depuis AXE-1576) ---
 
 
 def record_gemini_usage_pg(
@@ -943,6 +943,9 @@ def record_gemini_usage_pg(
     input_tokens: int,
     output_tokens: int,
     cost_usd: float,
+    *,
+    provider: str = "gemini",
+    model: str | None = None,
 ) -> None:
     """Log + agrégat dans une seule connexion (2 round-trips internes, 1 checkout pool)."""
     pool = get_pool()
@@ -955,26 +958,28 @@ def record_gemini_usage_pg(
             cur.execute(
                 """
                 INSERT INTO public.gemini_usage_log
-                    (user_id, operation, input_tokens, output_tokens, cost_usd)
-                VALUES (%s, %s, %s, %s, %s)
+                    (user_id, operation, provider, model, input_tokens, output_tokens, cost_usd)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 """,
-                (uid, operation[:64], input_tokens, output_tokens, cost_usd),
+                (uid, operation[:64], provider, model, input_tokens, output_tokens, cost_usd),
             )
             cur.execute(
                 """
                 INSERT INTO public.gemini_usage
-                    (user_id, total_input_tokens, total_output_tokens, updated_at)
-                VALUES (%s, %s, %s, %s::timestamptz)
+                    (user_id, total_input_tokens, total_output_tokens, total_cost_usd, updated_at)
+                VALUES (%s, %s, %s, %s, %s::timestamptz)
                 ON CONFLICT (user_id) DO UPDATE SET
                     total_input_tokens = public.gemini_usage.total_input_tokens + EXCLUDED.total_input_tokens,
                     total_output_tokens = public.gemini_usage.total_output_tokens + EXCLUDED.total_output_tokens,
+                    total_cost_usd = public.gemini_usage.total_cost_usd + EXCLUDED.total_cost_usd,
                     updated_at = EXCLUDED.updated_at
                 """,
-                (uid, input_tokens, output_tokens, now_iso),
+                (uid, input_tokens, output_tokens, cost_usd, now_iso),
             )
 
 
-def get_gemini_usage_totals(uid: str) -> tuple[int, int] | None:
+def get_gemini_usage_totals(uid: str) -> dict | None:
+    """Ligne d'agrégat du compte (tokens et total_cost_usd), ou None."""
     pool = get_pool()
     if not pool:
         return None
@@ -983,20 +988,14 @@ def get_gemini_usage_totals(uid: str) -> tuple[int, int] | None:
     with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
-                SELECT total_input_tokens, total_output_tokens
+                SELECT total_input_tokens, total_output_tokens, total_cost_usd
                 FROM public.gemini_usage
                 WHERE user_id = %s
                 LIMIT 1
                 """,
             (uid,),
         )
-        row = cur.fetchone()
-    if not row:
-        return None
-    return (
-        int(row.get("total_input_tokens") or 0),
-        int(row.get("total_output_tokens") or 0),
-    )
+        return cur.fetchone()
 
 
 # --- cv_templates ---

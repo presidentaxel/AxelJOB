@@ -144,7 +144,7 @@ class TestCreateCheckoutSession(unittest.TestCase):
             patch.object(main, "_get_user_email_from_jwt", return_value="a@b.c"),
             patch.dict("sys.modules", {"stripe": fake_stripe}),
         ):
-            out = main.api_create_checkout_session(req)
+            out = main.api_create_checkout_session(req, main.CheckoutBody(immediate_start=True))
 
         self.assertEqual(out["url"], "https://checkout.stripe.com/c/pay/cs_test_123")
         fake_client.checkout.sessions.create.assert_called_once()
@@ -176,25 +176,43 @@ class TestCreateCheckoutSession(unittest.TestCase):
         return fake_client.checkout.sessions.create
 
     def test_checkout_defaults_to_monthly(self):
-        """AXE-1510 : sans choix (ancien front), on reste au mensuel."""
-        for body in (None, main.CheckoutBody()):
-            with self.subTest(body=body):
-                params = self._checkout(body).call_args.kwargs["params"]
-                self.assertEqual(
-                    params["line_items"], [{"price": "price_pro_monthly_123", "quantity": 1}]
-                )
+        """AXE-1510 : sans choix de formule, on reste au mensuel."""
+        params = self._checkout(main.CheckoutBody(immediate_start=True)).call_args.kwargs["params"]
+        self.assertEqual(params["line_items"], [{"price": "price_pro_monthly_123", "quantity": 1}])
+
+    def test_checkout_refused_without_immediate_start(self):
+        """AXE-1634 : la case « commencer tout de suite » est obligatoire pour payer."""
+        for body in (None, main.CheckoutBody(), main.CheckoutBody(period="quarterly")):
+            with self.subTest(body=body), self.assertRaises(HTTPException) as ctx:
+                self._checkout(body)
+            self.assertEqual(ctx.exception.status_code, 400)
+
+    def test_checkout_records_immediate_start_request(self):
+        """AXE-1634 : date et version du texte dans la session et dans l'abonnement Stripe."""
+        params = self._checkout(main.CheckoutBody(immediate_start=True)).call_args.kwargs["params"]
+        consent = params["metadata"]
+        self.assertEqual(
+            consent["immediate_start_text_version"],
+            main.withdrawal.IMMEDIATE_START_TEXT_VERSION,
+        )
+        self.assertTrue(consent["immediate_start_requested_at"].endswith("+00:00"))
+        self.assertEqual(params["subscription_data"]["metadata"], {"user_id": "user_1", **consent})
 
     def test_checkout_quarterly_uses_quarterly_price(self):
-        params = self._checkout(main.CheckoutBody(period="quarterly")).call_args.kwargs["params"]
+        params = self._checkout(
+            main.CheckoutBody(period="quarterly", immediate_start=True)
+        ).call_args.kwargs["params"]
         self.assertEqual(
             params["line_items"], [{"price": "price_pro_quarterly_456", "quantity": 1}]
         )
         self.assertEqual(params["mode"], "subscription")
-        self.assertEqual(params["subscription_data"], {"metadata": {"user_id": "user_1"}})
+        self.assertEqual(params["subscription_data"]["metadata"]["user_id"], "user_1")
 
     def test_checkout_quarterly_refused_when_not_configured(self):
         with self.assertRaises(HTTPException) as ctx:
-            self._checkout(main.CheckoutBody(period="quarterly"), quarterly_price="")
+            self._checkout(
+                main.CheckoutBody(period="quarterly", immediate_start=True), quarterly_price=""
+            )
         self.assertEqual(ctx.exception.status_code, 400)
 
     def test_checkout_rejects_unknown_period(self):
@@ -356,13 +374,14 @@ class TestStripeWebhook(unittest.TestCase):
             patch.object(main, "find_user_id_by_stripe_subscription_id", return_value="user_1"),
             patch.object(main, "get_user_stripe_ids", return_value=("cus_123", "sub_456")),
             patch.object(main, "set_user_plan") as fake_set,
-            patch.object(main, "ensure_stripe_customer"),
+            patch.object(main, "ensure_stripe_customer") as ensure_customer,
             patch.object(main, "_invalidate_stripe_caches_for_user"),
             patch.object(main, "_invalidate_usage_cache"),
         ):
             out = self._run(main.api_stripe_webhook(req))
 
         self.assertEqual(out, {"received": True})
+        ensure_customer.assert_not_called()
         fake_set.assert_called_once()
         args, kwargs = fake_set.call_args
         self.assertEqual(args[0], "user_1")
@@ -627,7 +646,7 @@ class TestUsageEndpoint(unittest.TestCase):
         with (
             patch.object(main, "_get_user_id", return_value="user_1"),
             patch.object(main, "ensure_implicit_free_adaptation_anchor"),
-            patch.object(main, "ensure_stripe_customer"),
+            patch.object(main, "ensure_stripe_customer") as ensure_customer,
             patch.object(main, "get_user_plan", return_value="free"),
             patch.object(main, "get_paywall_disabled", return_value=False),
             patch.object(main, "count_quota_adaptations", return_value=0),
@@ -641,6 +660,8 @@ class TestUsageEndpoint(unittest.TestCase):
         ):
             out = main.api_usage(_FakeRequest())
         self.assertTrue(out["pro_quarterly_available"])
+        # AXE-1544 : un compte gratuit n'ouvre plus de client Stripe en chargeant ses quotas.
+        ensure_customer.assert_not_called()
 
     def test_pro_user_reports_pro_plan_and_unlimited(self):
         req = _FakeRequest()
