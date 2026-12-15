@@ -46,7 +46,7 @@
   background: transparent;
   color: var(--ds-color-text-default);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   text-align: left;
   cursor: pointer;
 }

@@ -25,7 +25,7 @@
 
 .cv-editor-beta-bridge-btn {
   padding: 0.35rem 0.65rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   border: 1px solid #c7d2fe;
   border-radius: 0.4rem;
@@ -82,7 +82,7 @@
   border: 1px solid #cbd5e0;
   color: #334155;
   font-family: var(--editor-font-family);
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   padding: 0.32rem 0.7rem;
   border-radius: 0.4rem;
@@ -113,7 +113,7 @@
 }
 
 .editor-inspector-toggle-icon {
-  font-size: 0.95rem;
+  font-size: var(--ds-font-size-body-sm);
   line-height: 1;
 }
 
@@ -153,7 +153,7 @@
 }
 
 .editor-inspector-drawer-kicker {
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -161,7 +161,7 @@
 }
 
 .editor-inspector-drawer-title strong {
-  font-size: 0.95rem;
+  font-size: var(--ds-font-size-body-sm);
   font-weight: 600;
   color: #0f172a;
   word-break: break-word;
@@ -170,7 +170,7 @@
 .editor-inspector-drawer-close {
   background: transparent;
   border: none;
-  font-size: 1.4rem;
+  font-size: var(--ds-font-size-heading-sm);
   line-height: 1;
   color: #64748b;
   cursor: pointer;
@@ -203,7 +203,7 @@
   background: transparent;
   border: none;
   font-family: var(--editor-font-family);
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: #64748b;
   padding: 0.5rem 0.8rem;
@@ -243,7 +243,7 @@
   margin: 0;
   padding: 1rem 0.5rem;
   color: #64748b;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   text-align: center;
   font-style: italic;
 }
@@ -255,7 +255,7 @@
 }
 
 .editor-inspector-group-title {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
@@ -276,7 +276,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: #0f172a;
   cursor: pointer;
 }
@@ -328,7 +328,7 @@
 .editor-inspector-color-hex {
   width: 78px;
   font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   padding: 0.28rem 0.4rem;
   border: 1px solid #cbd5e0;
   border-radius: 0.3rem;
@@ -356,7 +356,7 @@
   border: 1px solid #cbd5e0;
   border-radius: 0.4rem;
   padding: 0.36rem 1.6rem 0.36rem 0.55rem;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   color: #1e293b;
   cursor: pointer;
   font-family: var(--editor-font-family);
@@ -433,7 +433,7 @@
   border: 1px solid #cbd5e0;
   color: #334155;
   font-family: var(--editor-font-family);
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   padding: 0.45rem 0.6rem;
   border-radius: 0.4rem;
@@ -479,7 +479,7 @@
 }
 
 .editor-content-section-title {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
@@ -498,7 +498,7 @@
   background: #f8fafc;
   border: 1px dashed #e2e8f0;
   border-radius: 0.4rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: #64748b;
   font-style: italic;
 }
@@ -520,7 +520,7 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 0.4rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   color: #1e293b;
   transition: border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease,
               background-color 150ms ease;
@@ -544,7 +544,7 @@
   cursor: grab;
   color: #94a3b8;
   user-select: none;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   letter-spacing: -2px;
   padding: 0 0.15rem;
   line-height: 1;
@@ -576,7 +576,7 @@
   border: 1px solid transparent;
   color: #64748b;
   font-family: var(--editor-font-family);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1;
   width: 22px;
   height: 22px;
@@ -617,7 +617,7 @@
   border: 1px dashed #cbd5e0;
   color: #475569;
   font-family: var(--editor-font-family);
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   padding: 0.4rem 0.6rem;
   border-radius: 0.4rem;
@@ -667,7 +667,7 @@
 
 .editor-block-inspector-card-title {
   margin: 0 0 0.45rem;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -676,7 +676,7 @@
 
 .editor-block-inspector-card-kicker {
   margin: -0.15rem 0 0.5rem;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   color: #94a3b8;
   line-height: 1.35;
 }
@@ -694,7 +694,7 @@
   background: var(--ds-color-action-primary-bg);
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   padding: 0.28rem 0.55rem;
   border-radius: 0.4rem;
   letter-spacing: 0.01em;
@@ -702,7 +702,7 @@
 }
 
 .editor-block-inspector-id {
-  font-size: 0.68rem;
+  font-size: var(--ds-font-size-caption);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #64748b;
   background: rgba(255, 255, 255, 0.7);
@@ -715,7 +715,7 @@
 
 .editor-block-inspector-hint {
   margin: 0.5rem 0 0;
-  font-size: 0.76rem;
+  font-size: var(--ds-font-size-caption);
   color: #475569;
   line-height: 1.45;
   padding: 0.4rem 0.5rem;
@@ -744,7 +744,7 @@
 }
 
 .editor-block-inspector-field .editor-inspector-field-label {
-  font-size: 0.68rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   color: #64748b;
   letter-spacing: 0.02em;
@@ -754,7 +754,7 @@
   margin-top: 0.2rem;
   width: 100%;
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   border: 1px solid #cbd5e1;
   border-radius: 0.3rem;
   padding: 0.28rem 0.4rem;
@@ -789,7 +789,7 @@
   background: var(--ds-color-action-primary-bg);
   border-radius: 0.4rem;
   padding: 0.42rem 0.5rem;
-  font-size: 0.74rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   color: #ffffff;
   cursor: pointer;
@@ -834,7 +834,7 @@
   min-height: 4rem;
   resize: vertical;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   border: 1px solid #cbd5e1;
   border-radius: 0.35rem;
   padding: 0.4rem 0.5rem;

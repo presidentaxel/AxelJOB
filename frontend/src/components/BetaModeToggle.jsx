@@ -4,7 +4,7 @@ import { useBetaMode } from '../lib/useBetaMode.js';
 import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
 
 /**
- * Toggle Stable / Beta affiché dans la topbar.
+ * Toggle Stable / Beta affiché dans Paramètres > Éditeur (AXE-1565).
  *
  * - Stable : version actuelle de l'application (formulaires, ProfileView,
  *   parcours existant). Comportement par défaut tant que l'utilisateur n'a

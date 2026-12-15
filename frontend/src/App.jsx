@@ -35,7 +35,6 @@ import AuthForm, { AuthLayout } from './components/AuthForm';
 import { authModeFromPath } from './lib/authPaths.js';
 import { consumeAuthCallback, decidePublicEntry, hasPendingAuthCallback, isPublicEntryPath, loginNavOptions } from './lib/publicEntry.js';
 import AppTopbar, { AppMobileTabbar } from './components/AppTopbar';
-import TopbarPartnerCode from './components/TopbarPartnerCode';
 import CompanyLogo from './components/CompanyLogo';
 import CandidatureBoardCard from './components/CandidatureBoardCard';
 import Button from './components/ui/Button.jsx';
@@ -46,6 +45,7 @@ import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from './li
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
 import InterviewFields from './components/InterviewFields.jsx';
 import Combobox from './components/ui/Combobox.jsx';
+import PageHeader from './components/ui/PageHeader.jsx';
 import { EMPTY_INTERVIEW, getInterviewStageOptions } from './lib/interviews.js';
 import { CONTACT_EMAIL, STORAGE_EXPORT_ATS_BLOCK_SNOOZE, STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, STORAGE_PDF_EXPORT_FILENAME_PATTERN, STATUT_LABELS, KANBAN_COLUMNS, getExportFolderName } from './constants';
 import { buildAdaptedPdfFilename } from './lib/pdfExportFilename';
@@ -959,6 +959,8 @@ export default function App() {
   const [candidaturesMetricFilter, setCandidaturesMetricFilter] = useState(null);
   /** Erreur locale Mes candidatures (ne touche pas `error`/`rapport` de la vue CV) */
   const [candidaturesError, setCandidaturesError] = useState('');
+  /** Annonce lecteur d'écran après un changement de statut (AXE-1570). */
+  const [statutAnnounce, setStatutAnnounce] = useState('');
   /* sidebar removed - now using topbar layout */
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(!!supabase);
@@ -3621,6 +3623,8 @@ export default function App() {
     try {
       await apiPatch(`/api/applications/${encodeURIComponent(id)}`, { statut, ...extra });
       setCandidaturesError('');
+      const poste = applications.find((a) => a.id === id)?.poste;
+      setStatutAnnounce(`${poste ? `${poste} : s` : 'S'}tatut changé en « ${STATUT_LABELS[statut] || statut} ».`);
       loadApplications();
     } catch (e) {
       setCandidaturesError(e?.message || 'Impossible de mettre à jour le statut.');
@@ -4078,7 +4082,6 @@ export default function App() {
           if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
         }}
         onSignOutClick={() => setSignOutConfirmOpen(true)}
-        onPromoRedeemed={loadUsage}
       />
 
       <main className="app-main" id="main-content">
@@ -4103,18 +4106,15 @@ export default function App() {
           />
         )}
         <div id="viewCv" className={`view-panel app-page cv-chat-page ${isCvView ? 'active' : ''}`} style={{ display: isCvView ? 'flex' : 'none' }}>
-          <header className="page-header">
-            <div className="page-title-row">
-              <div className="page-title-row-left">
-                <h1 className="page-title">Adapter mon CV</h1>
-                <button type="button" className="page-tour-help" onClick={handleRestartTour} title="Revoir le tutoriel" aria-label="Revoir le tutoriel">
-                  ?
-                </button>
-              </div>
-              <p className="page-subtitle" title="Colle une offre d'emploi : l'IA adapte ton CV à ce poste, puis tu l'exportes en PDF.">
-                Colle une offre d&apos;emploi : l&apos;IA adapte ton CV à ce poste, puis tu l&apos;exportes en PDF.
-              </p>
-              <div className="page-title-row-actions">
+          <PageHeader
+            title="Adapter mon CV"
+            titleExtra={(
+              <button type="button" className="page-tour-help" onClick={handleRestartTour} title="Revoir le tutoriel" aria-label="Revoir le tutoriel">
+                ?
+              </button>
+            )}
+            subtitle="Colle une offre d'emploi : l'IA adapte ton CV à ce poste, puis tu l'exportes en PDF."
+            actions={(
                 <Button
                   type="button"
                   variant="secondary"
@@ -4127,9 +4127,8 @@ export default function App() {
                 >
                   Nouvelle candidature
                 </Button>
-              </div>
-            </div>
-          </header>
+            )}
+          />
           {usage && usage.plan === 'free' && usage.adaptations_used >= 2 && (
             <div className="free-plan-banner">
               <span>{(() => {
@@ -4560,7 +4559,7 @@ export default function App() {
                   optionsPreviewLoading={false}
                   profileLayout={profileLayout}
                   onBetaUnavailable={() => {
-                    showError('Crée d’abord un design dans Profil → active le nouvel éditeur, puis reviens choisir « Nouvel éditeur » ici.');
+                    showError('Crée d’abord un design : active le nouvel éditeur dans Paramètres → Éditeur, puis reviens choisir « Nouvel éditeur » ici.');
                   }}
                   barActions={(
                     <button
@@ -4885,13 +4884,13 @@ export default function App() {
         </div>
 
         <div id="viewCandidatures" className={`view-panel app-page view-candidatures ${view === 'candidatures' ? 'active' : ''}`} style={{ display: view === 'candidatures' ? 'flex' : 'none' }}>
-          <header className="page-header page-header-dashboard">
-            <div className="page-title-row">
-              <h1 className="page-title">Mes candidatures</h1>
-              <p className="page-subtitle" title="Suis toutes tes candidatures ici. Glisse les cartes pour changer le statut.">
-                Suis toutes tes candidatures ici. Glisse les cartes pour changer le statut.
-              </p>
-              <div className="dashboard-header-actions page-title-row-actions">
+          <PageHeader
+            className="page-header-dashboard"
+            title="Mes candidatures"
+            subtitle="Suis toutes tes candidatures ici. Glisse les cartes pour changer le statut."
+            actionsClassName="dashboard-header-actions"
+            actions={(
+              <>
                 <div className="candidatures-add-menu" ref={candidaturesAddMenuRef}>
                   <Button
                     type="button"
@@ -4947,9 +4946,9 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-          </header>
+              </>
+            )}
+          />
           {usage && usage.adaptations_used === 0 && (
             <div className="zero-adapt-banner zero-adapt-banner--compact" role="status">
               <span>Tes candidatures apparaîtront ici après une adaptation. Commence par coller une offre sur </span>
@@ -4971,6 +4970,7 @@ export default function App() {
           )}
           <div className="page-content applications-full candidatures-page" data-section="candidatures" data-analytics-section="candidatures_board">
             <div className="candidatures-page-inner">
+              <p className="app-card-statut-sr" aria-live="polite">{statutAnnounce}</p>
               {candidaturesError && (
                 <div
                   className="candidatures-error"
@@ -5164,6 +5164,7 @@ export default function App() {
                               onArchive={() => handleArchive(app.id, true)}
                               onAdapt={() => adaptSavedOffer(app)}
                               onMarkSent={() => handleStatutChange(app.id, 'candidature_envoyee')}
+                              onStatutChange={(statut) => handleKanbanDrop(statut, app)}
                               onDragStart={(e) => {
                                 setKanbanDraggedId(app.id);
                                 e.dataTransfer.setData('application/id', app.id);
@@ -5531,13 +5532,7 @@ export default function App() {
         )}
 
         <div id="viewProfil" className={`view-panel app-page view-profil ${view === 'profil' ? 'active' : ''}`} style={{ display: view === 'profil' ? 'flex' : 'none' }}>
-          <header className="page-header">
-            <div className="page-title-row">
-              <h1 className="page-title">Profil</h1>
-              <p className="page-subtitle" title="Ton CV de base. Modifications enregistrées automatiquement.">
-                Ton CV de base. Modifications enregistrées automatiquement.
-              </p>
-            </div>
+          <PageHeader title="Profil" subtitle="Ton CV de base : chaque adaptation part de ces informations.">
             {usage && usage.adaptations_used === 0 && (
               <div className="zero-adapt-banner zero-adapt-banner--compact" role="status">
                 <span>Pour adapter ton CV à une offre, va sur </span>
@@ -5545,7 +5540,7 @@ export default function App() {
                 <span> et colle l’annonce.</span>
               </div>
             )}
-          </header>
+          </PageHeader>
           <div className="page-content" data-analytics-section="profil_editor">
             <ProfileView isActive={view === 'profil'} onSaveSuccess={handleProfileSaveSuccess} session={session} refreshKey={profileRefreshKey} usage={usage} onUpgradeClick={handleUpgradeClick} onUsageRefresh={loadUsage} onBillingPortalClick={() => setManageSubscriptionModalOpen(true)} templatesList={templatesList} templateId={templateId} templateOptions={templateOptions} onTemplateIdChange={handleUserPickTemplate} onTemplateOptionsChange={setTemplateOptions} onPhotoSessionExpired={handlePhotoSessionExpired} />
           </div>
@@ -5553,14 +5548,7 @@ export default function App() {
 
         <div id="viewSettings" className={`view-panel app-page view-settings ${view === 'settings' ? 'active' : ''}`} style={{ display: view === 'settings' ? 'flex' : 'none' }} data-analytics-section="settings_page">
           <AccountTabs />
-          <header className="page-header">
-            <div className="page-title-row">
-              <h1 className="page-title">Paramètres</h1>
-              <p className="page-subtitle" title="Compte, export PDF, éditeur et confidentialité.">
-                Compte, export PDF, éditeur et confidentialité.
-              </p>
-            </div>
-          </header>
+          <PageHeader title="Paramètres" subtitle="Compte, export PDF, éditeur et confidentialité." />
           <div className="page-content">
             <SettingsView
               session={session}
@@ -5574,12 +5562,7 @@ export default function App() {
                 if (typeof window.axelOpenCookieSettings === 'function') window.axelOpenCookieSettings();
               }}
             />
-            {/* Téléphone : pas de menu compte dans la barre du haut, code partenaire et déconnexion sont ici (AXE-1302, AXE-1305). */}
-            {mobileViewportTooNarrow && (
-              <div className="account-mobile-code">
-                <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) loadUsage(); }} />
-              </div>
-            )}
+            {/* Téléphone : pas de menu compte dans la barre du haut, la déconnexion est ici (AXE-1302). */}
             {mobileViewportTooNarrow && (
               <div className="account-mobile-signout">
                 <Button type="button" variant="secondary" fullWidth onClick={() => setSignOutConfirmOpen(true)} {...analyticsAttrs('settings-cta-signout-mobile', 'account', 'secondary', 'cta')}>

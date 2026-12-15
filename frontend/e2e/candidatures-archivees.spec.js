@@ -86,3 +86,34 @@ test('beaucoup d’archivées : on peut défiler jusqu’à la dernière', async
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport();
 });
+
+// AXE-1570 : sur ordinateur, une carte change de colonne sans souris (« Déplacer vers… »).
+test('ordinateur : changer le statut d’une carte au clavier', async ({ page }) => {
+  let active = { ...ACTIVE };
+  const patches = [];
+  await mockSupabase(page);
+  await signInWithStoredSession(page);
+  await mockApi(page, {
+    'GET /api/cv': PROFILE_CV,
+    'GET /api/templates': TEMPLATES,
+    'GET /api/applications': (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([active]) }),
+    'PATCH /api/applications/app_active': (route) => {
+      const body = route.request().postDataJSON();
+      patches.push(body);
+      active = { ...active, ...body };
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(active) });
+    },
+  });
+  await page.goto('/app/postule');
+  const move = page.locator('.kanban-board').getByRole('button', { name: /^Déplacer vers… Statut : Candidature envoyée/ });
+  await move.focus();
+  await expect(move).toBeVisible();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Chargée de communication' });
+  await expect(dialog.getByRole('radio', { name: 'Candidature envoyée' })).toBeFocused();
+  await dialog.getByRole('radio', { name: 'Réponse reçue' }).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => patches).toContainEqual({ statut: 'reponse_recue' });
+  await expect(page.locator('.kanban-column--reponse_recue')).toContainText('Chargée de communication');
+  await expect(page.getByText('Chargée de communication : statut changé en « Réponse reçue ».')).toBeAttached();
+});

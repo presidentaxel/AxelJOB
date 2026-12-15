@@ -42,7 +42,7 @@
 }
 
 .guided-tour-step-count {
-  font-size: 11px;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   color: var(--ds-color-text-link);
   background: var(--ds-color-bg-accent);
@@ -51,7 +51,7 @@
 }
 
 .guided-tour-skip {
-  font-size: 12px;
+  font-size: var(--ds-font-size-caption);
   color: #9ca3af;
   background: none;
   border: none;
@@ -64,7 +64,7 @@
 }
 
 .guided-tour-title {
-  font-size: 15px;
+  font-size: var(--ds-font-size-body-sm);
   font-weight: 700;
   color: #111827;
   margin: 0 0 4px;
@@ -72,7 +72,7 @@
 }
 
 .guided-tour-content {
-  font-size: 13px;
+  font-size: var(--ds-font-size-label-sm);
   color: #4b5563;
   margin: 0 0 14px;
   line-height: 1.5;
@@ -85,7 +85,7 @@
 }
 
 .guided-tour-btn {
-  font-size: 13px;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   padding: 6px 16px;
   border-radius: 8px;
@@ -119,7 +119,7 @@
   background: var(--ds-color-bg-default);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-lg);
-  font-size: 15px;
+  font-size: var(--ds-font-size-body-sm);
   line-height: 1.5;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .tour-cv-excerpt-name {
-  font-size: 18px;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 700;
 }
 

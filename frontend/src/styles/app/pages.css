@@ -1,8 +1,10 @@
 /**
  * Pages internes /app - en-têtes, structure, bandeaux.
+ * Un seul fond d'app (crème), panneaux et cartes en blanc par-dessus (AXE-1566).
  */
 .app-page {
   flex: 1;
+  background: var(--ds-color-bg-subtle);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -28,6 +30,8 @@
   gap: var(--ds-space-md);
   min-width: 0;
   width: 100%;
+  /* Même hauteur avec ou sans bouton d'action : le titre ne bouge pas d'un onglet à l'autre (AXE-1566). */
+  min-height: var(--ds-size-button-sm);
   container-type: inline-size;
   container-name: page-title-row;
 }
@@ -51,13 +55,15 @@
 
 .btn-new-adapt-session {
   flex-shrink: 0;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   white-space: nowrap;
 }
 
 .app-page .page-title {
   margin: 0;
-  font-size: 1.25rem;
+  /* Titre de page en Fraunces, comme le site ; le reste de l'app reste en Inter (AXE-1566). */
+  font-family: var(--ds-font-family-display);
+  font-size: var(--ds-font-size-heading-sm);
   font-weight: 500;
   color: var(--color-ink);
   letter-spacing: -0.02em;
@@ -76,7 +82,7 @@
   border: 1px solid var(--color-hairline);
   background: var(--color-canvas);
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -96,7 +102,7 @@
 
 .app-page .page-subtitle {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--color-body-muted);
   flex: 1 1 auto;
   min-width: 0;
@@ -141,11 +147,6 @@
   padding: 0;
 }
 
-.view-profil .page-header {
-  padding-left: var(--ds-space-md);
-  padding-right: var(--ds-space-md);
-}
-
 .view-profil .page-content {
   overflow: hidden;
   flex: 1;
@@ -180,7 +181,7 @@
   padding: 0.5rem 1rem;
   background: var(--color-pale-blue);
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--text);
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -188,7 +189,7 @@
 
 .free-plan-banner .ds-button,
 .free-plan-banner .btn {
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   padding: 0.3rem 0.75rem;
 }
 
@@ -200,7 +201,7 @@
   padding: 0.45rem 1rem;
   background: var(--color-canvas-lavender);
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--color-body-muted);
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -257,7 +258,7 @@
 
 .onboarding-banner-text {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   color: var(--text);
   flex: 1;
   min-width: 200px;
@@ -269,7 +270,7 @@
   border: none;
   background: transparent;
   color: var(--muted);
-  font-size: 1.25rem;
+  font-size: var(--ds-font-size-heading-sm);
   line-height: 1;
   cursor: pointer;
   border-radius: var(--radius-sm);
@@ -287,13 +288,8 @@
   }
 }
 
-@media (min-width: 769px) and (max-width: 1200px) {
-  main.app-content {
-    grid-template-columns: minmax(480px, 1fr) 360px;
-  }
-}
-
-/* Page Compte : onglets Paramètres / Support (AXE-1019) */
+/* Page Compte : onglets Paramètres / Support (AXE-1019). Téléphone seulement : sur ordinateur,
+   Support est dans la barre latérale des Paramètres, une seule navigation (AXE-1563). */
 .account-tabs {
   flex-shrink: 0;
   display: flex;
@@ -325,6 +321,12 @@
 .account-tab:focus-visible {
   outline: 2px solid var(--ds-color-border-focus);
   outline-offset: -2px;
+}
+
+@media not all and (max-width: 768px) {
+  .account-tabs {
+    display: none;
+  }
 }
 
 /* Téléphone (AXE-1305) : l'onglet « Paramètres » sert déjà de titre. L'en-tête reste lu

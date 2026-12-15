@@ -110,6 +110,7 @@
   --ds-font-size-body-md: 16px;
   --ds-font-size-label-md: 14px;
   --ds-font-size-label-sm: 13px;
+  --ds-font-size-caption: 12px;
   --ds-font-size-body-sm: 15px;
   --ds-font-weight-regular: 400;
   --ds-font-weight-medium: 500;
@@ -165,6 +166,7 @@
   --ds-layout-breakpoint-small-mobile: 425px;
   --ds-layout-breakpoint-mobile: 640px;
   --ds-layout-breakpoint-large-mobile: 768px;
+  --ds-layout-breakpoint-two-pane: 900px;
   --ds-layout-breakpoint-tablet: 1024px;
   --ds-layout-breakpoint-desktop: 1440px;
   --ds-layout-nav-height: 60px;
