@@ -55,6 +55,7 @@ import ChatAttachMenu from './components/ChatAttachMenu.jsx';
 import './styles/chat-attach.css';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
 import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
+import { shouldShowCguGate } from './lib/cguGate.js';
 import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
 import AccountTabs from './components/AccountTabs.jsx';
 import {
@@ -90,6 +91,7 @@ const SettingsView = lazyWithChunkReload(() => import('./components/SettingsView
 const NotFoundPage = lazyWithChunkReload(() => import('./components/NotFoundPage'));
 const LandingPage = lazyWithChunkReload(() => import('./components/LandingPage'));
 const LegalPages = lazyWithChunkReload(() => import('./components/LegalPages'));
+const CguUpdateGate = lazyWithChunkReload(() => import('./components/CguUpdateGate'));
 const AtsPage = lazyWithChunkReload(() => import('./components/AtsPage'));
 const ArticlesPages = lazyWithChunkReload(() => import('./components/ArticlesPages'));
 const FaqPage = lazyWithChunkReload(() => import('./components/FaqPage'));
@@ -3768,6 +3770,24 @@ export default function App() {
     if (supabase) await supabase.auth.signOut();
   };
 
+  // CGU (AXE-1636) : version en vigueur et accord du compte, lus à chaque ouverture de session.
+  const [cguStatus, setCguStatus] = useState(null);
+  useEffect(() => {
+    setCguStatus(null);
+    if (!sessionUserId) return undefined;
+    let cancelled = false;
+    apiGet('/api/account/cgu')
+      .then((data) => {
+        if (!cancelled) setCguStatus(data || null);
+      })
+      .catch(() => {
+        /* API indisponible : on ne bloque pas l'app, l'écran reviendra à la prochaine connexion */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionUserId]);
+
   /** Prod : sur téléphone, seuls les écrans de MOBILE_READY_APP_ROUTES sont ouverts (AXE-1306). Opt-out : VITE_ALLOW_MOBILE_APP=true */
   const mobileAppGateActive =
     import.meta.env.PROD &&
@@ -4053,6 +4073,14 @@ export default function App() {
             </div>
           </div>
         </div>
+      )}
+      {shouldShowCguGate(cguStatus, pathname) && (
+        <CguUpdateGate
+          status={cguStatus}
+          onAccepted={() => setCguStatus({ ...cguStatus, accepted: true })}
+          onOpenAccount={() => navigate(APP_ROUTES.compteParametres)}
+          onSignOut={handleSignOut}
+        />
       )}
       {showProfileCvLoadError && (
         <div className="app-mobile-gate" role="alertdialog" aria-modal="true" aria-labelledby="profile-load-err-title">

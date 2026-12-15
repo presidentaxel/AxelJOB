@@ -3201,6 +3201,41 @@ def api_set_analytics_opt_out(request: Request, body: AnalyticsOptOutBody):
     return {"opt_out": body.opt_out}
 
 
+class CguAcceptBody(BaseModel):
+    version: str
+
+
+@app.get("/api/account/cgu")
+def api_get_cgu_status(request: Request):
+    """Version des CGU en vigueur et accord du compte (AXE-1636). Pas d'accord : l'app bloque."""
+    from backend.services.cgu import CGU_CHANGES, CGU_VERSION, has_accepted_current
+
+    return {
+        "version": CGU_VERSION,
+        "accepted": has_accepted_current(_require_user_id(request)),
+        "changes": CGU_CHANGES,
+    }
+
+
+@app.post("/api/account/cgu")
+def api_accept_cgu(request: Request, body: CguAcceptBody):
+    from backend.services.cgu import CGU_VERSION, CguUnavailable, record_acceptance
+
+    user_id = _require_user_id(request)
+    # Les CGU ont changé pendant que l'écran était ouvert : il faut relire la nouvelle version.
+    if body.version != CGU_VERSION:
+        raise HTTPException(
+            status_code=409, detail="Les CGU viennent de changer. Recharge la page pour les relire."
+        )
+    try:
+        record_acceptance(user_id)
+    except CguUnavailable as exc:
+        raise HTTPException(
+            status_code=503, detail="Accord non enregistré pour le moment. Réessaie plus tard."
+        ) from exc
+    return {"version": CGU_VERSION, "accepted": True}
+
+
 @app.get("/api/account/export")
 def api_account_export(request: Request):
     """Télécharge en ZIP toutes les données du compte du JWT (portabilité, AXE-1548)."""
