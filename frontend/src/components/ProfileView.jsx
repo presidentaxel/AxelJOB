@@ -572,6 +572,8 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           cv,
           template_id: templateId,
           template_options: templateOptions,
+          // AXE-1654 : texte guide grisé dans les champs vides, aperçu seulement (jamais le PDF).
+          guide: true,
           ...betaCanvasRenderFields(templateId, cv?.layout),
         });
         if (cancelled) return;
