@@ -12,7 +12,7 @@ const CV = {
   email: USER.email,
   titre_professionnel: 'Chargée de communication',
   experiences: [
-    { id: 'exp_1', poste: 'Chargée de communication', entreprise: 'Agence Nord', contexte: 'Agence de 20 personnes', bullet_points: points(5) },
+    { id: 'exp_1', poste: 'Chargée de communication', entreprise: 'Agence Nord', contexte: 'Agence de 20 personnes', bullet_points: [...points(5), '  '] },
     { id: 'exp_2', poste: 'Assistante', entreprise: 'Mairie Démo', bullet_points: points(7) },
   ],
   formations: [],
@@ -22,7 +22,7 @@ const CV = {
 
 test.use({ viewport: { width: 360, height: 780 } });
 
-test('5 points : bouton grisé et expliqué ; au-delà, points gardés et marqués', async ({ page }) => {
+test('5 points : bouton grisé et expliqué ; au-delà, points gardés, marqués et fusionnables', async ({ page }) => {
   await mockSupabase(page);
   await signInWithStoredSession(page);
   let saved = CV;
@@ -42,11 +42,12 @@ test('5 points : bouton grisé et expliqué ; au-delà, points gardés et marqu�
   await page.getByRole('button', { name: /Chargée de communication/ }).tap();
   let sheet = page.getByRole('dialog', { name: 'Modifier l’expérience' });
   await expect(sheet.getByRole('textbox', { name: 'Contexte' })).toHaveValue('Agence de 20 personnes');
+  // Le point vide ne compte pas et n'est pas marqué.
   await expect(sheet.getByText('5 / 5 points')).toBeVisible();
   const add = sheet.getByRole('button', { name: '+ Ajouter un point' });
   await expect(add).toBeDisabled();
   await expect(sheet.getByText(/^5 points maximum : un recruteur lit vite\./)).toBeVisible();
-  await expect(sheet.getByText('Pas affiché dans le CV')).toHaveCount(0);
+  await expect(sheet.getByText('Pas affiché dans le CV de base')).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   if (process.env.SHOTS_DIR) {
@@ -57,16 +58,31 @@ test('5 points : bouton grisé et expliqué ; au-delà, points gardés et marqu�
 
   await page.getByRole('button', { name: /Assistante/ }).tap();
   sheet = page.getByRole('dialog', { name: 'Modifier l’expérience' });
-  await expect(sheet.getByText('7 points, 5 dans le CV')).toBeVisible();
-  await expect(sheet.getByText('Pas affiché dans le CV')).toHaveCount(2);
-  await expect(sheet.getByText(/Remonte ceux à garder, ou fusionne-les\./)).toBeVisible();
+  await expect(sheet.getByText('7 points, 5 dans le CV de base')).toBeVisible();
+  await expect(sheet.getByText('Pas affiché dans le CV de base')).toHaveCount(2);
+  await expect(sheet.getByText(/mais l'adaptation peut s'en servir pour une offre\.$/)).toBeVisible();
   if (process.env.SHOTS_DIR) {
-    await sheet.getByText(/Remonte ceux à garder/).scrollIntoViewIfNeeded();
+    await sheet.getByText(/l'adaptation peut s'en servir/).scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${process.env.SHOTS_DIR}/profil-mobile-7-points.png` });
   }
 
-  // Remonter le 6e point le fait passer dans le CV ; rien n'est supprimé.
+  // Remonter le 6e point le fait passer dans le CV de base ; rien n'est supprimé.
   await sheet.getByRole('button', { name: 'Monter ce point' }).nth(5).tap();
+  await expect.poll(() => saved.experiences[1].bullet_points).toEqual([
+    ...points(4), 'Réalisation numéro 6', 'Réalisation numéro 5', 'Réalisation numéro 7',
+  ]);
+
+  // Fusionner le 7e dans le 6e, puis annuler depuis le toast.
+  const merge = sheet.getByRole('button', { name: 'Fusionner le point 7 avec le point 6' });
+  await merge.tap();
+  await expect.poll(() => saved.experiences[1].bullet_points).toEqual([
+    ...points(4), 'Réalisation numéro 6', 'Réalisation numéro 5 ; Réalisation numéro 7',
+  ]);
+  const toast = page.getByRole('status').filter({ hasText: 'Fusionné' });
+  await expect(toast).toBeVisible();
+  if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/profil-mobile-fusion-toast.png` });
+  await toast.getByRole('button', { name: 'Annuler' }).tap();
+  await expect(toast).toBeHidden();
   await expect.poll(() => saved.experiences[1].bullet_points).toEqual([
     ...points(4), 'Réalisation numéro 6', 'Réalisation numéro 5', 'Réalisation numéro 7',
   ]);

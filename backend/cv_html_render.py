@@ -22,7 +22,7 @@ CV_BOT_ROOT = Path(__file__).resolve().parent.parent
 if str(CV_BOT_ROOT) not in sys.path:
     sys.path.insert(0, str(CV_BOT_ROOT))
 
-from backend.config import API_BASE_URL, MAX_BULLETS_PER_EXPERIENCE
+from backend.config import API_BASE_URL, cv_bullets
 from backend.css_sanitize import sanitize_css_for_style_tag
 from backend.cv_pdf_dispatch import pdf_engine_is_chromium
 from backend.services import cv_guide, cv_render_helpers
@@ -205,7 +205,6 @@ def render_cv_html(
 
     use_selection = bool(selection_a4)
     max_exp = 20 if use_selection else 15
-    max_bullets = MAX_BULLETS_PER_EXPERIENCE
     max_form = 10 if use_selection else 8
     max_proj = 10 if use_selection else 5
 
@@ -227,8 +226,8 @@ def render_cv_html(
                 return cv_render_helpers.diff_highlight_html(b_val, c_val)
             return html_module.escape(c_val)
 
-        bullets_raw = (exp.get("bullet_points") or [])[:max_bullets]
-        base_bullets = base_exp.get("bullet_points") or []
+        bullets_raw = cv_bullets(exp.get("bullet_points"))
+        base_bullets = cv_bullets(base_exp.get("bullet_points"))
         bullets_with_hl = []
         for j, b in enumerate(bullets_raw):
             base_b = base_bullets[j] if j < len(base_bullets) else ""

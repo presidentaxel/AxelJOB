@@ -42,7 +42,6 @@ from backend.config import (
     GEMINI_MODEL_IMPORT,
     GEMINI_MODEL_IMPORT_FALLBACK,
     IS_PRODUCTION,
-    MAX_BULLETS_PER_EXPERIENCE,
     METRICS_AUTH_TOKEN,
     RESEND_API_KEY,
     RESEND_FROM_EMAIL,
@@ -55,6 +54,7 @@ from backend.config import (
     SUPPORT_EMAIL,
     USE_SUPABASE,
     USE_SUPABASE_PG,
+    cv_bullets,
     gemini_client,
     supabase_data_mode_info,
     thread_pool_max_workers,
@@ -3935,7 +3935,7 @@ def _keep_original_experiences_tweaks(cv_base: dict) -> list[dict]:
     return [
         {
             "id": exp.get("id"),
-            "bullet_points": (exp.get("bullet_points") or [])[:MAX_BULLETS_PER_EXPERIENCE],
+            "bullet_points": cv_bullets(exp.get("bullet_points")),
         }
         for exp in (cv_base.get("experiences") or [])
     ]

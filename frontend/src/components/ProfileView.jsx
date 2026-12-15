@@ -44,7 +44,13 @@ import Button from './ui/Button.jsx';
 import InlineEdit from './profile/InlineEdit.jsx';
 import { AUTRES_TITRE_MAX } from '../lib/cvTemplateCopy.js';
 import { MAX_BULLETS_PER_EXPERIENCE } from '../constants.js';
-import { bulletCountLabel, bulletLimitHint } from '../lib/expBullets.js';
+import {
+  bulletCountLabel,
+  bulletHiddenFlags,
+  bulletLimitHint,
+  filledBulletCount,
+  mergeBulletIntoPrevious,
+} from '../lib/expBullets.js';
 import '../styles/ProfileView.css';
 import '../styles/TemplatePicker.css';
 import '../styles/DesignModeBridgeModal.css';
@@ -203,6 +209,8 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
   const [saveStatus, setSaveStatus] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  /** Dernière fusion de points, annulable depuis le toast (AXE-1656). */
+  const [mergeUndo, setMergeUndo] = useState(null);
   const [linkedinModalOpen, setLinkedinModalOpen] = useState(false);
   const [linkedinLoading, setLinkedinLoading] = useState(false);
   const [linkedinApplyLoading, setLinkedinApplyLoading] = useState(false);
@@ -691,7 +699,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     setCv((prev) => {
       const next = [...(prev.experiences || [])];
       const bullets = [...displayedBullets(next[expIndex].bullet_points)];
-      if (bullets.length >= MAX_BULLETS_PER_EXPERIENCE) return prev;
+      if (filledBulletCount(bullets) >= MAX_BULLETS_PER_EXPERIENCE) return prev;
       bullets.push('');
       next[expIndex] = { ...next[expIndex], bullet_points: bullets };
       return { ...prev, experiences: next };
@@ -706,6 +714,36 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       return { ...prev, experiences: next };
     });
   };
+
+  const setExpBullets = (expIndex, expId, bullets) => {
+    setCv((prev) => {
+      const next = [...(prev.experiences || [])];
+      const at = expId ? next.findIndex((e) => e.id === expId) : expIndex;
+      if (at < 0 || !next[at]) return prev;
+      next[at] = { ...next[at], bullet_points: bullets };
+      return { ...prev, experiences: next };
+    });
+  };
+
+  const mergeExpBullet = (expIndex, bulletIndex) => {
+    const exp = (cv.experiences || [])[expIndex];
+    if (!exp) return;
+    const before = displayedBullets(exp.bullet_points);
+    setExpBullets(expIndex, exp.id, mergeBulletIntoPrevious(before, bulletIndex));
+    setMergeUndo({ expIndex, expId: exp.id, bullets: before });
+  };
+
+  const undoMerge = () => {
+    if (!mergeUndo) return;
+    setExpBullets(mergeUndo.expIndex, mergeUndo.expId, mergeUndo.bullets);
+    setMergeUndo(null);
+  };
+
+  useEffect(() => {
+    if (!mergeUndo) return undefined;
+    const timer = setTimeout(() => setMergeUndo(null), 8000);
+    return () => clearTimeout(timer);
+  }, [mergeUndo]);
 
   const removeExpBullet = (expIndex, bulletIndex) => {
     setCv((prev) => {
@@ -1046,7 +1084,9 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
 
   const renderExpFields = (exp, i) => {
     const bullets = displayedBullets(exp.bullet_points);
-    const limitHint = bulletLimitHint(bullets.length);
+    const filledCount = filledBulletCount(bullets);
+    const hidden = bulletHiddenFlags(bullets);
+    const limitHint = bulletLimitHint(filledCount);
     const limitHintId = `profile-bullets-limit-${i}`;
     return (
     <>
@@ -1061,7 +1101,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       <InlineEdit label="Contexte" multiline value={exp.contexte || ''} onChange={(v) => updateExp(i, 'contexte', v)} placeholder="ex. agence de 30 personnes, clients grands comptes. Aide l'IA et s'affiche sous le poste" title="Aide l'IA et s'affiche en petit sous le poste (vide = pas affiché)" />
       <div className="profile-bullets">
         <div className="profile-bullets-head">
-          <span>Bullet points <span className="profile-bullets-count">{bulletCountLabel(bullets.length)}</span></span>
+          <span>Bullet points <span className="profile-bullets-count">{bulletCountLabel(filledCount)}</span></span>
           <button
             type="button"
             className="btn btn-add"
@@ -1073,11 +1113,26 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           </button>
         </div>
         {bullets.map((b, j) => (
-          <div key={j} className={`profile-bullet-row${j >= MAX_BULLETS_PER_EXPERIENCE ? ' profile-bullet-row--hidden' : ''}`}>
-            <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
-            {j >= MAX_BULLETS_PER_EXPERIENCE && <span className="profile-bullet-hidden-tag">Pas affiché dans le CV</span>}
-            <OrderButtons index={j} total={bullets.length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
-            <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
+          <div key={j} className={`profile-bullet-item${hidden[j] ? ' profile-bullet-item--hidden' : ''}`}>
+            <div className="profile-bullet-row">
+              <InlineEdit multiline value={b} onChange={(v) => updateExpBullet(i, j, v)} placeholder={`Point ${j + 1}`} />
+              <OrderButtons index={j} total={bullets.length} onMove={(idx, dir) => moveExpBullet(i, idx, dir)} label="ce point" />
+              <button type="button" className="btn btn-remove" onClick={() => removeExpBullet(i, j)} title="Supprimer ce point">×</button>
+            </div>
+            {hidden[j] && (
+              <p className="profile-bullet-hidden">
+                Pas affiché dans le CV de base
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => mergeExpBullet(i, j)}
+                  aria-label={`Fusionner le point ${j + 1} avec le point ${j}`}
+                  title="Ajoute ce texte à la fin du point du dessus"
+                >
+                  Fusionner
+                </Button>
+              </p>
+            )}
           </div>
         ))}
         {limitHint && <p id={limitHintId} className="profile-bullets-limit">{limitHint}</p>}
@@ -1137,6 +1192,12 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       )}
 
       {message && <div className="profile-toast profile-toast--success" role="status">{message}</div>}
+      {mergeUndo && !message && (
+        <div className="profile-toast profile-toast--success profile-toast--undo" role="status">
+          Fusionné
+          <Button variant="link" size="sm" onClick={undoMerge}>Annuler</Button>
+        </div>
+      )}
       {error && <div className="profile-toast profile-toast--error" role="alert">{error}</div>}
 
       <ProfileCompletion cv={cv} />
