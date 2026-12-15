@@ -29,6 +29,9 @@ OWNED_TABLES: tuple[tuple[str, str, str], ...] = (
     ("user_referrals", "user_id", "uid"),
     ("promo_redemptions", "user_id", "uid"),
     ("inactivity_reminder_sends", "user_id", "uid"),
+    ("support_tickets", "user_id", "uid"),
+    ("cgu_acceptances", "user_id", "uid"),
+    ("analytics_opt_outs", "user_id", "uid"),
     ("events", "user_id", "anon"),
 )
 
@@ -55,6 +58,8 @@ donnees/<table>.json : chaque ligne enregistrée pour ton compte, table par tabl
   user_sign_ins : tes dates de connexion. gemini_usage, gemini_usage_log : ton usage de l'IA.
   user_referrals : la provenance de ton inscription. promo_redemptions : tes codes promo.
   inactivity_reminder_sends : les relances envoyées. events : ton activité dans l'app.
+  support_tickets : tes messages au support. cgu_acceptances : les CGU acceptées et leur date.
+  analytics_opt_outs : ton opposition aux statistiques d'utilisation, si tu l'as demandée.
 fichiers/ : les fichiers que tu as déposés ou générés (photo, images, PDF des candidatures).
 {erreurs}
 Une question : contact@axelproject.fr

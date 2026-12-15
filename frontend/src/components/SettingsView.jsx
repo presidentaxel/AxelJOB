@@ -723,40 +723,49 @@ export default function SettingsView({
         </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Cookies, statistiques d’utilisation, documents légaux et tes données.">
-        <div className="settings-row">
-          <div className="settings-row__text">
-            <strong>Mes données</strong>
-            <p>Un fichier ZIP avec ton profil, tes candidatures, CV adaptés, lettres et fichiers déposés.</p>
-          </div>
-          <Button type="button" variant="secondary" size="sm" loading={exportLoading} onClick={downloadMyData}>
-            {exportLoading ? 'Préparation…' : 'Télécharger mes données'}
-          </Button>
-        </div>
-        {exportError && <p className="ds-field-error" role="alert">{exportError}</p>}
-        {typeof onCookieSettingsClick === 'function' && (
-          <div className="settings-actions settings-actions--spaced">
-            <Button type="button" variant="secondary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
-              Paramètres cookies
+      <SettingsSection id="settings-privacy-title" title="Confidentialité" lead="Tes données, les cookies et les statistiques d’utilisation.">
+        <div>
+          <div className="settings-list-row">
+            <div className="settings-list-row__text">
+              <strong>Mes données</strong>
+              <span>Un fichier ZIP avec ton profil, tes candidatures, CV adaptés, lettres et fichiers déposés.</span>
+            </div>
+            <Button type="button" variant="tertiary" size="sm" loading={exportLoading} onClick={downloadMyData} aria-label="Télécharger mes données">
+              {exportLoading ? 'Préparation…' : 'Télécharger'}
             </Button>
           </div>
-        )}
-        <label className="settings-delete-check">
-          <input
-            type="checkbox"
-            checked={audienceOn}
-            onChange={(e) => changeAudience(e.target.checked)}
-          />
-          <span>
-            <strong>Statistiques d&apos;utilisation</strong>
-            <br />
-            Pages vues et actions dans l&apos;application, pour l&apos;améliorer. Décoche pour
-            t&apos;y opposer : plus rien n&apos;est enregistré pour ton compte ni depuis ce
-            navigateur.
-          </span>
-        </label>
-        <nav className="settings-links" aria-label="Documents légaux">
-          <Link to="/confidentialite">Confidentialité</Link>
+          {typeof onCookieSettingsClick === 'function' && (
+            <div className="settings-list-row">
+              <div className="settings-list-row__text">
+                <strong>Cookies</strong>
+                <span>Choisis ce que le site peut déposer dans ce navigateur.</span>
+              </div>
+              <Button type="button" variant="tertiary" size="sm" onClick={onCookieSettingsClick} {...analyticsAttrs('settings-privacy-cta-cookies', 'privacy', 'tertiary', 'cta')}>
+                Gérer
+              </Button>
+            </div>
+          )}
+          <label className="settings-list-row settings-switch-row">
+            <span className="settings-list-row__text">
+              <strong>Statistiques d&apos;utilisation</strong>
+              <span>
+                Pages vues et actions dans l&apos;application, pour l&apos;améliorer. Désactivé : plus
+                rien n&apos;est enregistré pour ton compte ni depuis ce navigateur.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="settings-switch__input"
+              checked={audienceOn}
+              onChange={(e) => changeAudience(e.target.checked)}
+            />
+            <span className="settings-switch" aria-hidden="true" />
+          </label>
+        </div>
+        {exportError && <p className="ds-field-error" role="alert">{exportError}</p>}
+        <nav className="settings-links settings-links--spaced" aria-label="Documents légaux">
+          <Link to="/confidentialite">Politique de confidentialité</Link>
           <Link to="/cgu">CGU</Link>
           <Link to="/mentions-legales">Mentions légales</Link>
         </nav>
