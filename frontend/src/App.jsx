@@ -5108,7 +5108,8 @@ export default function App() {
                     <input
                       type="search"
                       className="applications-search"
-                      placeholder="Rechercher par poste, entreprise, source, date…"
+                      placeholder="Rechercher"
+                      title="Rechercher par poste, entreprise, source ou date"
                       value={applicationSearchQuery}
                       onChange={(e) => setApplicationSearchQuery(e.target.value)}
                       aria-label="Filtrer les candidatures"

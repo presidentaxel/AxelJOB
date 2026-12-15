@@ -946,7 +946,10 @@
   font-size: var(--ds-font-size-label-md);
 }
 
+/* Cible >= 24 px, comme les autres liens du pied de page (AXE-1571). */
 .landing-footer-bottom p a {
+  display: inline-block;
+  padding: var(--ds-space-xs) 0;
   text-decoration: underline;
   text-underline-offset: var(--ds-space-xs);
 }
