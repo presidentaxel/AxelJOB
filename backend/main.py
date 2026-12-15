@@ -4651,6 +4651,9 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
                     await asyncio.sleep(0.048)
                 yield _line({"type": "preview_chunk", "chunk": "", "done": True})
 
+            # Arrêt pendant la dernière étape : ne rien sauvegarder, donc ne rien compter (AXE-1655).
+            if await request.is_disconnected():
+                return
             if not poste_acc.strip():
                 poste_acc = (offre.get("titre") or "").strip()
             tweaks = _tweaks_snapshot_from_cv(cv_working, merged, poste_acc)

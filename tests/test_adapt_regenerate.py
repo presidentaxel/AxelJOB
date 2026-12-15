@@ -98,3 +98,32 @@ def test_patch_keep_previous_version_is_not_stored_as_field():
     updates = upd.call_args.args[1]
     assert "keep_previous_version" not in updates
     assert updates["cv_versions"][-1]["cv"] == {"v": 1}
+
+
+def test_stream_stopped_before_finalize_saves_nothing():
+    """AXE-1655 : « Arrêter » pendant la dernière étape ne sauvegarde pas, donc ne compte pas."""
+    import asyncio
+
+    class _Gone:
+        async def is_disconnected(self):
+            return True
+
+    prep = {
+        "selected_steps": [],
+        "offre": {"titre": "Développeur React", "description": "Développeur React à Lyon"},
+        "cv_base": {"resume": "x"},
+        "rapport": {},
+        "user_id": "u1",
+    }
+
+    async def _lines():
+        resp = await main.api_adapt_run_stream(_Gone(), _body())
+        return [line async for line in resp.body_iterator]
+
+    with (
+        patch.object(main, "_adapt_run_prepare", return_value=prep),
+        patch.object(main, "_adapt_run_finalize_result") as finalize,
+    ):
+        lines = asyncio.run(_lines())
+    finalize.assert_not_called()
+    assert not any('"result"' in line for line in lines)
