@@ -107,6 +107,8 @@ jobs:
       - name: Lint CSS hex
         run: npm run lint:css-hex
 
+      - name: Lint CSS breakpoints
+        run: npm run lint:css-breakpoints
       - name: Lint CSS font-size
         run: npm run lint:css-font-size
 

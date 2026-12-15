@@ -1379,7 +1379,7 @@
   line-height: 1.45;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .tpl-options-modal-body {
     flex-direction: column;
   }

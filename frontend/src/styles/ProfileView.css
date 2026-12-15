@@ -19,7 +19,7 @@
 
 /* Desktop 2 colonnes : une ligne dont la hauteur suit le parent flex, pas le contenu (iframe 2+ pages).
    Sinon la grille dépasse le viewport et .view-profil .page-content (overflow:hidden) coupe le scroll. */
-@media (min-width: 901px) {
+@media not all and (max-width: 900px) {
   .profile-view-with-preview {
     grid-template-rows: minmax(0, 1fr);
   }
@@ -50,7 +50,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .profile-view {
     padding: 0.5rem 0 1.5rem;
   }
@@ -101,7 +101,7 @@
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 425px) {
   .profile-card-head {
     flex-wrap: wrap;
     gap: 0.35rem;
@@ -1142,7 +1142,7 @@
   gap: 0.5rem;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .import-merge-previews--compare {
     grid-template-columns: 1fr;
   }

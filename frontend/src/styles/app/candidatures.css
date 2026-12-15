@@ -770,7 +770,7 @@
 }
 
 /* Ordinateur : statut sur une ligne (le téléphone garde la liste empilée de la vue mobile). */
-@media (min-width: 769px) {
+@media not all and (max-width: 768px) {
   .view-candidatures .kanban-archived {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
@@ -1282,7 +1282,7 @@
 }
 
 /* Ordinateur (AXE-1570) : la même feuille, centrée comme une fenêtre. */
-@media (min-width: 769px) {
+@media not all and (max-width: 768px) {
   .candidature-sheet-overlay {
     align-items: center;
   }

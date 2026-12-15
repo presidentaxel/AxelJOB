@@ -19,6 +19,7 @@
     "build:favicon-webp": "node scripts/favicon-webp.mjs",
     "lint": "eslint .",
     "lint:css-hex": "node scripts/lint-css-hex.mjs",
+    "lint:css-breakpoints": "node scripts/lint-css-breakpoints.mjs",
     "lint:css-font-size": "node scripts/lint-css-font-size.mjs",
     "preview": "vite preview",
     "test:unit": "node --test tests/unit/*.test.js",

@@ -99,7 +99,7 @@ a.ds-button,a.btn{text-decoration:none}
 .public-header .public-header-burger-icon{display:block;flex-shrink:0}
 .public-header .public-header-burger[aria-expanded='true'] .public-header-burger-open,.public-header .public-header-burger[aria-expanded='false'] .public-header-burger-close{display:none}
 .public-header .public-header-panel{display:none}
-@media (max-width:767px){.public-header .public-header-nav{display:none}
+@media not all and (min-width:768px){.public-header .public-header-nav{display:none}
 .public-header .public-header-burger{display:inline-flex}
 .public-header .public-header-panel:not([hidden]){position:absolute;top:var(--ds-layout-nav-height);left:0;right:0;z-index:var(--ds-z-dropdown);display:flex;flex-direction:column;max-height:calc(100vh - var(--ds-layout-nav-height));max-height:calc(100dvh - var(--ds-layout-nav-height));overflow-y:auto;overscroll-behavior:contain;padding:var(--ds-space-md) var(--ds-layout-gutter-public) var(--ds-space-xl);background:var(--ds-color-bg-subtle);border-bottom:1px solid var(--ds-color-border-subtle)}
 .public-header .public-header-panel a{display:flex;align-items:center;min-height:var(--ds-size-touch-min);color:var(--ds-color-text-default);font-size:var(--ds-font-size-body-sm);font-weight:var(--ds-font-weight-medium);line-height:var(--ds-font-line-height-button);text-decoration:none;border-bottom:1px solid var(--ds-color-border-subtle)}
@@ -183,7 +183,7 @@ a.ds-button,a.btn{text-decoration:none}
 .mockup-cv-line{height:6px;width:100%;background:var(--ds-color-border-subtle);border-radius:var(--ds-radius-xs)}
 .mockup-cv-line--short{width:60%}
 .mockup-cv-line--highlight{background:var(--ds-color-accent-highlight)}
-@media (max-width:600px){.mockup-body{grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){.mockup-body{grid-template-columns:minmax(0,1fr)}
 .mockup-chat{border-right:none;border-bottom:1px solid var(--ds-color-border-subtle)}
 }
 .landing-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border-top:1px solid var(--ds-color-text-default)}
@@ -193,7 +193,7 @@ a.ds-button,a.btn{text-decoration:none}
 .landing-step-num{display:block;margin-bottom:var(--ds-space-lg);font-family:var(--ds-font-family-display);font-size:calc(var(--ds-font-size-heading-lg) + var(--ds-space-md));font-weight:var(--ds-font-weight-medium);line-height:var(--ds-font-line-height-display);color:var(--ds-color-text-link)}
 .landing .landing-step-title{margin:0 0 var(--ds-space-sm);color:var(--ds-color-text-default)}
 .landing-step-desc{margin:0;font-size:var(--ds-font-size-body-md);line-height:var(--ds-font-line-height-body);color:var(--ds-color-text-muted)}
-@media (max-width:767px){.landing-steps{grid-template-columns:minmax(0,1fr)}
+@media not all and (min-width:768px){.landing-steps{grid-template-columns:minmax(0,1fr)}
 .landing-step,.landing-step:first-child{padding:var(--ds-space-xl) 0}
 .landing-step + .landing-step{border-left:none;border-top:1px solid var(--ds-color-border-subtle)}
 }
@@ -215,7 +215,7 @@ a.ds-button,a.btn{text-decoration:none}
 @media (max-width:900px){.landing-audience{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-xxl)}
 }
 .landing-pricing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--ds-space-xl);align-items:stretch;max-width:calc(var(--ds-space-xxl) * 26);margin:0 auto}
-@media (max-width:700px){.landing-pricing{grid-template-columns:minmax(0,1fr);max-width:calc(var(--ds-space-xxl) * 13);row-gap:calc(var(--ds-space-xxl) + var(--ds-space-md))}
+@media (max-width:768px){.landing-pricing{grid-template-columns:minmax(0,1fr);max-width:calc(var(--ds-space-xxl) * 13);row-gap:calc(var(--ds-space-xxl) + var(--ds-space-md))}
 }
 .pricing-card{position:relative;display:flex;flex-direction:column;background:var(--ds-color-bg-inverse-raised);border:1px solid var(--ds-color-border-inverse);border-radius:var(--ds-radius-lg);padding:calc(var(--ds-space-xl) + var(--ds-space-xs) - var(--ds-space-xxs)) var(--ds-space-xl);color:var(--ds-color-text-inverse)}
 .pricing-card--pro{background:var(--ds-color-bg-default);border:1px solid var(--ds-color-accent-brand);border-top:4px solid var(--ds-color-accent-brand);color:var(--ds-color-text-default);padding:calc(var(--ds-space-xxl) + var(--ds-space-sm)) var(--ds-space-xxl) var(--ds-space-xxl)}
@@ -260,7 +260,7 @@ a.ds-button,a.btn{text-decoration:none}
 @media (max-width:900px){.landing-footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 .landing-footer-brand{grid-column:1 / -1}
 }
-@media (max-width:480px){.landing-footer-cols{grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){.landing-footer-cols{grid-template-columns:minmax(0,1fr)}
 }
 .landing-footer-brand{align-self:start}
 .landing-footer-heading{margin:0 0 var(--ds-space-md);color:var(--ds-color-text-default);font-size:var(--ds-font-size-label-md);font-weight:var(--ds-font-weight-semibold)}

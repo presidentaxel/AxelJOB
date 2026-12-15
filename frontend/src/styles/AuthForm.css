@@ -52,7 +52,7 @@
 }
 
 /* AXE-1561 : deux colonnes, la mascotte est déjà dans le panneau ; la place va au formulaire. */
-@media (min-width: 901px) {
+@media not all and (max-width: 900px) {
   .auth-layout-card .login-screen-logo {
     display: none;
   }

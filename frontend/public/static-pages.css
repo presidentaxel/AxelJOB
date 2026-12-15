@@ -122,7 +122,7 @@ html.static-page {
   color: var(--ds-color-text-link);
 }
 
-@media (max-width: 767px) {
+@media not all and (min-width: 768px) {
   .button,
   .btn {
     min-height: var(--ds-size-touch-min);
@@ -928,7 +928,7 @@ html.static-page {
 /* ------------------------------------------------------------------ */
 /* Mobile                                                              */
 /* ------------------------------------------------------------------ */
-@media (max-width: 767px) {
+@media not all and (min-width: 768px) {
   :root { --content-section-pad: 3rem; }
 
   .content-hero { padding-top: 56px; padding-bottom: var(--ds-space-xxl); }
