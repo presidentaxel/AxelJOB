@@ -18,6 +18,7 @@ from backend.config import (
     GEMINI_MODEL_DEFAULT,
     MAX_BULLETS_PER_EXPERIENCE,
     cv_bullets,
+    filled_bullets,
     gemini_client,
 )
 from backend.services.cv_language import (
@@ -100,7 +101,7 @@ Règles pour les bullet points (CRITIQUE) :
 - Tu peux insérer un mot-clé de l'offre SEULEMENT s'il s'applique vraiment au contenu original (ex. l'offre demande "Excel" et le bullet parle déjà de tableaux / reporting -> tu peux écrire "Excel"). Si le bullet ne mentionne rien qui touche à ce mot-clé, ne l'ajoute pas.
 - Ne jamais terminer un bullet par des formules plaquées du type « pertinent pour... », « atout pour... », « idéal pour un poste en... », « ce qui est utile pour... ». Ces tournures sonnent artificielles et peu humaines. Chaque bullet doit rester une phrase naturelle sur l'action ou le résultat réalisé, sans ajout en fin de phrase pour « faire le lien » avec le poste. Si le contenu du bullet ne correspond pas à un critère du poste, ne rien ajouter : garder une description claire et honnête de l'expérience.
 - Ne pas inventer de pourcentages, de montants, d'outils ou de méthodologies absents du CV source. En cas de doute, garde le bullet tel quel ou reformule très légèrement.
-- Maximum {MAX_BULLETS_PER_EXPERIENCE} bullet points par expérience (fusionner deux bullets existants uniquement s'ils parlent de la même chose, sans ajouter de contenu). Range les bullets d'une expérience du plus utile au moins utile pour l'offre : si la page déborde, seuls les premiers sont gardés.
+- Rends au plus {MAX_BULLETS_PER_EXPERIENCE} bullet points par expérience : le JSON source peut en contenir plus, garde les plus utiles pour l'offre, dans l'ordre d'utilité (le plus utile en premier). Tu peux fusionner deux bullets proches, sans ajouter de faits.
 - Le champ contexte d'une expérience (taille de la structure, clients, cadre) est une information fiable du candidat : sers-t'en pour comprendre l'expérience et choisir les mots justes, sans le recopier dans les bullets ni le renvoyer.
 
 Tu DOIS :
@@ -146,7 +147,7 @@ def _build_user_prompt(
                 "poste": exp.get("poste", ""),
                 "entreprise": exp.get("entreprise", ""),
                 "contexte": exp.get("contexte", ""),
-                "bullet_points": cv_bullets(exp.get("bullet_points")),
+                "bullet_points": filled_bullets(exp.get("bullet_points")),
             }
         )
 
@@ -198,7 +199,7 @@ def _build_user_prompt(
 À partir du CV source ci-dessus et de l'offre :
 
 1. Réécris le résumé (resume) en 2-3 phrases, ton professionnel et sobre. {profile_anchor_instruction} Texte brut uniquement : aucun formatage, pas d'astérisques (**), pas de gras. Ne pas écrire « je suis un futur [poste] » ni « je suis un professionnel... ». NE JAMAIS utiliser « passionné » ni « passion » (ex. « passionné par l'univers du luxe ») : utiliser « intéressé par », « intérêt pour ». Éviter « une expertise » ; privilégier « compétences », « expérience ». Intègre le titre du poste et des mots-clés sans inventer de faits.
-2. Pour CHAQUE expérience du JSON source (même ordre, mêmes ids), réécris TOUS les bullet_points non vides. Le template visuel importe peu : traite chaque expérience avec le même niveau d'effort. Texte brut uniquement, pas d'astérisques. Ne jamais utiliser « passionné » ni « passion » (utiliser « intéressé par », « intérêt pour »). Chaque bullet doit rester une phrase naturelle sur ce qui est fait (action, résultat). Ne jamais ajouter en fin de phrase des formules comme « pertinent pour... », « atout pour... », « idéal pour un poste en... » - bannir ces tournures. Tu peux intégrer un mot-clé de l'offre dans la phrase seulement s'il décrit vraiment ce qui est déjà dit (ex. remplacer « tableaux » par « Excel » si c'est le cas). Maximum {MAX_BULLETS_PER_EXPERIENCE} bullet points par expérience (fusionne deux bullets sources seulement s'ils traitent le même sujet, sans ajouter de faits). Ne te contente pas de renvoyer les bullets sources inchangés. Garde les mêmes ids.
+2. Pour CHAQUE expérience du JSON source (même ordre, mêmes ids), réécris les bullet_points non vides que tu gardes. Le template visuel importe peu : traite chaque expérience avec le même niveau d'effort. Texte brut uniquement, pas d'astérisques. Ne jamais utiliser « passionné » ni « passion » (utiliser « intéressé par », « intérêt pour »). Chaque bullet doit rester une phrase naturelle sur ce qui est fait (action, résultat). Ne jamais ajouter en fin de phrase des formules comme « pertinent pour... », « atout pour... », « idéal pour un poste en... » - bannir ces tournures. Tu peux intégrer un mot-clé de l'offre dans la phrase seulement s'il décrit vraiment ce qui est déjà dit (ex. remplacer « tableaux » par « Excel » si c'est le cas). Rends au plus {MAX_BULLETS_PER_EXPERIENCE} bullet points par expérience : le JSON source peut en contenir plus, garde les plus utiles pour l'offre, dans l'ordre d'utilité (le plus utile en premier). Tu peux fusionner deux bullets proches, sans ajouter de faits. Ne te contente pas de renvoyer les bullets sources inchangés. Garde les mêmes ids.
 3. Remplis mots_cles_cache avec une seule chaîne d'environ 50 à 60 mots-clés et courtes expressions de l'annonce (séparés par des espaces), pour que les ATS les détectent (outils, compétences, métier, secteur). Exemple : "gestion de projet Python analyse de données Excel reporting data center opérations bureautique autonomie rigueur".
 4. Dans poste_offre, mets UNIQUEMENT l'intitulé du poste (ex. "Gestionnaire Data Center", "Alternance Risk Manager"), sans mot parasite et sans « (H/F) » ni « (F/H) » - les retirer si l'annonce les contient.
 5. Respecte <langue_cv> : suivre le mode (conserver la langue du CV, ou traduire vers celle de l'annonce).
@@ -651,7 +652,7 @@ def adapter_cv_for_step(
                 "poste": exp.get("poste", ""),
                 "entreprise": exp.get("entreprise", ""),
                 "contexte": exp.get("contexte", ""),
-                "bullet_points": cv_bullets(exp.get("bullet_points")),
+                "bullet_points": filled_bullets(exp.get("bullet_points")),
             }
         )
 
@@ -692,7 +693,7 @@ poste_offre = intitulé du poste seul (pas de « offre », « demande », pas de
 
     if step_id == "rewrite_experiences":
         system = f"""Tu es un expert CV / ATS. Tu réécris UNIQUEMENT les bullet_points des expériences.
-Tu ne dois JAMAIS inventer de faits. Garde les mêmes ids. Max {MAX_BULLETS_PER_EXPERIENCE} bullets par expérience. Range les bullets d'une expérience du plus utile au moins utile pour l'offre : si la page déborde, seuls les premiers sont gardés. Texte brut, pas de markdown.
+Tu ne dois JAMAIS inventer de faits. Garde les mêmes ids. Rends au plus {MAX_BULLETS_PER_EXPERIENCE} bullet points par expérience : le JSON source peut en contenir plus, garde les plus utiles pour l'offre, dans l'ordre d'utilité (le plus utile en premier). Tu peux fusionner deux bullets proches, sans ajouter de faits. Texte brut, pas de markdown.
 NE JAMAIS utiliser « passionné » ni « passion ».
 Le champ contexte d'une expérience (taille de la structure, clients, cadre) est une information fiable du candidat : sers-t'en pour comprendre l'expérience et choisir les mots justes, sans le recopier dans les bullets ni le renvoyer.
 Rédige les bullets selon <langue_cv> (conserver ou traduire, sans inventer).
@@ -713,7 +714,7 @@ Retourne UNIQUEMENT un JSON avec la clé : experiences (liste de {{ "id", "bulle
 {json.dumps(experiences_input, ensure_ascii=False, indent=2)}
 </cv_experiences_actuelles>
 
-Réécris tous les bullets non vides pour chaque expérience (mêmes ids). Reste cohérent avec le résumé ci-dessus s'il a été adapté.
+Réécris les bullets que tu gardes pour chaque expérience (mêmes ids, {MAX_BULLETS_PER_EXPERIENCE} au plus). Reste cohérent avec le résumé ci-dessus s'il a été adapté.
 """
         data = _adapt_gemini_json(system, user, user_id, operation)
         raw_exps = data.get("experiences") if isinstance(data.get("experiences"), list) else []

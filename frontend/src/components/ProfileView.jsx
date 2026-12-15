@@ -1121,7 +1121,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
             </div>
             {hidden[j] && (
               <p className="profile-bullet-hidden">
-                Pas affiché dans le CV
+                Pas affiché dans le CV de base
                 <Button
                   variant="link"
                   size="sm"

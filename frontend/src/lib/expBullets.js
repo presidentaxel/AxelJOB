@@ -7,7 +7,7 @@ export function filledBulletCount(bullets) {
   return (bullets || []).filter(filled).length;
 }
 
-/** Pour chaque point : true s'il est rempli mais au-delà des MAX premiers remplis (pas dans le CV). */
+/** Pour chaque point : true s'il est rempli mais au-delà des MAX premiers remplis (pas dans le CV de base). */
 export function bulletHiddenFlags(bullets) {
   let rank = 0;
   return (bullets || []).map((b) => filled(b) && rank++ >= MAX);
@@ -15,14 +15,16 @@ export function bulletHiddenFlags(bullets) {
 
 /** Compteur des points d'une expérience dans le Profil. */
 export function bulletCountLabel(count) {
-  return count > MAX ? `${count} points, ${MAX} dans le CV` : `${count} / ${MAX} points`;
+  return count > MAX ? `${count} points, ${MAX} dans le CV de base` : `${count} / ${MAX} points`;
 }
 
 /** Phrase sous la liste quand le plafond est atteint ou dépassé, sinon null. */
 export function bulletLimitHint(count) {
   if (count < MAX) return null;
-  const why = `${MAX} points maximum : un recruteur lit vite. Si la page déborde, garde tes ${MAX} points les plus forts.`;
-  return count > MAX ? `${why} Remonte ceux à garder, ou fusionne-les.` : why;
+  const head = `${MAX} points maximum : un recruteur lit vite.`;
+  return count > MAX
+    ? `${head} Au-delà, ces points ne sont pas dans ton CV de base, mais l'adaptation peut s'en servir pour une offre.`
+    : `${head} Si la page déborde, garde tes ${MAX} points les plus forts.`;
 }
 
 /** Ajoute le point `index` à la fin du précédent, puis le retire de la liste. */

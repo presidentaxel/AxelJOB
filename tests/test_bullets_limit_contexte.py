@@ -117,7 +117,7 @@ def test_adaptation_sends_contexte_and_cuts_to_five(fake_gemini):
     )
     tweaks = adapter.adapter_cv(_cv(n_bullets=7), OFFRE)
     assert "Agence fictive de 30 personnes" in client.prompts[0]
-    assert "Maximum 5 bullet points" in client.prompts[0]
+    assert "Rends au plus 5 bullet points" in client.prompts[0]
     assert tweaks["experiences"][0]["bullet_points"] == [f"Réécrite {k}" for k in range(1, 6)]
 
 
@@ -127,7 +127,7 @@ def test_adaptation_step_sends_contexte_and_cuts_to_five(fake_gemini):
     )
     delta = adapter.adapter_cv_for_step(_cv(n_bullets=7), OFFRE, None, "rewrite_experiences")
     assert "Agence fictive de 30 personnes" in client.prompts[0]
-    assert "Max 5 bullets" in client.prompts[0]
+    assert "Rends au plus 5 bullet points" in client.prompts[0]
     assert delta["experiences"][0]["bullet_points"] == [f"Réécrite {k}" for k in range(1, 6)]
 
 
@@ -194,8 +194,8 @@ def test_blank_bullets_not_sent_to_ai(fake_gemini):
     )
     tweaks = adapter.adapter_cv(_cv_with_blanks(), OFFRE)
     sent = client.prompts[0]
-    assert '"Puce E"' in sent and '"Puce F"' not in sent and '"   "' not in sent
-    # L'IA n'a rien renvoyé : on garde les points non vides du profil.
+    assert '"Puce F"' in sent and '"   "' not in sent and '""' not in sent
+    # L'IA n'a rien renvoyé : on garde les 5 premiers points remplis du profil.
     assert tweaks["experiences"][0]["bullet_points"] == [
         "Puce A",
         "Puce B",
@@ -203,3 +203,30 @@ def test_blank_bullets_not_sent_to_ai(fake_gemini):
         "Puce D",
         "Puce E",
     ]
+
+
+SEVEN_WITH_ONE_BLANK = ["P1", "P2", "  ", "P3", "P4", "P5", "P6"]
+AI_SEVEN = {"experiences": [{"id": "exp_1", "bullet_points": [f"R{k}" for k in range(1, 8)]}]}
+
+
+def _bullets_sent(prompt: str) -> list[str]:
+    return re.findall(r'"(P\d)"', prompt)
+
+
+def test_ai_gets_all_filled_bullets_and_output_is_cut_to_five(fake_gemini):
+    cv = _cv()
+    cv["experiences"][0]["bullet_points"] = SEVEN_WITH_ONE_BLANK
+    client = fake_gemini({**AI_SEVEN, "resume": "R.", "mots_cles_cache": "", "poste_offre": "P"})
+    tweaks = adapter.adapter_cv(cv, OFFRE)
+    assert _bullets_sent(client.prompts[0]) == ["P1", "P2", "P3", "P4", "P5", "P6"]
+    assert '"  "' not in client.prompts[0]
+    assert tweaks["experiences"][0]["bullet_points"] == ["R1", "R2", "R3", "R4", "R5"]
+
+
+def test_ai_step_gets_all_filled_bullets_and_output_is_cut_to_five(fake_gemini):
+    cv = _cv()
+    cv["experiences"][0]["bullet_points"] = SEVEN_WITH_ONE_BLANK
+    client = fake_gemini(AI_SEVEN)
+    delta = adapter.adapter_cv_for_step(cv, OFFRE, None, "rewrite_experiences")
+    assert _bullets_sent(client.prompts[0]) == ["P1", "P2", "P3", "P4", "P5", "P6"]
+    assert delta["experiences"][0]["bullet_points"] == ["R1", "R2", "R3", "R4", "R5"]

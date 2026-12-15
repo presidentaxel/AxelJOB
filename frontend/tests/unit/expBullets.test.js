@@ -24,7 +24,7 @@ test('le plafond front vaut celui du back', () => {
 test('compteur : « n / 5 points », puis ce qui va dans le CV', () => {
   assert.equal(bulletCountLabel(3), '3 / 5 points');
   assert.equal(bulletCountLabel(5), '5 / 5 points');
-  assert.equal(bulletCountLabel(7), '7 points, 5 dans le CV');
+  assert.equal(bulletCountLabel(7), '7 points, 5 dans le CV de base');
 });
 
 test('les points vides ne comptent pas', () => {
@@ -41,14 +41,17 @@ test('pas affiché : seulement les points remplis au-delà des 5 premiers rempli
   assert.equal(bulletHiddenFlags(list)[6], false); // un point vide reste éditable, sans marque
 });
 
-test('explication seulement à partir de 5 points, sans promettre un choix de l’adaptation', () => {
+test('explication à partir de 5 points ; au-delà, l’adaptation peut se servir des points en trop', () => {
   assert.equal(bulletLimitHint(4), null);
   assert.equal(
     bulletLimitHint(5),
     '5 points maximum : un recruteur lit vite. Si la page déborde, garde tes 5 points les plus forts.',
   );
   assert.doesNotMatch(bulletLimitHint(5), /adaptation/);
-  assert.match(bulletLimitHint(6), /Remonte ceux à garder, ou fusionne-les\.$/);
+  assert.equal(
+    bulletLimitHint(6),
+    "5 points maximum : un recruteur lit vite. Au-delà, ces points ne sont pas dans ton CV de base, mais l'adaptation peut s'en servir pour une offre.",
+  );
 });
 
 test('fusion : le texte rejoint le point précédent, le point disparaît', () => {
@@ -61,7 +64,7 @@ test('fusion : le texte rejoint le point précédent, le point disparaît', () =
 test('Profil : bouton désactivé au plafond, points en trop marqués et fusionnables, annulation', () => {
   const src = readFileSync(new URL('../../src/components/ProfileView.jsx', import.meta.url), 'utf8');
   assert.match(src, /disabled=\{Boolean\(limitHint\)\}/);
-  assert.match(src, /Pas affiché dans le CV/);
+  assert.match(src, /Pas affiché dans le CV de base/);
   assert.match(src, /if \(filledBulletCount\(bullets\) >= MAX_BULLETS_PER_EXPERIENCE\) return prev;/);
   assert.match(src, /aria-label=\{`Fusionner le point \$\{j \+ 1\} avec le point \$\{j\}`\}/);
   assert.match(src, /Fusionné\s*<Button variant="link" size="sm" onClick=\{undoMerge\}>Annuler<\/Button>/);
