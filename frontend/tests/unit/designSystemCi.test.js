@@ -60,6 +60,16 @@ test('l’allowlist réelle est du JSON avec des chemins posix', async () => {
   }
 });
 
+test('l’allowlist JSX est du JSON avec des chemins posix de fichiers .jsx', async () => {
+  const files = loadAllowlist(
+    await readFile(path.join(FRONTEND_ROOT, 'scripts/jsx-hex-allowlist.json'), 'utf8'),
+  );
+  for (const rel of files) {
+    assert.equal(rel.includes('\\'), false);
+    assert.ok(rel.endsWith('.jsx'), rel);
+  }
+});
+
 test('checkTokenDrift est vert sur le working tree actuel', () => {
   const result = checkTokenDrift();
   assert.equal(result.ok, true, result.message);

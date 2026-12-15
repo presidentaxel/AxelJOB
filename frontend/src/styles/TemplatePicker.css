@@ -160,7 +160,7 @@
   flex-shrink: 0;
   display: inline-flex;
   vertical-align: middle;
-  color: var(--muted, #64748b);
+  color: var(--muted);
 }
 
 .tpl-separator {
@@ -177,7 +177,7 @@
   height: 36px;
   border-radius: 2px;
   overflow: hidden;
-  background: #fff;
+  background: var(--ds-color-bg-default);
   border: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -223,7 +223,7 @@
 
 .tpl-mini-ln {
   height: 1.5px;
-  background: #d1d5db;
+  background: var(--ds-color-border-default);
   border-radius: 0.5px;
 }
 
@@ -302,7 +302,7 @@
 
 .tpl-cdot--on {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1.5px #fff;
+  box-shadow: inset 0 0 0 1.5px var(--ds-color-bg-default);
 }
 
 .tpl-cinput-wrap {
@@ -343,7 +343,7 @@
   height: 18px;
   border-radius: 9px;
   border: none;
-  background: #d1d5db;
+  background: var(--ds-color-border-default);
   cursor: pointer;
   position: relative;
   padding: 0;
@@ -359,7 +359,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--ds-color-bg-default);
   position: absolute;
   top: 2px;
   left: 2px;
@@ -740,7 +740,7 @@
 .tpl-modal-card-custom-resend {
   margin: 8px 0 12px;
   font-size: var(--ds-font-size-caption);
-  color: var(--text-muted, #64748b);
+  color: var(--ds-color-text-subtle);
   line-height: 1.35;
 }
 
@@ -756,7 +756,7 @@
 .tpl-modal-card-custom-error {
   margin: 8px 0 0;
   font-size: var(--ds-font-size-caption);
-  color: var(--error, #dc2626);
+  color: var(--ds-color-text-danger);
 }
 
 .tpl-modal-card-custom-title {
@@ -883,7 +883,7 @@
 }
 
 .tpl-settings-card {
-  background: color-mix(in srgb, var(--bg-secondary, #f8fafc) 85%, var(--bg));
+  background: color-mix(in srgb, var(--ds-color-bg-subtle) 85%, var(--bg));
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 8px);
   padding: 14px 12px;
@@ -1309,7 +1309,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-secondary, #f1f5f9);
+  background: var(--ds-color-bg-subtle);
 }
 
 .tpl-options-modal-preview-bar {
@@ -1364,7 +1364,7 @@
   border: none;
   min-height: 200px;
   vertical-align: top;
-  background: #fff;
+  background: var(--ds-color-bg-default);
   overflow: hidden;
 }
 

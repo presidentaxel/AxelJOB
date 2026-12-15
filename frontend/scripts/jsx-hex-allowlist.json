@@ -1,0 +1,16 @@
+{
+  "note": "AXE-1569 : seuls les fichiers qui dessinent un CV ou portent ses couleurs (gabarits, aperçus, canvas, couleurs par défaut des blocs) gardent des hex. L'interface passe par les tokens --ds-*. La liste ne peut que rétrécir.",
+  "files": [
+    "components/TemplateModal.jsx",
+    "components/TemplatePicker.jsx",
+    "components/editor/CanvasIconGlyph.jsx",
+    "components/editor/CanvasShapeSvg.jsx",
+    "components/editor/EditorBlockInspectorPanel.jsx",
+    "components/editor/EditorCanvaSidebar.jsx",
+    "components/editor/EditorCanvaStylePanels.jsx",
+    "components/editor/EditorInspectorField.jsx",
+    "components/editor/FreeCanvas.jsx",
+    "components/editor/FreeCanvasBlock.jsx",
+    "components/editor/ImportLayoutMiniPreview.jsx"
+  ]
+}

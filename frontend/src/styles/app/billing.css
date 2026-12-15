@@ -39,7 +39,7 @@
 }
 
 .pro-check {
-  color: #10b981;
+  color: var(--ds-color-feedback-success);
   font-weight: 500;
   font-size: var(--ds-font-size-body-md);
   flex-shrink: 0;

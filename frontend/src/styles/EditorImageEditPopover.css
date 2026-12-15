@@ -122,10 +122,10 @@
   height: 100%;
   background: repeating-linear-gradient(
     45deg,
-    #e5e7eb,
-    #e5e7eb 8px,
-    #f8fafc 8px,
-    #f8fafc 16px
+    var(--ds-color-bg-subtle-deep),
+    var(--ds-color-bg-subtle-deep) 8px,
+    var(--ds-color-bg-subtle) 8px,
+    var(--ds-color-bg-subtle) 16px
   );
 }
 

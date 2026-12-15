@@ -15,7 +15,7 @@ Primitives  →  Sémantique  →  Composant
 - **Sémantique** (`color.action.primary.bg`, `color.text.muted`) : 90 % du CSS.
 - **Composant** : classes `.ds-button--*` / `.ds-input`. Elles ne référencent que du sémantique.
 
-Règle : **aucun nouvel hex dans un fichier UI**. Si la marque change, on touche le JSON. Des CSS historiques gardent des hex : ils sont listés dans `frontend/scripts/css-hex-allowlist.json`, qui ne doit que rétrécir.
+Règle : **aucun nouvel hex dans un fichier UI**. Si la marque change, on touche le JSON. Seuls les fichiers de rendu des CV (gabarits, aperçu, canvas) gardent des hex : ils sont listés dans `frontend/scripts/css-hex-allowlist.json` et `frontend/scripts/jsx-hex-allowlist.json`, qui ne doivent que rétrécir. Les marques tierces passent par un token (`action.linkedin`) ou un SVG dans `src/assets/` (logo Google).
 
 ## Convention de nommage
 
@@ -152,4 +152,4 @@ Motion fine au-delà de duration/easing, iconographie, gouvernance draft/beta/st
 
 Statut v2 : **beta** (palette Axel, AXE-468). Contribuer en étendant `tokens.json` (sémantique d’abord), puis `npm run tokens`.
 
-CI : `npm run tokens:check` échoue si `ds-tokens.generated.css` a divergé de `tokens.json`. `npm run lint:css-hex` refuse tout hex dans `frontend/src` (`*.css`) — exception permanente : le généré ; allowlist transitoire vidée par AXE-355. `npm run lint:css-font-size` refuse tout `font-size` en px ou en rem hors `var(--ds-font-size-*)` (AXE-1560) ; sa liste d'exceptions (`css-font-size-allowlist.json`) est vide et le reste.
+CI : `npm run tokens:check` échoue si `ds-tokens.generated.css` a divergé de `tokens.json`. `npm run lint:css-hex` refuse tout hex dans `frontend/src` (`*.css` et `*.jsx`, AXE-1569) ; exception permanente : le généré ; listes d'exceptions réservées au rendu des CV. `npm run lint:css-font-size` refuse tout `font-size` en px ou en rem hors `var(--ds-font-size-*)` (AXE-1560) ; sa liste d'exceptions (`css-font-size-allowlist.json`) est vide et le reste.

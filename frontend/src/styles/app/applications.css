@@ -248,7 +248,7 @@
   padding: 0.55rem 0.75rem;
   border: 1.5px dashed var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-page, #f8fafc);
+  background: var(--bg-page);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
   font-size: var(--ds-font-size-label-sm);
@@ -330,7 +330,7 @@
 
 .app-status-dot--a_postuler { background: var(--muted); }
 .app-status-dot--candidature_envoyee { background: var(--accent); }
-.app-status-dot--reponse_recue { background: #3b82f6; }
+.app-status-dot--reponse_recue { background: var(--ds-color-feedback-info); }
 .app-status-dot--interview { background: var(--warning); }
 .app-status-dot--refus { background: var(--danger); }
 .app-status-dot--offre { background: var(--success); }
@@ -542,7 +542,7 @@
 .application-card .btn-view {
   background: var(--accent);
   border: 1px solid var(--accent);
-  color: #fff;
+  color: var(--ds-color-text-inverse);
 }
 
 .application-card .btn-view:hover {

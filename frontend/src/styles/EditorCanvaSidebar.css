@@ -547,7 +547,7 @@
   border: none;
   border-radius: 4px;
   background: rgba(23, 23, 28, 0.72);
-  color: #fff;
+  color: var(--ds-color-text-inverse);
   display: flex;
   align-items: center;
   justify-content: center;

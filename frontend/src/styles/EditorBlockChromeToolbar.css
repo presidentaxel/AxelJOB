@@ -41,10 +41,10 @@
 
 .editor-block-chrome-toolbar__btn--danger {
   color: var(--color-error);
-  border-color: #fecaca;
-  background: #fef2f2;
+  border-color: color-mix(in srgb, var(--ds-color-feedback-error) 30%, var(--ds-color-bg-default));
+  background: var(--ds-color-feedback-error-subtle);
 }
 
 .editor-block-chrome-toolbar__btn--danger:hover {
-  background: #fee2e2;
+  background: var(--ds-color-feedback-error-subtle);
 }

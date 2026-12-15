@@ -517,10 +517,11 @@ const EXEMPLES_ANNONCES = [
 /** Aperçu démo vert instantané (pas d’appel API) si le profil est encore vide à l’étape 3 du tutoriel. */
 const TOUR_INSTANT_GREEN_DEMO_HTML = `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="/ds-tokens.css"/>
 <style>
-  body{font-family:Plus Jakarta Sans,system-ui,sans-serif;padding:1.5rem;max-width:520px;margin:0 auto;background:#fafafa;color:#1e293b;line-height:1.55;font-size:15px;}
+  body{font-family:Plus Jakarta Sans,system-ui,sans-serif;padding:1.5rem;max-width:520px;margin:0 auto;background:var(--ds-color-bg-subtle);color:var(--ds-color-text-default);line-height:1.55;font-size:15px;}
   .fake-h{font-size:1.05rem;font-weight:700;margin:0 0 0.75rem;}
-  .fake-p{margin:0.4rem 0;font-size:0.88rem;color:#475569;}
+  .fake-p{margin:0.4rem 0;font-size:0.88rem;color:var(--ds-color-text-muted);}
   .cv-changed{background:rgba(34,197,94,0.38);padding:0 3px;border-radius:3px;}
 </style></head><body>
   <p class="fake-h">Exemple : surlignage vert</p>
@@ -1144,7 +1145,7 @@ export default function App() {
    *
    * Probleme resolu : les `templateOptions` (couleurs, polices, booleens
    * d affichage) sont specifiques a chaque template. Si l user passe d un
-   * template avec en-tete fonce (header_color: #1e293b par exemple) a un
+   * template avec en-tete fonce (header_color sombre par exemple) a un
    * template a en-tete blanc, l ancienne couleur reste appliquee via
    * `--cv-header-color`, ce qui peut rendre le header illisible (texte
    * blanc sur fond blanc).
@@ -1708,7 +1709,7 @@ export default function App() {
 
   const loadInitialPreview = async (tid = templateId, opts = templateOptions) => {
     if (!session) {
-      setPreviewHtml('<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Connecte-toi pour voir l\'aperçu de ton CV.</p></div>');
+      setPreviewHtml('<link rel="stylesheet" href="/ds-tokens.css"><div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ds-color-text-subtle);font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Connecte-toi pour voir l\'aperçu de ton CV.</p></div>');
       return;
     }
     try {
@@ -1719,7 +1720,7 @@ export default function App() {
       const html = await apiGet(`/api/cv/preview?${params.toString()}`);
       setPreviewHtml(html);
     } catch {
-      setPreviewHtml('<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Complète ton profil pour voir l\'aperçu de ton CV ici.</p></div>');
+      setPreviewHtml('<link rel="stylesheet" href="/ds-tokens.css"><div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ds-color-text-subtle);font-family:Plus Jakarta Sans,sans-serif;padding:2rem;text-align:center"><p>Complète ton profil pour voir l\'aperçu de ton CV ici.</p></div>');
     }
   };
 
