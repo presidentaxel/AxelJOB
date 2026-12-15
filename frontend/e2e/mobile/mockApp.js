@@ -74,7 +74,7 @@ export async function signInWithStoredSession(page) {
       delete window.showSaveFilePicker;
       delete window.showDirectoryPicker;
       // Bandeau cookies déjà répondu (refus) : il couvrirait le bas de l'écran.
-      window.localStorage.setItem('axel_job_consent_v1', JSON.stringify({ v: 1, analytics: false, marketing: false, t: Date.now() }));
+      window.localStorage.setItem('axel_job_consent_v1', JSON.stringify({ v: 1, analytics: false, t: Date.now() }));
       // Visite guidée déjà vue : elle masquerait l'écran testé.
       window.localStorage.setItem('cv_bot_tour_done_main', '1');
       window.localStorage.setItem(`cv_bot_tour_done_main_phase1_${uid}`, '1');
