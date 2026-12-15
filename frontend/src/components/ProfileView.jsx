@@ -1578,7 +1578,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
             optionsPreviewLoading={profilePreviewLoading}
             profileLayout={cv?.layout}
             onBetaUnavailable={() => {
-              setError('Crée d’abord un design en activant le nouvel éditeur, puis choisis « Nouvel éditeur » ici.');
+              setError('Crée d’abord un design en activant le nouvel éditeur (Paramètres → Éditeur), puis choisis « Nouvel éditeur » ici.');
             }}
             barActions={(
               <button

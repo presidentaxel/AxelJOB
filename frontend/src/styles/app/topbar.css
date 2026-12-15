@@ -30,9 +30,11 @@
   object-fit: contain;
 }
 
+/* Logo-texte en Fraunces, comme sur le site (AXE-1565). */
 .topbar-brand {
-  font-weight: 500;
-  font-size: 0.9375rem;
+  font-family: var(--ds-font-family-display);
+  font-weight: var(--ds-font-weight-medium);
+  font-size: var(--ds-font-size-heading-sm);
   color: var(--color-ink);
   letter-spacing: -0.02em;
 }
@@ -51,7 +53,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.75rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   color: var(--color-muted);
   text-decoration: none;
@@ -90,8 +92,9 @@
   color: var(--color-on-dark);
   border: none;
   border-radius: var(--radius-pill);
+  min-height: var(--ds-size-button-sm);
   padding: 0.45rem 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   cursor: pointer;
   transition: opacity 0.15s;
@@ -117,8 +120,9 @@
   color: var(--color-on-primary);
   border: none;
   border-radius: var(--radius-pill);
-  padding: 0.35rem 0.75rem;
-  font-size: 0.75rem;
+  min-height: var(--ds-size-button-sm);
+  padding: 0.35rem 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -129,8 +133,8 @@
   background: transparent;
   border: 1px solid var(--color-hairline);
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  width: var(--ds-size-button-sm);
+  height: var(--ds-size-button-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -304,15 +308,14 @@
 
 /* Barre ordinateur compacte entre le téléphone (≤ 768 px, barre mobile) et 1024 px :
    sans le nom de l'app, pour que liens et actions ne se chevauchent pas (AXE-1302).
-   Les liens gardent leur texte ; l'interrupteur Beta perd ses libellés sous 1100 px. */
+   Les liens gardent leur texte. */
 @media (max-width: 1024px) {
   .topbar-brand {
     display: none;
   }
 }
 
-/* Sous 900 px : « Adapter mon CV » devient « Adapter » (comme l'onglet mobile) et les liens
-   se resserrent, pour garder le libellé « Nouvel éditeur » de l'interrupteur. */
+/* Sous 900 px : « Adapter mon CV » devient « Adapter » (comme l'onglet mobile) et les liens se resserrent. */
 @media (max-width: 900px) {
   .topbar-nav {
     margin-left: var(--space-sm, 8px);
@@ -413,17 +416,24 @@
 .account-mobile-signout {
   margin-top: var(--ds-space-xl);
 }
-/* Code partenaire dans Compte sur téléphone (AXE-1305) : 16 px (pas de zoom iOS), zones de 44 px. */
-.account-mobile-code {
-  margin-top: var(--ds-space-xl);
+/* Code partenaire dans Paramètres > Compte (AXE-1565). */
+.settings-partner-code {
+  max-width: 24rem;
+  margin: var(--ds-space-md) 0;
 }
-.account-mobile-code .topbar-account-code {
+.settings-partner-code .topbar-account-code {
   padding: 0;
 }
-.account-mobile-code .topbar-account-code-input,
-.account-mobile-code .topbar-account-code-submit {
-  height: var(--ds-size-touch-min);
-  font-size: 1rem;
+/* Téléphone (AXE-1305) : 16 px (pas de zoom iOS), zones de 44 px. */
+@media (max-width: 768px) {
+  .settings-partner-code {
+    max-width: none;
+  }
+  .settings-partner-code .topbar-account-code-input,
+  .settings-partner-code .topbar-account-code-submit {
+    height: var(--ds-size-touch-min);
+    font-size: 1rem;
+  }
 }
 
 /* Clavier ouvert (un champ de saisie a le focus) : les onglets disparaissent,
