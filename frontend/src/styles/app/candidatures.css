@@ -1,10 +1,10 @@
 /**
  * Page Mes candidatures - design Axel (tokens --ds-*).
- * Canvas blanc, profondeur par règles hairline et un seul bloc stone (product-card).
+ * Fond crème de l'app, cartes blanches, profondeur par règles hairline et un seul bloc stone (product-card).
  *  Voir docs/design-system.md - product-card, research-table, button-primary.
  */
 
-/* ── Page : canvas blanc, scroll unique sur le board (pas page + colonnes) ── */
+/* ── Page : fond crème, scroll unique sur le board (pas page + colonnes) ── */
 .view-candidatures.app-page,
 .view-candidatures {
   display: flex;
@@ -12,13 +12,13 @@
   flex: 1;
   min-height: 0;
   width: 100%;
-  background: var(--ds-color-bg-default);
+  background: var(--ds-color-bg-subtle);
   overflow: hidden;
 }
 
 .view-candidatures .page-content.applications-full,
 .view-candidatures .applications-full {
-  background: var(--color-canvas);
+  background: var(--ds-color-bg-subtle);
   padding: 0;
   display: flex;
   flex-direction: column;

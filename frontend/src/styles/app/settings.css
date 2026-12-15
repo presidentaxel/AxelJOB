@@ -2,10 +2,6 @@
  * Page Paramètres — rail + stack (AXE-384/385) + IA allégée (AXE-386).
  */
 
-.view-settings {
-  background: var(--ds-color-bg-default);
-}
-
 .view-settings .page-header {
   background: var(--ds-color-bg-default);
   border-bottom: 1px solid var(--ds-color-border-default);
@@ -18,7 +14,6 @@
   width: 100%;
   margin: 0;
   padding: 0 var(--ds-space-xl) var(--ds-space-xxl);
-  background: var(--ds-color-bg-default);
   box-sizing: border-box;
 }
 
@@ -73,7 +68,7 @@
 
 .settings-rail-link:hover {
   color: var(--ds-color-text-default);
-  background: var(--ds-color-bg-subtle);
+  background: var(--ds-color-bg-subtle-deep);
 }
 
 .settings-rail-link.is-active,
@@ -81,7 +76,7 @@
   color: var(--ds-color-text-default);
   font-weight: 500;
   border-left-color: var(--ds-color-action-primary-bg);
-  background: var(--ds-color-bg-subtle);
+  background: var(--ds-color-bg-subtle-deep);
 }
 
 .settings-rail-link:focus-visible {
@@ -276,7 +271,7 @@
   font-size: 0.75rem;
   line-height: 1.45;
   color: var(--ds-color-text-muted);
-  background: var(--ds-color-bg-subtle);
+  background: var(--ds-color-bg-default);
   border-radius: var(--ds-radius-xs);
 }
 
@@ -367,12 +362,12 @@
   font-size: 0.75rem;
   font-weight: 500;
   border-radius: var(--ds-radius-xs);
-  background: var(--ds-color-bg-subtle);
+  background: var(--ds-color-bg-subtle-deep);
   color: var(--ds-color-text-default);
 }
 
 .settings-plan-badge--pro {
-  background: var(--ds-color-bg-subtle);
+  background: var(--ds-color-bg-subtle-deep);
   color: var(--ds-color-action-primary-bg);
 }
 
@@ -498,13 +493,13 @@
   }
 
   .settings-rail-link:hover {
-    background: var(--ds-color-bg-subtle);
+    background: var(--ds-color-bg-subtle-deep);
   }
 
   .settings-rail-link.is-active,
   .settings-rail-link[aria-current='true'] {
     border-color: var(--ds-color-action-primary-bg);
-    background: var(--ds-color-bg-subtle);
+    background: var(--ds-color-bg-subtle-deep);
     color: var(--ds-color-text-default);
   }
 

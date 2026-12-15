@@ -1,8 +1,10 @@
 /**
  * Pages internes /app - en-têtes, structure, bandeaux.
+ * Un seul fond d'app (crème), panneaux et cartes en blanc par-dessus (AXE-1566).
  */
 .app-page {
   flex: 1;
+  background: var(--ds-color-bg-subtle);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -28,6 +30,8 @@
   gap: var(--ds-space-md);
   min-width: 0;
   width: 100%;
+  /* Même hauteur avec ou sans bouton d'action : le titre ne bouge pas d'un onglet à l'autre (AXE-1566). */
+  min-height: var(--ds-size-button-sm);
   container-type: inline-size;
   container-name: page-title-row;
 }
@@ -57,6 +61,8 @@
 
 .app-page .page-title {
   margin: 0;
+  /* Titre de page en Fraunces, comme le site ; le reste de l'app reste en Inter (AXE-1566). */
+  font-family: var(--ds-font-family-display);
   font-size: 1.25rem;
   font-weight: 500;
   color: var(--color-ink);
@@ -139,11 +145,6 @@
   gap: 0;
   min-height: 0;
   padding: 0;
-}
-
-.view-profil .page-header {
-  padding-left: var(--ds-space-md);
-  padding-right: var(--ds-space-md);
 }
 
 .view-profil .page-content {
