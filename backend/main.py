@@ -3183,17 +3183,16 @@ def api_support_ticket(request: Request, body: SupportTicketBody):
         raise HTTPException(status_code=400, detail="Sujet trop long.")
     if len(message) > 8000:
         raise HTTPException(status_code=400, detail="Message trop long.")
-    if not SUPPORT_EMAIL:
-        raise HTTPException(status_code=503, detail="Support non configuré (SUPPORT_EMAIL).")
     try:
         ticket_id = save_support_ticket(user_id, subject=subject, message=message)
     except SupportTicketUnavailable as exc:
         raise HTTPException(
             status_code=503, detail=support_ticket_failure_detail(None, production=True)
         ) from exc
-    send_error = _send_support_ticket_email(SUPPORT_EMAIL, ticket_id)
-    if send_error:
-        raise HTTPException(status_code=503, detail=send_error)
+    # Le ticket est en base : un échec de la notification ne doit pas faire renvoyer le message.
+    send_error = _send_support_ticket_email(SUPPORT_EMAIL, ticket_id) if SUPPORT_EMAIL else None
+    if not SUPPORT_EMAIL or send_error:
+        logger.warning("Support ticket %s stored without notification email", ticket_id)
     return {"ok": True, "email": user_email}
 
 
