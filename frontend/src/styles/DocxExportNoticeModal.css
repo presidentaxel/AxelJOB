@@ -28,7 +28,7 @@
   display: block;
   margin-bottom: 4px;
   font-family: var(--ds-font-family-mono);
-  font-size: 12px;
+  font-size: var(--ds-font-size-caption);
   font-weight: 400;
   letter-spacing: 0.28px;
   text-transform: uppercase;
@@ -38,7 +38,7 @@
 .docx-export-notice-modal__head h3 {
   margin: 0;
   font-family: var(--ds-font-family-body);
-  font-size: 24px;
+  font-size: var(--ds-font-size-heading-md);
   font-weight: 400;
   line-height: 1.3;
   color: var(--color-ink);
@@ -48,7 +48,7 @@
   border: 0;
   background: transparent;
   color: var(--color-slate);
-  font-size: 22px;
+  font-size: var(--ds-font-size-heading-sm);
   line-height: 1;
   cursor: pointer;
   padding: 0 4px;
@@ -56,7 +56,7 @@
 
 .docx-export-notice-modal__copy {
   margin: 12px 0 0;
-  font-size: 16px;
+  font-size: var(--ds-font-size-body-md);
   line-height: 1.5;
   color: var(--color-body-muted);
 }
@@ -66,7 +66,7 @@
   align-items: flex-start;
   gap: 8px;
   margin-top: 14px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.4;
   color: var(--color-ink);
   cursor: pointer;
@@ -90,7 +90,7 @@
   color: var(--color-primary);
   border-radius: 32px;
   padding: 8px 16px;
-  font-size: 14px;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   cursor: pointer;
 }

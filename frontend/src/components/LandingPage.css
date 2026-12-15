@@ -152,7 +152,7 @@
   margin: 0 auto;
   max-width: 16em;
   color: inherit;
-  font-size: clamp(2.125rem, 1.2rem + 3.2vw, var(--ds-font-size-display-md));
+  font-size: clamp(var(--ds-font-size-heading-lg), var(--ds-font-size-body-lg) + 3.2vw, var(--ds-font-size-display-md));
   line-height: var(--ds-font-line-height-heading);
   letter-spacing: var(--ds-font-letter-spacing-heading-xl);
   text-wrap: balance;
@@ -210,7 +210,7 @@
 .landing .landing-hero-title {
   margin: 0 0 calc(var(--ds-space-xl) - var(--ds-space-xxs));
   color: var(--ds-color-text-default);
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(var(--ds-font-size-heading-xl), 5vw, var(--ds-font-size-display-lg));
   line-height: var(--ds-font-line-height-display);
   text-wrap: balance;
 }
@@ -771,7 +771,7 @@
 .landing-faq-question {
   margin: 0;
   font-family: var(--ds-font-family-body);
-  font-size: 17px;
+  font-size: var(--ds-font-size-body-md);
   font-weight: var(--ds-font-weight-semibold);
   line-height: var(--ds-font-line-height-feature);
   color: var(--ds-color-text-default);
@@ -841,7 +841,7 @@
   margin: 0 auto var(--ds-space-lg);
   max-width: 16em;
   color: inherit;
-  font-size: clamp(2.125rem, 1.2rem + 3.2vw, var(--ds-font-size-display-md));
+  font-size: clamp(var(--ds-font-size-heading-lg), var(--ds-font-size-body-lg) + 3.2vw, var(--ds-font-size-display-md));
   line-height: var(--ds-font-line-height-heading);
   letter-spacing: var(--ds-font-letter-spacing-heading-xl);
   text-wrap: balance;

@@ -51,13 +51,13 @@
 
 .btn-new-adapt-session {
   flex-shrink: 0;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   white-space: nowrap;
 }
 
 .app-page .page-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--ds-font-size-heading-sm);
   font-weight: 500;
   color: var(--color-ink);
   letter-spacing: -0.02em;
@@ -76,7 +76,7 @@
   border: 1px solid var(--color-hairline);
   background: var(--color-canvas);
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -96,7 +96,7 @@
 
 .app-page .page-subtitle {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--color-body-muted);
   flex: 1 1 auto;
   min-width: 0;
@@ -180,7 +180,7 @@
   padding: 0.5rem 1rem;
   background: var(--color-pale-blue);
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--text);
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -188,7 +188,7 @@
 
 .free-plan-banner .ds-button,
 .free-plan-banner .btn {
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   padding: 0.3rem 0.75rem;
 }
 
@@ -200,7 +200,7 @@
   padding: 0.45rem 1rem;
   background: var(--color-canvas-lavender);
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--color-body-muted);
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -257,7 +257,7 @@
 
 .onboarding-banner-text {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   color: var(--text);
   flex: 1;
   min-width: 200px;
@@ -269,7 +269,7 @@
   border: none;
   background: transparent;
   color: var(--muted);
-  font-size: 1.25rem;
+  font-size: var(--ds-font-size-heading-sm);
   line-height: 1;
   cursor: pointer;
   border-radius: var(--radius-sm);

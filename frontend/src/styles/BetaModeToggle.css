@@ -1,4 +1,4 @@
-/* Toggle Stable / Beta dans la topbar.
+/* Toggle Stable / Beta, dans Paramètres > Éditeur (AXE-1565).
  * Styles isolés et dédiés pour ne pas dépendre du thème global.
  * Voir frontend/src/components/BetaModeToggle.jsx.
  */
@@ -8,7 +8,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--app-font-family);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: #696969;
   user-select: none;
@@ -86,7 +86,7 @@
   color: white;
   padding: 0.1rem 0.35rem;
   border-radius: 0.3rem;
-  font-size: 0.6rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   letter-spacing: 0.04em;
   margin-left: 0.3rem;
@@ -97,13 +97,4 @@
 .beta-mode-toggle-checkbox:focus-visible + .beta-mode-toggle-track {
   outline: 2px solid var(--ds-color-border-focus);
   outline-offset: 2px;
-}
-
-/* En dessous de 1024px, la barre est plus étroite : on retire « Classique » et on garde
- * « Nouvel éditeur », qui explique l'interrupteur (et son badge NEW quand il est actif).
- * Sous 768px, l'interrupteur n'est pas affiché (barre mobile, AXE-1302). */
-@media (max-width: 1024px) {
-  .beta-mode-toggle-label-left {
-    display: none;
-  }
 }

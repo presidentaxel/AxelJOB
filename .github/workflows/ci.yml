@@ -109,6 +109,8 @@ jobs:
 
       - name: Lint CSS breakpoints
         run: npm run lint:css-breakpoints
+      - name: Lint CSS font-size
+        run: npm run lint:css-font-size
 
       - name: Build
         run: npm run build

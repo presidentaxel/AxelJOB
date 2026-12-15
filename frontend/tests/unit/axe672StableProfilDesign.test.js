@@ -11,10 +11,12 @@ const src = readFileSync(new URL('../../src/components/ProfileView.jsx', import.
 test('l’en-tête Stable utilise Button et les rôles typo', () => {
   const start = src.indexOf('className="profile-header"');
   const header = src.slice(start, start + 1400);
-  assert.match(header, /ds-label-md/);
+  assert.match(header, /ds-body-sm/);
   assert.match(header, /size="sm"/);
   assert.match(header, /variant="secondary"/);
-  assert.match(header, /variant="primary"/);
+  // AXE-1562 : enregistrement automatique, plus de bouton Enregistrer.
+  assert.doesNotMatch(header, />\s*Enregistrer\s*</);
+  assert.match(header, /role="status"/);
   assert.doesNotMatch(header, /btn-import-cv/);
   assert.doesNotMatch(src, /btn btn-import-cv/);
 });
