@@ -25,7 +25,7 @@ if str(CV_BOT_ROOT) not in sys.path:
 from backend.config import API_BASE_URL
 from backend.css_sanitize import sanitize_css_for_style_tag
 from backend.cv_pdf_dispatch import pdf_engine_is_chromium
-from backend.services import cv_render_helpers
+from backend.services import cv_guide, cv_render_helpers
 from backend.template_registry import DEFAULT_TEMPLATE_ID
 
 # Caches Jinja & CSS partagés entre tous les renders.
@@ -116,6 +116,7 @@ def render_cv_html(
     template_id: str | None = None,
     template_options: dict | None = None,
     selection_a4: dict | None = None,
+    guide: bool = False,
 ) -> str:
     """
     Rend le HTML complet du CV (template + CSS inliné + variables :root + options preview/PDF).
@@ -124,6 +125,8 @@ def render_cv_html(
     - for_preview et for_pdf sont indépendants ; pour un PDF aligné sur l’aperçu : for_preview=True, for_pdf=True.
     - for_pdf=True désactive preview_responsive (overflow/hauteurs qui cassent WeasyPrint).
     - Les chemins photo et assets utilisent CV_BOT_ROOT comme dans l’API.
+    - guide=True (aperçu du CV de base seulement, AXE-1654) : champs vides remplacés par un texte
+      guide grisé. Jamais pour un PDF ni un export.
     """
     from backend.services.adapter import _strip_h_f
     from backend.services.photo_assets import ensure_compressed_photo, get_photo_url_for_cv
@@ -169,6 +172,9 @@ def render_cv_html(
 
     if not show_photo:
         cv = {**cv, "photo_url": None}
+
+    if guide and not for_pdf:
+        cv = cv_guide.with_guide(cv)
 
     ctx = dict(cv)
     ctx["for_preview"] = for_preview
@@ -472,6 +478,8 @@ def render_cv_html(
         html_str = html_str.replace("</head>", preview_responsive + "</head>", 1)
         if preview_ats_keywords and not for_pdf:
             html_str = cv_render_helpers.ats_highlight_preview_body(html_str, preview_ats_keywords)
+    if guide and not for_pdf:
+        html_str = cv_guide.mark_guide_html(html_str)
     return html_str
 
 

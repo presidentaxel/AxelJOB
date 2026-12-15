@@ -407,6 +407,8 @@ class RenderHtmlBody(BaseModel):
     template_options: dict | None = None
     selection_a4: dict | None = None
     layout: dict | None = None
+    # AXE-1654 : aperçu du CV de base seulement, champs vides remplacés par un texte guide grisé.
+    guide: bool = False
 
 
 class PdfBody(BaseModel):
@@ -2301,7 +2303,11 @@ def api_cv_preview(request: Request):
                 except Exception:
                     pass
         html = _render_cv_html(
-            cv, for_preview=True, template_id=template_id, template_options=template_options
+            cv,
+            for_preview=True,
+            template_id=template_id,
+            template_options=template_options,
+            guide=True,
         )
         return HTMLResponse(html)
     except FileNotFoundError as e:
@@ -2341,6 +2347,7 @@ def api_render_html(request: Request, body: RenderHtmlBody):
         template_id=body.template_id,
         template_options=body.template_options,
         selection_a4=body.selection_a4,
+        guide=body.guide,
     )
     return HTMLResponse(html)
 

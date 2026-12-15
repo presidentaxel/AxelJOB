@@ -1767,7 +1767,7 @@ export default function App() {
       if (adaptChanged && suppressAdaptedPreviewRef.current && lastAdaptedCv) {
         suppressAdaptedPreviewRef.current = false;
         if (lastBaseCv) {
-          postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts })
+          postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts, guide: true })
             .then((html) => setOriginalPreviewHtml(html))
             .catch(() => {
         /* ignore */
@@ -1817,7 +1817,7 @@ export default function App() {
         loadInitialPreview(tid, opts);
       }
       if (lastBaseCv) {
-        postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts })
+        postRenderHtml({ cv: lastBaseCv, template_id: tid, template_options: opts, guide: true })
           .then((html) => setOriginalPreviewHtml(html))
           .catch(() => {
         /* ignore */
@@ -3566,6 +3566,7 @@ export default function App() {
         cv: lastBaseCv,
         template_id: templateId,
         template_options: templateOptions,
+        guide: true,
       })
         .then((html) => {
           setOriginalPreviewHtml(html);
