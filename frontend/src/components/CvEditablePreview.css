@@ -69,7 +69,7 @@
 
 .cv-editable-preview [data-cv-field][contenteditable="true"]:focus {
   background: rgba(79, 70, 229, 0.07);
-  outline: 2px solid rgba(79, 70, 229, 0.42);
+  outline: 2px solid var(--ds-color-border-focus);
   outline-offset: 1px;
   box-shadow: none;
 }
