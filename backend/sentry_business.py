@@ -25,6 +25,9 @@ BUSINESS_KINDS = frozenset(
         "gemini_unparseable",
         "gemini_empty",
         "gemini_api_error",
+        "llm_overloaded",
+        "llm_rate_limited",
+        "llm_context_too_long",
         "empty_pdf",
         "pdf_engine_fail",
         "pdf_timeout",
@@ -53,6 +56,8 @@ _ALLOWED_CONTEXT_KEYS = frozenset(
         "burst_count",
         "qsize",
         "pool_size",
+        "provider",
+        "model",
     }
 )
 
@@ -74,6 +79,9 @@ _KIND_MESSAGES = {
     "gemini_unparseable": "Réponse Gemini non parsable",
     "gemini_empty": "Réponse Gemini vide",
     "gemini_api_error": "Erreur API Gemini",
+    "llm_overloaded": "IA surchargée",
+    "llm_rate_limited": "Limite de débit IA atteinte",
+    "llm_context_too_long": "Contexte trop long pour le modèle IA",
     "empty_pdf": "Export PDF vide",
     "pdf_engine_fail": "Échec moteur PDF",
     "pdf_timeout": "Timeout moteur PDF",
@@ -106,6 +114,9 @@ def is_business_kind(kind: object) -> bool:
 
 
 def classify_gemini_exc(exc: BaseException) -> str:
+    kind = getattr(exc, "kind", None)  # backend.llm.LLMError, déjà classée
+    if is_business_kind(kind):
+        return str(kind)
     blob = f"{type(exc).__name__} {exc}".lower()
     if any(token in blob for token in ("timeout", "timed out", "deadline", "deadlineexceeded")):
         return "gemini_timeout"
@@ -230,7 +241,11 @@ def capture_adapt_gemini_failure(
     resolved = kind or (classify_gemini_exc(exc) if exc is not None else "gemini_api_error")
     extras: dict[str, object] = dict(context)
     if exc is not None and "provider_code" not in extras:
-        extras["provider_code"] = type(exc).__name__[:80]
+        cause = exc.__cause__ if getattr(exc, "kind", None) and exc.__cause__ else exc
+        extras["provider_code"] = type(cause).__name__[:80]
+    for key in ("provider", "model"):
+        if exc is not None and getattr(exc, key, None) and key not in extras:
+            extras[key] = getattr(exc, key)
     capture_business_event(
         "adapt",
         _KIND_MESSAGES.get(resolved, "Échec adaptation IA"),
