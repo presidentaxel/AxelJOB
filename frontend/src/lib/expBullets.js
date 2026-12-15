@@ -1,6 +1,19 @@
 import { MAX_BULLETS_PER_EXPERIENCE as MAX } from '../constants.js';
 
-/** Compteur des points d'une expérience dans le Profil (AXE-1656). */
+const filled = (b) => typeof b === 'string' && b.trim() !== '';
+
+/** Nombre de points remplis : les points vides ne vont pas dans le CV et ne comptent pas (AXE-1656). */
+export function filledBulletCount(bullets) {
+  return (bullets || []).filter(filled).length;
+}
+
+/** Pour chaque point : true s'il est rempli mais au-delà des MAX premiers remplis (pas dans le CV). */
+export function bulletHiddenFlags(bullets) {
+  let rank = 0;
+  return (bullets || []).map((b) => filled(b) && rank++ >= MAX);
+}
+
+/** Compteur des points d'une expérience dans le Profil. */
 export function bulletCountLabel(count) {
   return count > MAX ? `${count} points, ${MAX} dans le CV` : `${count} / ${MAX} points`;
 }
@@ -8,6 +21,18 @@ export function bulletCountLabel(count) {
 /** Phrase sous la liste quand le plafond est atteint ou dépassé, sinon null. */
 export function bulletLimitHint(count) {
   if (count < MAX) return null;
-  const why = `${MAX} points maximum : un recruteur lit vite. Si la page déborde, l'adaptation garde les plus utiles pour l'offre.`;
+  const why = `${MAX} points maximum : un recruteur lit vite. Si la page déborde, garde tes ${MAX} points les plus forts.`;
   return count > MAX ? `${why} Remonte ceux à garder, ou fusionne-les.` : why;
+}
+
+/** Ajoute le point `index` à la fin du précédent, puis le retire de la liste. */
+export function mergeBulletIntoPrevious(bullets, index) {
+  if (index < 1 || index >= bullets.length) return bullets;
+  const prev = (bullets[index - 1] || '').trimEnd();
+  const cur = (bullets[index] || '').trim();
+  const sep = !prev || !cur ? '' : /[.;:!?]$/.test(prev) ? ' ' : ' ; ';
+  const next = bullets.slice();
+  next[index - 1] = prev + sep + cur;
+  next.splice(index, 1);
+  return next;
 }
