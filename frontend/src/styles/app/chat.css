@@ -63,7 +63,7 @@ button.ats-score-trigger {
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   color: var(--color-primary);
   cursor: pointer;
@@ -145,7 +145,7 @@ button.ats-score-trigger {
 
 .ats-score-modal-header h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   font-weight: 700;
   color: var(--text);
   line-height: 1.3;
@@ -161,7 +161,7 @@ button.ats-score-trigger {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
-  font-size: 1.5rem;
+  font-size: var(--ds-font-size-heading-md);
   line-height: 1;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -174,14 +174,14 @@ button.ats-score-trigger {
 
 .ats-score-modal-intro {
   margin: 0 0 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.5;
   color: var(--muted);
 }
 
 .ats-score-modal strong {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--text);
   margin-bottom: 0.35rem;
 }
@@ -196,7 +196,7 @@ button.ats-score-trigger {
 
 .ats-score-dropdown strong {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--text);
   margin-bottom: 0.35rem;
 }
@@ -212,7 +212,7 @@ button.ats-score-trigger {
 .ats-score-dropdown ul {
   margin: 0;
   padding-left: 1.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
   line-height: 1.5;
 }
@@ -222,11 +222,11 @@ button.ats-score-trigger {
   color: var(--muted);
   text-decoration: line-through;
   font-weight: 400;
-  font-size: 0.8em;
+  font-size: var(--ds-font-size-caption);
 }
 .ats-score-arrow {
   color: var(--muted);
-  font-size: 0.8em;
+  font-size: var(--ds-font-size-caption);
   margin: 0 0.15em;
 }
 .ats-score-after {
@@ -243,7 +243,7 @@ button.ats-score-trigger {
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.35rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 .ats-bar-label {
   flex: 0 0 110px;
@@ -254,7 +254,7 @@ button.ats-score-trigger {
 .ats-bar-weight {
   color: var(--muted);
   font-weight: 400;
-  font-size: 0.85em;
+  font-size: var(--ds-font-size-caption);
 }
 .ats-bar-track {
   flex: 1;
@@ -272,7 +272,7 @@ button.ats-score-trigger {
 .ats-bar-value {
   flex: 0 0 28px;
   text-align: right;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--text);
 }
@@ -330,7 +330,7 @@ button.ats-score-trigger {
 }
 
 .cv-chat-export-hint {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
 }
 
@@ -348,7 +348,7 @@ button.ats-score-trigger {
 .cv-chat-export-loading {
   width: 100%;
   margin: 0.35rem 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
 }
 
@@ -367,7 +367,7 @@ button.ats-score-trigger {
 }
 .preview-cta-text {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--text);
 }
 .preview-cta-bar .ds-button--sm { flex-shrink: 0; }
@@ -393,13 +393,13 @@ button.ats-score-trigger {
   overflow-y: auto;
 }
 .export-ats-block-lead {
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.6;
   color: var(--text);
   margin: 0.75rem 0;
 }
 .export-ats-block-muted {
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.55;
   color: var(--muted);
   margin: 0 0 1rem;
@@ -420,7 +420,7 @@ button.ats-score-trigger {
   padding: 0;
 }
 .export-ats-block-legend {
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--muted);
   margin: 0 0 0.5rem;
@@ -430,7 +430,7 @@ button.ats-score-trigger {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.45;
   color: var(--text);
   margin: 0 0 0.5rem;
@@ -464,7 +464,7 @@ button.ats-score-trigger {
 
 .cv-chat-placeholder {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   line-height: 1.5;
   padding: 0.5rem 0;
 }
@@ -489,7 +489,7 @@ button.ats-score-trigger {
 
 .cv-chat-placeholder .usage-hint {
   margin-top: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
 }
 
@@ -509,7 +509,7 @@ button.ats-score-trigger {
 }
 
 .cv-chat-msg-content {
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
@@ -541,7 +541,7 @@ button.ats-score-trigger {
 }
 
 .cv-chat-todo-badge {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--ds-color-text-muted);
 }
 
@@ -559,7 +559,7 @@ button.ats-score-trigger {
   min-height: 2.5rem;
   padding: 0.35rem 0;
   border-bottom: 1px solid var(--ds-color-border-subtle);
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   line-height: 1.4;
   transition: color 0.3s ease;
 }
@@ -586,7 +586,7 @@ button.ats-score-trigger {
   background: transparent;
   color: var(--ds-color-text-muted);
   cursor: pointer;
-  font-size: 1.1rem;
+  font-size: var(--ds-font-size-body-lg);
   line-height: 1;
   padding: 0;
   opacity: 0;
@@ -649,7 +649,7 @@ button.ats-score-trigger {
   margin: 0.2rem 0 0;
   white-space: pre-wrap;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--text-secondary);
   background: var(--surface-sidebar);
   border: 1px solid var(--border);
@@ -659,7 +659,7 @@ button.ats-score-trigger {
 
 .cv-chat-todo-last-action {
   margin: 0.15rem 0 0;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--muted);
 }
 
@@ -736,7 +736,7 @@ button.ats-score-trigger {
   border-radius: var(--ds-radius-full);
   background: transparent;
   color: var(--ds-color-text-muted);
-  font-size: 1rem;
+  font-size: var(--ds-font-size-body-md);
   cursor: pointer;
 }
 
@@ -789,7 +789,7 @@ button.ats-score-trigger {
 .cv-chat-plan-loading__hint {
   position: relative;
   margin: 0 0 0.65rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.45;
   color: #64748b;
 }
@@ -876,7 +876,7 @@ button.ats-score-trigger {
   border-radius: var(--radius-xs);
   background: rgba(255, 255, 255, 0.16);
   color: var(--ds-color-text-inverse);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -896,24 +896,24 @@ button.ats-score-trigger {
 .cv-chat-msg-file-kind {
   flex-shrink: 0;
   opacity: 0.75;
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   letter-spacing: 0.04em;
 }
 
 .cv-chat-todo-docs {
   margin: 0.35rem 0 0;
   color: var(--ds-color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
 }
 
 .cv-chat-docs-status {
   color: var(--ds-color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
 }
 
 .cv-chat-docs-error {
   color: var(--ds-color-text-danger);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   width: 100%;
 }
 
@@ -926,7 +926,7 @@ button.ats-score-trigger {
   border-radius: var(--ds-radius-action);
   background: var(--ds-color-bg-subtle);
   color: var(--ds-color-text-default);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
 }
 
 .cv-chat-doc-chip button {
@@ -941,7 +941,7 @@ button.ats-score-trigger {
   flex: 1;
   min-width: 0;
   padding: 0.6rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-family: inherit;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1040,7 +1040,7 @@ button.ats-score-trigger {
 
 .cv-edit-header h3 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 600;
 }
 
@@ -1058,7 +1058,7 @@ button.ats-score-trigger {
 
 .cv-edit-exp-title {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--muted);
   margin-bottom: 0.5rem;
@@ -1083,7 +1083,7 @@ button.ats-score-trigger {
 .preview-pane h2 {
   margin: 0;
   padding: 0.875rem 1.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
@@ -1097,7 +1097,7 @@ button.ats-score-trigger {
   padding: 0.5rem 1.25rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .preview-variant-slider span {
@@ -1124,7 +1124,7 @@ button.ats-score-trigger {
   padding: 0.4rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .preview-variant-toggle-wrap {
@@ -1139,7 +1139,7 @@ button.ats-score-trigger {
 
 .preview-variant-toggle-btn {
   padding: 0.25rem 0.6rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--muted);
   background: transparent;
@@ -1279,7 +1279,7 @@ button.ats-score-trigger {
 .preview-one-page-hint {
   margin: 0 0 8px 0;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
   line-height: 1.35;
 }
@@ -1364,7 +1364,7 @@ button.ats-score-trigger {
   min-height: 297mm;
   padding: 2rem;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   text-align: center;
 }
 
@@ -1377,20 +1377,20 @@ button.ats-score-trigger {
   flex-shrink: 0;
   margin: 0 0 0.5rem 0;
   padding: 0.35rem 0;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
 }
 
 .preview-editable-hint-inline {
   margin-left: 0.75rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--muted);
 }
 
 .preview-reset-view-btn {
   margin-left: auto;
   padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--muted);
   background: none;
   border: 1px solid var(--border);
@@ -1407,7 +1407,7 @@ button.ats-score-trigger {
 
 .preview-custom-hint {
   margin: 0.5rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--muted);
   text-align: center;
 }
@@ -1423,7 +1423,7 @@ button.ats-score-trigger {
 .side-pane h2 {
   margin: 0;
   padding: 1.25rem 1.25rem 0.5rem;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.01em;
@@ -1438,7 +1438,7 @@ textarea {
   min-height: 80px;
   padding: 0.875rem 1rem;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.55;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1449,9 +1449,12 @@ textarea {
 }
 
 textarea:focus {
-  outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 1px;
 }
 
 textarea::placeholder {
@@ -1482,7 +1485,7 @@ textarea::placeholder {
 
 .cv-chat-ai-note {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-subtle);
 }
 
@@ -1537,7 +1540,7 @@ textarea::placeholder {
 }
 
 .cv-chat-cv-file-hint {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--ds-color-text-muted);
 }
 
@@ -1629,6 +1632,6 @@ textarea::placeholder {
 
 .cv-chat-plan-progress {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--ds-color-text-muted);
 }

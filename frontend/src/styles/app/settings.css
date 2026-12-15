@@ -61,7 +61,7 @@
 .settings-rail-link {
   display: block;
   padding: 0.4rem 0.65rem;
-  font-size: var(--ds-font-size-label-sm, 0.75rem);
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 400;
   line-height: 1.35;
   color: var(--ds-color-text-muted);
@@ -119,7 +119,7 @@
 
 .settings-section__title {
   margin: 0 0 0.35rem;
-  font-size: var(--ds-font-size-heading-md, 1.0625rem);
+  font-size: var(--ds-font-size-heading-md);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--ds-color-text-default);
@@ -128,7 +128,7 @@
 
 .settings-section__lead {
   margin: 0 0 var(--ds-space-md, 0.75rem);
-  font-size: var(--ds-font-size-body-md, 0.875rem);
+  font-size: var(--ds-font-size-body-md);
   line-height: 1.5;
   color: var(--ds-color-text-muted);
 }
@@ -145,7 +145,7 @@
   max-width: min(22rem, calc(100vw - 2rem));
   padding: 0.65rem 0.9rem;
   border-radius: var(--ds-radius-sm);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   border: 1px solid var(--ds-color-border-default);
 }
@@ -166,7 +166,7 @@
   column-gap: 1.25rem;
   row-gap: 0.4rem;
   margin: 0 0 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   max-width: 52rem;
 }
 
@@ -197,7 +197,7 @@
   flex-direction: column;
   gap: 0.35rem;
   margin-bottom: 0.75rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--ds-color-text-default);
 }
@@ -207,7 +207,7 @@
 }
 
 .settings-field-hint {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 400;
   color: var(--ds-color-text-muted);
   line-height: 1.45;
@@ -228,7 +228,7 @@
 
 .settings-row__text strong {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   color: var(--ds-color-text-default);
   margin-bottom: 0.2rem;
@@ -236,7 +236,7 @@
 
 .settings-row__text p {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.45;
   color: var(--ds-color-text-muted);
 }
@@ -262,7 +262,7 @@
 
 .settings-chip {
   padding: 0.25rem 0.55rem;
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   font-family: var(--ds-font-family-mono);
   border: 1px solid var(--ds-color-border-default);
   border-radius: var(--ds-radius-xs);
@@ -280,7 +280,7 @@
 .settings-preview {
   margin: 0 0 0.75rem;
   padding: 0.65rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.45;
   color: var(--ds-color-text-muted);
   background: var(--ds-color-bg-subtle);
@@ -312,7 +312,7 @@
 }
 
 .settings-links a {
-  font-size: var(--ds-font-size-label-sm, 0.75rem);
+  font-size: var(--ds-font-size-label-sm);
   color: var(--ds-color-text-muted);
   text-decoration: none;
   border-bottom: 1px solid transparent;
@@ -329,7 +329,7 @@
   align-items: baseline;
   gap: var(--ds-space-xs, 0.35rem) var(--ds-space-md, 0.75rem);
   margin: var(--ds-space-md, 0.75rem) 0 0;
-  font-size: var(--ds-font-size-label-sm, 0.75rem);
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .settings-text-link {
@@ -348,7 +348,7 @@
 
 .settings-subsection-title {
   margin: var(--ds-space-lg, 1rem) 0 var(--ds-space-sm, 0.5rem);
-  font-size: var(--ds-font-size-label-md, 0.8125rem);
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   color: var(--ds-color-text-default);
 }
@@ -371,7 +371,7 @@
 .settings-plan-badge {
   display: inline-block;
   padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   border-radius: var(--ds-radius-xs);
   background: var(--ds-color-bg-subtle);
@@ -414,13 +414,13 @@
 }
 
 .settings-list-row__text strong {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--ds-color-text-default);
 }
 
 .settings-list-row__text span {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-muted);
 }
 
@@ -447,7 +447,7 @@
 
 .settings-modal h3 {
   margin: 0 0 0.5rem;
-  font-size: var(--ds-font-size-heading-md, 1.0625rem);
+  font-size: var(--ds-font-size-heading-md);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--ds-color-text-default);
@@ -501,7 +501,7 @@
     border: 1px solid var(--ds-color-border-default);
     border-radius: var(--ds-radius-action, 2rem);
     background: var(--ds-color-bg-default);
-    font-size: var(--ds-font-size-label-sm, 0.75rem);
+    font-size: var(--ds-font-size-label-sm);
   }
 
   .settings-rail-link:hover {

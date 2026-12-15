@@ -4,9 +4,6 @@ import { HiDocumentText, HiClipboardDocumentList, HiPencilSquare, HiUserCircle }
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { APP_ROUTES } from '../lib/appRoutes.js';
 import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
-import TopbarPartnerCode from './TopbarPartnerCode';
-
-import BetaModeToggle from './BetaModeToggle.jsx';
 
 /**
  * Barre de navigation workspace /app/* (séparée du shell pour lisibilité d’App.jsx).
@@ -19,7 +16,6 @@ export default function AppTopbar({
   onProBadgeClick,
   onSignOutClick,
   onCookieSettingsClick,
-  onPromoRedeemed,
 }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountWrapRef = useRef(null);
@@ -83,7 +79,6 @@ export default function AppTopbar({
         </NavLink>
       </nav>
       <div className="topbar-right">
-        {session && <BetaModeToggle />}
         {session && usage && usage.plan !== 'pro' && (
           <button type="button" className="topbar-upgrade-btn" onClick={onUpgradeClick} disabled={checkoutLoading} {...analyticsAttrs('app-nav-cta-upgrade', 'nav', 'primary', 'cta')}>
             {checkoutLoading ? '…' : 'Passer Pro'}
@@ -151,12 +146,16 @@ export default function AppTopbar({
                     Parcours clients
                   </Link>
                 )}
-                <div className="topbar-account-menu-sep" role="separator" />
-                <TopbarPartnerCode
-                  onSuccess={(res) => {
-                    if (res?.bonus_added) onPromoRedeemed?.();
-                  }}
-                />
+                {/* Le code se saisit dans Paramètres > Compte : un menu sert à choisir, pas à remplir (AXE-1565). */}
+                <Link
+                  to={`${APP_ROUTES.compteParametres}#settings-account`}
+                  className="topbar-account-menu-item"
+                  role="menuitem"
+                  onClick={() => setAccountMenuOpen(false)}
+                  {...analyticsAttrs('app-nav-link-promo', 'account', 'tertiary', 'nav')}
+                >
+                  J&apos;ai un code partenaire
+                </Link>
                 <div className="topbar-account-menu-sep" role="separator" />
                 <button
                   type="button"
