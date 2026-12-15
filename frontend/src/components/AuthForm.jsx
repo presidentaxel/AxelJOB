@@ -407,7 +407,7 @@ export default function AuthForm({ onSuccess, linkedInOnly = false }) {
       )}
       {error && <div className="auth-error">{error}</div>}
       {message && <div className="auth-message">{message}</div>}
-      <Button type="submit" variant="primary" className="auth-submit" disabled={loading} loading={loading} {...analyticsAttrs('login-cta-submit', 'login', 'primary', 'cta')}>
+      <Button type="submit" variant="primary" size="lg" className="auth-submit" disabled={loading} loading={loading} {...analyticsAttrs('login-cta-submit', 'login', 'primary', 'cta')}>
         {loading ? '…' : resetMode ? 'Envoyer le lien' : isSignUp ? 'Créer un compte' : 'Se connecter'}
       </Button>
       {/* Aussi en connexion : Google et LinkedIn y créent un compte s'il n'existe pas (AXE-1543). */}

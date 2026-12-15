@@ -83,14 +83,14 @@
 
 .cv-editor-beta-load-error-card h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.15rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 500;
   color: var(--color-ink);
 }
 
 .cv-editor-beta-load-error-card p {
   margin: 0 0 1.25rem;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.5;
   color: var(--color-body-muted);
 }
@@ -126,7 +126,7 @@
   background: var(--color-canvas);
   border-radius: 30px;
   padding: 0.35rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-ink);
   cursor: pointer;
@@ -166,7 +166,7 @@
   border-radius: 999px;
   background: var(--color-pale-blue);
   color: var(--color-action-blue);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   font-family: var(--editor-font-family);
   letter-spacing: 0.02em;
@@ -193,7 +193,7 @@
   border-radius: 999px;
   background: var(--color-action-blue);
   color: var(--ds-color-text-inverse);
-  font-size: 0.68rem;
+  font-size: var(--ds-font-size-caption);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -214,7 +214,7 @@
 
 .cv-editor-beta-pdf-fidelity-popover__lead {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -222,7 +222,7 @@
 .cv-editor-beta-pdf-fidelity-popover__list {
   margin: 0.45rem 0 0;
   padding-left: 1.1rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.4;
   color: var(--color-body-muted);
 }
@@ -233,7 +233,7 @@
 
 .cv-editor-beta-pdf-fidelity-popover__hint {
   margin: 0.55rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.4;
   color: var(--color-body-muted);
 }
@@ -285,13 +285,13 @@
 }
 
 .cv-editor-beta-export-menu__label {
-  font-size: 14px;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
   line-height: 1.4;
 }
 
 .cv-editor-beta-export-menu__hint {
-  font-size: 12px;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.4;
   color: var(--color-body-muted);
 }
@@ -312,14 +312,14 @@
   color: var(--color-on-dark);
   padding: 0.25rem 0.65rem;
   border-radius: 30px;
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .cv-editor-beta-title {
-  font-size: 0.95rem;
+  font-size: var(--ds-font-size-body-sm);
   font-weight: 500;
   color: var(--color-ink);
 }
@@ -366,7 +366,7 @@
 }
 
 .editor-template-selector-label {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   color: var(--ds-color-text-subtle);
   text-transform: uppercase;
@@ -385,7 +385,7 @@
   border: 1px solid var(--ds-color-border-default);
   border-radius: 0.4rem;
   padding: 0.32rem 1.5rem 0.32rem 0.55rem;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--ds-color-text-default);
   cursor: pointer;
   font-family: var(--editor-font-family);
@@ -408,7 +408,7 @@
   display: inline-block;
   background: var(--ds-color-feedback-success-subtle);
   color: var(--ds-color-feedback-success);
-  font-size: 0.65rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   padding: 0.15rem 0.4rem;
   border-radius: 0.3rem;
@@ -421,7 +421,7 @@
   color: var(--color-error);
   border-bottom: 1px solid var(--color-hairline);
   padding: 0.5rem 1rem;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .cv-editor-beta-info {
@@ -429,7 +429,7 @@
   color: var(--color-action-blue);
   border-bottom: 1px solid var(--color-hairline);
   padding: 0.5rem 1rem;
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 500;
 }
 
@@ -473,7 +473,7 @@
 }
 
 .cv-editor-beta-ats-preview__header strong {
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
 }
 
@@ -482,14 +482,14 @@
   background: transparent;
   color: var(--color-slate);
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1;
   padding: 0.1rem 0.25rem;
 }
 
 .cv-editor-beta-ats-preview__impact {
   margin: 0 0 0.45rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-deep-green);
   font-weight: 500;
   line-height: 1.35;
@@ -502,7 +502,7 @@
 .cv-editor-beta-ats-preview__changes {
   margin: 0 0 0.65rem;
   padding-left: 1.05rem;
-  font-size: 0.74rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-body-muted);
   line-height: 1.4;
   max-height: 5.5rem;
@@ -511,7 +511,7 @@
 
 .cv-editor-beta-ats-preview__empty {
   margin: 0 0 0.65rem;
-  font-size: 0.74rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-muted);
 }
 
@@ -527,7 +527,7 @@
   color: var(--color-primary);
   border-radius: 30px;
   padding: 0.32rem 0.85rem;
-  font-size: 0.74rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
@@ -558,7 +558,7 @@
   color: var(--color-action-blue);
   border: 1px solid var(--color-hairline);
   border-radius: 8px;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -568,7 +568,7 @@
   background: transparent;
   color: var(--color-action-blue);
   font-weight: 500;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   text-decoration: underline;
   cursor: pointer;
   font-family: inherit;
@@ -630,7 +630,7 @@
   border-radius: 30px;
   background: var(--color-pale-green);
   color: var(--color-deep-green);
-  font-size: 0.68rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -638,7 +638,7 @@
 
 .cv-editor-beta-start-panel h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.15rem;
+  font-size: var(--ds-font-size-body-lg);
   font-weight: 500;
   line-height: 1.25;
   color: var(--color-ink);
@@ -647,7 +647,7 @@
 .cv-editor-beta-start-panel p {
   margin: 0;
   color: var(--color-body-muted);
-  font-size: 0.86rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1.5;
 }
 
@@ -665,7 +665,7 @@
   border-radius: 32px;
   padding: 0.62rem 1.1rem;
   font-family: var(--editor-font-family);
-  font-size: 0.84rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   cursor: pointer;
 }
@@ -718,7 +718,7 @@
 .cv-editor-beta-start-panel__hint {
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-hairline);
-  font-size: 0.78rem !important;
+  font-size: var(--ds-font-size-caption) !important;
 }
 
 .cv-editor-beta-statusbar {
@@ -728,7 +728,7 @@
   padding: 0.4rem 1rem;
   background: var(--color-canvas);
   border-top: 1px solid var(--color-hairline);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-muted);
   flex-shrink: 0;
 }
@@ -743,7 +743,7 @@
   padding: 0.55rem 1rem;
   background: var(--color-pale-blue);
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--color-ink);
   flex-shrink: 0;
 }
@@ -757,7 +757,7 @@
 .cv-editor-beta-edit-hint__dismiss {
   flex-shrink: 0;
   padding: 0.3rem 0.75rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   font-family: inherit;
   color: var(--color-primary);
@@ -786,7 +786,7 @@
 
 .cv-editor-beta-desktop-hint__text {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   line-height: 1.45;
   color: var(--color-body-muted);
 }
@@ -797,7 +797,7 @@
   border: 1px solid var(--color-primary);
   border-radius: 30px;
   background: transparent;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   color: var(--color-primary);
   cursor: pointer;
@@ -822,7 +822,7 @@
   padding: 0.55rem 1rem;
   background: var(--color-pale-green);
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--color-deep-green);
   flex-shrink: 0;
 }
@@ -848,7 +848,7 @@
 .cv-editor-beta-semantic-note__apply {
   flex-shrink: 0;
   padding: 0.3rem 0.75rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   font-family: inherit;
   color: var(--color-on-dark);
@@ -870,7 +870,7 @@
 .cv-editor-beta-semantic-note__dismiss {
   flex-shrink: 0;
   padding: 0.3rem 0.75rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   font-family: inherit;
   color: var(--color-deep-green);
@@ -893,7 +893,7 @@
   align-items: center;
   gap: 0.35rem;
   font-family: var(--editor-font-family);
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   padding: 0.22rem 0.55rem 0.22rem 0.45rem;
   border-radius: 0.35rem;
@@ -938,7 +938,7 @@
 
 .auto-save-icon-check,
 .auto-save-icon-warn {
-  font-size: 0.85rem;
+  font-size: var(--ds-font-size-label-md);
   line-height: 1;
 }
 
@@ -948,7 +948,7 @@
   border: 1px solid color-mix(in srgb, var(--ds-color-feedback-error) 50%, var(--ds-color-bg-default));
   color: var(--ds-color-text-danger);
   font-family: var(--editor-font-family);
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   padding: 0.1rem 0.4rem;
   border-radius: 0.3rem;
@@ -971,7 +971,7 @@
 
 .ats-badge {
   display: inline-block;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   padding: 0.22rem 0.6rem;
   border-radius: 0.4rem;
@@ -991,7 +991,7 @@
   color: var(--ds-color-text-danger);
   border-radius: 0.35rem;
   padding: 0.2rem 0.4rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   cursor: pointer;
   vertical-align: middle;
 }
@@ -999,7 +999,7 @@
 .ats-badge-panel-error {
   margin: 0 0 0.5rem;
   padding: 0.4rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-danger);
   background: var(--ds-color-feedback-error-subtle);
   border-radius: 0.35rem;
@@ -1030,7 +1030,7 @@
   border-radius: 8px;
   z-index: 50;
   padding: 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--color-ink);
 }
 
@@ -1043,7 +1043,7 @@
 
 .ats-coach-status {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--color-body-muted);
   line-height: 1.35;
 }
@@ -1061,7 +1061,7 @@
   color: var(--color-primary);
   border-radius: 30px;
   padding: 0.28rem 0.5rem;
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
@@ -1109,7 +1109,7 @@
 .ats-coach-rule-expl,
 .ats-coach-rule-note,
 .ats-coach-impact {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   line-height: 1.35;
   color: var(--color-body-muted);
 }
@@ -1129,7 +1129,7 @@
   border: none;
   background: transparent;
   color: var(--color-action-blue);
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   padding: 0.15rem 0.25rem;
   cursor: pointer;
@@ -1158,7 +1158,7 @@
   border: none;
   background: none;
   color: var(--color-action-blue);
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   cursor: pointer;
   padding: 0;
   text-decoration: underline;
@@ -1178,7 +1178,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--ds-color-text-subtle);
   padding: 0.1rem 0.3rem;
   line-height: 1;
@@ -1233,7 +1233,7 @@
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--ds-color-border-subtle);
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--ds-color-text-subtle);
   text-align: right;
 }

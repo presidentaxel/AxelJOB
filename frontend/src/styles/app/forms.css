@@ -28,13 +28,13 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   box-shadow: var(--shadow-sm);
 }
 
 .rapport h3 {
   margin: 0 0 0.5rem 0;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 600;
   color: var(--muted);
 }
@@ -54,7 +54,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .adapt-step {
@@ -88,7 +88,7 @@
   background: var(--ds-color-feedback-error-subtle);
   border: 1px solid color-mix(in srgb, var(--ds-color-feedback-error) 30%, var(--ds-color-bg-default));
   border-radius: var(--radius-sm);
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--danger);
 }
 

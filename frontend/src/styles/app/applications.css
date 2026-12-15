@@ -9,7 +9,7 @@
 
 .applications-section h3 {
   margin: 0 0 0.5rem 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
 }
 
@@ -56,7 +56,7 @@
 .kanban-column-header {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-hairline);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--color-ink);
   display: flex;
@@ -80,7 +80,7 @@
   background: var(--color-canvas);
   border: 1px solid var(--color-hairline);
   color: var(--color-body-muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
   padding: 0.15rem 0.45rem;
   border-radius: var(--radius-full);
@@ -111,13 +111,13 @@
   margin-bottom: 0;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
   .kanban-board {
     grid-template-columns: repeat(3, minmax(140px, 1fr));
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .kanban-board {
     grid-template-columns: repeat(2, minmax(130px, 1fr));
   }
@@ -129,7 +129,7 @@
   background: var(--color-canvas);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   transition: border-color var(--transition), background var(--transition);
   position: relative;
 }
@@ -139,7 +139,8 @@
   background: var(--color-canvas);
 }
 
-.application-card:hover .app-card-actions-icons {
+.application-card:hover .app-card-actions-icons,
+.application-card:focus-within .app-card-actions-icons {
   opacity: 1;
 }
 
@@ -187,12 +188,12 @@
 
 .setup-modal h2 {
   margin: 0 0 0.5rem 0;
-  font-size: 1.25rem;
+  font-size: var(--ds-font-size-heading-sm);
 }
 
 .setup-modal-intro {
   margin: 0 0 1.25rem 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--muted);
   line-height: 1.5;
 }
@@ -202,7 +203,7 @@
   flex-direction: column;
   gap: 0.35rem;
   margin-bottom: 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   font-weight: 500;
   color: var(--text);
 }
@@ -214,7 +215,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
 }
 
 .setup-field textarea {
@@ -227,14 +228,14 @@
 }
 
 .setup-field-label {
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   font-weight: 600;
   color: var(--text);
   margin-bottom: 0.25rem;
 }
 
 .setup-field-hint {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
   margin: 0 0 0.5rem 0;
 }
@@ -250,7 +251,7 @@
   background: var(--bg-page);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
-  font-size: 0.82rem;
+  font-size: var(--ds-font-size-label-sm);
 }
 
 .setup-file-label:hover {
@@ -273,7 +274,7 @@
 }
 
 .setup-file-name {
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--accent);
   font-weight: 500;
   margin-left: auto;
@@ -302,7 +303,7 @@
 
 .workspace-fiche-title {
   margin: 0 0 0.5rem 0;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -310,7 +311,7 @@
 }
 
 .workspace-fiche-content {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--text);
   line-height: 1.45;
   white-space: pre-wrap;
@@ -412,7 +413,7 @@
 }
 
 .application-card .app-date {
-  font-size: 0.7rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--accent);
   font-weight: 500;
   margin-bottom: 0;
@@ -429,7 +430,7 @@
 
 .application-card .app-meta {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   margin-bottom: 0;
 }
 
@@ -437,7 +438,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   color: var(--muted);
   margin-top: 0.25rem;
 }
@@ -451,7 +452,7 @@
   border-radius: var(--ds-radius-action);
   background: var(--ds-color-bg-subtle);
   color: var(--ds-color-text-default);
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
 }
 
@@ -471,7 +472,7 @@
   padding: 0.05rem 0.45rem;
   border: 1px solid transparent;
   border-radius: var(--ds-radius-action);
-  font-size: 0.6875rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 500;
 }
 
@@ -513,7 +514,7 @@
 .application-card select {
   font-family: 'Plus Jakarta Sans', sans-serif;
   padding: 0.35rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -522,7 +523,7 @@
 
 .application-card .btn-archive,
 .application-card .btn-view {
-  font-size: 0.75rem;
+  font-size: var(--ds-font-size-caption);
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
 }
@@ -549,7 +550,7 @@
 }
 
 .applications-toggle {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
   margin-bottom: 0.5rem;
   cursor: pointer;
@@ -572,7 +573,7 @@
   min-width: 200px;
   max-width: 360px;
   padding: 0.5rem 0.75rem;
-  font-size: 0.9375rem;
+  font-size: var(--ds-font-size-body-sm);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
   background: var(--color-canvas);
@@ -589,7 +590,7 @@
 }
 
 .applications-search-count {
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   color: var(--muted);
 }
 
@@ -604,6 +605,6 @@
 
 .applications-empty {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--ds-font-size-label-sm);
   padding: 0.75rem 0;
 }

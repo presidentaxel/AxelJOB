@@ -77,6 +77,8 @@ Deux familles libres (SIL OFL), auto-hébergées dans `frontend/public/fonts/` e
 
 Classes : `ds-display-xl|lg|md`, `ds-heading-xl|lg|md|sm`, `ds-body-lg|md`, `ds-label-md|sm`, `ds-mono-sm`, `ds-highlight` (mot en italique avec surlignage `accent.highlight`).
 
+Tailles : uniquement `var(--ds-font-size-*)` dans le CSS, jamais de px ni de rem. Le plus petit texte d'interface est `caption` (12 px). Le pt reste réservé au rendu imprimé des CV.
+
 ```jsx
 <h1 className="ds-display-lg">Un CV simple. <em className="ds-highlight">Vraiment</em> adapté.</h1>
 ```
@@ -150,4 +152,4 @@ Motion fine au-delà de duration/easing, iconographie, gouvernance draft/beta/st
 
 Statut v2 : **beta** (palette Axel, AXE-468). Contribuer en étendant `tokens.json` (sémantique d’abord), puis `npm run tokens`.
 
-CI : `npm run tokens:check` échoue si `ds-tokens.generated.css` a divergé de `tokens.json`. `npm run lint:css-hex` refuse tout hex dans `frontend/src` (`*.css` et `*.jsx`, AXE-1569) ; exception permanente : le généré ; listes d'exceptions réservées au rendu des CV.
+CI : `npm run tokens:check` échoue si `ds-tokens.generated.css` a divergé de `tokens.json`. `npm run lint:css-hex` refuse tout hex dans `frontend/src` (`*.css` et `*.jsx`, AXE-1569) ; exception permanente : le généré ; listes d'exceptions réservées au rendu des CV. `npm run lint:css-font-size` refuse tout `font-size` en px ou en rem hors `var(--ds-font-size-*)` (AXE-1560) ; sa liste d'exceptions (`css-font-size-allowlist.json`) est vide et le reste.

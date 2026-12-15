@@ -11,7 +11,7 @@
 }
 
 .editor-insert-toolbar-label {
-  font-size: 0.72rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -33,7 +33,7 @@
   color: var(--ds-color-text-muted);
   border-radius: 0.4rem;
   padding: 0.3rem 0.55rem;
-  font-size: 0.78rem;
+  font-size: var(--ds-font-size-caption);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
