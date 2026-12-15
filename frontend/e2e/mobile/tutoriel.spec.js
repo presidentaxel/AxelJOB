@@ -53,7 +53,7 @@ const PHASE1 = [
 ];
 const PHASE2 = [
   ['Ton CV adapté est prêt', '.cv-chat-cv-file'],
-  ['Suis tes candidatures', '[href="/app/postule"]'],
+  ['Suis tes candidatures', '[href="/app/candidatures"]'],
   ['Ton profil de base', '[href="/app/profil"]'],
 ];
 
