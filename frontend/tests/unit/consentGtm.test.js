@@ -54,7 +54,7 @@ function run(stored, cookies = '') {
     removeItem: (k) => store.delete(k),
   };
   vm.runInNewContext(SCRIPT, { window, document, localStorage, CustomEvent: class {}, Date, JSON });
-  const gtmScripts = () => inserted.filter((el) => String(el.src).includes('googletagmanager.com'));
+  const gtmScripts = () => inserted.filter((el) => String(el.src).startsWith('https://www.googletagmanager.com/'));
   return { els, gtmScripts, store, window, cookieWrites, reloads: () => reloads };
 }
 

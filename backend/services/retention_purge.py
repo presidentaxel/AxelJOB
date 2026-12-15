@@ -22,6 +22,19 @@ logger = logging.getLogger(__name__)
 TABLE_RETENTION_MONTHS = {"events": 13, "gemini_usage_log": 13}
 JSONL_RETENTION_DAYS = 183  # 6 mois
 BATCH_SIZE = 5000
+
+# Requêtes écrites en toutes lettres (aucun SQL construit, Bandit B608).
+# Une par table de TABLE_RETENTION_MONTHS, avec la même durée.
+_PURGE_SQL = {
+    "events": (
+        "DELETE FROM public.events WHERE id IN (SELECT id FROM public.events"
+        " WHERE created_at < now() - interval '13 months' LIMIT %s)"
+    ),
+    "gemini_usage_log": (
+        "DELETE FROM public.gemini_usage_log WHERE id IN (SELECT id FROM public.gemini_usage_log"
+        " WHERE created_at < now() - interval '13 months' LIMIT %s)"
+    ),
+}
 _INTERVAL_SEC = 24 * 3600
 
 _last_run: float | None = None
@@ -29,15 +42,7 @@ _last_run: float | None = None
 
 def purge_table(pool, table: str, batch_size: int = BATCH_SIZE) -> int:
     """Supprime par lots les lignes hors durée de conservation. Renvoie le nombre supprimé."""
-    months = TABLE_RETENTION_MONTHS[table]
-    sql = f"""
-        DELETE FROM public.{table}
-        WHERE id IN (
-            SELECT id FROM public.{table}
-            WHERE created_at < now() - interval '{months} months'
-            LIMIT %s
-        )
-    """
+    sql = _PURGE_SQL[table]
     total = 0
     while True:
         with pool.connection() as conn, conn.cursor() as cur:
