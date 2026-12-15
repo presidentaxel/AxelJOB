@@ -14,7 +14,16 @@ from backend.cv_html_render import render_cv_html
 from backend.services import cv_guide
 
 TEMPLATES = sorted(p.name for p in (Path(__file__).resolve().parents[1] / "templates").iterdir())
-GUIDE_TEXTS = ("Prénom", "Titre du poste visé", "Compétence 1", "Diplôme", "résultat chiffré")
+GUIDE_TEXTS = (
+    "Prénom",
+    "Titre du poste visé",
+    "Compétence clé du métier",
+    "Diplôme le plus récent",
+    "résultat chiffré",
+    "Une langue",
+    "Une certification",
+    "Un centre d",
+)
 
 
 class _FakeRequest:
@@ -55,8 +64,15 @@ class TestCvGuide(unittest.TestCase):
         self.assertIn("Ada", html)
         self.assertNotIn("Prénom", guides)
         self.assertIn("Nom", guides)
-        self.assertFalse(any("Compétence" in g for g in guides))
+        self.assertNotIn("Compétence clé du métier", guides)
         self.assertIn("Python", html)
+
+    def test_guide_has_real_cv_density(self):
+        guided = cv_guide.with_guide({})
+        self.assertEqual(len(guided["experiences"]), 3)
+        self.assertTrue(all(len(e["bullet_points"]) >= 2 for e in guided["experiences"]))
+        self.assertEqual(len(guided["formations"]), 2)
+        self.assertGreaterEqual(len(guided["competences"]["techniques"]), 6)
 
     def test_filled_cv_is_unchanged(self):
         for tid in TEMPLATES:
