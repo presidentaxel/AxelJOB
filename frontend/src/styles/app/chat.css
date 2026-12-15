@@ -498,7 +498,7 @@ button.ats-score-trigger {
 .cv-chat-starters-title {
   flex-basis: 100%;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--ds-font-size-label-md);
   color: var(--ds-color-text-muted);
 }
 
