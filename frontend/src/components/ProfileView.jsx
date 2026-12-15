@@ -15,6 +15,7 @@ import {
 } from '../api';
 import { CV_IMPORT_REQUEST_TIMEOUT_MS } from '../lib/fetchWithDeadline.js';
 import { supabase } from '../lib/supabase';
+import { LINKEDIN_SYNC_KEY, startLinkedInOAuth } from '../lib/linkedinSync.js';
 import { defaultCv, newExpId, newFormId, newCertId, newProjId } from '../data/cvDefault';
 import TemplatePicker from './TemplatePicker';
 import ReauthModal from './ReauthModal';
@@ -80,7 +81,6 @@ function getCroppedImg(imageSrc, pixelCrop) {
   });
 }
 
-const LINKEDIN_SYNC_KEY = 'linkedin_sync_pending';
 const LINKEDIN_PHOTO_KEY = 'linkedin_photo_pending';
 
 const AUTO_SAVE_DELAY_MS = 1500;
@@ -449,7 +449,10 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       linkedinAutoTriggeredRef.current = true;
       if (syncPending) {
         localStorage.removeItem(LINKEDIN_SYNC_KEY);
-        fetchLinkedInWithToken(session.provider_token);
+        fetchLinkedInWithToken(session.provider_token).catch((e) => {
+          setLinkedinError(e.message || 'Impossible de récupérer le profil LinkedIn.');
+          setLinkedinModalOpen(true);
+        });
       }
       if (photoPending) {
         localStorage.removeItem(LINKEDIN_PHOTO_KEY);
@@ -883,14 +886,8 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
 
   const initiateLinkedInOAuth = async (pendingKey) => {
     if (!supabase) return;
-    localStorage.setItem(pendingKey, '1');
-    const redirectTo = window.location.origin + '/login?next=/app/profil';
-    const { error: linkErr } = await supabase.auth.signInWithOAuth({
-      provider: 'linkedin_oidc',
-      options: { redirectTo },
-    });
+    const linkErr = await startLinkedInOAuth(supabase, pendingKey);
     if (linkErr) {
-      localStorage.removeItem(pendingKey);
       setLinkedinError(linkErr.message || 'Erreur de connexion LinkedIn.');
       setLinkedinModalOpen(true);
     }

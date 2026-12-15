@@ -489,6 +489,8 @@ class ApplicationUpdateBody(BaseModel):
     refus_raison_type: str | None = Field(default=None, max_length=60)
     interviews: list[InterviewItem] | None = Field(default=None, max_length=30)
     source_offre: str | None = None
+    # Mise en page libre telle que l'éditeur la télécharge, textes recalés sur le CV adapté.
+    canvas_layout: dict[str, Any] | None = None
 
 
 class FetchLinkedInBody(BaseModel):
@@ -560,6 +562,47 @@ def _apply_user_photo_for_pdf(cv: dict, user_id: str | None) -> dict:
     return cv
 
 
+def _application_canvas_layout(payload: dict) -> dict | None:
+    """
+    Mise en page libre (nouvel éditeur) enregistrée avec le CV d'une candidature.
+    Modèle ``beta``, au moins un bloc, et un texte qui suit le CV adapté : soit aucun bloc de
+    texte figé (tout est lu dans le CV), soit la marque ``adapted``. Sinon les textes figés
+    peuvent être ceux du profil.
+    """
+    if (payload.get("template_id") or "").strip() != "beta":
+        return None
+    layout = (payload.get("full_cv") or {}).get("layout")
+    if not isinstance(layout, dict):
+        return None
+    pages = layout.get("pages")
+    if not isinstance(pages, list) or not any(
+        isinstance(p, dict) and p.get("blocks") for p in pages
+    ):
+        return None
+    if layout.get("adapted") is not True and any(
+        isinstance(b, dict)
+        and b.get("type") in ("text", "title")
+        and str(b.get("content") or "").strip()
+        for p in pages
+        if isinstance(p, dict)
+        for b in p.get("blocks") or []
+    ):
+        return None
+    return layout
+
+
+def _is_stale_canvas_pdf(payload: dict) -> bool:
+    """
+    PDF enregistré avant AXE-1419 pour un CV du nouvel éditeur : rendu avec un modèle
+    classique. Un PDF joint par l'utilisateur n'est jamais considéré comme périmé.
+    """
+    return (
+        _application_canvas_layout(payload) is not None
+        and not payload.get("pdf_cv_canvas")
+        and not payload.get("pdf_cv_uploaded")
+    )
+
+
 def _build_cv_pdf_for_application(payload: dict, user_id: str | None) -> tuple[bytes, str]:
     full_cv = payload.get("full_cv")
     if not full_cv:
@@ -570,14 +613,20 @@ def _build_cv_pdf_for_application(payload: dict, user_id: str | None) -> tuple[b
     selection_a4 = payload.get("selection_a4")
     template_id = payload.get("template_id")
     template_options = payload.get("template_options")
-    html = _render_cv_html(
-        full_cv,
-        for_preview=True,
-        for_pdf=True,
-        template_id=template_id,
-        template_options=template_options,
-        selection_a4=selection_a4,
-    )
+    layout = _application_canvas_layout(payload)
+    if layout:
+        from backend.services.layout_renderer import render_html as render_layout_html
+
+        html = render_layout_html(full_cv, layout, for_preview=False)
+    else:
+        html = _render_cv_html(
+            full_cv,
+            for_preview=True,
+            for_pdf=True,
+            template_id=template_id,
+            template_options=template_options,
+            selection_a4=selection_a4,
+        )
     from backend.services.generator import generer_pdf_bytes_from_html
 
     return generer_pdf_bytes_from_html(
@@ -608,6 +657,8 @@ def snapshot_application_pdfs_to_storage(
             url = upload_application_doc(uid, adaptation_id, "cv", pdf_bytes)
             out["pdf_cv_url"] = url
             out["pdf_cv_stored"] = True
+            out["pdf_cv_uploaded"] = False
+            out["pdf_cv_canvas"] = _application_canvas_layout(payload) is not None
         if do_fiche and (payload.get("description_full") or "").strip():
             from backend.services.export_package import generer_fiche_pdf_bytes
 
@@ -2006,7 +2057,7 @@ def _paint_adapted_canvas(merged: dict, plan: dict | None, cv_base: dict | None)
     if not (merged.get("layout") or {}).get("pages") and (cv_base or {}).get("layout"):
         merged["layout"] = deepcopy(cv_base.get("layout"))
     layout, painted = paint_canvas_plan(merged.get("layout") or {}, plan, merged)
-    merged["layout"] = layout
+    merged["layout"] = {**layout, "adapted": True}
     logger.info("CV adapt canvas: %s groupes de texte réécrits sur le layout", painted)
 
 
@@ -5191,9 +5242,12 @@ def api_export_dossier_zip(request: Request, body: ExportDossierZipBody):
             snap_payload = dict(
                 get_adaptation(body.adaptation_id, user_id=user_id or "default") or {}
             )
+            saved_layout = (snap_payload.get("full_cv") or {}).get("layout")
+            keep_saved = saved_layout and (saved_layout.get("adapted") or not cv.get("layout"))
+            snap_cv = {**cv, "layout": saved_layout} if keep_saved else cv
             snap_payload.update(
                 {
-                    "full_cv": cv,
+                    "full_cv": snap_cv,
                     "poste": (body.titre or "").strip(),
                     "entreprise": (body.entreprise or "").strip(),
                     "description_full": body.description or "",
@@ -5606,6 +5660,29 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     statut_prev = current.get("statut")
     updates = body.model_dump(exclude_none=True)
+    canvas_layout = updates.pop("canvas_layout", None)
+    saved_cv = current.get("full_cv") or {}
+    saved_layout = saved_cv.get("layout")
+    layout_only = False
+    if updates.get("full_cv"):
+        # Un CV modifié sans mise en page ne l'efface pas. Avec des expériences structurées, la
+        # marque « adapted » tombe : les textes figés ne correspondent peut-être plus, l'éditeur
+        # renverra la version recalée. Sans elles, le texte vit dans la mise en page : on la garde.
+        layout = updates["full_cv"].get("layout") or saved_layout
+        if isinstance(layout, dict):
+            if updates["full_cv"].get("experiences"):
+                layout = {k: v for k, v in layout.items() if k != "adapted"}
+            updates["full_cv"] = {**updates["full_cv"], "layout": layout}
+    elif canvas_layout and saved_cv:
+        from backend.services.layout_sanitize import LayoutValidationError, sanitize_layout_v3
+
+        try:
+            layout = {**sanitize_layout_v3(canvas_layout), "adapted": True}
+        except LayoutValidationError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        if layout != saved_layout:
+            updates["full_cv"] = {**saved_cv, "layout": layout}
+            layout_only = True
     if updates.pop("keep_previous_version", False) and updates.get("full_cv"):
         updates["cv_versions"] = _cv_versions_with_current(current)
     for interview in updates.get("interviews") or []:
@@ -5677,8 +5754,9 @@ def api_application_update(request: Request, adaptation_id: str, body: Applicati
                     user_id,
                     adaptation_id,
                     dict(fresh),
-                    do_cv=True,
-                    do_fiche=True,
+                    # La seule mise en page ne remplace pas un PDF joint par l'utilisateur.
+                    do_cv=not (layout_only and fresh.get("pdf_cv_uploaded")),
+                    do_fiche=not layout_only,
                     do_lettre=False,
                 )
                 if snap:
@@ -5706,6 +5784,10 @@ def api_application_get(request: Request, adaptation_id: str):
         uid = user_id or "default"
         payload = hydrate_application_pdf_urls(payload, uid, adaptation_id)
         payload = hydrate_application_full_cv_photo(payload, uid)
+    if _is_stale_canvas_pdf(payload):
+        # L'aperçu de la fiche ne doit pas montrer l'ancien PDF au modèle classique.
+        payload.pop("pdf_cv_url", None)
+        payload["pdf_cv_stored"] = False
     if payload.get("lettre_corps"):
         from backend.services.letter_generator import corps_lettre_to_html
 
@@ -5783,7 +5865,7 @@ def api_application_download_cv(request: Request, adaptation_id: str):
     if not payload:
         raise HTTPException(status_code=404, detail="Candidature introuvable")
     uid_dl = user_id
-    if payload.get("pdf_cv_stored") and user_id:
+    if payload.get("pdf_cv_stored") and user_id and not _is_stale_canvas_pdf(payload):
         raw = download_application_doc_bytes(uid_dl, adaptation_id, "cv")
         if raw:
             poste = (payload.get("poste") or "").strip()
@@ -5802,28 +5884,7 @@ def api_application_download_cv(request: Request, adaptation_id: str):
     full_cv = payload.get("full_cv")
     if not full_cv:
         raise HTTPException(status_code=400, detail="CV adapté absent")
-    poste = (payload.get("poste") or "").strip()
-    entreprise = (payload.get("entreprise") or "").strip()
-    selection_a4 = payload.get("selection_a4")
-    # Même HTML que POST /api/pdf (for_preview=True → body.cv-preview + règles min-height / export) pour ne pas
-    # générer un PDF sans les injections de layout (sidebar grise tronquée).
-    html = _render_cv_html(
-        full_cv,
-        for_preview=True,
-        for_pdf=True,
-        template_id=payload.get("template_id"),
-        template_options=payload.get("template_options"),
-        selection_a4=selection_a4,
-    )
-    from backend.services.generator import generer_pdf_bytes_from_html
-
-    pdf_bytes, filename = generer_pdf_bytes_from_html(
-        html,
-        BASE_DIR,
-        full_cv,
-        {"titre": poste, "entreprise": entreprise},
-        template_id=payload.get("template_id"),
-    )
+    pdf_bytes, filename = _build_cv_pdf_for_application(payload, user_id)
     from backend.cv_pdf_dispatch import cv_pdf_engine
 
     return Response(
@@ -5976,6 +6037,8 @@ async def api_application_upload_doc(request: Request, adaptation_id: str):
         raise HTTPException(status_code=500, detail="Erreur de stockage. Réessaie.")
     key = f"pdf_{doc_type}_url"
     payload[key] = url
+    if doc_type == "cv":
+        payload["pdf_cv_uploaded"] = True
     payload[f"pdf_{doc_type}_stored"] = True
     await asyncio.to_thread(save_adaptation, adaptation_id, payload, user_id=uid)
     return {key: url}

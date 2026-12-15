@@ -24,6 +24,7 @@ import { setBetaModeUser } from './lib/betaMode.js';
 import { resetTemplateOptionsToDefaults } from './lib/templateOptionsSchema.js';
 import { useViewAnalytics } from './useViewAnalytics';
 import { supabase } from './lib/supabase';
+import { isLinkedInSyncRefusal, isLinkedInSyncReturn } from './lib/linkedinSync.js';
 import { supabaseConfigMessage } from './lib/userFacingError.js';
 import { fetchAuthSessionWithTimeout } from './lib/supabaseAuthSession';
 import { analyticsAttrs } from './lib/analyticsAttrs.js';
@@ -1054,6 +1055,8 @@ export default function App() {
   const [profileRefreshKey, setProfileRefreshKey] = useState(0);
   /** Évite de repasser onboardingChecked à false (écran « Chargement… ») sur un simple refresh profil / même user. */
   const profileGateIdentityRef = useRef('');
+  /** Retour de « Partir de LinkedIn » : un CV encore vide ne doit pas renvoyer à Bienvenue. */
+  const linkedinStartRef = useRef(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [mfaChallengeRequired, setMfaChallengeRequired] = useState(false);
   const [mfaChallengeChecked, setMfaChallengeChecked] = useState(false);
@@ -1078,6 +1081,28 @@ export default function App() {
       body?.cv,
     ),
   }), []);
+
+  /* AXE-1419 : la fiche candidature rend la mise en page enregistrée. On lui donne celle que
+     l'éditeur télécharge, à chaque changement du CV ou de la mise en page. Sans expériences au
+     profil, le serveur a déjà peint le texte lui-même. */
+  const savedCanvasRef = useRef(null);
+  /** Enregistrement du CV en cours : la mise en page passe après, sinon il l'écraserait. */
+  const cvPatchRef = useRef(null);
+  useEffect(() => {
+    if (!lastAdaptationId || !lastAdaptedCv || !lastBaseCv?.experiences?.length) return undefined;
+    const { layout } = betaCanvasRenderFieldsForCv(templateId, profileLayout, lastBaseCv, lastAdaptedCv);
+    if (!layout) return undefined;
+    const sent = JSON.stringify(layout);
+    const saved = savedCanvasRef.current;
+    if (saved?.cv === lastAdaptedCv && saved.sent === sent) return undefined;
+    const timer = window.setTimeout(async () => {
+      savedCanvasRef.current = { cv: lastAdaptedCv, sent };
+      await cvPatchRef.current?.catch(() => {});
+      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { canvas_layout: layout })
+        .catch(() => { savedCanvasRef.current = null; });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [lastAdaptationId, lastAdaptedCv, lastBaseCv, templateId, profileLayout]);
 
   const postPdfBlob = useCallback((body) => apiPostBlob('/api/pdf', {
     ...body,
@@ -1429,12 +1454,16 @@ export default function App() {
       setOnboardingChecked(false);
     }
     setProfileCvLoadError(null);
+    // Lu avant le chargement : ProfileView efface l'intention dès qu'il ouvre la fenêtre.
+    if (session.provider_token && isLinkedInSyncReturn({ storage: localStorage, url: window.location.href })) {
+      linkedinStartRef.current = true;
+    }
     const controller = new AbortController();
     apiGet('/api/cv?profile=1', { signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
         const empty = !data || (typeof data === 'object' && Object.keys(data).length === 0);
-        setNeedsOnboarding(empty);
+        setNeedsOnboarding(empty && !linkedinStartRef.current);
         if (data?.template_id !== undefined && (data.template_id || '').trim()) setTemplateId((data.template_id || '').trim() || 'minimal');
         if (data?.template_options !== undefined && typeof data.template_options === 'object') setTemplateOptions(data.template_options || {});
         if (data && typeof data === 'object' && 'layout' in data) {
@@ -1508,6 +1537,11 @@ export default function App() {
     if (!supabase) return;
     if (!session) sawNoSessionRef.current = true;
     if (session) {
+      /* AXE-1420 : refus chez LinkedIn, on retourne au profil (Bienvenue s'il est vide). */
+      if (isLinkedInSyncRefusal({ storage: localStorage, url: window.location.href })) {
+        navigate('/app/profil', { replace: true });
+        return;
+      }
       const params = new URLSearchParams(location.search);
       /* Session apparue pendant cette visite (formulaire soumis) : l'utilisateur vient de se connecter. */
       const entry = decidePublicEntry({
@@ -2996,7 +3030,8 @@ export default function App() {
           if (lastSelectionA4 && typeof lastSelectionA4 === 'object') {
             patch.selection_a4 = lastSelectionA4;
           }
-          await apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, patch);
+          cvPatchRef.current = apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, patch);
+          await cvPatchRef.current;
         } catch (persistErr) {
           showError(persistErr.message || 'CV affiné en local - enregistrement serveur incomplet. Réessaie ou exporte le dossier.');
         }
@@ -3064,7 +3099,7 @@ export default function App() {
     if (!cv || adapting) return;
     handleSaveCvEdits(cv);
     if (lastAdaptationId) {
-      apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
+      cvPatchRef.current = apiPatch(`/api/applications/${encodeURIComponent(lastAdaptationId)}`, { full_cv: cv, keep_previous_version: true })
         .catch((err) => showError(err.message || 'Version rétablie ici, mais pas enregistrée. Réessaie.'));
     }
     trackEvent('adapt_version_restored', { adaptation_id: lastAdaptationId });
