@@ -107,11 +107,11 @@ test('nouvel inscrit : importe son CV, corrige une expérience, ajoute une comp�
   await page.getByRole('button', { name: '+ Ajouter' }).first().tap();
   await page.keyboard.type('Gestion de projet');
   await expectFitsScreen(page);
-  // Clavier ouvert : la barre d'actions s'efface (AXE-1513) ; on le ferme avant d'enregistrer.
+  // Clavier ouvert : la barre d'actions s'efface (AXE-1513).
   await expect(page.locator('.profile-header-actions')).toBeHidden();
   await page.evaluate(() => document.activeElement?.blur());
 
-  await page.getByRole('button', { name: 'Enregistrer' }).tap();
+  // Enregistrement automatique, sans bouton (AXE-1562).
   await expect.poll(() => puts.at(-1)?.competences?.techniques).toEqual(['Rédaction web', 'Gestion de projet']);
   const last = puts.at(-1);
   expect(last.experiences.map((e) => e.poste)).toEqual(['Assistante', 'Chargée de communication']);

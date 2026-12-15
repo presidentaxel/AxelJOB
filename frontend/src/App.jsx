@@ -5460,8 +5460,8 @@ export default function App() {
           <header className="page-header">
             <div className="page-title-row">
               <h1 className="page-title">Profil</h1>
-              <p className="page-subtitle" title="Ton CV de base. Modifications enregistrées automatiquement.">
-                Ton CV de base. Modifications enregistrées automatiquement.
+              <p className="page-subtitle" title="Ton CV de base : chaque adaptation part de ces informations.">
+                Ton CV de base : chaque adaptation part de ces informations.
               </p>
             </div>
             {usage && usage.adaptations_used === 0 && (

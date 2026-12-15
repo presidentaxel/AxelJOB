@@ -197,6 +197,8 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
   }, [profileSection]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Enregistrement automatique (AXE-1562) : 'pending' = modif en attente du debounce, 'saved' = dernière modif envoyée.
+  const [saveStatus, setSaveStatus] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [linkedinModalOpen, setLinkedinModalOpen] = useState(false);
@@ -315,11 +317,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     if (action !== 'start') return;
     pendingAutoSaveRef.current = false;
     clearAutoSaveTimer();
-    void saveToApiRef.current?.({ silent: true, keepalive: Boolean(opts.keepalive) });
+    void saveToApiRef.current?.({ keepalive: Boolean(opts.keepalive) });
   }, [clearAutoSaveTimer]);
 
   // Auto-save : sauvegarde automatique après modification (debounce)
-  const saveToApi = useCallback(async ({ silent = false, keepalive = false } = {}) => {
+  const saveToApi = useCallback(async ({ keepalive = false } = {}) => {
     if (decideProfileSaveStart({ saving: savingAutoSaveRef.current }) === 'defer') {
       pendingAutoSaveRef.current = true;
       pendingKeepaliveRef.current = nextKeepalivePending({
@@ -337,12 +339,10 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       await apiPut('/api/cv', payload, {
         keepalive: keepalive && profilePutShouldKeepalive(payload),
       });
-      if (!silent) {
-        setMessage('Sauvegardé');
-        setTimeout(() => setMessage(''), 2000);
-      }
+      setSaveStatus(pendingAutoSaveRef.current ? 'pending' : 'saved');
       onSaveSuccessRef.current?.();
     } catch (e) {
+      setSaveStatus('');
       setError(e.message || 'Erreur lors de l’enregistrement.');
     } finally {
       savingAutoSaveRef.current = false;
@@ -352,7 +352,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           keepalivePending: pendingKeepaliveRef.current,
         });
         pendingKeepaliveRef.current = false;
-        void saveToApiRef.current?.({ silent: true, keepalive: keepaliveReplay });
+        void saveToApiRef.current?.({ keepalive: keepaliveReplay });
       }
     }
   }, [cv, templateId, templateOptions]);
@@ -476,10 +476,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     }
     if (action === 'ignore') return undefined;
     pendingAutoSaveRef.current = true;
+    setSaveStatus('pending');
     clearAutoSaveTimer();
     autoSaveTimerRef.current = setTimeout(() => {
       autoSaveTimerRef.current = null;
-      void saveToApiRef.current?.({ silent: !isActiveRef.current });
+      void saveToApiRef.current?.();
     }, AUTO_SAVE_DELAY_MS);
     return () => clearAutoSaveTimer();
   }, [cv, loading, clearAutoSaveTimer]);
@@ -869,20 +870,6 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     <OrderButtons index={i} total={total} onMove={(idx, dir) => moveCompList(key, idx, dir)} label={label} />
   );
 
-  const handleSave = async () => {
-    setError('');
-    setMessage('');
-    setSaving(true);
-    try {
-      await apiPut('/api/cv', buildProfileCvPutPayload(cv, templateId, templateOptions));
-      setMessage('CV enregistré.');
-      onSaveSuccess?.();
-    } catch (e) {
-      setError(e.message || 'Erreur lors de l’enregistrement.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const initiateLinkedInOAuth = async (pendingKey) => {
     if (!supabase) return;
@@ -1085,8 +1072,11 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
     <div className={`profile-view profile-view-with-preview${isMobile && mobilePreviewOpen ? ' profile-view--preview-open' : ''}`}>
       <div className="profile-form-pane">
       <div className="profile-header">
-        <h1 className="ds-label-md">Profil</h1>
         <div className="profile-header-actions">
+          {/* Pas de bouton Enregistrer : chaque modification part toute seule après 1,5 s (AXE-1562). */}
+          <span className="profile-save-status ds-body-sm" role="status" aria-live="polite">
+            {saving || saveStatus === 'pending' ? 'Enregistrement…' : saveStatus === 'saved' ? 'Enregistré' : ''}
+          </span>
           {isMobile && (
             <Button type="button" variant="secondary" size="sm" onClick={() => setMobilePreviewOpen(true)} {...analyticsAttrs('profil-mobile-cta-preview', 'header', 'secondary', 'cta')}>
               Aperçu
@@ -1095,9 +1085,6 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
           <input ref={importFileRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style={{ display: 'none' }} onChange={handleImportCv} />
           <Button type="button" variant="secondary" size="sm" title="Importer un CV" onClick={() => importFileRef.current?.click()} disabled={importLoading} loading={importLoading} {...analyticsAttrs('profil-header-cta-import', 'header', 'secondary', 'cta')}>
             {importLoading ? 'Import…' : 'Importer'}
-          </Button>
-          <Button type="button" variant="primary" size="sm" className="profile-save-btn" title="Enregistrer les modifications" onClick={handleSave} disabled={saving} loading={saving} {...analyticsAttrs('profil-header-cta-save', 'header', 'primary', 'cta')}>
-            {saving ? 'Enregistrement…' : 'Enregistrer'}
           </Button>
         </div>
       </div>
@@ -1128,10 +1115,6 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
         </div>,
         document.body,
       )}
-
-      <p className="profile-intro">
-        Ton CV de base : chaque adaptation part de ces informations. Plus il est complet, meilleures sont les adaptations.
-      </p>
 
       {message && <div className="profile-toast profile-toast--success" role="status">{message}</div>}
       {error && <div className="profile-toast profile-toast--error" role="alert">{error}</div>}
