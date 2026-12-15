@@ -1449,9 +1449,12 @@ textarea {
 }
 
 textarea:focus {
-  outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 1px;
 }
 
 textarea::placeholder {

@@ -139,7 +139,8 @@
   background: var(--color-canvas);
 }
 
-.application-card:hover .app-card-actions-icons {
+.application-card:hover .app-card-actions-icons,
+.application-card:focus-within .app-card-actions-icons {
   opacity: 1;
 }
 

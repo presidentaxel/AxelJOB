@@ -21,6 +21,7 @@ import {
 } from '../lib/settingsLocalData.js';
 import BetaModeToggle from './BetaModeToggle.jsx';
 import Button from './ui/Button.jsx';
+import TopbarPartnerCode from './TopbarPartnerCode';
 import { analyticsAttrs } from '../lib/analyticsAttrs.js';
 import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from '../lib/passwordRule.js';
 import { useIsMobileViewport } from '../lib/useIsMobileViewport.js';
@@ -465,6 +466,10 @@ export default function SettingsView({
             </>
           )}
         </dl>
+        {/* Code partenaire ou concours : ici plutôt que dans le menu Compte (AXE-1565). */}
+        <div className="settings-partner-code">
+          <TopbarPartnerCode onSuccess={(res) => { if (res?.bonus_added) onUsageRefresh?.(); }} />
+        </div>
         <div className="settings-actions">
           <Button
             type="button"

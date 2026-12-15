@@ -102,9 +102,6 @@
 }
 
 @media (max-width: 380px) {
-  .profile-header h1 {
-    font-size: var(--ds-font-size-body-md);
-  }
   .profile-card-head {
     flex-wrap: wrap;
     gap: 0.35rem;
@@ -231,7 +228,7 @@
 .profile-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--ds-space-sm);
   margin-bottom: var(--ds-space-sm);
   padding: 0;
@@ -240,15 +237,17 @@
   border-radius: 0;
 }
 
-.profile-header h1 {
-  margin: 0;
-  color: var(--ds-color-text-default);
-}
-
 .profile-header-actions {
   display: flex;
+  align-items: center;
   gap: var(--ds-space-sm);
   flex-shrink: 0;
+}
+
+/* État discret de l'enregistrement automatique (AXE-1562). */
+.profile-save-status {
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
 }
 
 .profile-toast {
@@ -1500,10 +1499,6 @@
   background: #005e94;
 }
 
-.profile-save-btn {
-  font-size: var(--ds-font-size-label-md);
-}
-
 .btn-add {
   background: transparent;
   border-radius: var(--radius-xs, 6px);
@@ -1626,14 +1621,6 @@
   line-height: 1.45;
 }
 
-/* Phrase d'intro sous le titre Profil (AXE-1018) */
-.profile-intro {
-  margin: 0 0 var(--ds-space-md);
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-body-sm);
-  line-height: var(--ds-font-line-height-body);
-}
-
 /* Listes de compétences : glisser-déposer (AXE-1022) */
 .profile-comp-handle {
   cursor: grab;
@@ -1695,10 +1682,6 @@
   }
   .profile-header {
     margin: 0;
-  }
-  /* Le titre « Profil » est déjà dans l'en-tête de page. */
-  .profile-header h1 {
-    display: none;
   }
   .profile-header-actions {
     position: fixed;
