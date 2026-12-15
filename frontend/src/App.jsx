@@ -132,6 +132,7 @@ const TPL_FONT_SAFE = { 'Plus Jakarta Sans': "'Plus Jakarta Sans', Arial, sans-s
 /** Évite de rappeler render-html à chaque pas de curseur (réglages template). */
 const TEMPLATE_PREVIEW_DEBOUNCE_MS = 150;
 const REGENERATE_FREE_CAP_MESSAGE = 'Tu as utilisé tes 3 relances gratuites pour cette offre. Avec le plan Pro, tu relances ton CV autant de fois que tu veux.';
+const ADAPT_STOPPED_MESSAGE = 'Adaptation arrêtée. Elle n’a pas été comptée : tu peux la relancer quand tu veux.';
 const ADAPT_PLAN_STORAGE_PREFIX = 'cv_bot_adapt_plan_id_';
 const ADAPT_DRAFT_STORAGE_PREFIX = 'cv_bot_adapt_draft_';
 
@@ -2548,6 +2549,12 @@ export default function App() {
         setAdaptStreamMode(false);
         setAdaptStreamRunningStepId(null);
         setAdaptStreamDoneStepIds([]);
+        setAdaptLiveCv(null);
+        openPhase2AfterFirstAdaptRef.current = false;
+        // Arrêt demandé (bouton « Arrêter ») : rien n'est sauvegardé côté serveur, donc rien n'est compté.
+        if (adaptSignal.aborted) {
+          setChatMessages((prev) => [...prev, { role: 'assistant', kind: 'adapt_stopped', content: ADAPT_STOPPED_MESSAGE }]);
+        }
         setAdapting(false);
         return;
       }
@@ -3767,8 +3774,16 @@ export default function App() {
     import.meta.env.VITE_ALLOW_MOBILE_APP !== 'true' &&
     import.meta.env.VITE_ALLOW_MOBILE_APP !== '1';
   const mobileViewportTooNarrow = useIsMobileViewport();
-  // Adaptation lancée depuis le plan (dernier message) : le plan suit déjà les étapes, pas de second bloc.
-  const planRunInChat = adapting && chatMessages[chatMessages.length - 1]?.kind === 'todo_plan';
+  // Adaptation lancée depuis le plan (dernier message, hors avis d'arrêt) : le plan suit déjà les étapes, pas de second bloc.
+  const planRunInChat = adapting && chatMessages.findLast((m) => m.kind !== 'adapt_stopped')?.kind === 'todo_plan';
+  // Plus d'arrêt une fois sur « Finalisation » : la sauvegarde (qui compte l'adaptation) peut déjà être en cours.
+  const adaptStopAction = adaptStepIndex < adaptStepLabels.length - 1 ? (
+    <div className="cv-chat-todo-actions">
+      <Button type="button" variant="secondary" size="sm" onClick={() => adaptRunAbortRef.current?.abort()}>
+        Arrêter
+      </Button>
+    </div>
+  ) : null;
 
   // Téléphone (AXE-1303) : la feuille A4 de l'aperçu est mise à l'échelle de l'écran (--cv-preview-scale) ;
   // on lit le détail en pinçant (zoom natif du navigateur).
@@ -4354,7 +4369,10 @@ export default function App() {
                             </div>
                           )}
                           {planRunInChat ? (
-                            <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                            <>
+                              <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                              {adaptStopAction}
+                            </>
                           ) : null}
                           {adaptTodoLastAction ? <p className="cv-chat-todo-last-action">{adaptTodoLastAction}</p> : null}
                         </div>
@@ -4472,6 +4490,7 @@ export default function App() {
                           ))}
                         </div>
                         <p className="cv-chat-plan-progress" role="status" aria-busy="true">Adaptation en cours…</p>
+                        {adaptStopAction}
                       </div>
                     </div>
                   </div>
