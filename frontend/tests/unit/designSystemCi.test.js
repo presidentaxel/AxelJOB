@@ -64,3 +64,16 @@ test('checkTokenDrift est vert sur le working tree actuel', () => {
   const result = checkTokenDrift();
   assert.equal(result.ok, true, result.message);
 });
+
+test('findBadBreakpoints refuse les @media de largeur hors tokens (AXE-1568)', async () => {
+  const { findBadBreakpoints } = await import('../../scripts/lint-css-breakpoints.mjs');
+  const allowed = ['768px', '1024px'];
+  const css = `
+    @media (max-width: 768px) { a { b: c } }
+    @media not all and (max-width: 768px) { a { b: c } }
+    @media (min-width: 769px) and (max-width: 1100px) { a { b: c } }
+    @media (max-width: 40em) { a { b: c } }
+    @media (prefers-reduced-motion: reduce) { a { b: c } }
+  `;
+  assert.deepEqual(findBadBreakpoints(css, allowed), ['769px', '1100px', '40em']);
+});

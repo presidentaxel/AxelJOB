@@ -287,12 +287,6 @@
   }
 }
 
-@media (min-width: 769px) and (max-width: 1200px) {
-  main.app-content {
-    grid-template-columns: minmax(480px, 1fr) 360px;
-  }
-}
-
 /* Page Compte : onglets Paramètres / Support (AXE-1019) */
 .account-tabs {
   flex-shrink: 0;
