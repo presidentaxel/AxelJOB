@@ -347,3 +347,45 @@ def apply_selection_to_cv(cv: dict, selection: dict | None) -> dict:
         out["competences"] = comp
 
     return out
+
+
+def select_a4_schema(cv: dict) -> dict:
+    """Schéma de sortie de la sélection A4 (sorties structurées de Claude).
+
+    experience_bullets a pour clés les ids des expériences du prompt : les sorties structurées
+    veulent additionalProperties à false, donc une propriété par id (même repli exp_N que le prompt).
+    Pas de bornes 1 à 5 (refusées par les sorties structurées) : la normalisation les applique.
+    """
+    ids = list(
+        dict.fromkeys(
+            str(e.get("id") or f"exp_{i + 1}")
+            for i, e in enumerate((cv.get("experiences") or [])[:12])
+        )
+    )
+    integer = {"type": "integer"}
+    indices = {"type": "array", "items": integer}
+    strings = {"type": "array", "items": {"type": "string"}}
+    props = {
+        "experience_ids": {
+            "type": "array",
+            "items": {"type": "string", "enum": ids} if ids else {"type": "string"},
+        },
+        "experience_bullets": {
+            "type": "object",
+            "properties": {i: integer for i in ids},
+            "required": [],
+            "additionalProperties": False,
+        },
+        "formation_indices": indices,
+        "projet_indices": indices,
+        "competence_techniques": strings,
+        "competence_logiciels": strings,
+        "certification_indices": indices,
+        "langue_indices": indices,
+    }
+    return {
+        "type": "object",
+        "properties": props,
+        "required": list(props),
+        "additionalProperties": False,
+    }

@@ -74,7 +74,7 @@ def test_selection_a4_allows_up_to_five_bullets():
 
 
 class _FakeClient:
-    """Faux client Gemini : enregistre les prompts, renvoie une réponse fixe."""
+    """Faux client Gemini : enregistre consigne système et prompt, renvoie une réponse fixe."""
 
     def __init__(self, payload: dict):
         self.prompts: list[str] = []
@@ -82,20 +82,21 @@ class _FakeClient:
         self._text = json.dumps(payload, ensure_ascii=False)
 
     def _generate(self, model, contents, config):
-        self.prompts.append(contents)
-        return SimpleNamespace(text=self._text)
+        self.prompts.append(f"{config.system_instruction}\n\n{contents}")
+        return SimpleNamespace(text=self._text, usage_metadata=None)
 
 
 @pytest.fixture
 def fake_gemini(monkeypatch):
+    from backend import config, llm
+
     monkeypatch.setenv("GEMINI_API_KEY", "test")
-    monkeypatch.setattr(
-        adapter, "_gemini_usage_guard", lambda: (lambda uid: None, lambda uid, op, r: None)
-    )
+    monkeypatch.delenv("LLM_ADAPT", raising=False)
+    monkeypatch.setattr(llm, "ensure_budget", lambda _uid: None)
 
     def install(payload: dict) -> _FakeClient:
         client = _FakeClient(payload)
-        monkeypatch.setattr(adapter, "gemini_client", lambda _key: client)
+        monkeypatch.setattr(config, "gemini_client", lambda _key: client)
         return client
 
     return install
