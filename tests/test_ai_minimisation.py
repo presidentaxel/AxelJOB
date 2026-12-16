@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-import json
 import types
 from unittest.mock import patch
 
@@ -141,22 +140,21 @@ def test_letter_sends_no_name_nor_contacts(monkeypatch):
 # --- Plan d'adaptation ---
 
 
-def test_adapt_plan_sends_no_name_and_puts_it_back(gemini_key):
-    reply = json.dumps(
-        {
+def test_adapt_plan_sends_no_name_and_puts_it_back(monkeypatch):
+    sent: list[str] = []
+
+    def fake_generate_json(usage, prompt, **kw):
+        sent.append(prompt + (kw.get("system") or ""))
+        return {
             "steps": [{"id": "rewrite_resume", "title": "Résumé", "reason": "Pour [PRENOM]"}],
             "assistant_message": "Bonjour [PRENOM] [NOM] !",
         }
-    )
-    fake = _FakeGemini(reply)
+
+    monkeypatch.setattr(adapter.llm, "generate_json", fake_generate_json)
     offre = {"titre": "Cheffe", "entreprise": "Société Test", "description_brute": "Offre"}
-    with (
-        patch.object(adapter, "gemini_client", return_value=fake),
-        patch.object(adapter, "_gemini_usage_guard", return_value=NO_GUARD),
-    ):
-        out = adapter.plan_adaptation_todo(CV, offre)
+    out = adapter.plan_adaptation_todo(CV, offre)
     for value in ("Jeanne", "Exemple", EMAIL, TEL):
-        assert value not in fake.sent[0]
+        assert value not in sent[0]
     assert out["assistant_message"] == "Bonjour Jeanne Exemple !"
     assert out["steps"][0]["reason"] == "Pour Jeanne"
 
