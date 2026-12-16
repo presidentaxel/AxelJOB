@@ -1,0 +1,219 @@
+{
+  "_note": "AXE-1577 : CV et offres 100 % fictifs, écrits pour le banc d'essai. Aucune donnée réelle. Les noms, entreprises, e-mails (example.fr) et numéros (06 00 00 ..) sont inventés.",
+  "cvs": [
+    {
+      "id": "cv01",
+      "prenom": "Léa",
+      "nom": "Martinot",
+      "email": "lea.martinot@example.fr",
+      "telephone": "06 00 00 01 01",
+      "ville": "Nantes",
+      "titre_professionnel": "Étudiante en marketing digital",
+      "resume": "Étudiante en Bachelor marketing, je cherche une alternance en communication digitale.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Assistante communication (stage)", "entreprise": "Brasserie des Quais", "date_debut": "04/2025", "date_fin": "08/2025", "contexte": "PME de 25 salariés", "bullet_points": ["Rédaction de 3 publications par semaine sur Instagram et Facebook", "Création de visuels sur Canva pour les événements du week-end", "Suivi mensuel des statistiques d'audience dans un tableau"]},
+        {"id": "exp_2", "poste": "Vendeuse saisonnière", "entreprise": "Librairie Page Blanche", "date_debut": "07/2024", "date_fin": "08/2024", "contexte": "", "bullet_points": ["Conseil client et encaissement", "Mise en place de la vitrine de la rentrée"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "Bachelor Marketing digital", "etablissement": "École Atlantique de Commerce", "date": "2026"},
+        {"id": "form_2", "diplome": "Baccalauréat général", "etablissement": "Lycée Jules Ferry", "date": "2023"}
+      ],
+      "competences": {"techniques": ["Rédaction web", "Community management"], "logiciels": ["Canva", "Meta Business Suite"], "langues": [{"langue": "Anglais", "niveau": "B2"}]}
+    },
+    {
+      "id": "cv02",
+      "prenom": "Karim",
+      "nom": "Belhadi",
+      "email": "karim.belhadi@example.fr",
+      "telephone": "06 00 00 02 02",
+      "ville": "Lyon",
+      "titre_professionnel": "Développeur backend senior",
+      "resume": "Développeur backend depuis 9 ans, spécialisé dans les API Python et les bases PostgreSQL.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Développeur backend senior", "entreprise": "Logivia", "date_debut": "03/2021", "date_fin": "Aujourd'hui", "contexte": "Éditeur SaaS logistique, 120 personnes", "bullet_points": ["Conception d'une API Python FastAPI utilisée par 40 clients", "Migration de la base PostgreSQL vers une architecture partitionnée", "Mise en place des tests automatisés avec pytest et de la CI GitLab", "Encadrement de 2 développeurs juniors"]},
+        {"id": "exp_2", "poste": "Développeur Python", "entreprise": "Datacoop", "date_debut": "09/2016", "date_fin": "02/2021", "contexte": "", "bullet_points": ["Développement de scripts d'import de données en Python", "Maintenance d'une application Django interne", "Rédaction de la documentation technique"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "Master Informatique", "etablissement": "Université Lyon 1", "date": "2016"}
+      ],
+      "competences": {"techniques": ["Python", "API REST", "PostgreSQL", "Docker"], "logiciels": ["GitLab", "FastAPI", "Django"], "langues": [{"langue": "Anglais", "niveau": "C1"}, {"langue": "Arabe", "niveau": "courant"}]}
+    },
+    {
+      "id": "cv03",
+      "prenom": "Sophie",
+      "nom": "Garnier",
+      "email": "sophie.garnier@example.fr",
+      "telephone": "06 00 00 03 03",
+      "ville": "Lille",
+      "titre_professionnel": "Infirmière diplômée d'État",
+      "resume": "Infirmière depuis 6 ans en service de médecine puis en EHPAD, attentive à la qualité des soins.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Infirmière", "entreprise": "EHPAD Les Tilleuls", "date_debut": "01/2022", "date_fin": "Aujourd'hui", "contexte": "Établissement de 80 résidents", "bullet_points": ["Préparation et distribution des traitements", "Suivi des pansements et des soins d'escarres", "Transmissions écrites dans le dossier de soins informatisé", "Accueil et accompagnement des familles"]},
+        {"id": "exp_2", "poste": "Infirmière en médecine interne", "entreprise": "Clinique du Parc", "date_debut": "09/2019", "date_fin": "12/2021", "contexte": "", "bullet_points": ["Prise en charge de 12 patients par poste", "Surveillance des constantes et des perfusions", "Participation aux réunions pluridisciplinaires"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "Diplôme d'État d'infirmier", "etablissement": "IFSI de Lille", "date": "2019"}
+      ],
+      "competences": {"techniques": ["Soins techniques", "Gestion de la douleur", "Hygiène hospitalière"], "logiciels": ["Dossier de soins informatisé"], "langues": [{"langue": "Anglais", "niveau": "A2"}]}
+    },
+    {
+      "id": "cv04",
+      "prenom": "Julien",
+      "nom": "Perrault",
+      "email": "julien.perrault@example.fr",
+      "telephone": "06 00 00 04 04",
+      "ville": "Bordeaux",
+      "titre_professionnel": "Commercial terrain B2B",
+      "resume": "Commercial terrain depuis 7 ans sur le secteur Sud-Ouest, en vente de fournitures professionnelles.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Attaché commercial", "entreprise": "Bureau Pro Distribution", "date_debut": "02/2020", "date_fin": "Aujourd'hui", "contexte": "Distributeur régional, 60 salariés", "bullet_points": ["Gestion d'un portefeuille de 150 clients professionnels", "Prospection de nouveaux comptes en Gironde et dans les Landes", "Négociation des contrats annuels", "Saisie des visites et des devis dans Salesforce"]},
+        {"id": "exp_2", "poste": "Vendeur conseil", "entreprise": "Brico Sud", "date_debut": "06/2017", "date_fin": "01/2020", "contexte": "", "bullet_points": ["Conseil clients au rayon outillage", "Atteinte des objectifs mensuels de vente"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "BTS Négociation et digitalisation de la relation client", "etablissement": "Lycée Gustave Eiffel", "date": "2017"}
+      ],
+      "competences": {"techniques": ["Prospection", "Négociation", "Fidélisation"], "logiciels": ["Salesforce", "Excel"], "langues": [{"langue": "Espagnol", "niveau": "B1"}]}
+    },
+    {
+      "id": "cv05",
+      "prenom": "Nadia",
+      "nom": "Roussel",
+      "email": "nadia.roussel@example.fr",
+      "telephone": "06 00 00 05 05",
+      "ville": "Toulouse",
+      "titre_professionnel": "Comptable",
+      "resume": "Comptable en cabinet depuis 5 ans, sur des dossiers de TPE et PME.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Comptable", "entreprise": "Cabinet Fiduciaire Occitan", "date_debut": "09/2020", "date_fin": "Aujourd'hui", "contexte": "Cabinet d'expertise comptable, 30 collaborateurs", "bullet_points": ["Tenue de la comptabilité d'un portefeuille de 45 dossiers", "Préparation des déclarations de TVA mensuelles", "Établissement des bilans annuels avec l'expert-comptable", "Rapprochements bancaires"]},
+        {"id": "exp_2", "poste": "Assistante comptable (alternance)", "entreprise": "Transports Lacoste", "date_debut": "09/2018", "date_fin": "08/2020", "contexte": "", "bullet_points": ["Saisie des factures fournisseurs", "Relance des impayés clients"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "DCG", "etablissement": "Lycée Ozenne", "date": "2020"},
+        {"id": "form_2", "diplome": "BTS Comptabilité et gestion", "etablissement": "Lycée Ozenne", "date": "2018"}
+      ],
+      "competences": {"techniques": ["Comptabilité générale", "TVA", "Révision des comptes"], "logiciels": ["Cegid", "Excel"], "langues": [{"langue": "Anglais", "niveau": "B1"}]}
+    },
+    {
+      "id": "cv06",
+      "prenom": "Thomas",
+      "nom": "Lebreton",
+      "email": "thomas.lebreton@example.fr",
+      "telephone": "06 00 00 06 06",
+      "ville": "Rennes",
+      "titre_professionnel": "Chef de chantier gros œuvre",
+      "resume": "Chef de chantier gros œuvre avec 12 ans de terrain sur des logements collectifs.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Chef de chantier", "entreprise": "Bâtir Ouest", "date_debut": "05/2018", "date_fin": "Aujourd'hui", "contexte": "Entreprise générale de bâtiment, 200 salariés", "bullet_points": ["Encadrement d'équipes de 8 à 15 compagnons", "Suivi du planning et des approvisionnements du chantier", "Contrôle de la sécurité et animation des quarts d'heure sécurité", "Réception des ouvrages avec le conducteur de travaux"]},
+        {"id": "exp_2", "poste": "Maçon coffreur", "entreprise": "Maçonnerie Riou", "date_debut": "03/2013", "date_fin": "04/2018", "contexte": "", "bullet_points": ["Coffrage et coulage de voiles béton", "Lecture de plans d'exécution"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "Bac pro Technicien du bâtiment", "etablissement": "Lycée professionnel Coëtlogon", "date": "2012"}
+      ],
+      "competences": {"techniques": ["Gros œuvre", "Lecture de plans", "Sécurité chantier"], "logiciels": ["MS Project"], "langues": []}
+    },
+    {
+      "id": "cv07",
+      "prenom": "Claire",
+      "nom": "Dumoulin",
+      "email": "claire.dumoulin@example.fr",
+      "telephone": "06 00 00 07 07",
+      "ville": "Strasbourg",
+      "titre_professionnel": "Professeure des écoles en reconversion UX design",
+      "resume": "Professeure des écoles pendant 10 ans, en reconversion vers le design d'expérience utilisateur.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Projet de formation UX", "entreprise": "Formation Design Est", "date_debut": "01/2025", "date_fin": "09/2025", "contexte": "Projet pédagogique en équipe de 4", "bullet_points": ["Conduite de 8 entretiens utilisateurs pour une application de covoiturage", "Réalisation de maquettes et d'un prototype sur Figma", "Tests d'utilisabilité et synthèse des retours"]},
+        {"id": "exp_2", "poste": "Professeure des écoles", "entreprise": "Éducation nationale", "date_debut": "09/2014", "date_fin": "08/2024", "contexte": "", "bullet_points": ["Conception de séquences pédagogiques adaptées à chaque élève", "Animation de réunions avec les parents", "Création de supports visuels pour la classe"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "Titre professionnel Designer UX", "etablissement": "Formation Design Est", "date": "2025"},
+        {"id": "form_2", "diplome": "Master MEEF", "etablissement": "Université de Strasbourg", "date": "2014"}
+      ],
+      "competences": {"techniques": ["Entretiens utilisateurs", "Prototypage", "Tests d'utilisabilité"], "logiciels": ["Figma", "Miro"], "langues": [{"langue": "Allemand", "niveau": "B2"}, {"langue": "Anglais", "niveau": "B1"}]}
+    },
+    {
+      "id": "cv08",
+      "prenom": "Hugo",
+      "nom": "Vasseur",
+      "email": "hugo.vasseur@example.fr",
+      "telephone": "06 00 00 08 08",
+      "ville": "Paris",
+      "titre_professionnel": "Data analyst junior",
+      "resume": "Data analyst junior, première expérience en alternance dans le e-commerce.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Data analyst (alternance)", "entreprise": "Maison Lumen", "date_debut": "09/2023", "date_fin": "08/2025", "contexte": "Site e-commerce de décoration", "bullet_points": ["Construction de tableaux de bord de ventes", "Requêtes SQL sur la base des commandes", "Analyse des paniers abandonnés et présentation à l'équipe marketing"]},
+        {"id": "exp_2", "poste": "Équipier", "entreprise": "Restaurant Le Comptoir", "date_debut": "06/2021", "date_fin": "08/2022", "contexte": "", "bullet_points": ["Service en salle et préparation des commandes"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "Master Statistique et science des données", "etablissement": "Université Paris Cité", "date": "2025"}
+      ],
+      "competences": {"techniques": ["SQL", "Statistiques", "Visualisation de données"], "logiciels": ["Excel", "Looker Studio", "Python"], "langues": [{"langue": "Anglais", "niveau": "C1"}]}
+    },
+    {
+      "id": "cv09",
+      "prenom": "Mamadou",
+      "nom": "Sarr",
+      "email": "mamadou.sarr@example.fr",
+      "telephone": "06 00 00 09 09",
+      "ville": "Marseille",
+      "titre_professionnel": "Responsable d'entrepôt",
+      "resume": "Responsable d'entrepôt depuis 4 ans après 6 ans comme préparateur puis chef d'équipe.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Responsable d'entrepôt", "entreprise": "Log Méditerranée", "date_debut": "01/2022", "date_fin": "Aujourd'hui", "contexte": "Entrepôt de 12 000 m2", "bullet_points": ["Management de 25 préparateurs et caristes", "Organisation des flux de réception et d'expédition", "Suivi des indicateurs de productivité dans le WMS", "Réduction des erreurs de préparation de 30 %"]},
+        {"id": "exp_2", "poste": "Chef d'équipe logistique", "entreprise": "Log Méditerranée", "date_debut": "03/2016", "date_fin": "12/2021", "contexte": "", "bullet_points": ["Préparation de commandes et chargement des camions", "Formation des nouveaux arrivants au CACES"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "BTS Gestion des transports et logistique associée", "etablissement": "Lycée Saint-Exupéry", "date": "2015"}
+      ],
+      "competences": {"techniques": ["Gestion des stocks", "Management d'équipe", "Lean"], "logiciels": ["WMS Reflex", "Excel"], "langues": [{"langue": "Wolof", "niveau": "natif"}, {"langue": "Anglais", "niveau": "A2"}]}
+    },
+    {
+      "id": "cv10",
+      "prenom": "Emma",
+      "nom": "Carter",
+      "email": "emma.carter@example.fr",
+      "telephone": "06 00 00 10 10",
+      "ville": "Paris",
+      "titre_professionnel": "Product Manager",
+      "resume": "Product manager with 5 years of experience in B2B SaaS, focused on discovery and delivery.",
+      "experiences": [
+        {"id": "exp_1", "poste": "Product Manager", "entreprise": "Fleetwise", "date_debut": "04/2022", "date_fin": "Present", "contexte": "Fleet management SaaS, 80 employees", "bullet_points": ["Led discovery interviews with 30 customers", "Defined the quarterly roadmap with engineering and design", "Launched a mobile app used by 2,000 drivers"]},
+        {"id": "exp_2", "poste": "Business Analyst", "entreprise": "Orbis Consulting", "date_debut": "09/2020", "date_fin": "03/2022", "contexte": "", "bullet_points": ["Wrote functional specifications for banking clients", "Ran user acceptance testing sessions"]}
+      ],
+      "formations": [
+        {"id": "form_1", "diplome": "MSc Management", "etablissement": "École de Management de Normandie", "date": "2020"}
+      ],
+      "competences": {"techniques": ["Product discovery", "Roadmapping", "User stories"], "logiciels": ["Jira", "Notion", "Amplitude"], "langues": [{"langue": "English", "niveau": "native"}, {"langue": "French", "niveau": "C1"}]}
+    }
+  ],
+  "offres": [
+    {"id": "of01", "titre": "Alternance Chargé(e) de communication digitale (H/F)", "entreprise": "Office du Tourisme Loire", "mots_cles_extraits": ["réseaux sociaux", "Canva", "calendrier éditorial", "statistiques", "rédaction web"], "competences_requises": ["Instagram", "LinkedIn", "Canva", "rédaction"], "description_brute": "Nous recherchons un(e) alternant(e) pour animer nos réseaux sociaux, tenir le calendrier éditorial, créer des visuels sur Canva et suivre les statistiques. Rythme 3 semaines en entreprise, 1 semaine en école."},
+    {"id": "of02", "titre": "Lead développeur Python (H/F)", "entreprise": "Transitech", "mots_cles_extraits": ["Python", "FastAPI", "PostgreSQL", "Kubernetes", "mentorat", "tests automatisés"], "competences_requises": ["Python", "FastAPI", "PostgreSQL", "Kubernetes", "AWS"], "description_brute": "Au sein d'une équipe de 6, vous concevez nos API Python FastAPI, optimisez PostgreSQL, déployez sur Kubernetes (AWS) et accompagnez les développeurs juniors. Culture des tests automatisés."},
+    {"id": "of03", "titre": "Infirmier(ère) en hôpital de jour", "entreprise": "Centre hospitalier du Nord", "mots_cles_extraits": ["soins techniques", "éducation thérapeutique", "chimiothérapie", "travail en équipe", "dossier patient"], "competences_requises": ["DE infirmier", "éducation thérapeutique", "chimiothérapie"], "description_brute": "Hôpital de jour d'oncologie. Administration des chimiothérapies, éducation thérapeutique du patient, tenue du dossier patient informatisé, travail en équipe pluridisciplinaire."},
+    {"id": "of04", "titre": "Ingénieur commercial grands comptes", "entreprise": "Ergonomia", "mots_cles_extraits": ["grands comptes", "prospection", "négociation", "CRM", "cycle de vente long", "anglais"], "competences_requises": ["prospection", "négociation", "Salesforce", "anglais courant"], "description_brute": "Vous développez un portefeuille de grands comptes nationaux, menez des cycles de vente longs, négociez des appels d'offres et suivez votre activité dans le CRM Salesforce. Anglais courant exigé."},
+    {"id": "of05", "titre": "Comptable unique PME (H/F)", "entreprise": "Groupe Sud Habitat", "mots_cles_extraits": ["comptabilité générale", "TVA", "clôture", "consolidation", "Sage", "trésorerie"], "competences_requises": ["comptabilité générale", "TVA", "Sage", "consolidation"], "description_brute": "Rattaché(e) au DAF, vous tenez la comptabilité générale, préparez les déclarations de TVA, participez aux clôtures et à la consolidation du groupe, suivez la trésorerie. Logiciel Sage."},
+    {"id": "of06", "titre": "Conducteur de travaux bâtiment", "entreprise": "Constructions Armor", "mots_cles_extraits": ["conducteur de travaux", "planning", "budget", "sous-traitants", "sécurité", "logements collectifs"], "competences_requises": ["gestion budgétaire", "planning", "management", "AutoCAD"], "description_brute": "Vous pilotez plusieurs chantiers de logements collectifs : planning, budget, coordination des sous-traitants et sécurité. Maîtrise d'AutoCAD appréciée."},
+    {"id": "of07", "titre": "UX designer junior", "entreprise": "Studio Pixel Nord", "mots_cles_extraits": ["recherche utilisateur", "Figma", "prototypage", "tests utilisateurs", "design system", "accessibilité"], "competences_requises": ["Figma", "recherche utilisateur", "accessibilité RGAA"], "description_brute": "Vous menez la recherche utilisateur, prototypez sur Figma, animez les tests utilisateurs et contribuez au design system en respectant l'accessibilité (RGAA)."},
+    {"id": "of08", "titre": "Data analyst (CDI)", "entreprise": "Retail Insights", "mots_cles_extraits": ["SQL", "Power BI", "Python", "tableaux de bord", "A/B test", "e-commerce"], "competences_requises": ["SQL", "Power BI", "Python", "statistiques"], "description_brute": "Vous construisez les tableaux de bord Power BI, écrivez des requêtes SQL, analysez les A/B tests du site e-commerce et automatisez les analyses en Python."},
+    {"id": "of09", "titre": "Responsable logistique site (H/F)", "entreprise": "Provence Supply", "mots_cles_extraits": ["management", "WMS", "KPI", "lean", "sécurité", "amélioration continue"], "competences_requises": ["management d'équipe", "WMS", "lean management", "SAP"], "description_brute": "Vous managez les équipes de l'entrepôt, pilotez les KPI dans le WMS, déployez le lean et l'amélioration continue, garantissez la sécurité. Connaissance de SAP souhaitée."},
+    {"id": "of10", "titre": "Senior Product Manager", "entreprise": "Mobilis", "mots_cles_extraits": ["product discovery", "roadmap", "OKR", "mobile", "B2B SaaS", "data-driven"], "competences_requises": ["product discovery", "roadmap", "OKR", "SQL"], "description_brute": "You own the product discovery and roadmap of our mobile B2B SaaS, set OKRs with leadership and make data-driven decisions (SQL appreciated)."}
+  ],
+  "paires": [
+    ["cv01", "of01"], ["cv02", "of02"], ["cv03", "of03"], ["cv04", "of04"], ["cv05", "of05"],
+    ["cv06", "of06"], ["cv07", "of07"], ["cv08", "of08"], ["cv09", "of09"], ["cv10", "of10"],
+    ["cv01", "of07"], ["cv02", "of08"], ["cv03", "of09"], ["cv04", "of09"], ["cv05", "of08"],
+    ["cv06", "of09"], ["cv07", "of01"], ["cv08", "of02"], ["cv09", "of06"], ["cv10", "of07"],
+    ["cv10", "of04"], ["cv02", "of10"], ["cv08", "of10"], ["cv07", "of10"]
+  ],
+  "imports": [
+    {"cv": "cv01", "mise_en_page": "simple"},
+    {"cv": "cv02", "mise_en_page": "colonnes"},
+    {"cv": "cv03", "mise_en_page": "dense"},
+    {"cv": "cv04", "mise_en_page": "scan"},
+    {"cv": "cv05", "mise_en_page": "colonnes"},
+    {"cv": "cv06", "mise_en_page": "simple"},
+    {"cv": "cv07", "mise_en_page": "scan"},
+    {"cv": "cv08", "mise_en_page": "dense"},
+    {"cv": "cv09", "mise_en_page": "colonnes"},
+    {"cv": "cv10", "mise_en_page": "scan"}
+  ]
+}
