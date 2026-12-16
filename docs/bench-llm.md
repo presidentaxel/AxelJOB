@@ -113,6 +113,7 @@ LLM_ADAPT=anthropic:claude-sonnet-5-5
 LLM_IMPORT=anthropic:claude-haiku-5-5
 LLM_IMPORT_FALLBACK=anthropic:claude-sonnet-5-5
 LLM_VISION=anthropic:claude-haiku-5-5
+LLM_VISION_FALLBACK=anthropic:claude-sonnet-5-5
 LLM_LETTER=anthropic:claude-sonnet-5-5
 LLM_CONTEXT_DOCS=anthropic:claude-haiku-5-5
 LLM_SELECT_A4=anthropic:claude-haiku-5-5
