@@ -54,7 +54,7 @@ import { HiDocumentText, HiArrowDownTray, HiClipboardDocumentList, HiPencilSquar
 import ChatAttachMenu from './components/ChatAttachMenu.jsx';
 import './styles/chat-attach.css';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
-import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
+import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, appTitleFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
 import { shouldShowCguGate } from './lib/cguGate.js';
 import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
 import AccountTabs from './components/AccountTabs.jsx';
@@ -398,7 +398,7 @@ const TOUR_STEPS_ALL = [
     preview: true,
   },
   {
-    selector: '[href="/app/postule"]',
+    selector: '[href="/app/candidatures"]',
     title: 'Suis tes candidatures',
     content: 'Chaque CV adapté crée une candidature. Retrouve-les toutes ici avec le suivi.',
     position: 'bottom',
@@ -649,7 +649,7 @@ const SUPPORT_TOPICS = [
   },
   {
     id: 'suivre-candidatures',
-    route: '/app/postule',
+    route: '/app/candidatures',
     selector: '.applications-empty-state, .kanban-board, .candidatures-list-mobile',
     title: 'Suivre mes candidatures',
     description: 'Les candidatures sont dans « Mes candidatures ». Glisse les cartes pour changer le statut (à postuler, envoyée, entretien, refus…).',
@@ -1267,7 +1267,7 @@ export default function App() {
       document.title = exact;
       return;
     }
-    if (pathname.startsWith('/app')) document.title = "AxeL Job - Adapter ton CV à l'offre";
+    if (pathname.startsWith('/app')) document.title = appTitleFor(pathname);
   }, [pathname]);
 
   // Meta robots : sync client sur les routes SPA ; en prod /login sert login.html (noindex déjà dans le HTML)
@@ -3306,7 +3306,7 @@ export default function App() {
         } catch (_) { /* suivi optionnel */ }
         loadApplications().then(() => {
           setJustAddedAppId(lastAdaptationId);
-          navigate('/app/postule');
+          navigate(APP_ROUTES.candidatures);
           setTimeout(() => setJustAddedAppId(null), 2800);
         });
       }
@@ -4056,7 +4056,7 @@ export default function App() {
                 onClick={() => {
                   // Pas d'historique (lien ouvert directement) : Mes candidatures, ouvert sur téléphone.
                   if (location.key !== 'default') navigate(-1);
-                  else navigate(APP_ROUTES.postule, { replace: true });
+                  else navigate(APP_ROUTES.candidatures, { replace: true });
                 }}
               >
                 Revenir

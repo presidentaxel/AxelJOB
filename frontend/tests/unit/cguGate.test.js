@@ -13,7 +13,7 @@ test('compte à jour ou statut inconnu : pas bloqué', () => {
 });
 
 test('compte en retard : écran sur toute l’app', () => {
-  for (const path of ['/app', '/app/cv', '/app/postule', '/app/profil']) {
+  for (const path of ['/app', '/app/cv', '/app/candidatures', '/app/profil']) {
     assert.equal(shouldShowCguGate(late, path), true, path);
   }
 });

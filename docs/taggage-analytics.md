@@ -613,7 +613,7 @@ Pas des `data-attr`. Observer à 50 %, une fois par session.
 - Cookie banner (consentement ≠ funnel growth)
 - « Page précédente » / `history.back` sur la 404 SPA (AXE-360 remplace ce bouton par Connexion, aligné HTML)
 
-### C.9 App connectée — Mes candidatures (`/app/postule`) — **figé 2026-08-21**
+### C.9 App connectée — Mes candidatures (`/app/candidatures`) — **figé 2026-08-21**
 
 Extension hors vague 1 (landing → signup). Même convention `page-zone-type-intention`.  
 Un ID posé en prod ne se renomme jamais.
@@ -634,7 +634,7 @@ Un ID posé en prod ne se renomme jamais.
 
 | data-analytics-section | Zone |
 |---|---|
-| `candidatures_board` | Board kanban `/app/postule` |
+| `candidatures_board` | Board kanban `/app/candidatures` |
 | `candidatures_stats` | Bandeau métriques |
 | `candidatures_list_mobile` | Liste groupée mobile (AXE-381) |
 
@@ -658,7 +658,7 @@ Préfixe `app-nav-` (distinct de `nav-` marketing).
 | data-attr | type | level | Où | Intention |
 |---|---|---|---|---|
 | `app-nav-link-cv` | link | tertiary | topbar | `/app/cv` Adapter mon CV |
-| `app-nav-link-candidatures` | link | tertiary | topbar | `/app/postule` |
+| `app-nav-link-candidatures` | link | tertiary | topbar | `/app/candidatures` |
 | `app-nav-link-profil` | link | tertiary | topbar | `/app/profil` |
 | `app-nav-cta-settings` | cta | tertiary | menu compte (icône utilisateur) | `/app/compte/parametres` (AXE-1019) |
 | `app-nav-cta-support` | cta | tertiary | menu compte (icône utilisateur) | `/app/compte/support` (AXE-1019) |

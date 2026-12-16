@@ -69,7 +69,7 @@ export default function AppTopbar({
           <HiDocumentText size={18} />
           <span>Adapter<span className="topbar-link-long"> mon CV</span></span>
         </NavLink>
-        <NavLink to="/app/postule" className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`} {...analyticsAttrs('app-nav-link-candidatures', 'nav', 'tertiary', 'nav')}>
+        <NavLink to={APP_ROUTES.candidatures} className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`} {...analyticsAttrs('app-nav-link-candidatures', 'nav', 'tertiary', 'nav')}>
           <HiClipboardDocumentList size={18} />
           <span>Candidatures</span>
         </NavLink>
@@ -204,7 +204,7 @@ function AdaptationsCounter({ usage }) {
 
 const TABS = [
   { to: APP_ROUTES.cv, label: 'Adapter', Icon: HiDocumentText, id: 'cv' },
-  { to: APP_ROUTES.postule, label: 'Candidatures', Icon: HiClipboardDocumentList, id: 'candidatures' },
+  { to: APP_ROUTES.candidatures, label: 'Candidatures', Icon: HiClipboardDocumentList, id: 'candidatures' },
   { to: APP_ROUTES.profil, label: 'Profil', Icon: HiPencilSquare, id: 'profil' },
   { to: APP_ROUTES.compte, label: 'Compte', Icon: HiUserCircle, id: 'compte' },
 ];
