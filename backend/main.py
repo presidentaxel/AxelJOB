@@ -120,7 +120,11 @@ from backend.gemini_usage import (
 )
 from backend.promo_codes import redeem_promo_code
 from backend.security import check_user_input_for_injection
-from backend.sentry_business import capture_business_event, record_jwt_reject
+from backend.sentry_business import (
+    capture_adapt_gemini_failure,
+    capture_business_event,
+    record_jwt_reject,
+)
 from backend.sentry_config import bind_sentry_user, init_sentry
 from backend.services import billing_notifications, template_access, withdrawal
 from backend.services.stripe_customer import (
@@ -635,6 +639,43 @@ def _build_cv_pdf_for_application(payload: dict, user_id: str | None) -> tuple[b
     )
 
 
+def _selection_a4_if_overflowing(
+    payload: dict, offre: dict, user_id: str | None
+) -> tuple[dict | None, bytes | None]:
+    """
+    AXE-1657 : sélection A4 seulement si le PDF du CV adapté dépasse une page (aucun appel IA
+    sinon). Retourne (sélection, PDF mesuré réutilisable quand le CV n'est pas modifié).
+    En cas d'échec, le CV adapté reste tel quel : l'erreur est journalisée sans contenu du CV
+    et envoyée à Sentry.
+    """
+    if _application_canvas_layout(payload):
+        return None, None  # mise en page libre : la sélection ne s'y applique pas
+    from backend.services.cv_select_a4 import pdf_page_fill, select_cv_content_for_a4
+
+    try:
+        pdf_bytes, _fn = _build_cv_pdf_for_application(payload, user_id)
+        pages = pdf_page_fill(pdf_bytes)
+    except Exception as exc:
+        logger.warning("Sélection A4 : mesure du PDF impossible (%s)", type(exc).__name__)
+        return None, None
+    if pages <= 1:
+        return None, pdf_bytes
+    try:
+        selection = select_cv_content_for_a4(
+            payload["full_cv"], offre, user_id=user_id, pages=pages
+        )
+        return selection, None
+    except Exception as exc:
+        logger.warning(
+            "Sélection A4 en échec, CV adapté gardé tel quel (%s %s)",
+            type(exc).__name__,
+            getattr(exc, "kind", ""),
+        )
+        if not isinstance(exc, GeminiQuotaExceeded):  # quota : déjà envoyé par ensure_budget
+            capture_adapt_gemini_failure(exc=exc, reason="select_a4")
+        return None, pdf_bytes
+
+
 def snapshot_application_pdfs_to_storage(
     user_id: str | None,
     adaptation_id: str,
@@ -643,10 +684,12 @@ def snapshot_application_pdfs_to_storage(
     do_cv: bool = False,
     do_fiche: bool = False,
     do_lettre: bool = False,
+    cv_pdf_bytes: bytes | None = None,
 ) -> dict:
     """
     Génère et envoie les PDF dans Storage (upsert). Retourne les clés à fusionner dans le payload
     (pdf_*_url + pdf_*_stored). Sans Supabase ou user_id, retourne {}.
+    ``cv_pdf_bytes`` : PDF du CV déjà rendu pour ce payload (évite un second rendu).
     """
     uid = user_id or "default"
     out: dict = {}
@@ -654,7 +697,7 @@ def snapshot_application_pdfs_to_storage(
         return out
     try:
         if do_cv and payload.get("full_cv"):
-            pdf_bytes, _fn = _build_cv_pdf_for_application(payload, user_id)
+            pdf_bytes = cv_pdf_bytes or _build_cv_pdf_for_application(payload, user_id)[0]
             url = upload_application_doc(uid, adaptation_id, "cv", pdf_bytes)
             out["pdf_cv_url"] = url
             out["pdf_cv_stored"] = True
@@ -4354,13 +4397,6 @@ def _adapt_run_finalize_result(
         "entreprise": suggested_ent,
         "entreprise_confidence": ent_confidence,
     }
-    selection_a4 = None
-    try:
-        from backend.services.cv_select_a4 import select_cv_content_for_a4
-
-        selection_a4 = select_cv_content_for_a4(merged, offre, user_id=user_id, force=True)
-    except Exception:
-        pass
     tid = body.template_id or cv_base.get("template_id") or DEFAULT_TEMPLATE_ID
     tid = str(tid).strip() if tid else DEFAULT_TEMPLATE_ID
     if not tid:
@@ -4384,7 +4420,7 @@ def _adapt_run_finalize_result(
         "description_preview": description[:200] + "..." if len(description) > 200 else description,
         "description_full": description,
         "full_cv": merged,
-        "selection_a4": selection_a4,
+        "selection_a4": None,
         "statut": "candidature_envoyee",
         "archived": False,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -4393,11 +4429,19 @@ def _adapt_run_finalize_result(
         "todo_selected_steps": sorted(selected_steps),
         "context_documents": list(offre.get("context_documents") or []),
     }
+    selection_a4, cv_pdf = _selection_a4_if_overflowing(initial_payload, offre, user_id)
+    initial_payload["selection_a4"] = selection_a4
     _keep_saved_offer_link(adaptation_id, initial_payload, user_id, regenerate=body.regenerate)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
-        user_id, adaptation_id, initial_payload, do_cv=True, do_fiche=True, do_lettre=False
+        user_id,
+        adaptation_id,
+        initial_payload,
+        do_cv=True,
+        do_fiche=True,
+        do_lettre=False,
+        cv_pdf_bytes=cv_pdf,
     )
     if snap:
         save_adaptation(adaptation_id, {**initial_payload, **snap}, user_id=user_id)
@@ -4859,15 +4903,6 @@ def api_adapt(request: Request, body: AdaptBody):
         "entreprise_confidence": ent_confidence,
     }
 
-    # Toujours sélectionner le contenu pour tenir sur 1 page A4 à l'adaptation (preview / export / PDF cohérents).
-    selection_a4 = None
-    try:
-        from backend.services.cv_select_a4 import select_cv_content_for_a4
-
-        selection_a4 = select_cv_content_for_a4(merged, offre, user_id=user_id, force=True)
-    except Exception:
-        pass
-
     tid = body.template_id or cv_base.get("template_id") or DEFAULT_TEMPLATE_ID
     tid = str(tid).strip() if tid else DEFAULT_TEMPLATE_ID
     if not tid:
@@ -4892,7 +4927,7 @@ def api_adapt(request: Request, body: AdaptBody):
         "description_preview": description[:200] + "..." if len(description) > 200 else description,
         "description_full": description,
         "full_cv": merged,
-        "selection_a4": selection_a4,
+        "selection_a4": None,
         "statut": "candidature_envoyee",
         "archived": False,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -4900,11 +4935,19 @@ def api_adapt(request: Request, body: AdaptBody):
         "template_options": topt,
         "context_documents": list(offre.get("context_documents") or []),
     }
+    selection_a4, cv_pdf = _selection_a4_if_overflowing(initial_payload, offre, user_id)
+    initial_payload["selection_a4"] = selection_a4
     _keep_saved_offer_link(adaptation_id, initial_payload, user_id)
     save_adaptation(adaptation_id, initial_payload, user_id=user_id)
     _invalidate_usage_cache(user_id)
     snap = snapshot_application_pdfs_to_storage(
-        user_id, adaptation_id, initial_payload, do_cv=True, do_fiche=True, do_lettre=False
+        user_id,
+        adaptation_id,
+        initial_payload,
+        do_cv=True,
+        do_fiche=True,
+        do_lettre=False,
+        cv_pdf_bytes=cv_pdf,
     )
     if snap:
         save_adaptation(adaptation_id, {**initial_payload, **snap}, user_id=user_id)

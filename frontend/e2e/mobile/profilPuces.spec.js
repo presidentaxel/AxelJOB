@@ -60,7 +60,7 @@ test('5 points : bouton grisé et expliqué ; au-delà, points gardés, marqués
   sheet = page.getByRole('dialog', { name: 'Modifier l’expérience' });
   await expect(sheet.getByText('7 points, 5 dans le CV de base')).toBeVisible();
   await expect(sheet.getByText('Pas affiché dans le CV de base')).toHaveCount(2);
-  await expect(sheet.getByText(/mais l'adaptation peut s'en servir pour une offre\.$/)).toBeVisible();
+  await expect(sheet.getByText(/mais l'adaptation peut s'en servir pour une offre\. Si la page déborde, elle garde les plus utiles\.$/)).toBeVisible();
   if (process.env.SHOTS_DIR) {
     await sheet.getByText(/l'adaptation peut s'en servir/).scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${process.env.SHOTS_DIR}/profil-mobile-7-points.png` });

@@ -1,54 +1,58 @@
 #!/usr/bin/env python3
 """
-Sélection du contenu CV pour tenir sur une page A4.
-L'IA choisit les expériences, formations, projets et compétences les plus pertinents
-(par rapport à l'offre si fournie, sinon les plus représentatifs).
+Sélection du contenu CV pour tenir sur une page A4 (AXE-1657).
+Appelée seulement quand le PDF du CV adapté dépasse une page : l'IA choisit quoi retirer,
+les points les moins utiles pour l'offre d'abord. Identité, coordonnées, titre et résumé
+ne sont jamais dans la sélection.
 """
 
 import json
-import os
-import re
-from pathlib import Path
 
-from backend.config import (
-    GEMINI_MODEL_DEFAULT,
-    MAX_BULLETS_PER_EXPERIENCE,
-    cv_bullets,
-    gemini_client,
-)
-
-try:
-    from dotenv import load_dotenv
-
-    load_dotenv(Path(__file__).resolve().parent / ".env")
-except ImportError:
-    pass
+from backend import llm
+from backend.config import MAX_BULLETS_PER_EXPERIENCE, cv_bullets
 
 SELECT_A4_SYSTEM = f"""Tu es un expert en recrutement et en rédaction de CV.
-Le CV doit tenir sur UNE SEULE page A4. On te donne un CV complet et (optionnellement) une offre d'emploi.
-Tu dois choisir QUELS éléments garder pour que le CV reste percutant et tienne sur une page.
+Le CV doit tenir sur UNE SEULE page A4 et il déborde. On te donne un CV complet et (optionnellement) une offre d'emploi.
+Tu dois choisir QUELS éléments garder pour que le CV tienne sur une page, en retirant le moins possible.
 
-Règles :
-- Si une offre est fournie : privilégie les expériences, formations, compétences et projets les plus PERTINENTS pour ce poste (mots-clés, secteur, métier).
-- Sans offre : privilégie les éléments les plus représentatifs du profil (récence, niveau de responsabilité, diversité).
-- Expériences : garde entre 4 et 7 maximum, dans l'ordre chronologique inverse (plus récent en premier). Pour chaque expérience indique combien de bullet points garder (1 à {MAX_BULLETS_PER_EXPERIENCE}, dans l'ordre fourni) : plus pour les expériences les plus pertinentes, moins pour les autres, pour que la page ne déborde pas. Un contexte rempli prend une ligne de plus sous le poste : compte-le.
-- Formations : garde 2 à 4 maximum (les plus significatives ou les plus en lien avec l'offre).
-- Projets : 0 à 2 maximum si très pertinents.
-- Compétences techniques et logiciels : garde 6 à 12 items au total (les plus en phase avec l'offre ou les plus valorisants).
-- Certifications et langues : garde toutes si peu nombreuses, sinon les plus pertinentes (max 4-5 langues, 3-4 certifs si beaucoup).
+Retire juste ce qu'il faut, dans cet ordre :
+1. Les derniers points des expériences : ils sont rangés du plus utile au moins utile pour l'offre. Pour chaque expérience indique combien de points garder (1 à {MAX_BULLETS_PER_EXPERIENCE}, les premiers dans l'ordre fourni) : plus pour les expériences les plus pertinentes, au moins 2 quand l'expérience en a 2 ou plus. Un contexte rempli prend une ligne de plus sous le poste : compte-le.
+2. Puis les projets peu pertinents (0 à 2), les certifications et langues en trop, les compétences techniques et logiciels en trop (garde-en 6 à 12 au total), les formations les moins utiles (garde-en au moins une).
+3. En dernier recours seulement : une expérience entière, ancienne et peu utile pour l'offre. Garde au moins une expérience.
 
+Si une offre est fournie, l'utilité se juge par rapport à ce poste (mots-clés, secteur, métier). Sans offre : récence, niveau de responsabilité, diversité.
 Tu ne dois JAMAIS inventer d'élément : tu sélectionnes uniquement parmi ceux fournis dans le CV.
 Retourne UNIQUEMENT un objet JSON valide, sans markdown ni commentaire."""
 
 
-def _build_select_prompt(cv: dict, offre: dict | None) -> str:
+# En dessous (moins de 10 % de page en trop), seuls des points d'expérience sont retirés.
+DEBORDEMENT_LEGER = 1.10
+
+
+def _exp_id(exp: dict, i: int) -> str:
+    """Id d'une expérience dans la sélection (même repli dans le prompt et à l'application)."""
+    return str(exp.get("id") or f"exp_{i + 1}")
+
+
+def pdf_page_fill(pdf_bytes: bytes) -> float:
+    """Hauteur du CV en pages : 1.0 = une page pleine, 1.3 = 30 % de page en trop."""
+    import fitz
+
+    with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+        last = doc[doc.page_count - 1]
+        bottom = max((b[3] for b in last.get_text("blocks")), default=0.0)
+        fill = bottom / last.rect.height
+        # 2e page sans texte (marge ou fond qui déborde) : déborde quand même, de peu.
+        return doc.page_count - 1 + (max(fill, 0.02) if doc.page_count > 1 else fill)
+
+
+def _build_select_prompt(cv: dict, offre: dict | None, pages: float | None = None) -> str:
     """Construit le prompt pour la sélection A4."""
     experiences = []
-    for i, exp in enumerate(cv.get("experiences") or [])[:12]:
-        exp_id = exp.get("id") or f"exp_{i+1}"
+    for i, exp in enumerate((cv.get("experiences") or [])[:12]):
         experiences.append(
             {
-                "id": exp_id,
+                "id": _exp_id(exp, i),
                 "poste": (exp.get("poste") or "").strip(),
                 "entreprise": (exp.get("entreprise") or "").strip(),
                 "contexte": (exp.get("contexte") or "").strip(),
@@ -57,7 +61,7 @@ def _build_select_prompt(cv: dict, offre: dict | None) -> str:
         )
 
     formations = []
-    for i, f in enumerate(cv.get("formations") or [])[:10]:
+    for i, f in enumerate((cv.get("formations") or [])[:10]):
         formations.append(
             {
                 "index": i,
@@ -68,7 +72,7 @@ def _build_select_prompt(cv: dict, offre: dict | None) -> str:
         )
 
     projets = []
-    for i, p in enumerate(cv.get("projets") or [])[:8]:
+    for i, p in enumerate((cv.get("projets") or [])[:8]):
         projets.append(
             {
                 "index": i,
@@ -110,6 +114,17 @@ Mots-clés : {mots_str}
     else:
         offre_block = "\n<offre>Aucune offre (CV générique : sélectionne les éléments les plus représentatifs du profil).</offre>\n"
 
+    taille = (
+        f"\n<taille>Le CV fait environ {pages:.2f} pages : retire environ {(pages - 1) / pages:.0%} du contenu.</taille>\n"
+        if pages and pages > 1
+        else ""
+    )
+    if pages and 1 < pages < DEBORDEMENT_LEGER:
+        taille = (
+            f"\n<taille>Le CV fait environ {pages:.2f} pages : il déborde à peine. Retire seulement "
+            "les derniers points des expériences (étape 1), le moins possible, et garde tout le reste.</taille>\n"
+        )
+
     return f"""<cv>
 <experiences>
 {json.dumps(experiences, ensure_ascii=False, indent=2)}
@@ -133,8 +148,7 @@ Mots-clés : {mots_str}
 {json.dumps([(lg.get("langue") or "") + " - " + (lg.get("niveau") or "") for lg in langues[:10] if isinstance(lg, dict)], ensure_ascii=False)}
 </langues>
 </cv>
-{offre_block}
-
+{offre_block}{taille}
 <instructions>
 Choisis les éléments à GARDER pour un CV d'une page A4, les plus pertinents pour l'offre (ou les plus représentatifs sans offre).
 Retourne UNIQUEMENT un JSON avec exactement ces clés (utilise les ids des expériences et les index pour formations/projets/certifications/langues) :
@@ -150,139 +164,61 @@ Retourne UNIQUEMENT un JSON avec exactement ces clés (utilise les ids des expé
   "langue_indices": [0, 1, ...]
 }}
 
-- experience_ids : liste des id d'expériences à garder, dans l'ordre d'affichage (plus récent en premier).
+- experience_ids : liste des id d'expériences à garder.
 - experience_bullets : pour chaque id, nombre de bullet points à garder (1 à {MAX_BULLETS_PER_EXPERIENCE}).
 - formation_indices, projet_indices, certification_indices, langue_indices : indices dans les listes fournies (0-based).
 - competence_techniques et competence_logiciels : sous-ensemble des listes fournies (recopie les chaînes à l'identique).
 </instructions>"""
 
 
-def _extract_json(text: str) -> dict | None:
-    text = (text or "").strip()
-    m = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
-    if m:
-        text = m.group(1).strip()
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        start, end = text.find("{"), text.rfind("}") + 1
-        if start != -1 and end > start:
-            try:
-                return json.loads(text[start:end])
-            except json.JSONDecodeError:
-                pass
-    return None
-
-
-def _should_skip_selection(cv: dict) -> bool:
-    """Retourne True si le CV a peu de contenu : on garde le comportement par défaut (pas d'appel IA)."""
-    n_exp = len(
-        [
-            e
-            for e in (cv.get("experiences") or [])
-            if e.get("poste") or e.get("entreprise") or (e.get("bullet_points") or [])
-        ]
-    )
-    n_form = len(
-        [
-            f
-            for f in (cv.get("formations") or [])
-            if f.get("diplome") or f.get("etablissement") or f.get("date")
-        ]
-    )
-    n_proj = len([p for p in (cv.get("projets") or []) if p.get("nom") or p.get("description")])
-    comp = cv.get("competences") or {}
-    n_tech = len(comp.get("techniques") or comp.get("competences_techniques") or [])
-    n_log = len(comp.get("logiciels") or comp.get("informatiques") or [])
-    # Si tout tient déjà dans les limites classiques (6 exp, 5 form, 5 proj, peu de compétences), pas besoin de sélection
-    return n_exp <= 6 and n_form <= 5 and n_proj <= 5 and (n_tech + n_log) <= 15
-
-
 def select_cv_content_for_a4(
     cv: dict,
     offre: dict | None = None,
     user_id: str | None = None,
-    *,
-    force: bool = False,
-) -> dict | None:
+    pages: float | None = None,
+) -> dict:
     """
-    Appelle l'IA pour sélectionner les éléments du CV à afficher sur une page A4.
-    Retourne un dict de sélection (experience_ids, formation_indices, etc.) ou None en cas d'erreur.
-    Si force=True (ex. au moment de l'adaptation à une offre), la sélection est toujours exécutée pour garantir 1 page.
+    Demande à l'IA quoi garder pour tenir sur une page A4 (``pages`` : hauteur actuelle mesurée).
+    Retourne la sélection normalisée. Lève une exception (LLMError, quota, réponse invalide) :
+    à l'appelant de garder le CV adapté tel quel.
     """
-    if not force and _should_skip_selection(cv):
-        return None
-
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        return None
-
-    try:
-        from google.genai import types
-    except ImportError:
-        return None
-
-    try:
-        from backend.gemini_usage import ensure_budget, record_and_check
-    except ImportError:
-        ensure_budget = lambda uid: None
-        record_and_check = lambda uid, op, r: None
-
-    ensure_budget(user_id)
-
-    client = gemini_client(api_key)
-    prompt = _build_select_prompt(cv, offre)
-
-    r = client.models.generate_content(
-        model=GEMINI_MODEL_DEFAULT,
-        contents=SELECT_A4_SYSTEM.strip() + "\n\n---\n\n" + prompt,
-        config=types.GenerateContentConfig(temperature=0.2),
+    sel = llm.generate_json(
+        "select_a4",
+        _build_select_prompt(cv, offre, pages),
+        system=SELECT_A4_SYSTEM,
+        user_id=user_id,
+        max_tokens=2048,
+        temperature=0.2,
     )
-    if not r or not getattr(r, "text", None):
-        return None
-    record_and_check(user_id, "select_a4", r)
+    if not isinstance(sel, dict) or not isinstance(sel.get("experience_ids"), list):
+        provider, model = llm.model_for("select_a4")
+        raise llm.LLMError(
+            "gemini_unparseable", "Sélection A4 sans experience_ids", provider, model
+        )
 
-    sel = _extract_json((r.text or "").strip())
-    if not sel or not isinstance(sel, dict):
-        return None
-
-    # Normaliser : s'assurer que les clés existent et sont des listes/dicts valides
-    out = {}
-    exp_ids = sel.get("experience_ids")
-    if isinstance(exp_ids, list):
-        out["experience_ids"] = [str(x) for x in exp_ids]
-    else:
-        return None
-
+    out = {"experience_ids": [str(x) for x in sel["experience_ids"]]}
     exp_bullets = sel.get("experience_bullets")
-    if isinstance(exp_bullets, dict):
-        out["experience_bullets"] = {
+    out["experience_bullets"] = (
+        {
             str(k): int(v)
             for k, v in exp_bullets.items()
             if isinstance(v, int | float) and 1 <= int(v) <= MAX_BULLETS_PER_EXPERIENCE
         }
-    else:
-        out["experience_bullets"] = {}
-
-    for key, default in (
-        ("formation_indices", []),
-        ("projet_indices", []),
-        ("certification_indices", []),
-        ("langue_indices", []),
-    ):
+        if isinstance(exp_bullets, dict)
+        else {}
+    )
+    if pages and pages < DEBORDEMENT_LEGER:
+        # Débordement léger : toutes les expériences et sections restent, seuls des points partent.
+        out["experience_ids"] = [_exp_id(e, i) for i, e in enumerate(cv.get("experiences") or [])]
+        return out
+    for key in ("formation_indices", "projet_indices", "certification_indices", "langue_indices"):
         val = sel.get(key)
-        if isinstance(val, list):
-            out[key] = [int(x) for x in val if isinstance(x, int | float)]
-        else:
-            out[key] = default
-
+        out[key] = (
+            [int(x) for x in val if isinstance(x, int | float)] if isinstance(val, list) else []
+        )
     for key in ("competence_techniques", "competence_logiciels"):
         val = sel.get(key)
-        if isinstance(val, list):
-            out[key] = [str(x).strip() for x in val if x]
-        else:
-            out[key] = []
-
+        out[key] = [str(x).strip() for x in val if x] if isinstance(val, list) else []
     return out
 
 
@@ -298,28 +234,29 @@ def apply_selection_to_cv(cv: dict, selection: dict | None) -> dict:
 
     out = deepcopy(cv)
 
-    exp_ids = selection.get("experience_ids") or []
+    exp_ids = {str(x) for x in selection.get("experience_ids") or []}
     exp_bullets = selection.get("experience_bullets") or {}
-    if exp_ids:
-        by_id = {e.get("id"): e for e in (out.get("experiences") or []) if e.get("id")}
-        kept = []
-        for eid in exp_ids:
-            if eid not in by_id:
-                continue
-            e = by_id[eid]
-            n_bullets = exp_bullets.get(eid, 2)
-            if isinstance(n_bullets, int | float):
-                n_bullets = max(1, min(MAX_BULLETS_PER_EXPERIENCE, int(n_bullets)))
-            else:
-                n_bullets = 2
-            bullets = cv_bullets(e.get("bullet_points"))[:n_bullets]
-            kept.append({**e, "bullet_points": bullets})
+    # Ordre du CV gardé ; une sélection qui ne retrouve aucune expérience ne vide pas le CV.
+    kept = []
+    for i, e in enumerate(out.get("experiences") or []):
+        eid = _exp_id(e, i)
+        if eid not in exp_ids:
+            continue
+        n_bullets = exp_bullets.get(eid, 2)
+        if isinstance(n_bullets, int | float):
+            n_bullets = max(1, min(MAX_BULLETS_PER_EXPERIENCE, int(n_bullets)))
+        else:
+            n_bullets = 2
+        kept.append({**e, "bullet_points": cv_bullets(e.get("bullet_points"))[:n_bullets]})
+    if kept:
         out["experiences"] = kept
 
     form_idx = selection.get("formation_indices")
-    if form_idx is not None and isinstance(form_idx, list):
+    if isinstance(form_idx, list):
         all_form = out.get("formations") or []
-        out["formations"] = [all_form[i] for i in form_idx if 0 <= i < len(all_form)]
+        kept_form = [all_form[i] for i in form_idx if 0 <= i < len(all_form)]
+        if kept_form:  # jamais de CV sans formation
+            out["formations"] = kept_form
 
     proj_idx = selection.get("projet_indices")
     if proj_idx is not None and isinstance(proj_idx, list):
@@ -336,8 +273,10 @@ def apply_selection_to_cv(cv: dict, selection: dict | None) -> dict:
     if isinstance(comp, dict):
         comp = dict(comp)
         langues_all = comp.get("langues") or []
-        if lang_idx is not None and isinstance(lang_idx, list) and langues_all:
-            comp["langues"] = [langues_all[i] for i in lang_idx if 0 <= i < len(langues_all)]
+        lang_idx = lang_idx if isinstance(lang_idx, list) else []
+        kept_lang = [langues_all[i] for i in lang_idx if 0 <= i < len(langues_all)]
+        if kept_lang:  # jamais de CV sans langue
+            comp["langues"] = kept_lang
         tech_sel = selection.get("competence_techniques")
         if isinstance(tech_sel, list) and tech_sel:
             comp["techniques"] = tech_sel
