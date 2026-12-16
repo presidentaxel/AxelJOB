@@ -43,6 +43,17 @@ export default defineConfig([
       ],
       // Trop bruyant avec les patterns usuels React (sync d’état léger au montage dans un effet).
       'react-hooks/set-state-in-effect': 'off',
+      // AXE-1564 : boîtes natives interdites, utiliser components/ui/ConfirmDialog.jsx.
+      'no-restricted-globals': [
+        'error',
+        { name: 'confirm', message: 'Utiliser ConfirmDialog (components/ui/ConfirmDialog.jsx).' },
+        { name: 'alert', message: 'Utiliser ConfirmDialog ou un message dans la page.' },
+      ],
+      'no-restricted-properties': [
+        'error',
+        { object: 'window', property: 'confirm', message: 'Utiliser ConfirmDialog (components/ui/ConfirmDialog.jsx).' },
+        { object: 'window', property: 'alert', message: 'Utiliser ConfirmDialog ou un message dans la page.' },
+      ],
     },
   },
 ])

@@ -25,7 +25,7 @@ async function openWithArchived(page) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(archived) });
     },
   });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   return patches;
 }
 
@@ -66,7 +66,7 @@ test.describe('téléphone', () => {
     await mockSupabase(page);
     await signInWithStoredSession(page);
     await mockApi(page, { 'GET /api/cv': PROFILE_CV, 'GET /api/templates': TEMPLATES, 'GET /api/applications': [ARCHIVED] });
-    await page.goto('/app/postule');
+    await page.goto('/app/candidatures');
     await expect(page.getByPlaceholder(/Rechercher/)).toBeVisible();
     await expect(page.getByRole('button', { name: /^Archivées/ })).toBeHidden();
     await expect(page.getByText('Community manager')).toBeHidden();
@@ -78,7 +78,7 @@ test('beaucoup d’archivées : on peut défiler jusqu’à la dernière', async
   await mockSupabase(page);
   await signInWithStoredSession(page);
   await mockApi(page, { 'GET /api/cv': PROFILE_CV, 'GET /api/templates': TEMPLATES, 'GET /api/applications': many });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   // Le nombre est juste avant même d'afficher les archivées.
   await expect(page.getByRole('button', { name: /^Archivées/ })).toContainText('24');
   await page.getByRole('button', { name: /^Archivées/ }).click();
@@ -104,7 +104,7 @@ test('ordinateur : changer le statut d’une carte au clavier', async ({ page })
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(active) });
     },
   });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   const move = page.locator('.kanban-board').getByRole('button', { name: /^Déplacer vers… Statut : Candidature envoyée/ });
   await move.focus();
   await expect(move).toBeVisible();

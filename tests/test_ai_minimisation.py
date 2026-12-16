@@ -123,17 +123,19 @@ NO_GUARD = (lambda uid: None, lambda uid, op, r: None)
 # --- Lettre de motivation ---
 
 
-def test_letter_sends_no_name_nor_contacts_and_puts_the_name_back(gemini_key):
-    fake = _FakeGemini("Je soussignée [PRENOM] [NOM], candidate au poste.")
-    with (
-        patch.object(letter_generator, "gemini_client", return_value=fake),
-        patch.object(letter_generator, "_gemini_usage_guard", return_value=NO_GUARD),
-    ):
-        corps = letter_generator.generer_corps_lettre(CV, "Offre", "Cheffe", "Société Test")
-    sent = fake.sent[0]
+def test_letter_sends_no_name_nor_contacts(monkeypatch):
+    # Depuis AXE-1580, le nom n'est plus envoyé du tout : rien à remettre après coup.
+    sent: list[str] = []
+
+    def fake_generate_text(usage, prompt, **kw):
+        sent.append(prompt)
+        return "Candidate au poste."
+
+    monkeypatch.setattr(letter_generator.llm, "generate_text", fake_generate_text)
+    corps = letter_generator.generer_corps_lettre(CV, "Offre", "Cheffe", "Société Test")
     for value in ("Jeanne", "Exemple", EMAIL, TEL):
-        assert value not in sent
-    assert corps == "Je soussignée Jeanne Exemple, candidate au poste."
+        assert value not in sent[0]
+    assert corps == "Candidate au poste."
 
 
 # --- Plan d'adaptation ---

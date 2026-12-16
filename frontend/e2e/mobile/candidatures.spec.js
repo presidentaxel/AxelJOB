@@ -30,7 +30,7 @@ async function open(page) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
     },
   });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   await expect(page.locator('.candidatures-list-card').first()).toBeVisible();
   return patches;
 }

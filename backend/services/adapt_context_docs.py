@@ -2,7 +2,7 @@
 
 Le texte extrait alimente le plan et l'adaptation. Un PDF sans texte
 sélectionnable est refusé ; une photo (capture d'offre, etc.) est lue par
-Gemini vision (AXE-1303).
+l'IA, Gemini ou Claude (AXE-1303, AXE-1579).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ MAX_CONTEXT_CHARS = 12000
 _MIN_TEXT_CHARS = 8
 
 
-# Signature des formats d'image acceptés -> type MIME envoyé à Gemini.
+# Signature des formats d'image acceptés -> type MIME envoyé à l'IA.
 _IMAGE_SIGNATURES: tuple[tuple[bytes, int, str], ...] = (
     (b"\xff\xd8\xff", 0, "image/jpeg"),
     (b"\x89PNG\r\n\x1a\n", 0, "image/png"),
@@ -43,43 +43,55 @@ def image_mime_type(file_bytes: bytes) -> str | None:
     return None
 
 
+# Images acceptées par Claude : 5 Mo en base64 (donc ~3,75 Mo bruts) et 8000 px de côté.
+_CLAUDE_IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
+_CLAUDE_MAX_IMAGE_BYTES = 3_750_000
+_CLAUDE_MAX_SIDE = 8000
+
+
+def _claude_image(file_bytes: bytes, mime: str):
+    """Image prête pour Claude : telle quelle si elle passe, sinon JPEG réduit (comme la vision)."""
+    from PIL import Image
+
+    from backend.llm import Attachment
+
+    if mime not in _CLAUDE_IMAGE_TYPES:
+        # Claude ne lit pas le HEIC et Pillow ne sait pas le convertir sans module en plus.
+        raise AdaptContextDocError("Les photos HEIC ne sont pas lues : envoie-la en JPEG ou PNG.")
+    try:
+        img = Image.open(BytesIO(file_bytes))
+        size = img.size
+    except Exception as exc:
+        raise AdaptContextDocError("Impossible de lire cette image.") from exc
+    if len(file_bytes) <= _CLAUDE_MAX_IMAGE_BYTES and max(size) <= _CLAUDE_MAX_SIDE:
+        return Attachment(file_bytes, mime)
+    img = img.convert("RGB")
+    img.thumbnail((4096, 4096))
+    buf = BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return Attachment(buf.getvalue(), "image/jpeg")
+
+
 def _image_text(file_bytes: bytes, mime: str, user_id: str | None) -> str:
-    """Texte d'une image lu par Gemini vision (un appel par image, compté dans le budget)."""
-    import os
+    """Texte d'une image lu par l'IA : modèle principal puis secours, compté dans le budget."""
+    from backend import llm
 
-    from google.genai import types
-
-    from backend.config import GEMINI_MODELS_VISION, gemini_client
-    from backend.gemini_usage import ensure_budget, usage_from_response
-
-    ensure_budget(user_id)
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise AdaptContextDocError("La lecture des images est indisponible pour le moment.")
-    client = gemini_client(api_key)
-    contents = [types.Part.from_bytes(data=file_bytes, mime_type=mime), IMAGE_TEXT_PROMPT]
-    response = None
-    for model_id in GEMINI_MODELS_VISION:
+    last_error: Exception | None = None
+    for usage in ("context_docs", "vision_fallback"):
+        provider, _model = llm.model_for(usage)
+        if provider == "anthropic":
+            image = _claude_image(file_bytes, mime)
+        else:
+            image = llm.Attachment(file_bytes, mime)
         try:
-            response = client.models.generate_content(
-                model=model_id,
-                contents=contents,
-                config=types.GenerateContentConfig(temperature=0),
+            text = llm.generate_text(
+                usage, IMAGE_TEXT_PROMPT, attachments=[image], user_id=user_id, temperature=0
             )
             break
-        except Exception as exc:
-            err = str(exc).upper()
-            if "404" in err or "NOT_FOUND" in err:
-                continue
-            raise AdaptContextDocError("Impossible de lire cette image.") from exc
-    if response is None:
-        raise AdaptContextDocError("Impossible de lire cette image.")
-    inp, out = usage_from_response(response)
-    if inp or out:
-        from backend.db import record_gemini_usage
-
-        record_gemini_usage(user_id, "adapt_context_image", inp, out)
-    text = (getattr(response, "text", "") or "").strip()
+        except llm.LLMError as exc:
+            last_error = exc
+    else:
+        raise AdaptContextDocError("Impossible de lire cette image.") from last_error
     return "" if text == "AUCUN_TEXTE" else text
 
 

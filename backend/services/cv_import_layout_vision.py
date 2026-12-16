@@ -1,5 +1,5 @@
 """
-Import CV Canva - analyse visuelle PDF via Gemini Vision.
+Import CV Canva - analyse visuelle de la page 1 du PDF par l'IA (Gemini ou Claude).
 
 La vision ne génère PAS de coordonnées mm (trop imprécis) : elle classifie le design
 (template, couleurs, structure) et le frontend applique nos presets canvas calibrés.
@@ -9,11 +9,8 @@ from __future__ import annotations
 
 import io
 import logging
-import os
 import re
 from typing import Any
-
-from backend.config import GEMINI_MODELS_VISION, gemini_client
 
 logger = logging.getLogger(__name__)
 
@@ -248,59 +245,33 @@ def detection_to_layout_hints(detection: dict) -> dict:
 
 def parse_cv_design_from_vision(image_jpeg: bytes, user_id: str | None = None) -> tuple[None, dict]:
     """
-    Gemini Vision : classification design (pas de layout mm).
+    Vision IA : classification design (pas de layout mm), modèle principal puis secours.
     Retourne (None, detection).
+
+    La page 1 part en JPEG, pas le PDF entier : le design ne se lit que sur la
+    page 1, et le PDF enverrait toutes les pages (texte compris) au fournisseur.
     """
-    from backend.gemini_usage import ensure_budget, usage_from_response
+    from backend import llm
     from backend.services.adapter import _extract_json
 
-    ensure_budget(user_id)
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key or not image_jpeg:
+    if not image_jpeg:
         return None, {}
-
-    try:
-        from google.genai import types
-    except ImportError:
-        logger.warning("cv_import_layout_vision: google-genai indisponible")
-        return None, {}
-
-    client = gemini_client(api_key)
-    image_part = types.Part.from_bytes(data=image_jpeg, mime_type="image/jpeg")
-    contents = [image_part, CV_DESIGN_VISION_PROMPT]
-
-    response = None
-    last_error = None
-    for model_id in GEMINI_MODELS_VISION:
+    image = [llm.Attachment(image_jpeg, "image/jpeg")]
+    for usage in ("vision", "vision_fallback"):
         try:
-            response = client.models.generate_content(
-                model=model_id,
-                contents=contents,
-                config=types.GenerateContentConfig(temperature=0.1),
+            text = llm.generate_text(
+                usage,
+                CV_DESIGN_VISION_PROMPT,
+                attachments=image,
+                user_id=user_id,
+                temperature=0.1,
             )
             break
-        except Exception as exc:
-            last_error = exc
-            err = str(exc).upper()
-            if "404" in err or "NOT_FOUND" in err:
-                continue
-            logger.warning("cv_import_layout_vision: Gemini %s: %s", model_id, exc)
-            return None, {}
-
-    if not response or not getattr(response, "text", None):
-        if last_error:
-            logger.warning("cv_import_layout_vision: aucune réponse vision: %s", last_error)
+        except llm.LLMError as exc:
+            logger.warning("cv_import_layout_vision: %s:%s: %s", exc.provider, exc.model, exc)
+    else:
         return None, {}
-
-    inp, out = usage_from_response(response)
-    if inp or out:
-        from backend.db import record_gemini_usage
-
-        record_gemini_usage(user_id, "import_vision", inp, out)
-
-    parsed = _extract_json(response.text)
-    detection = normalize_vision_detection(parsed)
-    return None, detection
+    return None, normalize_vision_detection(_extract_json(text))
 
 
 # Alias rétrocompat (ne renvoie plus de layout brut)

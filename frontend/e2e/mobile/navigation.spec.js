@@ -12,11 +12,12 @@ const API = {
   'GET /api/usage': { plan: 'free', adaptations_used: 1, adaptations_limit: 3, adaptations_quota_remaining: 2 },
 };
 
+// Chaque écran a son titre d'onglet, remis à jour sans rechargement (AXE-1567).
 const TABS = [
-  ['Adapter', /\/app\/cv$/],
-  ['Candidatures', /\/app\/postule$/],
-  ['Profil', /\/app\/profil$/],
-  ['Compte', /\/app\/compte\/parametres$/],
+  ['Adapter', /\/app\/cv$/, 'Adapter mon CV | AxeL Job'],
+  ['Candidatures', /\/app\/candidatures$/, 'Candidatures | AxeL Job'],
+  ['Profil', /\/app\/profil$/, 'Profil | AxeL Job'],
+  ['Compte', /\/app\/compte\/parametres$/, 'Paramètres | AxeL Job'],
 ];
 
 for (const width of [390, 360]) {
@@ -30,18 +31,31 @@ for (const width of [390, 360]) {
     });
 
     test('chaque écran principal en un geste, compteur visible', async ({ page }) => {
-      await page.goto('/app/postule');
+      await page.goto('/app/candidatures');
       const tabbar = page.getByRole('navigation', { name: 'Navigation principale' });
       await expect(page.locator('.topbar')).toContainText('2 restantes');
       await expect(page.locator('.topbar-nav')).toHaveCount(0);
-      for (const [label, url] of TABS) {
+      for (const [label, url, title] of TABS) {
         const tab = tabbar.getByRole('link', { name: label });
         const box = await tab.boundingBox();
         expect(box.height).toBeGreaterThanOrEqual(44);
         await tab.tap();
         await expect(page).toHaveURL(url);
         await expect(tab).toHaveClass(/active/);
+        await expect(page).toHaveTitle(title);
       }
+    });
+
+    test('AXE-1567 : l’ancienne adresse /app/postule mène aux candidatures', async ({ page }) => {
+      await page.goto('/app/postule?filtre=1');
+      await expect(page).toHaveURL(/\/app\/candidatures\?filtre=1$/);
+      await expect(page).toHaveTitle('Candidatures | AxeL Job');
+      await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Candidatures' })).toHaveClass(/active/);
+    });
+
+    test('AXE-1567 : l’onglet Support a son titre', async ({ page }) => {
+      await page.goto('/app/compte/support');
+      await expect(page).toHaveTitle('Support | AxeL Job');
     });
 
     test('le contenu ne passe pas sous les onglets', async ({ page }) => {

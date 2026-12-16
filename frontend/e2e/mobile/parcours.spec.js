@@ -105,7 +105,7 @@ test('suivre ses candidatures', async ({ page }) => {
   await mockSupabase(page);
   await signInWithStoredSession(page);
   await mockApi(page, { ...BASE_API, 'GET /api/applications': [APPLICATION] });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   await expect(page.getByText('Chargée de communication').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText('Acme').filter({ visible: true }).first()).toBeVisible();
   // Écran ouvert sur téléphone : rien ne déborde à l'horizontale.
@@ -128,7 +128,7 @@ test('candidatures : « Ajouter » à droite, menu dans l’écran, barre rédui
   await mockSupabase(page);
   await signInWithStoredSession(page);
   await mockApi(page, { ...BASE_API, 'GET /api/usage': { adaptations_used: 0, plan: 'free' }, 'GET /api/applications': [APPLICATION] });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   const add = page.getByRole('button', { name: /^Ajouter/ });
   const title = page.getByRole('heading', { name: 'Mes candidatures' });
   const [a, t] = [await add.boundingBox(), await title.boundingBox()];
@@ -154,7 +154,7 @@ test('candidatures vides : seul l’état vide s’affiche, pas la liste par sta
   await mockSupabase(page);
   await signInWithStoredSession(page);
   await mockApi(page, { ...BASE_API, 'GET /api/applications': [] });
-  await page.goto('/app/postule');
+  await page.goto('/app/candidatures');
   await expect(page.locator('.view-candidatures .applications-empty-state')).toBeVisible();
   await expect(page.locator('.candidatures-board')).toHaveCount(0);
 });
