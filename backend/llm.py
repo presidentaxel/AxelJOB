@@ -33,6 +33,8 @@ _GEMINI_DEFAULTS = {
     "import": config.GEMINI_MODEL_IMPORT,
     "import_fallback": config.GEMINI_MODEL_IMPORT_FALLBACK,
     "vision": (config.GEMINI_MODELS_VISION or [config.GEMINI_MODEL_DEFAULT])[0],
+    # Secours de la vision et des photos jointes (remplace le reste de la liste, AXE-1579).
+    "vision_fallback": (config.GEMINI_MODELS_VISION[1:] or [config.GEMINI_MODEL_DEFAULT])[0],
     "context_docs": (config.GEMINI_MODELS_VISION or [config.GEMINI_MODEL_DEFAULT])[0],
     "health": config.GEMINI_MODEL_DEFAULT,
 }

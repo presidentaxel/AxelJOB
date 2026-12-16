@@ -39,8 +39,6 @@ from backend.config import (
     ALLOW_LOCAL_DATA_IN_PRODUCTION,
     API_BASE_URL,
     FRONTEND_URL,
-    GEMINI_MODEL_IMPORT,
-    GEMINI_MODEL_IMPORT_FALLBACK,
     IS_PRODUCTION,
     METRICS_AUTH_TOKEN,
     RESEND_API_KEY,
@@ -55,7 +53,6 @@ from backend.config import (
     USE_SUPABASE,
     USE_SUPABASE_PG,
     cv_bullets,
-    gemini_client,
     supabase_data_mode_info,
     thread_pool_max_workers,
     trusted_host_names,
@@ -116,7 +113,6 @@ from backend.db import (
 from backend.gemini_usage import (
     GeminiQuotaExceeded,
     ensure_budget,
-    usage_from_response,
 )
 from backend.promo_codes import redeem_promo_code
 from backend.security import check_user_input_for_injection
@@ -1779,66 +1775,42 @@ def _split_cv_import_payload(parsed: dict) -> tuple[dict, dict]:
     return sync_dual_keys(parsed), {}
 
 
+def _generate_import(prompt: str, user_id: str | None) -> str:
+    """Texte de l'IA d'import : modèle principal, puis modèle de secours (AXE-1579).
+
+    Lève GeminiQuotaExceeded (plafond du compte) ou la LLMError du dernier essai.
+    """
+    # 16000 : le JSON d'un CV complet ne doit pas être coupé sur Claude.
+    kwargs = {"user_id": user_id, "max_tokens": 16000, "temperature": 0.1}
+    if llm.model_for("import_fallback") == llm.model_for("import"):
+        return llm.generate_text("import", prompt, **kwargs)
+    try:
+        return llm.generate_text("import", prompt, **kwargs)
+    except llm.LLMError as exc:
+        from backend.gemini_health import scrub_gemini_text
+
+        logger.warning(
+            "import IA: %s:%s en échec, modèle de secours: %s",
+            exc.provider,
+            exc.model,
+            scrub_gemini_text(str(exc)),
+        )
+    return llm.generate_text("import_fallback", prompt, **kwargs)
+
+
 def _parse_cv_text_with_ai(text: str, user_id: str | None = None) -> dict:
-    import os
-    import time
-
-    ensure_budget(user_id)
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise HTTPException(status_code=500, detail="GEMINI_API_KEY manquante.")
-
-    from google.genai import types
-
+    from backend.gemini_health import gemini_failure_detail
     from backend.services.adapter import _extract_json
 
-    client = gemini_client(api_key)
     prompt = _CV_IMPORT_SYSTEM_PROMPT.strip() + "\n\n---\n\nTexte du CV :\n\n" + text[:8000]
-    cfg = types.GenerateContentConfig(temperature=0.1)
-
-    # Essai principal + 1 retry sur réponse vide, puis fallback modèle.
-    models_to_try = [GEMINI_MODEL_IMPORT]
-    if GEMINI_MODEL_IMPORT_FALLBACK and GEMINI_MODEL_IMPORT_FALLBACK != GEMINI_MODEL_IMPORT:
-        models_to_try.append(GEMINI_MODEL_IMPORT_FALLBACK)
-
-    r = None
-    for attempt, model_id in enumerate(models_to_try):
-        try:
-            r = client.models.generate_content(model=model_id, contents=prompt, config=cfg)
-        except Exception as exc:
-            from backend.gemini_health import gemini_failure_detail, scrub_gemini_text
-
-            logger.warning(
-                "_parse_cv_text_with_ai: %s tentative %d: %s",
-                model_id,
-                attempt,
-                scrub_gemini_text(str(exc)),
-            )
-            if attempt < len(models_to_try) - 1:
-                time.sleep(0.5)
-                continue
-            raise HTTPException(
-                status_code=502,
-                detail=gemini_failure_detail(exc, "Erreur Gemini lors de l'import."),
-            )
-        if r and getattr(r, "text", None):
-            break
-        logger.warning(
-            "_parse_cv_text_with_ai: réponse vide (modèle=%s attempt=%d)", model_id, attempt
+    try:
+        raw = _generate_import(prompt, user_id)
+    except llm.LLMError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=gemini_failure_detail(exc.__cause__ or exc, "Erreur IA lors de l'import."),
         )
-        r = None
-        if attempt < len(models_to_try) - 1:
-            time.sleep(0.5)
-
-    if not r or not getattr(r, "text", None):
-        raise HTTPException(status_code=502, detail="Réponse Gemini vide après tous les essais.")
-
-    inp, out = usage_from_response(r)
-    if inp or out:
-        from backend.db import record_gemini_usage
-
-        record_gemini_usage(user_id, "import", inp, out)
-    parsed = _extract_json(r.text)
+    parsed = _extract_json(raw)
     if not parsed:
         raise HTTPException(
             status_code=502, detail="Impossible d'extraire un CV structuré de la réponse IA."
@@ -1852,48 +1824,16 @@ def _parse_cv_import_with_ai(text: str, user_id: str | None = None) -> tuple[dic
     from backend.services.cv_semantic_schema import build_semantic_meta, sync_dual_keys
 
     def _generate_section(prompt: str, uid: str | None) -> dict:
-        """Appel Gemini focalisé (réutilise le client / modèles d'import)."""
-        import os
-        import time
-
-        ensure_budget(uid)
-        api_key = os.environ.get("GEMINI_API_KEY")
-        if not api_key:
-            raise HTTPException(status_code=500, detail="GEMINI_API_KEY manquante.")
-        from google.genai import types
-
+        """Appel IA focalisé (mêmes modèles que l'import complet)."""
         from backend.services.adapter import _extract_json
 
-        client = gemini_client(api_key)
-        cfg = types.GenerateContentConfig(temperature=0.1)
-        models_to_try = [GEMINI_MODEL_IMPORT]
-        if GEMINI_MODEL_IMPORT_FALLBACK and GEMINI_MODEL_IMPORT_FALLBACK != GEMINI_MODEL_IMPORT:
-            models_to_try.append(GEMINI_MODEL_IMPORT_FALLBACK)
-        r = None
-        for attempt, model_id in enumerate(models_to_try):
-            try:
-                r = client.models.generate_content(model=model_id, contents=prompt, config=cfg)
-            except Exception as exc:
-                logger.warning(
-                    "_parse_cv_import section generate: %s attempt %d: %s", model_id, attempt, exc
-                )
-                if attempt < len(models_to_try) - 1:
-                    time.sleep(0.35)
-                    continue
-                raise
-            if r and getattr(r, "text", None):
-                break
-            r = None
-            if attempt < len(models_to_try) - 1:
-                time.sleep(0.35)
-        if not r or not getattr(r, "text", None):
-            return {}
-        inp, out = usage_from_response(r)
-        if inp or out:
-            from backend.db import record_gemini_usage
-
-            record_gemini_usage(uid, "import_section", inp, out)
-        parsed = _extract_json(r.text)
+        try:
+            raw = _generate_import(prompt, uid)
+        except llm.LLMError as exc:
+            if exc.kind == "gemini_empty":
+                return {}
+            raise
+        parsed = _extract_json(raw)
         return parsed if isinstance(parsed, dict) else {}
 
     def _fallback_full(full_text: str, uid: str | None) -> dict:
