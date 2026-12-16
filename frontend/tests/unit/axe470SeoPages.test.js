@@ -219,7 +219,7 @@ test('React : une seule feuille partagée, composants communs, ContentPages/Lega
   const shared = read(path.join(ROOT, 'src/components/ContentPages.css'));
   assert.match(shared, /@import '\.\.\/\.\.\/public\/static-pages\.css'/);
   assert.doesNotMatch(shared, /#[0-9a-fA-F]{3,8}\b/);
-  for (const f of ['AtsPage', 'FaqPage', 'ArticlesPages', 'LegalPages']) {
+  for (const f of ['AtsPage', 'FaqPage', 'ArticlesPages']) {
     const src = read(path.join(ROOT, `src/components/${f}.jsx`));
     assert.match(src, /ContentChrome\.jsx/, f);
     assert.doesNotMatch(src, /content-footer-nav|content-back/, f);

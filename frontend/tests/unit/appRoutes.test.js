@@ -16,6 +16,7 @@ import {
   APP_ROUTES,
   APP_DEFAULT_ROUTE,
   accountRedirectFor,
+  appTitleFor,
   getViewFromPathname,
   isKnownAppPathname,
   isMobileReadyAppPathname,
@@ -26,7 +27,7 @@ test('APP_BASE est "/app"', () => {
 });
 
 test('APP_ROUTES contient toutes les routes attendues (clés stables)', () => {
-  const expectedKeys = ['cv', 'postule', 'profil', 'linkedin', 'settings', 'support', 'monitoring'];
+  const expectedKeys = ['cv', 'candidatures', 'postule', 'profil', 'linkedin', 'settings', 'support', 'monitoring'];
   for (const key of expectedKeys) {
     assert.ok(key in APP_ROUTES, `APP_ROUTES manque la clé "${key}"`);
   }
@@ -43,6 +44,7 @@ test('APP_DEFAULT_ROUTE redirige vers /app/cv', () => {
 test('getViewFromPathname mappe chaque route principale sur sa vue', () => {
   assert.equal(getViewFromPathname('/app/bienvenue'), 'bienvenue');
   assert.equal(getViewFromPathname('/app/cv'), 'cv');
+  assert.equal(getViewFromPathname('/app/candidatures'), 'candidatures');
   assert.equal(getViewFromPathname('/app/postule'), 'candidatures');
   assert.equal(getViewFromPathname('/app/profil'), 'profil');
   assert.equal(getViewFromPathname('/app/linkedin'), 'profil');
@@ -108,6 +110,7 @@ test('AXE-1019 : anciennes URL redirigées vers le bon onglet', () => {
 });
 
 test('AXE-1306 : seuls les écrans prêts sont ouverts sur téléphone', () => {
+  assert.ok(isMobileReadyAppPathname('/app/candidatures'));
   assert.ok(isMobileReadyAppPathname('/app/postule'));
   assert.ok(isMobileReadyAppPathname('/app/postule/123'));
   assert.ok(isMobileReadyAppPathname('/app/cv'), 'AXE-1303 : adapter un CV');
@@ -119,4 +122,28 @@ test('AXE-1306 : seuls les écrans prêts sont ouverts sur téléphone', () => {
   }
   assert.equal(isMobileReadyAppPathname('/app/monitoring'), false);
   assert.equal(isMobileReadyAppPathname(''), false);
+});
+
+test('AXE-1567 : /app/postule redirige vers /app/candidatures, sous-chemin compris', () => {
+  assert.equal(accountRedirectFor('/app/postule'), '/app/candidatures');
+  assert.equal(accountRedirectFor('/app/postule/123'), '/app/candidatures/123');
+  assert.equal(accountRedirectFor('/app/candidatures'), null);
+  assert.ok(isKnownAppPathname('/app/candidatures'));
+  assert.ok(isKnownAppPathname('/app/postule'), 'reconnue le temps de la redirection');
+});
+
+test('AXE-1567 : chaque écran /app a son titre d’onglet', () => {
+  const expected = {
+    '/app/bienvenue': 'Bienvenue | AxeL Job',
+    '/app/cv': 'Adapter mon CV | AxeL Job',
+    '/app/candidatures': 'Candidatures | AxeL Job',
+    '/app/profil': 'Profil | AxeL Job',
+    '/app/linkedin': 'Profil | AxeL Job',
+    '/app/compte/parametres': 'Paramètres | AxeL Job',
+    '/app/compte/support': 'Support | AxeL Job',
+    '/app/monitoring': 'Monitoring | AxeL Job',
+    '/app/parcours': 'Parcours clients | AxeL Job',
+  };
+  for (const [path, title] of Object.entries(expected)) assert.equal(appTitleFor(path), title, path);
+  assert.equal(appTitleFor('/app'), 'Adapter mon CV | AxeL Job');
 });

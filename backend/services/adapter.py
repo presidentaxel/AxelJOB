@@ -16,6 +16,7 @@ from pathlib import Path
 from backend import llm
 from backend.config import MAX_BULLETS_PER_EXPERIENCE, cv_bullets, filled_bullets
 from backend.gemini_usage import GeminiQuotaExceeded
+from backend.services.ai_minimisation import restore
 from backend.services.cv_language import (
     apply_deterministic_localization,
     detect_cv_language,
@@ -978,9 +979,12 @@ def plan_adaptation_todo(
             }
         )
 
-    prenom = (cv_base.get("prenom") or "").strip()
-    nom = (cv_base.get("nom") or "").strip()
-    who = " ".join(x for x in [prenom, nom] if x).strip()
+    # AXE-1545 : le nom part en marqueurs, remis dans la réponse.
+    names = {
+        "[PRENOM]": (cv_base.get("prenom") or "").strip(),
+        "[NOM]": (cv_base.get("nom") or "").strip(),
+    }
+    who = " ".join(k for k, v in names.items() if v)
 
     user_prompt = f"""<offre>
 titre: {json.dumps(offre.get("titre") or "", ensure_ascii=False)}
@@ -1002,6 +1006,7 @@ experiences: {json.dumps(exps, ensure_ascii=False)}
             user_id=user_id,
             temperature=0.42,
         )
+        parsed = restore(parsed, names)
         if not isinstance(parsed, dict):
             return default_out
         steps = parsed.get("steps")

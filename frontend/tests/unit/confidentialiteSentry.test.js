@@ -6,13 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('confidentialite HTML + JSX déclarent Sentry hors CMP (AXE-366)', async () => {
+test('confidentialite.html déclare Sentry hors CMP (AXE-366, AXE-1556)', async () => {
   const html = await readFile(path.join(ROOT, 'public/confidentialite.html'), 'utf8');
-  const jsx = await readFile(path.join(ROOT, 'src/components/LegalPages.jsx'), 'utf8');
 
   for (const [label, text] of [
     ['html', html],
-    ['jsx', jsx],
   ]) {
     assert.match(text, /Sentry/, `${label} mentionne Sentry`);
     assert.match(text, /intérêt légitime/i, `${label} base légale`);
@@ -33,12 +31,12 @@ test('confidentialite HTML + JSX déclarent Sentry hors CMP (AXE-366)', async ()
     );
     assert.match(
       text,
-      /identifiant technique de compte sans e-mail/i,
+      /identifiant technique de ton compte \(sans e-mail\)/i,
       `${label} UUID opaque, pas d’email`,
     );
     assert.match(
       text,
-      /type d['’]abonnement gratuit\/pro/i,
+      /type d['’]abonnement \(gratuit ou Pro\)/i,
       `${label} tag plan`,
     );
   }

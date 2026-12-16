@@ -45,12 +45,11 @@ test('explication à partir de 5 points ; au-delà, l’adaptation peut se servi
   assert.equal(bulletLimitHint(4), null);
   assert.equal(
     bulletLimitHint(5),
-    '5 points maximum : un recruteur lit vite. Si la page déborde, garde tes 5 points les plus forts.',
+    "5 points maximum : un recruteur lit vite. Si la page déborde, l'adaptation garde les plus utiles pour l'offre.",
   );
-  assert.doesNotMatch(bulletLimitHint(5), /adaptation/);
   assert.equal(
     bulletLimitHint(6),
-    "5 points maximum : un recruteur lit vite. Au-delà, ces points ne sont pas dans ton CV de base, mais l'adaptation peut s'en servir pour une offre.",
+    "5 points maximum : un recruteur lit vite. Au-delà, ces points ne sont pas dans ton CV de base, mais l'adaptation peut s'en servir pour une offre. Si la page déborde, elle garde les plus utiles.",
   );
 });
 
