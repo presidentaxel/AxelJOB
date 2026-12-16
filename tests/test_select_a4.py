@@ -197,3 +197,16 @@ def test_selection_keeps_cv_order_and_first_points():
     out = apply_selection_to_cv(_cv(), {**SELECTION, "experience_ids": ["exp_3", "exp_1"]})
     assert [e["id"] for e in out["experiences"]] == ["exp_1", "exp_3"]
     assert out["experiences"][0]["bullet_points"] == [f"Point 1.{j}" for j in range(1, 5)]
+
+
+def test_light_overflow_only_trims_experience_points(fake_ai):
+    """Moins de 10 % de page en trop : l'IA ne peut retirer que des points d'expérience."""
+    calls = fake_ai(answer={**SELECTION, "experience_ids": ["exp_1"]})
+    sel = cv_select_a4.select_cv_content_for_a4(_cv(), OFFRE, pages=1.04)
+    assert "il déborde à peine" in calls[0]["prompt"]
+    assert sel["experience_ids"] == [f"exp_{k}" for k in range(1, 6)]
+    assert set(sel) == {"experience_ids", "experience_bullets"}
+    out = apply_selection_to_cv(_cv(), sel)
+    assert out["projets"] == _cv()["projets"] and out["competences"] == _cv()["competences"]
+    assert out["formations"] == _cv()["formations"]
+    assert len(out["experiences"][4]["bullet_points"]) == 2

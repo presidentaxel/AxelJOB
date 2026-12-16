@@ -25,6 +25,10 @@ Tu ne dois JAMAIS inventer d'élément : tu sélectionnes uniquement parmi ceux 
 Retourne UNIQUEMENT un objet JSON valide, sans markdown ni commentaire."""
 
 
+# En dessous (moins de 10 % de page en trop), seuls des points d'expérience sont retirés.
+DEBORDEMENT_LEGER = 1.10
+
+
 def _exp_id(exp: dict, i: int) -> str:
     """Id d'une expérience dans la sélection (même repli dans le prompt et à l'application)."""
     return str(exp.get("id") or f"exp_{i + 1}")
@@ -115,6 +119,11 @@ Mots-clés : {mots_str}
         if pages and pages > 1
         else ""
     )
+    if pages and 1 < pages < DEBORDEMENT_LEGER:
+        taille = (
+            f"\n<taille>Le CV fait environ {pages:.2f} pages : il déborde à peine. Retire seulement "
+            "les derniers points des expériences (étape 1), le moins possible, et garde tout le reste.</taille>\n"
+        )
 
     return f"""<cv>
 <experiences>
@@ -198,6 +207,10 @@ def select_cv_content_for_a4(
         if isinstance(exp_bullets, dict)
         else {}
     )
+    if pages and pages < DEBORDEMENT_LEGER:
+        # Débordement léger : toutes les expériences et sections restent, seuls des points partent.
+        out["experience_ids"] = [_exp_id(e, i) for i, e in enumerate(cv.get("experiences") or [])]
+        return out
     for key in ("formation_indices", "projet_indices", "certification_indices", "langue_indices"):
         val = sel.get(key)
         out[key] = (
