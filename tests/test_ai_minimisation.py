@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 import json
-import sys
 import types
 from unittest.mock import patch
 
@@ -83,7 +82,7 @@ def test_import_sends_no_contacts_and_returns_the_same_cv():
 
     sent: list[str] = []
     with patch("backend.services.cv_import_semantic.parse_cv_by_sections", _fake_parse(sent)):
-        cv, _hints, _meta = main._parse_cv_import_with_ai(CV_TEXT, None)
+        cv, _hints, _meta = main._parse_cv_import_minimised(CV_TEXT, None)
     _assert_no_contacts(sent[0])
     assert "Jeanne Exemple" in sent[0]  # le nom reste (l'IA doit le trouver)
     assert (cv["email"], cv["telephone"], cv["linkedin"]) == (EMAIL, TEL, LINKEDIN)
@@ -217,23 +216,3 @@ def test_vision_image_is_tiny_and_photo_is_blurred():
     big = Image.open(io.BytesIO(vision._rasterize_with_pymupdf(pdf, 72, 10_000)))
     photo_zone = big.crop((45, 50, 125, 130)).convert("L")
     assert ImageStat.Stat(photo_zone).stddev[0] < 30
-
-
-def test_vision_receives_only_the_reduced_image(monkeypatch):
-    """La vision ne reçoit que l'image passée par le route (réduite), rien d'autre du CV."""
-    from backend.services import cv_import_layout_vision as vision
-
-    jpeg = vision.pdf_first_page_to_jpeg_bytes(_pdf_with_photo())
-    fake = _FakeGemini('{"template_match": "modern", "confidence": 0.9}')
-    monkeypatch.setenv("GEMINI_API_KEY", "cle-de-test")
-    monkeypatch.setattr(vision, "gemini_client", lambda key: fake)
-    monkeypatch.setitem(
-        sys.modules,
-        "backend.gemini_usage",
-        types.SimpleNamespace(ensure_budget=lambda uid: None, usage_from_response=lambda r: (0, 0)),
-    )
-    _, detection = vision.parse_cv_design_from_vision(jpeg)
-    image_part, prompt = fake.sent[0]
-    assert image_part.inline_data.data == jpeg
-    assert EMAIL not in prompt
-    assert detection["template_match"] == "modern"

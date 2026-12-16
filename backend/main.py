@@ -1812,12 +1812,8 @@ def _parse_cv_text_with_ai(text: str, user_id: str | None = None) -> dict:
 
 def _parse_cv_import_with_ai(text: str, user_id: str | None = None) -> tuple[dict, dict, dict]:
     """Parse texte CV via Gemini (passes par sections) ; retourne (cv, layout_hints, semantic_meta)."""
-    from backend.services.ai_minimisation import mask_contacts, restore, restore_cv_contacts
     from backend.services.cv_import_semantic import parse_cv_by_sections
     from backend.services.cv_semantic_schema import build_semantic_meta, sync_dual_keys
-
-    # AXE-1545 : e-mail, téléphone et liens ne partent pas à l'IA, remis après.
-    text, contacts = mask_contacts(text)
 
     def _generate_section(prompt: str, uid: str | None) -> dict:
         """Appel Gemini focalisé (réutilise le client / modèles d'import)."""
@@ -1887,9 +1883,18 @@ def _parse_cv_import_with_ai(text: str, user_id: str | None = None) -> tuple[dic
             cv, source="import_full_fallback", section_passes=["full"]
         )
 
+    return sync_dual_keys(cv), layout_hints or {}, semantic_meta
+
+
+def _parse_cv_import_minimised(text: str, user_id: str | None = None) -> tuple[dict, dict, dict]:
+    """AXE-1545 : e-mail, téléphone et liens ne partent pas à l'IA, remis après."""
+    from backend.services.ai_minimisation import mask_contacts, restore, restore_cv_contacts
+
+    masked, contacts = mask_contacts(text)
+    cv, layout_hints, semantic_meta = _parse_cv_import_with_ai(masked, user_id)
     return (
-        restore_cv_contacts(sync_dual_keys(cv), contacts),
-        restore(layout_hints or {}, contacts),
+        restore_cv_contacts(cv, contacts),
+        restore(layout_hints, contacts),
         restore(semantic_meta, contacts),
     )
 
@@ -2119,7 +2124,7 @@ def api_cv_import_file(request: Request, file: UploadFile = File(...)):
 
     user_id = _get_user_id(request)
     try:
-        cv, layout_hints, semantic_meta = _parse_cv_import_with_ai(text, user_id)
+        cv, layout_hints, semantic_meta = _parse_cv_import_minimised(text, user_id)
     except GeminiQuotaExceeded:
         raise HTTPException(
             status_code=429, detail="Quota temporairement atteint. Réessaie plus tard."
@@ -2234,7 +2239,7 @@ def api_cv_import_text(request: Request, body: ImportTextBody):
 
     user_id = _get_user_id(request)
     try:
-        cv, layout_hints, semantic_meta = _parse_cv_import_with_ai(text, user_id)
+        cv, layout_hints, semantic_meta = _parse_cv_import_minimised(text, user_id)
     except GeminiQuotaExceeded:
         raise HTTPException(
             status_code=429, detail="Quota temporairement atteint. Réessaie plus tard."
