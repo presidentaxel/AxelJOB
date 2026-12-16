@@ -171,7 +171,7 @@ Secrets minimum pour un local utile : `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABAS
 | `GEMINI_MODEL_IMPORT` | Modèle Gemini pour l'import CV texte -> JSON | Non |
 | `GEMINI_MODELS_VISION` | Liste CSV ordonnée de modèles Gemini vision (import PDF -> template) | Non |
 | `ANTHROPIC_API_KEY` | Clé API Anthropic (Claude), lue par `backend/llm.py` | Si un `LLM_*` vise `anthropic` |
-| `LLM_<USAGE>` | Fournisseur et modèle d'un usage IA, `fournisseur:modèle` (ex. `LLM_LINKEDIN=anthropic:claude-haiku-5-5`). Absent = modèle Gemini actuel. Usages : `LINKEDIN`, `ADAPT`, `SELECT_A4`, `LETTER`, `IMPORT`, `IMPORT_FALLBACK`, `VISION`, `CONTEXT_DOCS`, `HEALTH` | Non |
+| `LLM_<USAGE>` | Fournisseur et modèle d'un usage IA, `fournisseur:modèle` (ex. `LLM_LINKEDIN=anthropic:claude-haiku-5-5`). Absent = modèle Gemini actuel. Usages : `LINKEDIN`, `ADAPT`, `SELECT_A4`, `LETTER`, `IMPORT`, `IMPORT_FALLBACK`, `VISION`, `VISION_FALLBACK` (secours de `VISION` et `CONTEXT_DOCS`), `CONTEXT_DOCS`, `HEALTH` | Non |
 | `LLM_BUDGET_EUR` / `LLM_USD_PER_EUR` | Plafond IA par compte (€), tous fournisseurs, au tarif de chaque modèle. Repli : `GEMINI_BUDGET_EUR` / `GEMINI_USD_PER_EUR` | Non |
 | `SUPABASE_URL` | URL du projet Supabase | Oui (prod) |
 | `SUPABASE_SERVICE_KEY` | Cle `service_role` Supabase | Oui (prod) |

@@ -9,10 +9,17 @@ import MonitoringAccounts from './MonitoringAccounts.jsx';
 
 const DAY_OPTIONS = [7, 14, 30];
 
-const GEMINI_STATUS = { ok: 'OK', degraded: 'Dégradé', down: 'Indisponible' };
-const GEMINI_REASON = {
-  ok: 'sonde réussie',
-  billing_prepay: 'crédit Prepay',
+const AI_STATUS = {
+  ok: 'OK',
+  degraded: 'Dégradé',
+  overloaded: 'Surchargé',
+  down: 'Indisponible',
+  unknown: 'Pas encore de donnée',
+};
+const AI_REASON = {
+  ok: 'dernier appel réussi',
+  overloaded: 'surcharge passagère (529)',
+  billing_prepay: 'crédit épuisé',
   quota: 'quota',
   auth: 'clé ou permission',
   model: 'modèle',
@@ -21,13 +28,17 @@ const GEMINI_REASON = {
   not_configured: 'clé absente',
 };
 
-function geminiStatusLabel(status) {
-  return GEMINI_STATUS[status] || 'Pas encore sondé';
+function aiStatusLabel(status) {
+  return AI_STATUS[status] || AI_STATUS.unknown;
 }
 
-function geminiReasonLabel(reason) {
-  if (!reason) return '';
-  return GEMINI_REASON[reason] || reason;
+function aiReasonLabel(reason) {
+  if (!reason || reason === 'unknown') return '';
+  return AI_REASON[reason] || reason;
+}
+
+function formatUsd(n) {
+  return n == null ? '-' : `${Number(n).toFixed(2)} $`;
 }
 
 function formatBytes(n) {
@@ -101,7 +112,8 @@ export default function MonitoringDashboard({ usage }) {
   const cap = op?.capacity_estimate;
   const http = op?.http_since_process_start;
   const dbPing = op?.database_ping;
-  const gemini = op?.gemini_health;
+  const ai = op?.ai_health;
+  const aiCosts = op?.ai_costs;
   const alerts = op?.alerts;
 
   const renderBars = (agg) => {
@@ -269,16 +281,73 @@ export default function MonitoringDashboard({ usage }) {
                     {dbPing?.last_check_ts ? ` · dernier check ${new Date(dbPing.last_check_ts * 1000).toLocaleString()}` : ''}
                   </p>
                 </div>
-                <div className="monitoring-card monitoring-card--wide">
-                  <h3>Gemini</h3>
-                  <p className="monitoring-card-metric">{geminiStatusLabel(gemini?.status)}</p>
-                  <p className="monitoring-muted">
-                    {geminiReasonLabel(gemini?.reason)}
-                    {gemini?.detail ? ` · ${gemini.detail}` : ''}
-                    {gemini?.model ? ` · ${gemini.model}` : ''}
-                    {gemini?.checked_at ? ` · ${new Date(gemini.checked_at * 1000).toLocaleString()}` : ''}
-                  </p>
-                </div>
+                {(ai?.targets || []).map((t) => (
+                  <div key={`${t.provider}:${t.model}`} className="monitoring-card monitoring-card--wide">
+                    <h3>IA · {t.label} · {t.model}</h3>
+                    <p className="monitoring-card-metric">{aiStatusLabel(t.status)}</p>
+                    <p className="monitoring-muted">
+                      {aiReasonLabel(t.reason) || t.detail}
+                      {t.latency_ms_median != null ? ` · ${t.latency_ms_median} ms (médiane)` : ''}
+                      {` · ${t.calls} appel(s), ${t.failures} échec(s)`}
+                      {t.checked_at ? ` · ${new Date(t.checked_at * 1000).toLocaleString()}` : ''}
+                    </p>
+                    <p className="monitoring-muted">Usages : {t.usages.join(', ')}</p>
+                  </div>
+                ))}
+                {(ai?.config_errors || []).map((msg) => (
+                  <div key={msg} className="monitoring-card monitoring-card--wide">
+                    <h3>IA · réglage invalide</h3>
+                    <p className="monitoring-card-metric">{aiStatusLabel('down')}</p>
+                    <p className="monitoring-muted">{msg}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="monitoring-muted">
+                État IA tiré des vrais appels depuis le redémarrage du worker
+                {ai?.probe_enabled ? ', plus une sonde active' : ' (sonde active coupée : AI_HEALTH_PROBE=1 pour l’activer)'}.
+                Alerte après {ai?.failures_before_down ?? 3} échecs de suite, ou dès la première erreur de clé, crédit, quota ou modèle.
+              </p>
+            </section>
+
+            <section className="monitoring-section">
+              <h2 className="support-section-title">Coût IA du mois</h2>
+              <p className="monitoring-muted">
+                Estimé au tarif de chaque modèle (table gemini_usage_log), pas la facture du fournisseur.
+                {aiCosts?.anthropic?.limit_usd != null
+                  ? ` Limite Anthropic : ${formatUsd(aiCosts.anthropic.spent_usd)} sur ${formatUsd(aiCosts.anthropic.limit_usd)}, reste ${formatUsd(aiCosts.anthropic.remaining_usd)}.`
+                  : ' Limite mensuelle Anthropic non réglée (ANTHROPIC_MONTHLY_LIMIT_USD).'}
+              </p>
+              <div className="monitoring-table-wrap">
+                <table className="monitoring-table">
+                  <thead>
+                    <tr>
+                      <th>Fournisseur</th>
+                      <th>Modèle</th>
+                      <th>Appels</th>
+                      <th>Coût</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {aiCosts?.rows == null && (
+                      <tr>
+                        <td colSpan={4} className="monitoring-muted">Requiert SUPABASE_DATABASE_URL.</td>
+                      </tr>
+                    )}
+                    {aiCosts?.rows?.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="monitoring-muted">Aucun appel IA ce mois-ci.</td>
+                      </tr>
+                    )}
+                    {(aiCosts?.rows || []).map((row) => (
+                      <tr key={`${row.provider}:${row.model}`}>
+                        <td>{row.provider === 'anthropic' ? 'Claude' : row.provider === 'gemini' ? 'Gemini' : row.provider}</td>
+                        <td>{row.model || 'non noté'}</td>
+                        <td>{row.calls}</td>
+                        <td>{formatUsd(row.cost_usd)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
 

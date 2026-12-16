@@ -135,3 +135,26 @@ test('Paramètres : ni titre en double ni sommaire, le titre reste pour les lect
   await expect(page.locator('.view-settings > .page-header .page-subtitle')).not.toBeInViewport();
   await expect(page.locator('.settings-rail')).toBeHidden();
 });
+
+test('renoncer au contrat : confirmation de l’app, Échap annule, focus sur Annuler (AXE-1564)', async ({ page }) => {
+  const withdrawalUntil = Math.floor(Date.now() / 1000) + 7 * 24 * 3600;
+  const calls = await mockApi(page, {
+    ...api({ ...PRO, stripe_subscription: { status: 'active', withdrawal_until: withdrawalUntil } }),
+    'POST /api/withdraw-subscription': { refund_label: '8,00 €' },
+  });
+  page.on('dialog', (d) => { throw new Error(`Boîte native inattendue : ${d.message()}`); });
+  await page.goto('/app/compte/parametres');
+  const open = () => page.getByRole('button', { name: 'Renoncer au contrat ici' }).tap();
+  await open();
+  const dialog = page.getByRole('dialog', { name: 'Renoncer au contrat Pro ?' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Annuler' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  expect(calls).not.toContain('POST /api/withdraw-subscription');
+  await open();
+  await dialog.getByRole('button', { name: 'Renoncer au contrat' }).tap();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Rétractation enregistrée');
+  expect(calls).toContain('POST /api/withdraw-subscription');
+});

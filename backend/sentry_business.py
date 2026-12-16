@@ -224,6 +224,9 @@ def capture_business_event(
                 scope.set_tag("kind", kind_tag)
             for extra_key, extra_val in extras.items():
                 scope.set_extra(extra_key, extra_val)
+                if extra_key in ("provider", "model"):
+                    # Tag (filtrable dans une alerte Sentry), pas seulement extra.
+                    scope.set_tag(f"ai_{extra_key}", extra_val)
             scope.fingerprint = fp
             clearer = getattr(scope, "clear_breadcrumbs", None)
             if callable(clearer):

@@ -558,20 +558,20 @@ def tick_system_and_db() -> None:
         _probe_database()
 
 
-def _dispatch_gemini_down_alert() -> None:
-    from backend.gemini_health import take_gemini_down_alert
+def _dispatch_ai_alerts() -> None:
+    from backend.gemini_health import take_ai_alerts
 
-    message = take_gemini_down_alert()
-    if not message or not _alert_can_send("gemini_down"):
-        return
-    _send_alert_email("[AxeL Job] Gemini indisponible", message)
-    _append_alert_log("gemini_down", message)
+    for subject, message in take_ai_alerts():
+        if not _alert_can_send(f"ai_down:{subject}"):
+            continue
+        _send_alert_email(subject, message)
+        _append_alert_log("ai_down", message)
 
 
 def evaluate_alerts() -> None:
     if not MONITORING_ALERT_ENABLED:
         return
-    _dispatch_gemini_down_alert()
+    _dispatch_ai_alerts()
 
     now = time.time()
     win = max(30.0, float(MONITORING_ALERT_5XX_WINDOW_SEC))
@@ -873,29 +873,50 @@ def recent_error_summary(window_sec: float = 300.0) -> dict[str, Any]:
     }
 
 
-def _gemini_health_for_snapshot() -> dict[str, Any]:
+def _ai_health_for_snapshot() -> dict[str, Any]:
     try:
-        from backend.gemini_health import probe_gemini
+        from backend.gemini_health import ai_health_snapshot
 
-        return probe_gemini()
+        return ai_health_snapshot()
     except Exception:
-        logger.exception("gemini health snapshot skipped")
-        return {
-            "status": "down",
-            "reason": "unknown",
-            "detail": "Sonde indisponible.",
-            "checked_at": None,
-            "model": "",
-        }
+        logger.exception("ai health snapshot skipped")
+        return {"status": "unknown", "targets": [], "config_errors": ["Santé IA illisible."]}
 
 
-def _probe_gemini_quietly() -> None:
+def _ai_costs_for_snapshot() -> dict[str, Any]:
+    """Coût IA du mois par fournisseur et modèle, et reste de la limite mensuelle Anthropic.
+
+    Coûts estimés au tarif de backend.llm (pas la facture du fournisseur).
+    """
+    rows = None
+    if USE_SUPABASE_PG:
+        try:
+            from backend import supabase_pg
+
+            rows = supabase_pg.ai_cost_by_model_this_month()
+        except Exception as e:
+            logger.info("ai costs skipped: %s", e)
     try:
-        from backend.gemini_health import probe_gemini
+        limit = float(os.environ.get("ANTHROPIC_MONTHLY_LIMIT_USD") or 0) or None
+    except ValueError:
+        limit = None
+    spent = None
+    if rows is not None:
+        spent = round(sum(r["cost_usd"] for r in rows if r.get("provider") == "anthropic"), 4)
+    remaining = round(limit - spent, 4) if limit is not None and spent is not None else None
+    return {
+        "rows": rows,
+        "anthropic": {"limit_usd": limit, "spent_usd": spent, "remaining_usd": remaining},
+    }
 
-        probe_gemini()
+
+def _probe_ai_quietly() -> None:
+    try:
+        from backend.gemini_health import probe_ai
+
+        probe_ai()
     except Exception:
-        logger.exception("gemini health probe skipped")
+        logger.exception("ai health probe skipped")
 
 
 def _retention_purges_quietly() -> None:
@@ -958,7 +979,8 @@ def get_admin_snapshot() -> dict[str, Any]:
             "latency_ms": _last_db_check.get("ms"),
             "last_check_ts": _last_db_check.get("ts"),
         },
-        "gemini_health": _gemini_health_for_snapshot(),
+        "ai_health": _ai_health_for_snapshot(),
+        "ai_costs": _ai_costs_for_snapshot(),
         "http_since_process_start": {
             "top_routes": top_routes(35),
             "last_5m": recent_error_summary(300),
@@ -993,7 +1015,7 @@ async def monitoring_ticker_loop() -> None:
         try:
             await asyncio.to_thread(_inactive_accounts_quietly)
             tick_system_and_db()
-            _probe_gemini_quietly()
+            await asyncio.to_thread(_probe_ai_quietly)
             evaluate_alerts()
             await asyncio.to_thread(_retention_purges_quietly)
             await asyncio.sleep(45)
