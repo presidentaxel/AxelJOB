@@ -104,6 +104,27 @@ Une adaptation = 4 appels, environ 5 600 tokens en entrée et 930 en sortie (Gem
 À 10 fois le mois le plus chargé, le total reste près de 46 $ par mois avec Sonnet pour
 l'adaptation (moins de 4 $ avec Haiku partout).
 
+### Résultat du banc réel (16/12/2026, jeu complet, 102 appels, 0 erreur)
+
+Détail : `docs/bench-llm/resultats.md`. CV et offres fictifs uniquement.
+
+| Usage | Modèle | Coût moyen par appel | Latence moyenne | Mots-clés de l'offre repris | Cas avec invention | Ajouts absents du CV |
+|---|---|---|---|---|---|---|
+| adapt | Gemini flash-lite (référence) | 0,0004 $ | 1,4 s | 35 % | 2 sur 24 | 23 |
+| adapt | Claude Haiku 5.5 | 0,0009 $ | 4,3 s | 46 % | 1 sur 24 | 37 |
+| adapt | Claude Sonnet 5.5 | 0,0154 $ | 4,7 s | 37 % | 0 sur 24 | 25 |
+| import | Gemini (référence) | 0,0005 $ | 4,8 s | - | 0 sur 10 | - |
+| import | Claude Haiku 5.5 | 0,0011 $ | 6,7 s | - | 0 sur 10 | - |
+| import | Claude Sonnet 5.5 | 0,0132 $ | 5,0 s | - | 0 sur 10 | - |
+
+- JSON valide et champs conservés : 100 % partout.
+- Coûts réels un peu sous l'estimation prudente ci-dessus : l'estimation mensuelle reste un plafond.
+- Haiku reprend plus de mots-clés de l'offre, mais ajoute plus de termes absents du CV
+  (par exemple des technologies jamais citées). Sonnet n'a inventé aucun chiffre ni diplôme.
+- La mesure « A4 » du banc (longueur à +15 % de la source au plus) est à 0 % pour tous :
+  l'adaptation allonge toujours le texte. Elle ne départage pas les modèles ; c'est la
+  sélection A4 (AXE-1657) qui garde le CV sur une page.
+
 ### Lignes à poser sur le serveur (plus tard, usage par usage)
 
 Seulement quand l'usage passe par `llm.py` (AXE-1578, AXE-1579, AXE-1580) et que le banc le dit prêt :
