@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from backend.config import GEMINI_MODEL_DEFAULT, gemini_client
+from backend.services.ai_minimisation import restore
 
 LETTER_SYSTEM_PROMPT = """Tu es un expert en rédaction de lettres de motivation.
 Tu rédiges des lettres professionnelles, percutantes et personnalisées.
@@ -93,7 +94,8 @@ def _normalize_lettre_corps_brut(raw: str) -> str:
 
 def _cv_resume_for_prompt(cv: dict) -> str:
     parts = [
-        f"Profil : {cv.get('prenom', '')} {cv.get('nom', '')}, {cv.get('titre_professionnel', '')}",
+        # AXE-1545 : le nom part en marqueurs, remis après la génération.
+        f"Profil : [PRENOM] [NOM], {cv.get('titre_professionnel', '')}",
         f"Résumé : {cv.get('resume', '')}",
     ]
     for exp in (cv.get("experiences") or [])[:3]:
@@ -134,7 +136,8 @@ def generer_corps_lettre(
     if not r or not getattr(r, "text", None):
         raise ValueError("Réponse Gemini vide pour la lettre.")
     record_and_check(user_id, operation, r)
-    return _normalize_lettre_corps_brut(r.text)
+    names = {"[PRENOM]": cv.get("prenom") or "", "[NOM]": cv.get("nom") or ""}
+    return restore(_normalize_lettre_corps_brut(r.text), names)
 
 
 def _texte_to_html_paragraphes(texte: str) -> str:

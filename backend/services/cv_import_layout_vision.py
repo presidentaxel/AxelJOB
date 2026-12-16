@@ -88,6 +88,7 @@ def _rasterize_with_pymupdf(file_bytes: bytes, dpi: int, max_long_side: int) -> 
             zoom = dpi / 72.0
             pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
             img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            _blur_photos(img, page, zoom)
             w, h = img.size
             if max(w, h) > max_long_side:
                 img = img.copy()
@@ -100,6 +101,27 @@ def _rasterize_with_pymupdf(file_bytes: bytes, dpi: int, max_long_side: int) -> 
     except Exception as exc:
         logger.warning("cv_import_layout_vision: pymupdf rasterize échoué: %s", exc)
         return None
+
+
+def _blur_photos(img: Any, page: Any, zoom: float) -> None:
+    """AXE-1545 : floute les images de taille photo (visage illisible, forme ronde ou carrée gardée).
+
+    shortcut: seulement sur le chemin PyMuPDF ; le repli pdfplumber n'a que la réduction.
+    """
+    from PIL import ImageFilter
+
+    page_area = page.rect.width * page.rect.height
+    for info in page.get_image_info():
+        x0, y0, x1, y1 = (v * zoom for v in info["bbox"])
+        w, h = x1 - x0, y1 - y0
+        if w <= 0 or h <= 0 or (w * h) / (zoom * zoom) > 0.15 * page_area:
+            continue  # fond de page ou bandeau : pas une photo
+        box = tuple(
+            int(v) for v in (max(x0, 0), max(y0, 0), min(x1, img.width), min(y1, img.height))
+        )
+        if box[2] > box[0] and box[3] > box[1]:
+            region = img.crop(box).filter(ImageFilter.GaussianBlur(max(w, h) / 6))
+            img.paste(region, box)
 
 
 def _rasterize_with_pdfplumber(file_bytes: bytes, dpi: int, max_long_side: int) -> bytes | None:
@@ -125,8 +147,12 @@ def _rasterize_with_pdfplumber(file_bytes: bytes, dpi: int, max_long_side: int) 
         return None
 
 
+# AXE-1545 : image très réduite, texte et visage illisibles ; couleurs et zones restent.
+VISION_MAX_LONG_SIDE = 160
+
+
 def pdf_first_page_to_jpeg_bytes(
-    file_bytes: bytes, dpi: int = 200, max_long_side: int = 2048
+    file_bytes: bytes, dpi: int = 72, max_long_side: int = VISION_MAX_LONG_SIDE
 ) -> bytes | None:
     """Rasterise la page 1 du PDF (PyMuPDF prioritaire, pdfplumber en secours)."""
     if not file_bytes:
