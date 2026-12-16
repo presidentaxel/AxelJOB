@@ -1271,7 +1271,7 @@ def _apply_linkedin_changes_with_ai(cv: dict, changes: list[dict], user_id: str 
             )
             try:
                 linkedin_val = llm.generate_text(
-                    "linkedin", prompt, user_id=user_id, max_tokens=2048, temperature=0.3
+                    "linkedin", prompt, user_id=user_id, temperature=0.3
                 )
             except GeminiQuotaExceeded:
                 raise
@@ -5858,7 +5858,6 @@ def api_application_generate_letter(request: Request, adaptation_id: str):
                 poste,
                 entreprise,
                 user_id=user_id,
-                operation="letter",
             )
         except GeminiQuotaExceeded:
             raise HTTPException(
@@ -5977,7 +5976,6 @@ def api_application_download_lettre(request: Request, adaptation_id: str):
                 poste,
                 entreprise,
                 user_id=user_id,
-                operation="letter",
             )
         except GeminiQuotaExceeded:
             raise HTTPException(
