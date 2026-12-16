@@ -15,6 +15,7 @@ import base64
 import json
 import os
 import re
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -157,12 +158,17 @@ def _generate(
     if not (os.environ.get(key_name) or "").strip():
         raise LLMError("gemini_api_error", f"{key_name} absente", provider, model)
     ensure_budget(user_id)
+    from backend.gemini_health import record_ai_call
+
+    start = time.perf_counter()
     try:
         text, input_tokens, output_tokens, unusable = call(
             model, prompt, system, attachments, max_tokens, temperature, schema, as_json
         )
     except Exception as exc:
+        record_ai_call(provider, model, error=exc)
         raise LLMError(_classify(exc), str(exc)[:300], provider, model) from exc
+    record_ai_call(provider, model, duration_ms=(time.perf_counter() - start) * 1000)
     if input_tokens or output_tokens:
         from backend.db import record_gemini_usage
 

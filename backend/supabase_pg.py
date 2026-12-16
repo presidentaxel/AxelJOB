@@ -998,6 +998,29 @@ def get_gemini_usage_totals(uid: str) -> dict | None:
         return cur.fetchone()
 
 
+def ai_cost_by_model_this_month() -> list[dict] | None:
+    """Coût IA du mois en cours (UTC) par fournisseur et modèle, depuis gemini_usage_log."""
+    pool = get_pool()
+    if not pool:
+        return None
+    from psycopg.rows import dict_row
+
+    with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+                SELECT provider, model, COUNT(*)::bigint AS calls,
+                       COALESCE(SUM(input_tokens), 0)::bigint AS input_tokens,
+                       COALESCE(SUM(output_tokens), 0)::bigint AS output_tokens,
+                       COALESCE(SUM(cost_usd), 0)::float AS cost_usd
+                FROM public.gemini_usage_log
+                WHERE created_at >= date_trunc('month', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                GROUP BY provider, model
+                ORDER BY cost_usd DESC
+                """
+        )
+        return cur.fetchall()
+
+
 # --- cv_templates ---
 
 
