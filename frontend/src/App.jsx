@@ -43,6 +43,7 @@ import Input from './components/ui/Input.jsx';
 import PasswordInput from './components/ui/PasswordInput.jsx';
 import { passwordRuleError, PASSWORD_MIN_LENGTH, PASSWORD_RULE_HINT } from './lib/passwordRule.js';
 import AdaptLanguageChoiceDialog from './components/ui/AdaptLanguageChoiceDialog.jsx';
+import ConfirmDialog from './components/ui/ConfirmDialog.jsx';
 import InterviewFields from './components/InterviewFields.jsx';
 import Combobox from './components/ui/Combobox.jsx';
 import PageHeader from './components/ui/PageHeader.jsx';
@@ -2058,14 +2059,18 @@ export default function App() {
     loadInitialPreview();
   };
 
+  const [confirmRestartOpen, setConfirmRestartOpen] = useState(false);
+  const closeConfirmRestart = useCallback(() => setConfirmRestartOpen(false), []);
   const requestNewCandidatureWorkspace = () => {
     if (adapting) return;
     if (lastAdaptedCv || chatMessages.length > 0) {
-      const ok = window.confirm(
-        "Démarrer une nouvelle candidature dans l'éditeur ? Le chat et l'aperçu de cette session seront effacés. Ta candidature reste dans « Mes candidatures » si elle a déjà été enregistrée.",
-      );
-      if (!ok) return;
+      setConfirmRestartOpen(true);
+      return;
     }
+    startNewCandidatureWorkspace();
+  };
+  const startNewCandidatureWorkspace = () => {
+    setConfirmRestartOpen(false);
     trackEvent('new_candidature_workspace', { had_adapted_cv: !!lastAdaptedCv });
     resetAdaptationWorkspace();
   };
@@ -4170,9 +4175,18 @@ export default function App() {
                   title="Vider le chat et l’aperçu pour adapter ton CV à une autre offre (sans supprimer tes candidatures enregistrées)"
                   {...analyticsAttrs('cv-header-cta-new', 'header', 'secondary', 'cta')}
                 >
-                  Nouvelle candidature
+                  Recommencer
                 </Button>
             )}
+          />
+          <ConfirmDialog
+            open={confirmRestartOpen}
+            title="Recommencer avec une autre offre ?"
+            message="Le chat et l'aperçu de cette session seront effacés. Ta candidature reste dans « Mes candidatures » si elle a déjà été enregistrée."
+            confirmLabel="Recommencer"
+            confirmVariant="danger"
+            onCancel={closeConfirmRestart}
+            onConfirm={startNewCandidatureWorkspace}
           />
           {usage && usage.plan === 'free' && usage.adaptations_used >= 2 && (
             <div className="free-plan-banner">
