@@ -11,7 +11,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# Lookbehind + 64 car. max (RFC 5321) : temps lin\xc3\xa9aire, m\xc3\xaame sur une longue suite de "+".
+_EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)+")
 _URL_RE = re.compile(
     r"(?:https?://|www\.)[^\s<>\"']+|\b(?:[\w-]+\.)*(?:linkedin\.com|github\.com)/[^\s<>\"']*",
     re.IGNORECASE,
