@@ -23,8 +23,8 @@ export function bulletLimitHint(count) {
   if (count < MAX) return null;
   const head = `${MAX} points maximum : un recruteur lit vite.`;
   return count > MAX
-    ? `${head} Au-delà, ces points ne sont pas dans ton CV de base, mais l'adaptation peut s'en servir pour une offre.`
-    : `${head} Si la page déborde, garde tes ${MAX} points les plus forts.`;
+    ? `${head} Au-delà, ces points ne sont pas dans ton CV de base, mais l'adaptation peut s'en servir pour une offre. Si la page déborde, elle garde les plus utiles.`
+    : `${head} Si la page déborde, l'adaptation garde les plus utiles pour l'offre.`;
 }
 
 /** Ajoute le point `index` à la fin du précédent, puis le retire de la liste. */

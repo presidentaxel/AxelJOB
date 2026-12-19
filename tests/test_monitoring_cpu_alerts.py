@@ -10,8 +10,8 @@ def _arm(monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(m, "MONITORING_ALERT_ENABLED", True)
     monkeypatch.setattr(m, "USE_SUPABASE_PG", False)
-    if hasattr(m, "_dispatch_gemini_down_alert"):
-        monkeypatch.setattr(m, "_dispatch_gemini_down_alert", lambda: None)
+    if hasattr(m, "_dispatch_ai_alerts"):
+        monkeypatch.setattr(m, "_dispatch_ai_alerts", lambda: None)
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(m, "_send_alert_email", lambda subject, body: sent.append((subject, body)))
     m._last_alert_at.clear()

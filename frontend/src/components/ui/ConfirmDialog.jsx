@@ -55,7 +55,9 @@ export default function ConfirmDialog({
     if (!open) return undefined;
     previouslyFocusedRef.current = document.activeElement;
     const focusTimer = window.setTimeout(() => {
-      cardRef.current?.querySelector('[data-confirm-primary]')?.focus?.();
+      // Action destructive : le focus va sur « Annuler », Entrée ne détruit rien par mégarde.
+      const initial = confirmVariant === 'danger' && !hideCancel ? '[data-confirm-cancel]' : '[data-confirm-primary]';
+      cardRef.current?.querySelector(initial)?.focus?.();
     }, 0);
 
     const onKeyDown = (event) => {
@@ -100,7 +102,7 @@ export default function ConfirmDialog({
         prev.focus();
       }
     };
-  }, [open, onCancel]);
+  }, [open, onCancel, confirmVariant, hideCancel]);
 
   if (!open) return null;
 
@@ -143,7 +145,7 @@ export default function ConfirmDialog({
         ) : null}
         <footer className="confirm-dialog__actions">
           {hideCancel ? null : (
-            <Button type="button" variant="secondary" size="md" onClick={() => onCancel?.()}>
+            <Button type="button" variant="secondary" size="md" data-confirm-cancel="" onClick={() => onCancel?.()}>
               {cancelLabel}
             </Button>
           )}

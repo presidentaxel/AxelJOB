@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Adaptation du CV à l'offre via Gemini 1.5 Flash.
+Adaptation du CV à l'offre par l'IA (client commun backend/llm.py, usage « adapt »).
 L'IA ne modifie PAS le JSON complet : elle retourne uniquement des TWEAKS :
 - resume (texte réécrit)
 - experiences : liste de { id, bullet_points } (même ordre et ids que le CV source)
@@ -9,18 +9,14 @@ On fusionne ces tweaks avec le CV de base côté app. Le profil vit dans Supabas
 """
 
 import json
-import os
 import re
 from copy import deepcopy
 from pathlib import Path
 
-from backend.config import (
-    GEMINI_MODEL_DEFAULT,
-    MAX_BULLETS_PER_EXPERIENCE,
-    cv_bullets,
-    filled_bullets,
-    gemini_client,
-)
+from backend import llm
+from backend.config import MAX_BULLETS_PER_EXPERIENCE, cv_bullets, filled_bullets
+from backend.gemini_usage import GeminiQuotaExceeded
+from backend.services.ai_minimisation import restore
 from backend.services.cv_language import (
     apply_deterministic_localization,
     detect_cv_language,
@@ -83,7 +79,7 @@ def _infer_profile_anchor(cv: dict, lang_code: str | None = None) -> str:
     return ""
 
 
-# Prompt système strict : cadrer Gemini pour qu'il ne retourne que le schéma autorisé
+# Prompt système strict : cadrer l'IA pour qu'elle ne retourne que le schéma autorisé
 SYSTEM_PROMPT = f"""Tu es un expert en rédaction de CV et en ATS (systèmes de suivi de candidatures).
 Ton objectif : faire correspondre le CV aux critères du poste en REFORMULANT ce qui est déjà écrit, jamais en inventant.
 
@@ -285,20 +281,145 @@ def _extract_json(text: str) -> dict | None:
     return None
 
 
-def _gemini_usage_guard():
-    """Import optionnel du suivi usage Gemini (backend)."""
-    try:
-        from backend.gemini_usage import ensure_budget, record_and_check
-
-        return ensure_budget, record_and_check
-    except ImportError:
-        return lambda uid: None, lambda uid, op, r: None
-
-
 def _capture_adapt_failure(kind: str | None = None, exc: BaseException | None = None) -> None:
     from backend.sentry_business import capture_adapt_gemini_failure
 
     capture_adapt_gemini_failure(kind=kind, exc=exc)
+
+
+# Schémas de sortie (sorties structurées de Claude ; Gemini répond en JSON sans schéma imposé).
+# Pas de maxItems : les sorties structurées le refusent, cv_bullets coupe à 5 points.
+def _obj(props: dict, required: list[str] | None = None) -> dict:
+    return {
+        "type": "object",
+        "properties": props,
+        "required": list(props) if required is None else required,
+        "additionalProperties": False,
+    }
+
+
+_STR = {"type": "string"}
+_STRS = {"type": "array", "items": _STR}
+_EXPERIENCES = {"type": "array", "items": _obj({"id": _STR, "bullet_points": _STRS})}
+ADAPT_SCHEMA = _obj(
+    {"resume": _STR, "experiences": _EXPERIENCES, "mots_cles_cache": _STR, "poste_offre": _STR}
+)
+STEP_SCHEMAS = {
+    "rewrite_resume": _obj({"resume": _STR, "poste_offre": _STR}),
+    "rewrite_experiences": _obj({"experiences": _EXPERIENCES}),
+    "optimize_ats": _obj({"mots_cles_cache": _STR}),
+}
+# Retouche : seulement les clés modifiées.
+REFINE_SCHEMA = _obj(
+    {
+        "resume": _STR,
+        "experiences": _EXPERIENCES,
+        "titre_professionnel": _STR,
+        "mots_cles_cache": _STR,
+    },
+    required=[],
+)
+LOCALIZE_SCHEMA = _obj(
+    {
+        "titre_professionnel": _STR,
+        "resume": _STR,
+        "experiences": {
+            "type": "array",
+            "items": _obj(
+                {
+                    k: _STR
+                    for k in (
+                        "id",
+                        "poste",
+                        "contexte",
+                        "date_debut",
+                        "date_fin",
+                        "lieu",
+                        "secteur",
+                    )
+                }
+                | {"bullet_points": _STRS}
+            ),
+        },
+        "formations": {
+            "type": "array",
+            "items": _obj({k: _STR for k in ("id", "diplome", "date", "mention")}),
+        },
+        "certifications": {
+            "type": "array",
+            "items": _obj({k: _STR for k in ("id", "nom", "date")}),
+        },
+        "projets": {
+            "type": "array",
+            "items": _obj({k: _STR for k in ("id", "nom", "description")}),
+        },
+        "competences": _obj(
+            {
+                "techniques": _STRS,
+                "logiciels": _STRS,
+                "autres": _STRS,
+                "langues": {"type": "array", "items": _obj({"langue": _STR, "niveau": _STR})},
+            },
+            required=[],
+        ),
+    }
+)
+_STEP_IDS = ["rewrite_resume", "rewrite_experiences", "optimize_ats"]
+PLAN_SCHEMA = _obj(
+    {
+        "steps": {
+            "type": "array",
+            "items": _obj(
+                {
+                    "id": {"type": "string", "enum": _STEP_IDS},
+                    "title": _STR,
+                    "enabled": {"type": "boolean"},
+                    "reason": _STR,
+                }
+            ),
+        },
+        "assistant_message": _STR,
+    }
+)
+OFFRE_INFOS_SCHEMA = _obj({"poste": _STR, "entreprise": _STR})
+
+_RETRY_JSON = (
+    "Ta réponse précédente n'était pas un JSON valide. "
+    "Retourne UNIQUEMENT l'objet JSON demandé, rien d'autre.\n\n"
+)
+
+
+def _adapt_json(
+    system: str,
+    user: str,
+    user_id: str | None,
+    schema: dict,
+    *,
+    temperature: float = 0.2,
+    retry: bool = True,
+) -> dict:
+    """Objet JSON de l'IA (usage « adapt »). Budget vérifié et usage compté par llm.
+
+    Un second essai si la réponse n'est pas du JSON. Échec signalé à Sentry puis relevé
+    (LLMError, ou ValueError si le JSON n'est pas un objet) ; quota : GeminiQuotaExceeded.
+    """
+    kwargs = {"schema": schema, "system": system, "user_id": user_id, "temperature": temperature}
+    try:
+        try:
+            data = llm.generate_json("adapt", user, **kwargs)
+        except llm.LLMError as exc:
+            if not retry or exc.kind != "gemini_unparseable":
+                raise
+            data = llm.generate_json("adapt", _RETRY_JSON + user, **kwargs)
+    except GeminiQuotaExceeded:
+        raise
+    except Exception as exc:
+        _capture_adapt_failure(exc=exc)
+        raise
+    if not isinstance(data, dict):
+        _capture_adapt_failure(kind="gemini_unparseable")
+        raise ValueError("La réponse de l'IA n'est pas un objet JSON.")
+    return data
 
 
 def adapter_cv(
@@ -311,59 +432,12 @@ def adapter_cv(
     output_policy: str | None = None,
 ) -> dict:
     """
-    Appelle Gemini pour produire uniquement les tweaks (resume, bullet_points par id, mots_cles_cache).
+    Demande à l'IA uniquement les tweaks (resume, bullet_points par id, mots_cles_cache).
     Ne modifie pas cv_base. Retourne un dict : { "resume", "experiences": [ { "id", "bullet_points" } ], "mots_cles_cache" }.
     """
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY manquante. Ajoutez-la dans le fichier .env.")
-
-    ensure_budget, record_and_check = _gemini_usage_guard()
-    ensure_budget(user_id)
-
-    try:
-        from google.genai import types
-    except ImportError:
-        raise ImportError("pip install google-genai")
-
-    client = gemini_client(api_key)
-    model_id = GEMINI_MODEL_DEFAULT
-    config = types.GenerateContentConfig(temperature=0.2)
-
     user_prompt = _build_user_prompt(cv_base, offre, rapport, output_policy=output_policy)
     exp_ids = [e.get("id") for e in cv_base.get("experiences", [])]
-
-    def _call(prompt: str) -> tuple[str, object]:
-        full_prompt = SYSTEM_PROMPT.strip() + "\n\n---\n\n" + prompt
-        try:
-            r = client.models.generate_content(
-                model=model_id,
-                contents=full_prompt,
-                config=config,
-            )
-        except Exception as exc:
-            _capture_adapt_failure(exc=exc)
-            raise
-        if not r or not getattr(r, "text", None):
-            _capture_adapt_failure(kind="gemini_empty")
-            raise ValueError("Réponse Gemini vide")
-        return r.text, r
-
-    raw, resp1 = _call(user_prompt)
-    record_and_check(user_id, operation, resp1)
-    tweaks = _extract_json(raw)
-
-    if tweaks is None and retry_invalide:
-        raw, resp2 = _call(
-            "Ta réponse précédente n'était pas un JSON valide. Retourne UNIQUEMENT l'objet JSON demandé, rien d'autre.\n\n"
-            + user_prompt,
-        )
-        record_and_check(user_id, operation, resp2)
-        tweaks = _extract_json(raw or "")
-
-    if tweaks is None:
-        _capture_adapt_failure(kind="gemini_unparseable")
-        raise ValueError("Impossible d'extraire un JSON valide de la réponse Gemini.")
+    tweaks = _adapt_json(SYSTEM_PROMPT, user_prompt, user_id, ADAPT_SCHEMA, retry=retry_invalide)
 
     _sanitize_tweaks_text(tweaks)
 
@@ -383,7 +457,7 @@ def adapter_cv(
     for eid in exp_ids:
         t = by_id.get(eid, {})
         bullets = cv_bullets(t.get("bullet_points"))
-        # Si Gemini n'a pas renvoyé cette exp, garder les originaux (limités au plafond)
+        # Si l'IA n'a pas renvoyé cette exp, garder les originaux (limités au plafond)
         if not bullets:
             for exp in cv_base.get("experiences", []):
                 if exp.get("id") == eid:
@@ -471,51 +545,6 @@ def _tweaks_snapshot_from_cv(cv_base: dict, merged: dict, poste_offre: str) -> d
     }
 
 
-def _adapt_gemini_json(system: str, user: str, user_id: str | None, operation: str) -> dict:
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY manquante. Ajoutez-la dans le fichier .env.")
-    ensure_budget, record_and_check = _gemini_usage_guard()
-    ensure_budget(user_id)
-    try:
-        from google.genai import types
-    except ImportError:
-        raise ImportError("pip install google-genai")
-    client = gemini_client(api_key)
-    config = types.GenerateContentConfig(temperature=0.2)
-
-    def _call(prompt: str) -> tuple[str, object]:
-        full_prompt = system.strip() + "\n\n---\n\n" + prompt
-        try:
-            r = client.models.generate_content(
-                model=GEMINI_MODEL_DEFAULT,
-                contents=full_prompt,
-                config=config,
-            )
-        except Exception as exc:
-            _capture_adapt_failure(exc=exc)
-            raise
-        if not r or not getattr(r, "text", None):
-            _capture_adapt_failure(kind="gemini_empty")
-            raise ValueError("Réponse Gemini vide")
-        return r.text, r
-
-    raw, resp1 = _call(user)
-    record_and_check(user_id, operation, resp1)
-    data = _extract_json(raw)
-    if data is None:
-        raw2, resp2 = _call(
-            "Ta réponse précédente n'était pas un JSON valide. Retourne UNIQUEMENT l'objet JSON demandé, rien d'autre.\n\n"
-            + user,
-        )
-        record_and_check(user_id, operation, resp2)
-        data = _extract_json(raw2 or "")
-    if data is None:
-        _capture_adapt_failure(kind="gemini_unparseable")
-        raise ValueError("Impossible d'extraire un JSON valide de la réponse Gemini.")
-    return data
-
-
 LOCALIZE_SYSTEM = """Tu traduis un CV vers une langue cible SANS inventer.
 Tu ne changes pas les faits, chiffres, entreprises, écoles, outils, identifiants.
 Tu traduis le texte rédigé : titre, résumé, intitulés de poste, bullets, diplômes,
@@ -533,7 +562,7 @@ def localize_cv_for_language(
 ) -> dict:
     """
     Traduction fidèle de tous les champs rédigés vers target_code (fr|en).
-    En cas d'échec Gemini, retourne une copie du CV source.
+    En cas d'échec de l'IA, retourne une copie du CV source.
     """
     target_name = language_label(target_code)
     payload = {
@@ -592,20 +621,10 @@ Traduis les dates (mois, aujourd'hui/Present) et les lieux génériques (Télét
 {json.dumps(payload, ensure_ascii=False)}
 </cv_a_traduire>"""
     try:
-        data = _adapt_gemini_json(LOCALIZE_SYSTEM, user, user_id, operation)
-    except Exception as exc:
-        try:
-            from backend.gemini_usage import GeminiQuotaExceeded as QuotaExceeded
-        except ImportError:
-            return preserve_template_appearance(
-                cv_base, apply_deterministic_localization(cv_base, target_code)
-            )
-        if isinstance(exc, QuotaExceeded):
-            raise
-        return preserve_template_appearance(
-            cv_base, apply_deterministic_localization(cv_base, target_code)
-        )
-    if not isinstance(data, dict):
+        data = _adapt_json(LOCALIZE_SYSTEM, user, user_id, LOCALIZE_SCHEMA)
+    except GeminiQuotaExceeded:
+        raise
+    except Exception:
         return preserve_template_appearance(
             cv_base, apply_deterministic_localization(cv_base, target_code)
         )
@@ -625,7 +644,7 @@ def adapter_cv_for_step(
     output_policy: str | None = None,
 ) -> dict:
     """
-    Une seule étape d'adaptation (appel Gemini ciblé). Retourne un delta partiel :
+    Une seule étape d'adaptation (appel IA ciblé). Retourne un delta partiel :
     - rewrite_resume -> {resume, poste_offre}
     - rewrite_experiences -> {experiences: [{id, bullet_points}, ...]}
     - optimize_ats -> {mots_cles_cache}
@@ -685,7 +704,7 @@ Retourne UNIQUEMENT un JSON avec exactement les clés : resume, poste_offre (pas
 Réécris resume en 2-3 phrases, ton sobre. {profile_anchor_instruction}
 poste_offre = intitulé du poste seul (pas de « offre », « demande », pas de (H/F)).
 """
-        data = _adapt_gemini_json(system, user, user_id, operation)
+        data = _adapt_json(system, user, user_id, STEP_SCHEMAS[step_id])
         return {
             "resume": str(data.get("resume") or cv_current.get("resume", "")),
             "poste_offre": str(data.get("poste_offre") or "").strip(),
@@ -716,7 +735,7 @@ Retourne UNIQUEMENT un JSON avec la clé : experiences (liste de {{ "id", "bulle
 
 Réécris les bullets que tu gardes pour chaque expérience (mêmes ids, {MAX_BULLETS_PER_EXPERIENCE} au plus). Reste cohérent avec le résumé ci-dessus s'il a été adapté.
 """
-        data = _adapt_gemini_json(system, user, user_id, operation)
+        data = _adapt_json(system, user, user_id, STEP_SCHEMAS[step_id])
         raw_exps = data.get("experiences") if isinstance(data.get("experiences"), list) else []
         exp_ids = [e.get("id") for e in cv_current.get("experiences", []) or []]
         by_id = {t["id"]: t for t in raw_exps if isinstance(t, dict) and t.get("id")}
@@ -751,7 +770,7 @@ Pas d'invention hors annonce / CV. Retourne UNIQUEMENT un JSON avec la clé : mo
 {json.dumps(cv_current.get("mots_cles_cache") or "", ensure_ascii=False)}
 </mots_cles_actuels>
 """
-        data = _adapt_gemini_json(system, user, user_id, operation)
+        data = _adapt_json(system, user, user_id, STEP_SCHEMAS[step_id])
         cache = str(data.get("mots_cles_cache") or "").strip()
         if not cache:
             cache = " ".join(offre.get("mots_cles_extraits") or [])
@@ -854,19 +873,6 @@ def refine_cv(
     Applique une instruction utilisateur (ex. "mets plus en avant Excel", "raccourcis le résumé")
     au CV actuel. Retourne les tweaks à fusionner (même format que adapter_cv).
     """
-    ensure_budget, record_and_check = _gemini_usage_guard()
-    ensure_budget(user_id)
-
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY manquante.")
-
-    try:
-        from google.genai import types
-    except ImportError:
-        raise ImportError("pip install google-genai")
-
-    client = gemini_client(api_key)
     experiences_input = [
         {
             "id": e.get("id", ""),
@@ -889,23 +895,13 @@ experiences: {json.dumps(experiences_input, ensure_ascii=False, indent=2)}
 
 Retourne un JSON avec uniquement les clés à modifier (resume, experiences, titre_professionnel, mots_cles_cache). Même structure que le CV pour experiences (id + bullet_points)."""
 
-    r = client.models.generate_content(
-        model=GEMINI_MODEL_DEFAULT,
-        contents=REFINE_SYSTEM.strip() + "\n\n---\n\n" + user_prompt,
-        config=types.GenerateContentConfig(temperature=0.3),
-    )
-    if not r or not getattr(r, "text", None):
-        raise ValueError("Réponse Gemini vide")
-    record_and_check(user_id, operation, r)
-    tweaks = _extract_json(r.text)
-    if tweaks is None:
-        raise ValueError("Impossible d'extraire un JSON de la réponse.")
+    tweaks = _adapt_json(REFINE_SYSTEM, user_prompt, user_id, REFINE_SCHEMA, temperature=0.3)
     _sanitize_tweaks_text(tweaks)
     return tweaks
 
 
 def fallback_todo_steps_for_offre(offre: dict) -> list[dict]:
-    """Libellés de secours contextualisés (si Gemini indisponible ou JSON invalide)."""
+    """Libellés de secours contextualisés (si l'IA est indisponible ou le JSON invalide)."""
     poste = (offre.get("titre") or "").strip()
     ent = (offre.get("entreprise") or "").strip()
     kws = list(offre.get("mots_cles_extraits") or [])[:4]
@@ -963,7 +959,7 @@ def plan_adaptation_todo(
     operation: str = "adapt_plan",
 ) -> dict:
     """
-    Produit une todo d'adaptation (résumé / expériences / ATS) via Gemini.
+    Produit une todo d'adaptation (résumé / expériences / ATS) par l'IA.
     Fallback déterministe si erreur/format invalide.
     """
     default_steps = fallback_todo_steps_for_offre(offre)
@@ -971,17 +967,6 @@ def plan_adaptation_todo(
         "steps": default_steps,
         "assistant_message": "Voilà comment je découperais ça - tu peux retirer une étape avant de lancer.",
     }
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        return default_out
-
-    ensure_budget, record_and_check = _gemini_usage_guard()
-    ensure_budget(user_id)
-    try:
-        from google.genai import types
-    except ImportError:
-        return default_out
-
     resume = (cv_base.get("resume") or "")[:1200]
     exps = []
     for exp in (cv_base.get("experiences") or [])[:6]:
@@ -994,9 +979,12 @@ def plan_adaptation_todo(
             }
         )
 
-    prenom = (cv_base.get("prenom") or "").strip()
-    nom = (cv_base.get("nom") or "").strip()
-    who = " ".join(x for x in [prenom, nom] if x).strip()
+    # AXE-1545 : le nom part en marqueurs, remis dans la réponse.
+    names = {
+        "[PRENOM]": (cv_base.get("prenom") or "").strip(),
+        "[NOM]": (cv_base.get("nom") or "").strip(),
+    }
+    who = " ".join(k for k, v in names.items() if v)
 
     user_prompt = f"""<offre>
 titre: {json.dumps(offre.get("titre") or "", ensure_ascii=False)}
@@ -1010,14 +998,15 @@ resume: {json.dumps(resume, ensure_ascii=False)}
 experiences: {json.dumps(exps, ensure_ascii=False)}
 </cv>"""
     try:
-        client = gemini_client(api_key)
-        response = client.models.generate_content(
-            model=GEMINI_MODEL_DEFAULT,
-            contents=PLAN_SYSTEM + "\n\n---\n\n" + user_prompt,
-            config=types.GenerateContentConfig(temperature=0.42),
+        parsed = llm.generate_json(
+            "adapt",
+            user_prompt,
+            schema=PLAN_SCHEMA,
+            system=PLAN_SYSTEM,
+            user_id=user_id,
+            temperature=0.42,
         )
-        record_and_check(user_id, operation, response)
-        parsed = _extract_json(getattr(response, "text", "") or "")
+        parsed = restore(parsed, names)
         if not isinstance(parsed, dict):
             return default_out
         steps = parsed.get("steps")
@@ -1048,6 +1037,8 @@ experiences: {json.dumps(exps, ensure_ascii=False)}
                 safe_steps.append(step)
         msg = str(parsed.get("assistant_message") or "").strip() or default_out["assistant_message"]
         return {"steps": safe_steps, "assistant_message": msg}
+    except GeminiQuotaExceeded:
+        raise
     except Exception:
         return default_out
 
@@ -1058,7 +1049,7 @@ Laisse une chaîne vide si l'information n'est pas dans le texte. N'invente rien
 
 
 def extract_offre_poste_entreprise(description: str, user_id: str | None = None) -> dict:
-    """Poste et entreprise d'une offre via Gemini (AXE-1319, « Garder pour plus tard »).
+    """Poste et entreprise d'une offre par l'IA (AXE-1319, « Garder pour plus tard »).
 
     Fallback sans IA (clé absente, erreur, réponse invalide) : entreprise devinée par
     heuristique, poste vide.
@@ -1067,25 +1058,19 @@ def extract_offre_poste_entreprise(description: str, user_id: str | None = None)
 
     text = (description or "").strip()
     fallback = {"poste": "", "entreprise": infer_entreprise_from_annonce(text)[0]}
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key or not text:
+    if not text:
         return fallback
-    ensure_budget, record_and_check = _gemini_usage_guard()
-    ensure_budget(user_id)
     try:
-        from google.genai import types
-
-        client = gemini_client(api_key)
-        response = client.models.generate_content(
-            model=GEMINI_MODEL_DEFAULT,
-            contents=OFFRE_INFOS_SYSTEM
-            + "\n\n<offre>\n"
-            + json.dumps(text[:6000], ensure_ascii=False)
-            + "\n</offre>",
-            config=types.GenerateContentConfig(temperature=0),
+        parsed = llm.generate_json(
+            "adapt",
+            "<offre>\n" + json.dumps(text[:6000], ensure_ascii=False) + "\n</offre>",
+            schema=OFFRE_INFOS_SCHEMA,
+            system=OFFRE_INFOS_SYSTEM,
+            user_id=user_id,
+            temperature=0,
         )
-        record_and_check(user_id, "offre_infos", response)
-        parsed = _extract_json(getattr(response, "text", "") or "")
+    except GeminiQuotaExceeded:
+        raise
     except Exception:
         return fallback
     if not isinstance(parsed, dict):

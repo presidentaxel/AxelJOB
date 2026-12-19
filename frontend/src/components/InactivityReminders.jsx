@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../api';
 import { REMINDER_SEND_TIMEOUT_MS } from '../lib/fetchWithDeadline.js';
 import Button from './ui/Button.jsx';
+import ConfirmDialog from './ui/ConfirmDialog.jsx';
 
 function formatWhen(iso) {
   if (!iso) return '—';
@@ -26,6 +27,8 @@ export default function InactivityReminders() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmSendOpen, setConfirmSendOpen] = useState(false);
+  const closeConfirmSend = useCallback(() => setConfirmSendOpen(false), []);
 
   const loadJournal = useCallback(async () => {
     const data = await apiGet('/api/admin/inactivity-reminders/journal');
@@ -56,10 +59,7 @@ export default function InactivityReminders() {
   };
 
   const sendReminders = async () => {
-    const confirmed = window.confirm(
-      `Envoyer le rappel aux comptes payants inactifs depuis ${days} jours ?`,
-    );
-    if (!confirmed) return;
+    setConfirmSendOpen(false);
     setBusy(true);
     setError('');
     setInfo('');
@@ -123,7 +123,7 @@ export default function InactivityReminders() {
         <Button type="button" variant="secondary" size="sm" onClick={sendTest} disabled={busy}>
           M&apos;envoyer un essai
         </Button>
-        <Button type="button" variant="primary" size="sm" onClick={sendReminders} disabled={busy}>
+        <Button type="button" variant="primary" size="sm" onClick={() => setConfirmSendOpen(true)} disabled={busy}>
           Envoyer les rappels
         </Button>
       </div>
@@ -161,6 +161,14 @@ export default function InactivityReminders() {
           </tbody>
         </table>
       </div>
+      <ConfirmDialog
+        open={confirmSendOpen}
+        title="Envoyer les rappels ?"
+        message={`Envoyer le rappel aux comptes payants inactifs depuis ${days} jours ?`}
+        confirmLabel="Envoyer"
+        onCancel={closeConfirmSend}
+        onConfirm={sendReminders}
+      />
     </section>
   );
 }
