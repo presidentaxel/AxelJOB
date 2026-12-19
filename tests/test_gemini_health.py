@@ -29,7 +29,6 @@ class ApiError(Exception):
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch):
     reset_ai_health_for_tests()
-    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic")
     for name in ("AI_FEATURES_ENABLED", "AI_HEALTH_PROBE", "ANTHROPIC_MONTHLY_LIMIT_USD"):
         monkeypatch.delenv(name, raising=False)
@@ -107,7 +106,7 @@ def test_probe_makes_no_call_unless_enabled(monkeypatch) -> None:
     monkeypatch.setenv("LLM_ADAPT", "anthropic:claude-sonnet-5-5")
     probe_ai(ping=lambda p, m: calls.append((p, m)))
     assert ("anthropic", "claude-sonnet-5-5") in calls
-    assert all(p in ("anthropic", "gemini") for p, _m in calls)
+    assert all(p == "anthropic" for p, _m in calls)
     assert len(calls) == len(set(calls))  # un ping par modèle, pas par usage
 
     calls.clear()
@@ -137,14 +136,14 @@ def test_kill_switch_skips_the_probe(monkeypatch) -> None:
 
 
 def test_snapshot_lists_configured_models_and_missing_key(monkeypatch) -> None:
-    monkeypatch.setenv("LLM_LETTER", "anthropic:claude-sonnet-5-5")
+    monkeypatch.setenv("LLM_LETTER", "anthropic:claude-opus-5-5")
     monkeypatch.delenv("ANTHROPIC_API_KEY")
-    claude = _target("anthropic", "claude-sonnet-5-5")
+    claude = _target("anthropic", "claude-opus-5-5")
     assert claude["usages"] == ["letter"]
     assert claude["reason"] == "not_configured"
     assert ai_health_snapshot()["status"] == "down"
 
-    monkeypatch.setenv("LLM_IMPORT", "openai:gpt")
+    monkeypatch.setenv("LLM_IMPORT", "gemini:gemini-2.5-flash-lite")  # fournisseur retiré
     assert ai_health_snapshot()["config_errors"]
 
 
@@ -190,6 +189,7 @@ def test_costs_by_model_and_anthropic_remaining(monkeypatch) -> None:
     rows = [
         {"provider": "anthropic", "model": "claude-sonnet-5-5", "calls": 3, "cost_usd": 12.5},
         {"provider": "anthropic", "model": "claude-haiku-5-5", "calls": 9, "cost_usd": 0.5},
+        # Lignes d'avant le retrait de Gemini (AXE-1583), encore dans le mois.
         {"provider": "gemini", "model": None, "calls": 40, "cost_usd": 2.0},
     ]
     monkeypatch.setattr(monitoring_ops, "USE_SUPABASE_PG", True)
@@ -204,7 +204,7 @@ def test_costs_by_model_and_anthropic_remaining(monkeypatch) -> None:
 
 
 def test_admin_snapshot_exposes_ai_health() -> None:
-    record_ai_call("gemini", llm.model_for("adapt")[1], duration_ms=900)
+    record_ai_call("anthropic", llm.model_for("adapt")[1], duration_ms=900)
     snap = monitoring_ops.get_admin_snapshot()
     assert snap["ai_health"]["status"] == "ok"
     assert "ai_costs" in snap

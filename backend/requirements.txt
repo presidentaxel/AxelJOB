@@ -1,7 +1,6 @@
 fastapi==0.168.0
 uvicorn[standard]==0.56.0
 python-dotenv==1.2.4
-google-genai==3.9.0
 anthropic==2.21.0
 weasyprint==70.0
 playwright==1.66.0

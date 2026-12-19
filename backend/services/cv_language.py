@@ -703,7 +703,7 @@ def cached_localized_cv_is_reusable(
 
 
 def apply_deterministic_localization(cv: dict | None, target_code: str) -> dict:
-    """Dates / lieu générique / titres de canvas, même si Gemini omet ces champs."""
+    """Dates / lieu générique / titres de canvas, même si l'IA omet ces champs."""
     from copy import deepcopy
 
     out = deepcopy(cv) if isinstance(cv, dict) else {}
@@ -823,7 +823,7 @@ def language_lock_instruction(
     offer_lang: dict | None = None,
     output_policy: str | None = None,
 ) -> str:
-    """Consigne à coller dans les prompts Gemini (données, pas le schéma JSON)."""
+    """Consigne à coller dans les prompts IA (données, pas le schéma JSON)."""
     cv = language_meta(cv_lang)
     offer = language_meta(offer_lang) if offer_lang is not None else None
     resolved = resolve_output_language(cv, offer, output_policy)

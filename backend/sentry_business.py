@@ -1,7 +1,7 @@
 """Échecs métier Sentry (AXE-370) : capture_message warning, tags flow/kind, sans PII.
 
 Les 4xx FastAPI sont droppés par ``before_send`` (AXE-367). Les échecs convertis
-en 429/401/400 (quota Gemini, JWT, webhook Stripe, PDF illisible) n'apparaissent
+en 429/401/400 (plafond IA, JWT, webhook Stripe, PDF illisible) n'apparaissent
 donc jamais comme exceptions : il faut un ``capture_message`` **avant** la
 conversion HTTP. DSN vide = no-op (même contrat que ``init_sentry``).
 """
@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 
 ALLOWED_FLOWS = frozenset({"adapt", "export", "import", "billing", "auth"})
 
+# Les kinds gemini_* et leurs messages gardent leur nom historique (empreintes, titres et
+# alertes Sentry) : ils couvrent les appels à Claude (Gemini retiré, AXE-1583).
 BUSINESS_KINDS = frozenset(
     {
         "gemini_quota",

@@ -1,5 +1,5 @@
 """
-Import CV Canva - analyse visuelle de la page 1 du PDF par l'IA (Gemini ou Claude).
+Import CV Canva - analyse visuelle de la page 1 du PDF par l'IA.
 
 La vision ne génère PAS de coordonnées mm (trop imprécis) : elle classifie le design
 (template, couleurs, structure) et le frontend applique nos presets canvas calibrés.
@@ -214,7 +214,7 @@ def normalize_vision_detection(parsed: dict | None) -> dict:
         out["confidence"] = max(out["confidence"], 0.25)
 
     if out:
-        out["source"] = "gemini_vision"
+        out["source"] = "gemini_vision"  # valeur historique, lue par le front
     return out
 
 
@@ -264,7 +264,6 @@ def parse_cv_design_from_vision(image_jpeg: bytes, user_id: str | None = None) -
                 CV_DESIGN_VISION_PROMPT,
                 attachments=image,
                 user_id=user_id,
-                temperature=0.1,
             )
             break
         except llm.LLMError as exc:

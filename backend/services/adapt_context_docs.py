@@ -2,7 +2,7 @@
 
 Le texte extrait alimente le plan et l'adaptation. Un PDF sans texte
 sélectionnable est refusé ; une photo (capture d'offre, etc.) est lue par
-l'IA, Gemini ou Claude (AXE-1303, AXE-1579).
+l'IA (AXE-1303, AXE-1579).
 """
 
 from __future__ import annotations
@@ -76,17 +76,11 @@ def _image_text(file_bytes: bytes, mime: str, user_id: str | None) -> str:
     """Texte d'une image lu par l'IA : modèle principal puis secours, compté dans le budget."""
     from backend import llm
 
+    image = _claude_image(file_bytes, mime)
     last_error: Exception | None = None
     for usage in ("context_docs", "vision_fallback"):
-        provider, _model = llm.model_for(usage)
-        if provider == "anthropic":
-            image = _claude_image(file_bytes, mime)
-        else:
-            image = llm.Attachment(file_bytes, mime)
         try:
-            text = llm.generate_text(
-                usage, IMAGE_TEXT_PROMPT, attachments=[image], user_id=user_id, temperature=0
-            )
+            text = llm.generate_text(usage, IMAGE_TEXT_PROMPT, attachments=[image], user_id=user_id)
             break
         except llm.LLMError as exc:
             last_error = exc

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-import types
 from unittest.mock import patch
 
 import pytest
@@ -88,25 +87,6 @@ def test_import_sends_no_contacts_and_returns_the_same_cv():
     assert cv["resume"] == f"Portfolio : {SITE}"
 
 
-# --- Faux client Gemini ---
-
-
-class _FakeGemini:
-    def __init__(self, reply: str):
-        self.sent: list = []
-        self.reply = reply
-        self.models = self
-
-    def generate_content(self, model, contents, config=None):
-        self.sent.append(contents)
-        return types.SimpleNamespace(text=self.reply, usage_metadata=None)
-
-
-@pytest.fixture
-def gemini_key(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "cle-de-test")
-
-
 CV = {
     "prenom": "Jeanne",
     "nom": "Exemple",
@@ -116,7 +96,6 @@ CV = {
     "resume": "Pilotage de projets.",
     "experiences": [{"id": "exp_1", "poste": "Cheffe", "entreprise": "Société Test"}],
 }
-NO_GUARD = (lambda uid: None, lambda uid, op, r: None)
 
 
 # --- Lettre de motivation ---

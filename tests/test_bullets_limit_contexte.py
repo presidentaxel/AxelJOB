@@ -74,29 +74,33 @@ def test_selection_a4_allows_up_to_five_bullets():
 
 
 class _FakeClient:
-    """Faux client Gemini : enregistre consigne système et prompt, renvoie une réponse fixe."""
+    """Faux client Claude : enregistre consigne système et prompt, renvoie une réponse fixe."""
 
     def __init__(self, payload: dict):
         self.prompts: list[str] = []
-        self.models = SimpleNamespace(generate_content=self._generate)
+        self.messages = SimpleNamespace(create=self._create)
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
         self._text = json.dumps(payload, ensure_ascii=False)
 
-    def _generate(self, model, contents, config):
-        self.prompts.append(f"{config.system_instruction}\n\n{contents}")
-        return SimpleNamespace(text=self._text, usage_metadata=None)
+    def _create(self, **params):
+        prompt = params["messages"][0]["content"][-1]["text"]
+        self.prompts.append(f"{params.get('system')}\n\n{prompt}")
+        usage = SimpleNamespace(input_tokens=0, output_tokens=0)  # rien n'est écrit en base
+        content = [SimpleNamespace(type="text", text=self._text)]
+        return SimpleNamespace(content=content, usage=usage, stop_reason="end_turn")
 
 
 @pytest.fixture
-def fake_gemini(monkeypatch):
-    from backend import config, llm
+def fake_ai(monkeypatch):
+    from backend import llm
 
-    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.delenv("LLM_ADAPT", raising=False)
     monkeypatch.setattr(llm, "ensure_budget", lambda _uid: None)
 
     def install(payload: dict) -> _FakeClient:
         client = _FakeClient(payload)
-        monkeypatch.setattr(config, "gemini_client", lambda _key: client)
+        monkeypatch.setattr(llm, "_anthropic_client", lambda: client)
         return client
 
     return install
@@ -105,8 +109,8 @@ def fake_gemini(monkeypatch):
 OFFRE = {"titre": "Chef de projet", "entreprise": "Entreprise Démo", "mots_cles_extraits": []}
 
 
-def test_adaptation_sends_contexte_and_cuts_to_five(fake_gemini):
-    client = fake_gemini(
+def test_adaptation_sends_contexte_and_cuts_to_five(fake_ai):
+    client = fake_ai(
         {
             "resume": "Résumé adapté.",
             "experiences": [
@@ -122,8 +126,8 @@ def test_adaptation_sends_contexte_and_cuts_to_five(fake_gemini):
     assert tweaks["experiences"][0]["bullet_points"] == [f"Réécrite {k}" for k in range(1, 6)]
 
 
-def test_adaptation_step_sends_contexte_and_cuts_to_five(fake_gemini):
-    client = fake_gemini(
+def test_adaptation_step_sends_contexte_and_cuts_to_five(fake_ai):
+    client = fake_ai(
         {"experiences": [{"id": "exp_1", "bullet_points": [f"Réécrite {k}" for k in range(1, 8)]}]}
     )
     delta = adapter.adapter_cv_for_step(_cv(n_bullets=7), OFFRE, None, "rewrite_experiences")
@@ -189,10 +193,8 @@ def test_blank_bullets_never_rendered(template_id):
     assert "Puce E" in text and "Puce F" not in text
 
 
-def test_blank_bullets_not_sent_to_ai(fake_gemini):
-    client = fake_gemini(
-        {"resume": "R.", "experiences": [], "mots_cles_cache": "", "poste_offre": "P"}
-    )
+def test_blank_bullets_not_sent_to_ai(fake_ai):
+    client = fake_ai({"resume": "R.", "experiences": [], "mots_cles_cache": "", "poste_offre": "P"})
     tweaks = adapter.adapter_cv(_cv_with_blanks(), OFFRE)
     sent = client.prompts[0]
     assert '"Puce F"' in sent and '"   "' not in sent and '""' not in sent
@@ -214,20 +216,20 @@ def _bullets_sent(prompt: str) -> list[str]:
     return re.findall(r'"(P\d)"', prompt)
 
 
-def test_ai_gets_all_filled_bullets_and_output_is_cut_to_five(fake_gemini):
+def test_ai_gets_all_filled_bullets_and_output_is_cut_to_five(fake_ai):
     cv = _cv()
     cv["experiences"][0]["bullet_points"] = SEVEN_WITH_ONE_BLANK
-    client = fake_gemini({**AI_SEVEN, "resume": "R.", "mots_cles_cache": "", "poste_offre": "P"})
+    client = fake_ai({**AI_SEVEN, "resume": "R.", "mots_cles_cache": "", "poste_offre": "P"})
     tweaks = adapter.adapter_cv(cv, OFFRE)
     assert _bullets_sent(client.prompts[0]) == ["P1", "P2", "P3", "P4", "P5", "P6"]
     assert '"  "' not in client.prompts[0]
     assert tweaks["experiences"][0]["bullet_points"] == ["R1", "R2", "R3", "R4", "R5"]
 
 
-def test_ai_step_gets_all_filled_bullets_and_output_is_cut_to_five(fake_gemini):
+def test_ai_step_gets_all_filled_bullets_and_output_is_cut_to_five(fake_ai):
     cv = _cv()
     cv["experiences"][0]["bullet_points"] = SEVEN_WITH_ONE_BLANK
-    client = fake_gemini(AI_SEVEN)
+    client = fake_ai(AI_SEVEN)
     delta = adapter.adapter_cv_for_step(cv, OFFRE, None, "rewrite_experiences")
     assert _bullets_sent(client.prompts[0]) == ["P1", "P2", "P3", "P4", "P5", "P6"]
     assert delta["experiences"][0]["bullet_points"] == ["R1", "R2", "R3", "R4", "R5"]

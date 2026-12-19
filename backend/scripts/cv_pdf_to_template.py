@@ -1,5 +1,5 @@
 """
-Bot d'import : prend un PDF de CV, utilise l'IA (Gemini) pour générer un template
+Bot d'import : prend un PDF de CV, utilise l'IA (usage « vision » de backend/llm.py) pour générer un template
 HTML/CSS qui reproduit le design (copier-coller visuel). Si pas d'IA ou échec,
 repli sur extraction des couleurs + template classic.
 Insère dans Supabase en __pending__ (owner_user_id='__pending__', allowed_user_ids=[]).
@@ -46,7 +46,8 @@ from dotenv import load_dotenv
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-from backend.config import GEMINI_MODELS_VISION, USE_SUPABASE, gemini_client
+from backend import llm
+from backend.config import USE_SUPABASE
 from backend.db import create_pending_custom_template, update_custom_template_content
 
 # Variables Jinja2 que le moteur de rendu CV injecte (le template doit les utiliser).
@@ -148,47 +149,21 @@ def _extract_html_css_blocks(text: str) -> tuple[str | None, str | None]:
 
 
 def generate_template_with_ai(
-    image_jpeg_bytes: bytes, api_key: str, debug: bool = False
+    image_jpeg_bytes: bytes, debug: bool = False
 ) -> tuple[str | None, str | None]:
-    """Appelle Gemini avec l'image + prompt, retourne (html_content, css_content) ou (None, None)."""
-    try:
-        from google.genai import types
-    except ImportError:
-        return None, None
-    client = gemini_client(api_key)
-    image_part = types.Part.from_bytes(data=image_jpeg_bytes, mime_type="image/jpeg")
-    contents = [image_part, CV_TEMPLATE_AI_PROMPT]
-    for model_id in GEMINI_MODELS_VISION:
+    """Appelle l'IA avec l'image + prompt, retourne (html_content, css_content) ou (None, None)."""
+    image = [llm.Attachment(image_jpeg_bytes, "image/jpeg")]
+    for usage in ("vision", "vision_fallback"):
         try:
-            r = client.models.generate_content(
-                model=model_id,
-                contents=contents,
-                config=types.GenerateContentConfig(temperature=0.2),
+            text = llm.generate_text(
+                usage, CV_TEMPLATE_AI_PROMPT, attachments=image, max_tokens=16000
             )
             break
-        except Exception as e:
-            err_str = str(e).upper()
-            if "404" in err_str or "NOT_FOUND" in err_str or "no longer available" in err_str:
-                if debug:
-                    print(
-                        f"[Debug] Modèle {model_id} indisponible, essai suivant...", file=sys.stderr
-                    )
-                continue
+        except Exception as e:  # LLMError, plafond du compte, LLM_* invalide : repli
             if debug:
-                print(f"[Debug] Erreur API Gemini: {e}", file=sys.stderr)
-            return None, None
+                print(f"[Debug] Erreur IA ({usage}): {e}", file=sys.stderr)
     else:
-        if debug:
-            print(
-                "[Debug] Aucun modèle Gemini avec vision disponible (404 sur tous).",
-                file=sys.stderr,
-            )
         return None, None
-    if not r or not getattr(r, "text", None):
-        if debug:
-            print("[Debug] Réponse Gemini vide ou sans .text", file=sys.stderr)
-        return None, None
-    text = r.text.strip()
     if debug:
         print(f"[Debug] Réponse (début, 1200 car.):\n{text[:1200]}", file=sys.stderr)
     html_content, css_content = _extract_html_css_blocks(text)
@@ -384,12 +359,12 @@ def main():
     html_content = None
     css_content = None
     use_ai = not args.no_ai
-    api_key = __import__("os").environ.get("GEMINI_API_KEY")
+    api_key = __import__("os").environ.get("ANTHROPIC_API_KEY")
 
     if use_ai and api_key:
         print("Génération du template par l'IA (reproduction du design)...")
         jpeg_bytes = pil_to_jpeg_bytes(img)
-        html_content, css_content = generate_template_with_ai(jpeg_bytes, api_key, debug=args.debug)
+        html_content, css_content = generate_template_with_ai(jpeg_bytes, debug=args.debug)
         if html_content:
             print("Template généré par l'IA (design reproduit).")
         else:
@@ -398,7 +373,7 @@ def main():
     if html_content is None:
         if use_ai and not api_key:
             print(
-                "GEMINI_API_KEY absente dans .env : impossible de reproduire le design. Repli sur template « classic » + couleurs."
+                "ANTHROPIC_API_KEY absente dans .env : impossible de reproduire le design. Repli sur template « classic » + couleurs."
             )
         print(
             "(Repli) Extraction des couleurs + template « classic » - le rendu ne reproduit pas la mise en page de ton PDF."

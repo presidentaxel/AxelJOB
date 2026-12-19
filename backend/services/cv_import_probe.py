@@ -1,7 +1,7 @@
 """Heuristiques offline d'extraction import CV (AXE-41 spike).
 
 Complemente les extracteurs deja en prod (pdfplumber, PyMuPDF, python-docx)
-sans appeler Gemini : utile pour demos CI et la note de faisabilite.
+sans appeler l'IA : utile pour demos CI et la note de faisabilite.
 """
 
 from __future__ import annotations

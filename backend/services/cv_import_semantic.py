@@ -356,7 +356,7 @@ def parse_cv_by_sections(
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Parse par sections LLM puis merge. Retourne (cv, layout_hints, semantic_meta).
 
-    ``generate_json(prompt, user_id) -> dict`` doit appeler Gemini (ou un mock).
+    ``generate_json(prompt, user_id) -> dict`` doit appeler l'IA (ou un mock).
     ``fallback_full`` : parse monolithique si résultat trop pauvre / sans titres.
     """
     sections = split_cv_text_into_sections(text)

@@ -6,7 +6,7 @@ Usage :
     PYTHONPATH=. python backend/scripts/demo_import_extract.py
     PYTHONPATH=. python backend/scripts/demo_import_extract.py --json
 
-Sans Gemini : texte + heuristiques de sections + layout structurel PDF.
+Sans IA : texte + heuristiques de sections + layout structurel PDF.
 """
 
 from __future__ import annotations

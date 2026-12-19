@@ -21,7 +21,7 @@ Branche Git de production : **`prod`**. `main` est l'integration — voir [`ADR_
 - Serveur Linux (2 Go RAM minimum recommande).
 - Nom de domaine et DNS.
 - Projet Supabase configure.
-- Cle API Gemini.
+- Cle API Anthropic (Claude).
 - Docker + plugin Docker Compose.
 
 ## 2) Installation initiale
