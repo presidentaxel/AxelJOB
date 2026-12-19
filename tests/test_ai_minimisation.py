@@ -216,3 +216,13 @@ def test_vision_image_is_tiny_and_photo_is_blurred():
     big = Image.open(io.BytesIO(vision._rasterize_with_pymupdf(pdf, 72, 10_000)))
     photo_zone = big.crop((45, 50, 125, 130)).convert("L")
     assert ImageStat.Stat(photo_zone).stddev[0] < 30
+
+
+def test_email_mask_is_linear_on_many_plus() -> None:
+    """Une longue suite de « + » sans @ ne ralentit pas le masquage (alerte CodeQL ReDoS)."""
+    import time
+
+    start = time.perf_counter()
+    mask_contacts("+" * 50_000)
+    assert time.perf_counter() - start < 0.5
+    assert mask_contacts("écrire à a.b+c@ex.fr.")[0] == "écrire à [EMAIL_1]."

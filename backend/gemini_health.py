@@ -11,6 +11,7 @@ sont jamais recopiées dans l'état ni dans l'alerte.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import statistics
@@ -21,6 +22,8 @@ from collections.abc import Callable
 from typing import Any
 
 from backend.config import gemini_client
+
+logger = logging.getLogger(__name__)
 
 _KEY_RE = re.compile(r"AIza[0-9A-Za-z\-_]{8,}|sk-ant-[0-9A-Za-z\-_]{8,}")
 # Une seule erreur de ce type suffit : elle ne passera pas toute seule.
@@ -125,7 +128,9 @@ def ai_health_snapshot() -> dict[str, Any]:
         try:
             pair = llm.model_for(usage)
         except ValueError as exc:
-            config_errors.append(str(exc)[:180])
+            logger.warning("LLM_%s invalide : %s", usage.upper(), exc)
+            # Message fixe : le texte de l'exception ne sort pas vers le client.
+            config_errors.append(f"LLM_{usage.upper()} invalide (voir les journaux du backend).")
             continue
         rows.setdefault(pair, {"usages": []})["usages"].append(usage)
 
