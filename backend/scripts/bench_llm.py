@@ -36,6 +36,7 @@ from pathlib import Path
 from statistics import mean
 from time import perf_counter
 from types import SimpleNamespace
+from typing import Any
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
@@ -54,7 +55,7 @@ CANDIDATS_DEFAUT = ("gemini", "anthropic:claude-haiku-5-5", "anthropic:claude-so
 # Le texte adapté peut grossir de 15 % au plus par rapport à la source (qui tient sur une A4).
 MARGE_A4 = 1.15
 
-ADAPT_SCHEMA = {
+ADAPT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": ["resume", "experiences", "mots_cles_cache", "poste_offre"],
@@ -252,7 +253,7 @@ def _lire_pdf(data: bytes) -> tuple[str, bytes | None]:
     import pymupdf as fitz
 
     doc = fitz.open(stream=data, filetype="pdf")
-    texte = "\n".join(p.get_text() for p in doc).strip()
+    texte = "\n".join(doc[i].get_text() for i in range(doc.page_count)).strip()
     return (texte, None) if texte else ("", doc[0].get_pixmap(dpi=110).tobytes("png"))
 
 
