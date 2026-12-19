@@ -70,7 +70,9 @@ services:
     # Journaux d'accès nginx (IP) : l'image nginx les envoie sur stdout, donc dans le journal de l'hôte.
     logging: *journald-6-mois
     ports:
-      - "3000:80"
+      # Joignable seulement depuis le serveur (Caddy) : 127.0.0.1 et ::1, jamais 0.0.0.0.
+      - "127.0.0.1:3000:80"
+      - "[::1]:3000:80"
     depends_on:
       backend:
         condition: service_healthy
