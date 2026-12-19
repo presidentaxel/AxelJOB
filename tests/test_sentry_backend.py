@@ -112,8 +112,8 @@ def test_before_send_scrubs_exception_and_breadcrumb_on_adapt() -> None:
 def test_before_send_keeps_business_message_on_adapt() -> None:
     event = {
         "transaction": "/api/adapt",
-        "message": "Quota Gemini dépassé",
-        "logentry": {"message": "Quota Gemini dépassé"},
+        "message": "Quota IA dépassé",
+        "logentry": {"message": "Quota IA dépassé"},
         "level": "warning",
         "tags": {"kind": "gemini_quota", "flow": "adapt"},
         "exception": {
@@ -132,8 +132,8 @@ def test_before_send_keeps_business_message_on_adapt() -> None:
     blob = json.dumps(out)
     assert "Jean Dupont" not in blob
     assert "Offre secrète" not in blob
-    assert out["message"] == "Quota Gemini dépassé"
-    assert out["logentry"]["message"] == "Quota Gemini dépassé"
+    assert out["message"] == "Quota IA dépassé"
+    assert out["logentry"]["message"] == "Quota IA dépassé"
     assert out["exception"]["values"][0]["value"] == "[Filtered]"
     assert out["breadcrumbs"]["values"][0]["message"] == "[Filtered]"
     assert out["tags"]["kind"] == "gemini_quota"

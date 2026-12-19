@@ -56,7 +56,7 @@ def test_capture_business_event_noop_without_dsn(monkeypatch) -> None:
     import sentry_sdk
 
     monkeypatch.setattr(sentry_sdk, "capture_message", lambda *args, **kwargs: called.append(1))
-    capture_business_event("adapt", "Quota Gemini dépassé", kind="gemini_quota")
+    capture_business_event("adapt", "Quota IA dépassé", kind="gemini_quota")
     assert called == []
 
 
@@ -65,12 +65,12 @@ def test_capture_business_event_tags_flow_and_fingerprint(monkeypatch) -> None:
     captured = _patch_sentry(monkeypatch, scope)
     capture_business_event(
         "adapt",
-        "Quota Gemini dépassé",
+        "Quota IA dépassé",
         kind="gemini_quota",
         size_bytes=2048,
         engine="n/a",
     )
-    assert captured == [("Quota Gemini dépassé", "warning")]
+    assert captured == [("Quota IA dépassé", "warning")]
     assert scope.tags["flow"] == "adapt"
     assert scope.tags["kind"] == "gemini_quota"
     assert scope.fingerprint == ["axel-job", "adapt", "gemini_quota"]
@@ -82,7 +82,7 @@ def test_capture_business_event_drops_pii_extras(monkeypatch) -> None:
     captured = _patch_sentry(monkeypatch, scope)
     capture_business_event(
         "adapt",
-        "Erreur API Gemini",
+        "Erreur API IA",
         kind="gemini_api_error",
         cv_text="Jean Dupont CV secret",
         email="jean@example.com",
@@ -139,7 +139,7 @@ def test_ensure_budget_emits_quota_event(monkeypatch) -> None:
         raise AssertionError("expected GeminiQuotaExceeded")
     except GeminiQuotaExceeded:
         pass
-    assert captured == [("Quota Gemini dépassé", "warning")]
+    assert captured == [("Quota IA dépassé", "warning")]
     assert scope.tags["flow"] == "adapt"
     assert scope.tags["kind"] == "gemini_quota"
 
@@ -149,7 +149,7 @@ def test_gemini_quota_is_debounced(monkeypatch) -> None:
     captured = _patch_sentry(monkeypatch, scope)
     capture_adapt_gemini_failure(kind="gemini_quota")
     capture_adapt_gemini_failure(kind="gemini_quota")
-    assert captured == [("Quota Gemini dépassé", "warning")]
+    assert captured == [("Quota IA dépassé", "warning")]
 
 
 def test_sentry_aware_pool_is_context_manager() -> None:
@@ -223,7 +223,7 @@ def test_jwt_burst_only_after_threshold(monkeypatch) -> None:
 
 def test_each_flow_has_identifiable_tag(monkeypatch) -> None:
     for flow, kind, message in (
-        ("adapt", "gemini_unparseable", "Réponse Gemini non parsable"),
+        ("adapt", "gemini_unparseable", "Réponse IA non parsable"),
         ("export", "empty_pdf", "Export PDF vide"),
         ("import", "pdf_unreadable", "PDF import illisible"),
         ("billing", "stripe_bad_signature", "Webhook Stripe signature invalide"),

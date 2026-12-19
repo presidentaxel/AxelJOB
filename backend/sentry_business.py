@@ -18,8 +18,8 @@ logger = logging.getLogger(__name__)
 
 ALLOWED_FLOWS = frozenset({"adapt", "export", "import", "billing", "auth"})
 
-# Les kinds gemini_* et leurs messages gardent leur nom historique (empreintes, titres et
-# alertes Sentry) : ils couvrent les appels à Claude (Gemini retiré, AXE-1583).
+# Les kinds gemini_* gardent leur nom historique (empreinte Sentry = flow + kind) : ils
+# couvrent les appels à Claude (Gemini retiré, AXE-1583).
 BUSINESS_KINDS = frozenset(
     {
         "gemini_quota",
@@ -76,11 +76,11 @@ _INT_CONTEXT_KEYS = frozenset(
 )
 
 _KIND_MESSAGES = {
-    "gemini_quota": "Quota Gemini dépassé",
-    "gemini_timeout": "Timeout Gemini",
-    "gemini_unparseable": "Réponse Gemini non parsable",
-    "gemini_empty": "Réponse Gemini vide",
-    "gemini_api_error": "Erreur API Gemini",
+    "gemini_quota": "Quota IA dépassé",
+    "gemini_timeout": "Timeout IA",
+    "gemini_unparseable": "Réponse IA non parsable",
+    "gemini_empty": "Réponse IA vide",
+    "gemini_api_error": "Erreur API IA",
     "llm_overloaded": "IA surchargée",
     "llm_rate_limited": "Limite de débit IA atteinte",
     "llm_context_too_long": "Contexte trop long pour le modèle IA",
