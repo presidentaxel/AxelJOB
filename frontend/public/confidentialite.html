@@ -90,7 +90,7 @@
         <!-- PUBLIC-HEADER:END -->
         <main class="legal-container legal-content">
           <h1>Politique de confidentialité</h1>
-          <p><em>Version du 16 décembre 2026</em></p>
+          <p><em>Version du 21 décembre 2026</em></p>
           <p>Cette page explique quelles données AxeL Job utilise, pourquoi, avec qui, combien de temps, et comment exercer tes droits. Elle s'appuie sur le RGPD (<a href="https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016R0679" target="_blank" rel="noopener noreferrer">règlement (UE) 2016/679</a>) et la loi Informatique et Libertés.</p>
 
           <h2>1. Qui est responsable</h2>
@@ -193,14 +193,15 @@
           <p>Pour créer un compte, l'e-mail et le mot de passe sont obligatoires (ou une connexion Google ou LinkedIn). Sans eux, nous ne pouvons pas ouvrir de compte. Tout le reste est facultatif : sans CV ni offre, l'IA n'a simplement rien à adapter.</p>
 
           <h2>4. L'intelligence artificielle</h2>
-          <p>L'import de CV, l'adaptation à une offre, la mise en page sur une page A4 et les lettres de motivation passent par l'API Gemini de Google. Le modèle reçoit :</p>
+          <p>L'import de CV, l'adaptation à une offre, la mise en page sur une page A4, les lettres de motivation et les changements LinkedIn passent par l'API Claude d'Anthropic. Le modèle reçoit :</p>
           <ul>
             <li>le texte de ton CV et celui de l'offre, sans ton nom ni tes coordonnées (e-mail, téléphone, liens) : notre serveur les remplace par des repères avant l'envoi, puis les remet dans le résultat ;</li>
             <li>les textes LinkedIn que tu ajoutes, coordonnées masquées de la même façon ;</li>
             <li>les documents de contexte que tu joins, tels quels ;</li>
             <li>pour un import, le texte de ton CV avec ton nom, qui sert à le reconnaître, mais sans tes coordonnées. Si notre serveur n'arrive pas à reproduire seul la mise en page d'un PDF, une image de sa première page, photos floutées, pour en lire la mise en page.</li>
           </ul>
-          <p>Google garde ces échanges 55 jours pour détecter les abus, puis les supprime. Avec l'offre payante que nous utilisons, Google ne s'en sert pas pour entraîner ses modèles (<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">conditions de l'API Gemini</a>).</p>
+          <p>Anthropic supprime ces échanges sous 30 jours. Il peut les garder jusqu'à 2 ans s'ils sont signalés par ses systèmes de sécurité. Anthropic ne les utilise pas pour entraîner ses modèles (<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener noreferrer">conditions commerciales d'Anthropic</a>).</p>
+          <p>Jusqu'au 21 décembre 2026, ces traitements passaient par l'API Gemini de Google, qui garde les échanges 55 jours pour détecter les abus, puis les supprime.</p>
           <p>Le score ATS n'utilise pas d'IA : il est calculé par des règles fixes (mots-clés, structure, lisibilité). La méthode est décrite sur la page <a href="/score-ats">Calcul du score ATS</a>.</p>
 
           <h2>5. Statistiques, cookies et traceurs</h2>
@@ -229,7 +230,7 @@
             <li><strong>Supabase</strong> (base de données, connexion, fichiers, e-mails de connexion) : base hébergée à Francfort (Allemagne). Contrat signé avec Supabase Pte. Ltd. (Singapour), encadré par les clauses contractuelles types de la Commission européenne. Certains journaux techniques de Supabase peuvent être traités hors de l'UE.</li>
             <li><strong>DigitalOcean</strong> (serveur du site) : serveur à Amsterdam (Pays-Bas). Société américaine : Data Privacy Framework, clauses contractuelles types en repli.</li>
             <li><strong>Cloudflare</strong> (protection et acheminement du trafic) : réseau mondial, Cloudflare, Inc. (États-Unis). Data Privacy Framework, clauses contractuelles types en repli.</li>
-            <li><strong>Google, API Gemini</strong> (intelligence artificielle, section 4) : traitement possible dans tout pays où Google a des installations. Data Privacy Framework, clauses contractuelles types en repli.</li>
+            <li><strong>Anthropic</strong> (intelligence artificielle, section 4) : contrat avec Anthropic Ireland, Limited (Irlande). Stockage aux États-Unis par Anthropic, PBC ; le traitement peut aussi avoir lieu en Europe, en Asie ou en Australie. Clauses contractuelles types de la Commission européenne (<a href="https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32021D0914" target="_blank" rel="noopener noreferrer">décision d'exécution (UE) 2021/914</a>).</li>
             <li><strong>Google Analytics et Google Tag Manager</strong> (mesure d'audience, seulement avec ton accord) : États-Unis. Data Privacy Framework, clauses contractuelles types en repli.</li>
             <li><strong>Stripe</strong> (paiement, factures) : États-Unis. Clauses contractuelles types.</li>
             <li><strong>Resend</strong> (e-mails liés au compte) : États-Unis. Data Privacy Framework, clauses contractuelles types en repli. La notification d'un nouveau ticket à l'équipe ne contient pas ton message.</li>
@@ -250,7 +251,7 @@
             <li><strong>Journaux du serveur :</strong> 6 mois.</li>
             <li><strong>Choix sur les cookies :</strong> 6 mois. <strong>Google Analytics :</strong> 14 mois.</li>
             <li><strong>Invitation jamais acceptée :</strong> 6 mois.</li>
-            <li><strong>Échanges avec l'IA chez Google :</strong> 55 jours.</li>
+            <li><strong>Échanges avec l'IA chez Anthropic :</strong> 30 jours, jusqu'à 2 ans s'ils sont signalés par ses systèmes de sécurité. Échanges envoyés à Google avant le 21 décembre 2026 : 55 jours.</li>
             <li><strong>Factures :</strong> 10 ans chez Stripe.</li>
           </ul>
 
@@ -258,7 +259,7 @@
           <p>Dans Paramètres &gt; Compte &gt; « Supprimer mon compte ». Nous effaçons ton compte, tes CV, candidatures, lettres, modèles, fichiers, statistiques liées au compte, messages au support et ta fiche client Stripe. Restent seulement :</p>
           <ul>
             <li>tes factures, 10 ans chez Stripe (obligation comptable) ;</li>
-            <li>les échanges avec l'IA chez Google, effacés au bout de 55 jours ;</li>
+            <li>les échanges avec l'IA chez Anthropic, effacés sous 30 jours (ou chez Google au bout de 55 jours s'ils datent d'avant le 21 décembre 2026) ;</li>
             <li>les journaux du serveur, effacés au bout de 6 mois ;</li>
             <li>les traces d'erreurs chez Sentry, effacées à leur expiration.</li>
           </ul>

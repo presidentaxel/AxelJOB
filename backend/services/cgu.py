@@ -13,9 +13,12 @@ import re
 
 logger = logging.getLogger(__name__)
 
-CGU_VERSION = "2026-03-21"
+CGU_VERSION = "2026-12-21"
 # Résumé des changements montré à l'écran d'accord. Vide : texte générique + lien vers les CGU.
-CGU_CHANGES: list[str] = []
+CGU_CHANGES: list[str] = [
+    "Les CV, lettres et textes LinkedIn sont maintenant générés par les modèles d'IA "
+    "d'Anthropic (Claude), à la place de Google Gemini.",
+]
 
 _USER_ID = re.compile(r"^[0-9a-fA-F-]{32,36}$")
 
