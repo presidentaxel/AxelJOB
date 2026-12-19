@@ -56,15 +56,24 @@ def _claude_image(file_bytes: bytes, mime: str):
     from backend.llm import Attachment
 
     if mime not in _CLAUDE_IMAGE_TYPES:
-        # Claude ne lit pas le HEIC et Pillow ne sait pas le convertir sans module en plus.
-        raise AdaptContextDocError("Les photos HEIC ne sont pas lues : envoie-la en JPEG ou PNG.")
-    try:
-        img = Image.open(BytesIO(file_bytes))
-        size = img.size
-    except Exception as exc:
-        raise AdaptContextDocError("Impossible de lire cette image.") from exc
-    if len(file_bytes) <= _CLAUDE_MAX_IMAGE_BYTES and max(size) <= _CLAUDE_MAX_SIDE:
-        return Attachment(file_bytes, mime)
+        # Claude ne lit pas le HEIC / HEIF (iPhone) : conversion en JPEG par pillow-heif.
+        try:
+            from pillow_heif import register_heif_opener
+
+            register_heif_opener()
+            img = Image.open(BytesIO(file_bytes))
+            img.load()
+        except Exception as exc:
+            raise AdaptContextDocError(
+                "Les photos HEIC ne sont pas lues : envoie-la en JPEG ou PNG."
+            ) from exc
+    else:
+        try:
+            img = Image.open(BytesIO(file_bytes))
+        except Exception as exc:
+            raise AdaptContextDocError("Impossible de lire cette image.") from exc
+        if len(file_bytes) <= _CLAUDE_MAX_IMAGE_BYTES and max(img.size) <= _CLAUDE_MAX_SIDE:
+            return Attachment(file_bytes, mime)
     img = img.convert("RGB")
     img.thumbnail((4096, 4096))
     buf = BytesIO()

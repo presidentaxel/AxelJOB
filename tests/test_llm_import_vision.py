@@ -162,7 +162,24 @@ def test_context_photo_too_large_for_claude_is_shrunk(recorded, fake_anthropic, 
     assert max(sent.size) <= 4096
 
 
-def test_heic_photo_is_refused(recorded, fake_anthropic, monkeypatch):
+def test_heic_photo_is_sent_as_jpeg(recorded, fake_anthropic):
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+    buf = BytesIO()
+    Image.new("RGB", (40, 20), "white").save(buf, format="HEIF")
+    heic = buf.getvalue()
+    assert docs.image_mime_type(heic) == "image/heic"
+    fake_anthropic._response = _claude_response("Offre fictive de data analyst")
+    doc = docs.extract_adapt_context_document("IMG.HEIC", "image/heic", heic, "u1")
+    assert doc["text"] == "Offre fictive de data analyst"
+    block = fake_anthropic.calls[0]["messages"][0]["content"][0]
+    assert block["source"]["media_type"] == "image/jpeg"
+    sent = Image.open(BytesIO(base64.b64decode(block["source"]["data"])))
+    assert (sent.format, sent.size) == ("JPEG", (40, 20))
+
+
+def test_unreadable_heic_photo_is_refused(recorded, fake_anthropic):
     heic = b"\x00\x00\x00\x18ftypheic" + b"0" * 16
     with pytest.raises(docs.AdaptContextDocError, match="JPEG ou PNG"):
         docs.extract_adapt_context_document("IMG.HEIC", "image/heic", heic, "u1")
