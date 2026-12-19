@@ -195,10 +195,10 @@
           <h2>4. L'intelligence artificielle</h2>
           <p>L'import de CV, l'adaptation à une offre, la mise en page sur une page A4 et les lettres de motivation passent par l'API Gemini de Google. Le modèle reçoit :</p>
           <ul>
-            <li>le texte de ton CV et celui de l'offre ;</li>
-            <li>les documents de contexte et les textes LinkedIn que tu ajoutes ;</li>
-            <li>pour un import, une image de la première page de ton CV (photo comprise) ;</li>
-            <li>pour une lettre, ton nom, ton e-mail et ton téléphone.</li>
+            <li>le texte de ton CV et celui de l'offre, sans ton nom ni tes coordonnées (e-mail, téléphone, liens) : notre serveur les remplace par des repères avant l'envoi, puis les remet dans le résultat ;</li>
+            <li>les textes LinkedIn que tu ajoutes, coordonnées masquées de la même façon ;</li>
+            <li>les documents de contexte que tu joins, tels quels ;</li>
+            <li>pour un import, le texte de ton CV avec ton nom, qui sert à le reconnaître, mais sans tes coordonnées. Si notre serveur n'arrive pas à reproduire seul la mise en page d'un PDF, une image de sa première page, photos floutées, pour en lire la mise en page.</li>
           </ul>
           <p>Google garde ces échanges 55 jours pour détecter les abus, puis les supprime. Avec l'offre payante que nous utilisons, Google ne s'en sert pas pour entraîner ses modèles (<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">conditions de l'API Gemini</a>).</p>
           <p>Le score ATS n'utilise pas d'IA : il est calculé par des règles fixes (mots-clés, structure, lisibilité). La méthode est décrite sur la page <a href="/score-ats">Calcul du score ATS</a>.</p>
