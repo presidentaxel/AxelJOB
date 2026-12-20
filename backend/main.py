@@ -815,6 +815,25 @@ def _require_pro_for_letter_features(user_id: str | None) -> None:
         )
 
 
+def _require_profile_for_adapt(cv_base: dict) -> None:
+    """AXE-1723 : sans expérience ni formation, refuser (400) avant tout appel IA et sans
+    rien enregistrer, donc sans décompter d'adaptation. Mêmes critères que la page Profil."""
+    exps = (cv_base or {}).get("experiences") or []
+    forms = (cv_base or {}).get("formations") or []
+    has_exp = any(str((e or {}).get("poste") or "").strip() for e in exps if isinstance(e, dict))
+    has_form = any(
+        str((f or {}).get("diplome") or "").strip() for f in forms if isinstance(f, dict)
+    )
+    if not has_exp and not has_form:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Ton profil est vide : ajoute au moins une expérience ou une formation "
+                "(onglet Profil) avant d'adapter ton CV."
+            ),
+        )
+
+
 def _enforce_free_adaptations_quota(user_id: str | None) -> None:
     """Bloque (402) un user free qui a atteint sa limite d'adaptations IA.
 
@@ -4008,6 +4027,7 @@ def api_adapt_plan(request: Request, body: AdaptPlanBody):
         cv_base = load_cv_base(user_id)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    _require_profile_for_adapt(cv_base)
     offre = _offre_for_adapt(
         description,
         titre=(body.titre or "").strip(),
@@ -4248,6 +4268,7 @@ def _adapt_run_prepare(request: Request, body: AdaptRunBody) -> dict:
         cv_base = load_cv_base(user_id)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    _require_profile_for_adapt(cv_base)
     titre_request = (body.titre or "").strip() or str(
         (plan_payload or {}).get("titre") or ""
     ).strip()
@@ -4785,6 +4806,7 @@ def api_adapt(request: Request, body: AdaptBody):
         cv_base = load_cv_base(user_id)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    _require_profile_for_adapt(cv_base)
 
     documents_context = _checked_documents_context(body.documents_context)
     offre = _offre_for_adapt(

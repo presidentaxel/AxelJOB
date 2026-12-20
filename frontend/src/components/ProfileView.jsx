@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useImperativeHandle, useLayoutEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
 import {
@@ -55,6 +55,7 @@ import '../styles/ProfileView.css';
 import '../styles/TemplatePicker.css';
 import '../styles/DesignModeBridgeModal.css';
 import CvSensitiveDataNotice from './CvSensitiveDataNotice.jsx';
+import { hasExperience, hasFormation } from '../lib/profileAdaptReady.js';
 
 /** Retourne un Blob JPEG recadré à partir de l’image et de la zone en pixels (pour react-easy-crop). */
 function getCroppedImg(imageSrc, pixelCrop) {
@@ -99,8 +100,8 @@ function ProfileCompletion({ cv }) {
     { label: 'Prénom & nom', ok: !!(cv.prenom?.trim() && cv.nom?.trim()) },
     { label: 'Titre professionnel', ok: !!cv.titre_professionnel?.trim() },
     { label: 'Email', ok: !!cv.email?.trim() },
-    { label: 'Au moins 1 expérience', ok: (cv.experiences || []).some(e => e.poste?.trim()) },
-    { label: 'Au moins 1 formation', ok: (cv.formations || []).some(f => f.diplome?.trim()) },
+    { label: 'Au moins 1 expérience', ok: hasExperience(cv) },
+    { label: 'Au moins 1 formation', ok: hasFormation(cv) },
     { label: 'Compétences', ok: (cv.competences?.techniques || []).some(c => typeof c === 'string' && c.trim()) },
   ];
   const done = checks.filter(c => c.ok).length;
@@ -179,7 +180,7 @@ function formatScalarPreviewForPrivacy(fieldKey, value, maxLen) {
   return s.slice(0, maxLen) + (s.length > maxLen ? '…' : '');
 }
 
-export default function ProfileView({ isActive = true, onSaveSuccess, session, refreshKey, usage, onUpgradeClick, onUsageRefresh, onBillingPortalClick, templatesList, templateId: templateIdProp, templateOptions: templateOptionsProp, onTemplateIdChange, onTemplateOptionsChange, onPhotoSessionExpired }) {
+export default function ProfileView({ isActive = true, onSaveSuccess, session, refreshKey, usage, onUpgradeClick, onUsageRefresh, onBillingPortalClick, templatesList, templateId: templateIdProp, templateOptions: templateOptionsProp, onTemplateIdChange, onTemplateOptionsChange, onPhotoSessionExpired, ref }) {
   const [cv, setCv] = useState(defaultCv());
   const [localTemplateId, setLocalTemplateId] = useState(() => localStorage.getItem('cv_template_id') || 'minimal');
   const [localTemplateOptions, setLocalTemplateOptions] = useState(() => {
@@ -242,6 +243,8 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
   const [designBridgeConfirming, setDesignBridgeConfirming] = useState(false);
   const fileInputRef = useRef(null);
   const importFileRef = useRef(null);
+  // Même import que le bouton « Importer », ouvert depuis « Adapter mon CV » (AXE-1723).
+  useImperativeHandle(ref, () => ({ openImport: () => importFileRef.current?.click() }), []);
   const skipNextAutoSaveRef = useRef(true);
   const onSaveSuccessRef = useRef(onSaveSuccess);
   const saveToApiRef = useRef(null);
