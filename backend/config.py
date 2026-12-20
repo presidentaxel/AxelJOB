@@ -263,40 +263,16 @@ def trusted_host_names() -> list[str]:
     return hosts
 
 
-# Budget Gemini par compte (€) - dépassement = blocage soft (pas affiché à l'utilisateur)
-GEMINI_BUDGET_EUR = float(os.environ.get("GEMINI_BUDGET_EUR", "10"))
-# Taux USD/EUR pour convertir le budget en coût API (USD)
-GEMINI_USD_PER_EUR = float(os.environ.get("GEMINI_USD_PER_EUR", "1.08"))
-# Plafond IA par compte (€), tous fournisseurs, au tarif de chaque modèle (AXE-1576).
-# Repli sur les anciennes variables GEMINI_* tant qu'elles sont posées en prod.
-LLM_BUDGET_EUR = float(os.environ.get("LLM_BUDGET_EUR") or GEMINI_BUDGET_EUR)
-LLM_USD_PER_EUR = float(os.environ.get("LLM_USD_PER_EUR") or GEMINI_USD_PER_EUR)
-# Modèles Gemini configurables (évite les IDs hardcodés dans le code)
-GEMINI_MODEL_DEFAULT = _env("GEMINI_MODEL", "gemini-2.5-flash-lite")
-GEMINI_MODEL_LINKEDIN = _env("GEMINI_MODEL_LINKEDIN", GEMINI_MODEL_DEFAULT)
-GEMINI_MODEL_IMPORT = _env("GEMINI_MODEL_IMPORT", GEMINI_MODEL_DEFAULT)
-# Fallback si le modèle principal renvoie vide (liste ordonnée, le premier
-# différent de GEMINI_MODEL_IMPORT sera utilisé).
-GEMINI_MODEL_IMPORT_FALLBACK = _env("GEMINI_MODEL_IMPORT_FALLBACK", "gemini-2.5-flash")
-GEMINI_MODELS_VISION = [
-    m.strip()
-    for m in _env(
-        "GEMINI_MODELS_VISION",
-        "gemini-2.5-pro,gemini-2.5-flash,gemini-2.5-flash-lite,gemini-1.5-flash,gemini-1.5-pro",
-    ).split(",")
-    if m.strip()
-]
-
-
-def gemini_client(api_key: str):
-    """Client Gemini. Les modèles preview ne sont exposés que sur l'API v1beta."""
-    from google import genai
-    from google.genai import types
-
-    return genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(api_version="v1beta"),
-    )
+# Plafond IA par compte (€), au tarif de chaque modèle (AXE-1576) ; dépassement = blocage soft
+# (pas affiché à l'utilisateur). Repli sur les anciennes variables GEMINI_BUDGET_EUR /
+# GEMINI_USD_PER_EUR (noms historiques) tant qu'elles sont posées sur le serveur.
+LLM_BUDGET_EUR = float(
+    os.environ.get("LLM_BUDGET_EUR") or os.environ.get("GEMINI_BUDGET_EUR") or "10"
+)
+# Taux USD/EUR pour convertir le plafond en coût API (USD)
+LLM_USD_PER_EUR = float(
+    os.environ.get("LLM_USD_PER_EUR") or os.environ.get("GEMINI_USD_PER_EUR") or "1.08"
+)
 
 
 if os.name == "nt":

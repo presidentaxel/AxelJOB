@@ -1314,7 +1314,7 @@ def _apply_linkedin_changes_with_ai(cv: dict, changes: list[dict], user_id: str 
             )
             try:
                 linkedin_val = restore(
-                    llm.generate_text("linkedin", prompt, user_id=user_id, temperature=0.3),
+                    llm.generate_text("linkedin", prompt, user_id=user_id),
                     contacts,
                 )
             except GeminiQuotaExceeded:
@@ -1619,7 +1619,7 @@ def api_cv_upload_canvas_asset(request: Request, file: UploadFile = File(...)):
     return {"url": url}
 
 
-# --- Import CV (PDF / texte brut → profil structuré via Gemini) ---
+# --- Import CV (PDF / texte brut → profil structuré via l'IA) ---
 
 _CV_IMPORT_SYSTEM_PROMPT = """Tu es un expert en extraction de données de CV.
 On te fournit le texte brut d'un CV. Tu dois extraire TOUTES les informations et les structurer en JSON.
@@ -1786,7 +1786,7 @@ def _generate_import(prompt: str, user_id: str | None) -> str:
     Lève GeminiQuotaExceeded (plafond du compte) ou la LLMError du dernier essai.
     """
     # 16000 : le JSON d'un CV complet ne doit pas être coupé sur Claude.
-    kwargs = {"user_id": user_id, "max_tokens": 16000, "temperature": 0.1}
+    kwargs = {"user_id": user_id, "max_tokens": 16000}
     if llm.model_for("import_fallback") == llm.model_for("import"):
         return llm.generate_text("import", prompt, **kwargs)
     try:
@@ -1824,7 +1824,7 @@ def _parse_cv_text_with_ai(text: str, user_id: str | None = None) -> dict:
 
 
 def _parse_cv_import_with_ai(text: str, user_id: str | None = None) -> tuple[dict, dict, dict]:
-    """Parse texte CV via Gemini (passes par sections) ; retourne (cv, layout_hints, semantic_meta)."""
+    """Parse texte CV via l'IA (passes par sections) ; retourne (cv, layout_hints, semantic_meta)."""
     from backend.services.cv_import_semantic import parse_cv_by_sections
     from backend.services.cv_semantic_schema import build_semantic_meta, sync_dual_keys
 
@@ -3944,7 +3944,7 @@ def _keep_original_experiences_tweaks(cv_base: dict) -> list[dict]:
 
 @app.post("/api/adapt-documents")
 async def api_adapt_documents(request: Request):
-    """Extrait le texte des PDF, DOCX et photos joints avant l'adaptation (photos : Gemini vision)."""
+    """Extrait le texte des PDF, DOCX et photos joints avant l'adaptation (photos : vision de l'IA)."""
     user_id = _require_user_id(request)
     check_rate_limit(user_id, rate_limit_max_adapt())
     form = await request.form()
@@ -4549,9 +4549,9 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
 
     async def _stream():
         # IMPORTANT pour la capacité : tous les appels sync potentiellement longs
-        # (Gemini, DB, render HTML, finalize) sont dépiqués sur le ThreadPool via
+        # (IA, DB, render HTML, finalize) sont dépiqués sur le ThreadPool via
         # asyncio.to_thread. Sans ça, un seul user en train d'adapter bloque l'event
-        # loop pour tous les autres users (5-30s par step Gemini).
+        # loop pour tous les autres users (5-30s par step IA).
         try:
             _t = asyncio.ensure_future(asyncio.to_thread(_adapt_run_prepare, request, body))
             async for _ping in _ndjson_pings_until(_t):
@@ -4605,7 +4605,7 @@ async def api_adapt_run_stream(request: Request, body: AdaptRunBody):
                     }
                 )
                 try:
-                    # Gemini sync = potentiellement 5-30s. Sans to_thread, gèle tout le serveur.
+                    # Appel IA sync = potentiellement 5-30s. Sans to_thread, gèle tout le serveur.
                     _t = asyncio.ensure_future(
                         asyncio.to_thread(
                             adapter_cv_for_step,
@@ -5833,7 +5833,7 @@ def api_application_get(request: Request, adaptation_id: str):
 
 @app.post("/api/applications/{adaptation_id}/generate-letter")
 def api_application_generate_letter(request: Request, adaptation_id: str):
-    """Génère la lettre de motivation (Gemini), la sauvegarde dans la candidature, retourne corps + HTML."""
+    """Génère la lettre de motivation (IA), la sauvegarde dans la candidature, retourne corps + HTML."""
     if not _safe_adaptation_id(adaptation_id):
         raise HTTPException(status_code=400, detail="Id invalide")
     user_id = _require_user_id(request)

@@ -1,4 +1,4 @@
-"""AXE-1577 : banc d'essai Gemini / Claude, mode à blanc et mesures (aucun appel réseau)."""
+"""AXE-1577 : banc d'essai des modèles Claude, mode à blanc et mesures (aucun appel réseau)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from backend import config, db, llm
+from backend import db, llm
 from backend.scripts import bench_llm as bench
 
 CAS = json.loads(bench.CAS.read_text(encoding="utf-8"))
@@ -22,7 +22,6 @@ def test_dry_run_goes_through_llm_and_restores_everything(tmp_path, monkeypatch)
         llm.ensure_budget,
         db.record_gemini_usage,
         llm._anthropic_client,
-        config.gemini_client,
     )
     out = tmp_path / "resultats.md"
 
@@ -34,12 +33,11 @@ def test_dry_run_goes_through_llm_and_restores_everything(tmp_path, monkeypatch)
     assert "Mode à blanc" in texte
     for candidat in bench.CANDIDATS_DEFAUT:
         assert f"| {candidat} | 4 | 100 % | 100 % | 0 |" in texte
-    assert "cv04:scan | gemini:" in texte  # le scan passe par l'usage vision
+    assert "cv04:scan | anthropic:claude-haiku-5-5 |" in texte  # le scan passe par l'usage vision
     assert before == (
         llm.ensure_budget,
         db.record_gemini_usage,
         llm._anthropic_client,
-        config.gemini_client,
     )
     assert os.environ["LLM_ADAPT"] == "anthropic:claude-opus-5-5"
     assert os.environ["ANTHROPIC_API_KEY"] == "cle-du-shell"
@@ -53,7 +51,7 @@ def test_dataset_size_and_fictional_contacts() -> None:
     assert all(cv["telephone"].startswith("06 00 00") for cv in CAS["cvs"])
 
 
-@pytest.mark.parametrize("cles", ["", "ANTHROPIC_API_KEY=\nGEMINI_API_KEY=''\n"])
+@pytest.mark.parametrize("cles", ["", "ANTHROPIC_API_KEY=''\n"])
 def test_real_run_refuses_empty_keys(tmp_path, monkeypatch, cles) -> None:
     fichier = tmp_path / "bench.env"
     fichier.write_text(cles, encoding="utf-8")
@@ -68,7 +66,7 @@ def test_keys_file_parsing(tmp_path) -> None:
         "# commentaire\nexport ANTHROPIC_API_KEY='a1'\nGEMINI_API_KEY=\"g1\"\nAUTRE=x\n",
         encoding="utf-8",
     )
-    assert bench.charger_cles(fichier) == {"ANTHROPIC_API_KEY": "a1", "GEMINI_API_KEY": "g1"}
+    assert bench.charger_cles(fichier) == {"ANTHROPIC_API_KEY": "a1"}
 
 
 def test_faithful_adaptation_scores_clean() -> None:
@@ -117,14 +115,14 @@ def test_scanned_pdf_has_no_text_but_columns_do() -> None:
     assert image is None and CV["email"] in texte and "Brasserie des Quais" in texte
 
 
-def test_verdict_against_gemini() -> None:
+def test_verdict_against_the_reference() -> None:
     base = {"inventions": 0, "champs": 1.0, "a4": 1.0, "mots_cles": 0.5}
     bon = {**base, "json": 1.0, "erreurs": 0}
     assert bench.pret(bon, base) == []
     mauvais = {**bon, "json": 0.9, "inventions": 2, "mots_cles": 0.3}
     assert bench.pret(mauvais, base) == [
         "JSON invalide ou erreur",
-        "plus d'inventions que Gemini",
+        "plus d'inventions que la référence",
         "reprend moins de mots-clés",
     ]
 

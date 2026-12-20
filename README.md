@@ -4,7 +4,7 @@
 
 **Adapte automatiquement ton CV a chaque offre d'emploi grace a l'IA.**
 
-Colle l'annonce, l'IA (Gemini) adapte resume et bullet points, tu recuperes **CV**, **lettre de motivation** et **fiche de poste** en PDF.
+Colle l'annonce, l'IA (Claude) adapte resume et bullet points, tu recuperes **CV**, **lettre de motivation** et **fiche de poste** en PDF.
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![React 19](https://img.shields.io/badge/react-19-61dafb.svg)](https://react.dev/)
@@ -19,7 +19,7 @@ Colle l'annonce, l'IA (Gemini) adapte resume et bullet points, tu recuperes **CV
 
 AxeL Job est une application web full-stack qui permet de maintenir un CV de base et de generer pour chaque offre :
 
-- un **CV adapte** aux mots-cles de l'annonce (resume et experiences reformules par Gemini)
+- un **CV adapte** aux mots-cles de l'annonce (resume et experiences reformules par l'IA)
 - une **lettre de motivation** generee par l'IA
 - la **fiche de poste** en PDF
 - un **suivi des candidatures** avec tableau kanban (drag & drop)
@@ -98,7 +98,7 @@ cv-bot/
 |--------|-------------|
 | Frontend | React 19, Vite 7, react-router-dom 7, Supabase Auth |
 | Backend | FastAPI 0.128, uvicorn, Jinja2 |
-| IA | Google Gemini (modèles configurables via variables d'environnement) |
+| IA | Claude (Anthropic), via `backend/llm.py` (modèle configurable par usage) |
 | PDF | WeasyPrint 68 |
 | Base de donnees | Supabase (PostgreSQL) ou fallback fichiers JSON |
 | Stockage fichiers | Supabase Storage (buckets prives, signed URLs) |
@@ -115,14 +115,14 @@ cv-bot/
 - Python 3.12+
 - Node.js 18+
 - Un projet [Supabase](https://supabase.com) (gratuit) pour l'auth et le stockage
-- Une cle API [Google Gemini](https://aistudio.google.com/app/apikey) (gratuite)
+- Une cle API [Anthropic](https://console.anthropic.com/) (Claude)
 
 ### 1. Backend
 
 ```bash
 cd cv-bot
 cp .env.example .env
-# Editer .env : mettre au minimum GEMINI_API_KEY
+# Editer .env : mettre au minimum ANTHROPIC_API_KEY
 
 pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
@@ -155,7 +155,7 @@ Les secrets **ne vont pas dans Git** et **ne se copient pas** sur tes laptops. I
 | Agent Cloud (web / n'importe quel PC) | Ajouter les secrets dans Cursor (noms identiques au `.env.example`). `.cursor/environment.json` installe les deps et lance `bash scripts/dev.sh`. |
 | PC physique | `cp .env.example .env` et `cp frontend/.env.example frontend/.env`, ou exporter les memes variables puis `python scripts/materialize_dotenv.py`. |
 
-Secrets minimum pour un local utile : `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_JWT_SECRET`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+Secrets minimum pour un local utile : `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_JWT_SECRET`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 
 ---
 
@@ -165,14 +165,9 @@ Secrets minimum pour un local utile : `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABAS
 
 | Variable | Description | Requis |
 |----------|-------------|--------|
-| `GEMINI_API_KEY` | Cle API Google AI (Gemini) | Oui |
-| `GEMINI_MODEL` | Modèle Gemini par défaut (adaptation, lettre, A4) | Non |
-| `GEMINI_MODEL_LINKEDIN` | Modèle Gemini pour adaptation des champs LinkedIn | Non |
-| `GEMINI_MODEL_IMPORT` | Modèle Gemini pour l'import CV texte -> JSON | Non |
-| `GEMINI_MODELS_VISION` | Liste CSV ordonnée de modèles Gemini vision (import PDF -> template) | Non |
-| `ANTHROPIC_API_KEY` | Clé API Anthropic (Claude), lue par `backend/llm.py` | Si un `LLM_*` vise `anthropic` |
-| `LLM_<USAGE>` | Fournisseur et modèle d'un usage IA, `fournisseur:modèle` (ex. `LLM_LINKEDIN=anthropic:claude-haiku-5-5`). Absent = modèle Gemini actuel. Usages : `LINKEDIN`, `ADAPT`, `SELECT_A4`, `LETTER`, `IMPORT`, `IMPORT_FALLBACK`, `VISION`, `VISION_FALLBACK` (secours de `VISION` et `CONTEXT_DOCS`), `CONTEXT_DOCS`, `HEALTH` | Non |
-| `LLM_BUDGET_EUR` / `LLM_USD_PER_EUR` | Plafond IA par compte (€), tous fournisseurs, au tarif de chaque modèle. Repli : `GEMINI_BUDGET_EUR` / `GEMINI_USD_PER_EUR` | Non |
+| `ANTHROPIC_API_KEY` | Clé API Anthropic (Claude), lue par `backend/llm.py` | Oui |
+| `LLM_<USAGE>` | Modèle d'un usage IA, `anthropic:modèle` (ex. `LLM_LINKEDIN=anthropic:claude-haiku-5-5`), seul fournisseur accepté. Absent = modèle par défaut du code (Sonnet 5.5 pour `ADAPT`, `SELECT_A4`, `LETTER` et les secours, Haiku 5.5 sinon). Usages : `LINKEDIN`, `ADAPT`, `SELECT_A4`, `LETTER`, `IMPORT`, `IMPORT_FALLBACK`, `VISION`, `VISION_FALLBACK` (secours de `VISION` et `CONTEXT_DOCS`), `CONTEXT_DOCS`, `HEALTH` | Non |
+| `LLM_BUDGET_EUR` / `LLM_USD_PER_EUR` | Plafond IA par compte (€), au tarif de chaque modèle. Repli : anciennes variables `GEMINI_BUDGET_EUR` / `GEMINI_USD_PER_EUR` | Non |
 | `SUPABASE_URL` | URL du projet Supabase | Oui (prod) |
 | `SUPABASE_SERVICE_KEY` | Cle `service_role` Supabase | Oui (prod) |
 | `SUPABASE_JWT_SECRET` | JWT Secret (Dashboard > API) | Oui (prod) |
@@ -259,7 +254,7 @@ python -m backend.scripts.cv_pdf_to_template
 
 L'explorateur de fichiers s'ouvre : tu choisis ton CV (PDF). Le script :
 
-1. **Si `GEMINI_API_KEY` est définie** : envoie la première page du PDF à Gemini, qui génère un template HTML/CSS qui **reproduit le design** (mise en page, couleurs, polices) pour un vrai effet « copier-coller » visuel. Les variables Jinja2 (prénom, nom, expériences, etc.) sont injectées pour que le CV généré par l'app utilise ce design.
+1. **Si `ANTHROPIC_API_KEY` est définie** : envoie la première page du PDF à l'IA (usage `vision`), qui génère un template HTML/CSS qui **reproduit le design** (mise en page, couleurs, polices) pour un vrai effet « copier-coller » visuel. Les variables Jinja2 (prénom, nom, expériences, etc.) sont injectées pour que le CV généré par l'app utilise ce design.
 2. **Sinon ou en cas d'échec IA** : extraction des couleurs dominantes + template « classic » avec ces couleurs.
 3. Insertion dans Supabase (`cv_templates`) avec `owner_user_id = '__pending__'` et `allowed_user_ids = []`.
 
@@ -341,7 +336,7 @@ En mode development, la doc interactive est accessible sur :
 
 | Probleme | Solution |
 |----------|----------|
-| Erreur 429 (Gemini) | Limite d'appels depassee, l'app reessaie apres 15 s |
+| Erreur 429 (IA) | Limite d'appels depassee, l'app reessaie apres 15 s |
 | WeasyPrint / erreur PDF | Verifier l'installation (voir section WeasyPrint) |
 | `cannot load library 'libgobject-2.0-0'` (Windows) | Installer MSYS2 + Pango, definir `WEASYPRINT_DLL_DIRECTORIES` |
 | Build frontend echoue | Verifier que `frontend/src/lib/supabase.js` existe |

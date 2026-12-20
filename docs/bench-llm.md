@@ -1,5 +1,10 @@
 # Banc d'essai Gemini / Claude et choix du modèle par usage
 
+> Gemini est retiré du code depuis [AXE-1583](https://linear.app/axel-project/issue/AXE-1583) :
+> le banc compare désormais les modèles Claude entre eux, et les modèles par défaut de
+> `backend/llm.py` sont ceux de la section « Modèles par défaut » ci-dessous. Les chiffres
+> Gemini restent comme référence historique.
+
 Tickets : [AXE-1577](https://linear.app/axel-project/issue/AXE-1577) (banc d'essai) et
 [AXE-1574](https://linear.app/axel-project/issue/AXE-1574) (modèle par usage, coût mensuel).
 
@@ -13,7 +18,7 @@ Script : `backend/scripts/bench_llm.py`. Cas : `tests/fixtures/bench_llm/cas.jso
 - Les PDF d'import sont générés à la volée : 3 mises en page (simple, dense, colonnes) et
   3 « scans » (image sans texte), qui passent par l'usage `vision`.
 - Chaque cas passe par `backend/llm.py`, avec le prompt de production, une fois par candidat
-  (par défaut : Gemini actuel, `claude-haiku-5-5`, `claude-sonnet-5-5`).
+  (par défaut : `claude-haiku-5-5`, `claude-sonnet-5-5` ; le premier sert de référence).
 - Rien n'est écrit en base : le plafond et le journal d'usage sont remplacés par un relevé local.
 
 ### Commandes
@@ -30,9 +35,9 @@ PYTHONPATH=. .venv/bin/python backend/scripts/bench_llm.py --out docs/bench-llm/
 ```
 
 Les clés sont lues **uniquement** dans `~/.config/axeljob-bench.env` (ou `--cles CHEMIN`),
-jamais dans le `.env` du dépôt ni dans le shell. Le script refuse de tourner si l'une des deux
-(`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) est vide. Autres options : `--modeles` (candidats
-séparés par des virgules, `gemini` = modèle Gemini actuel de l'usage), `--usages adapt,import`.
+jamais dans le `.env` du dépôt ni dans le shell. Le script refuse de tourner si
+`ANTHROPIC_API_KEY` est vide. Autres options : `--modeles` (candidats `anthropic:modèle`
+séparés par des virgules, le premier sert de référence), `--usages adapt,import`.
 
 ### Mesures
 
@@ -46,13 +51,12 @@ séparés par des virgules, `gemini` = modèle Gemini actuel de l'usage), `--usa
 | Mots-clés | part des mots-clés de l'offre repris dans le résumé et les puces | - |
 | Latence, coût | temps de l'appel ; coût calculé par `llm.cost_usd` | idem |
 
-Verdict « Prêt ? » : JSON valide à 100 % sans erreur, pas plus d'inventions que Gemini, champs
-et A4 au moins au niveau de Gemini, mots-clés à 5 points près.
+Verdict « Prêt ? » : JSON valide à 100 % sans erreur, pas plus d'inventions que la référence
+(premier candidat ; Gemini avant AXE-1583), champs et A4 au moins à son niveau, mots-clés à 5 points près.
 
 Limites connues :
 
 - L'A4 est approchée par la longueur du texte (les CV sources tiennent sur une page), pas par le rendu PDF.
-- `llm.cost_usd` compte tout Gemini au tarif flash-lite : le coût Gemini des scans (modèle vision `gemini-2.5-pro`) est sous-estimé.
 - Les mesures d'invention sont des contrôles automatiques simples : un « oui » mérite une relecture des cas signalés.
 
 ### Résultats
@@ -125,22 +129,26 @@ Détail : `docs/bench-llm/resultats.md`. CV et offres fictifs uniquement.
   l'adaptation allonge toujours le texte. Elle ne départage pas les modèles ; c'est la
   sélection A4 (AXE-1657) qui garde le CV sur une page.
 
-### Lignes à poser sur le serveur (plus tard, usage par usage)
+### Modèles par défaut (dans le code depuis AXE-1583)
 
-Seulement quand l'usage passe par `llm.py` (AXE-1578, AXE-1579, AXE-1580) et que le banc le dit prêt :
+Sans variable `LLM_*` sur le serveur, chaque usage prend ce modèle (`_DEFAULTS` de
+`backend/llm.py`). Une ligne `LLM_<USAGE>=anthropic:modèle` le remplace ; tout autre
+fournisseur est refusé.
 
 ```
 LLM_ADAPT=anthropic:claude-sonnet-5-5
+LLM_SELECT_A4=anthropic:claude-sonnet-5-5
 LLM_IMPORT=anthropic:claude-haiku-5-5
 LLM_IMPORT_FALLBACK=anthropic:claude-sonnet-5-5
 LLM_VISION=anthropic:claude-haiku-5-5
 LLM_VISION_FALLBACK=anthropic:claude-sonnet-5-5
 LLM_LETTER=anthropic:claude-sonnet-5-5
 LLM_CONTEXT_DOCS=anthropic:claude-haiku-5-5
-LLM_SELECT_A4=anthropic:claude-haiku-5-5
 LLM_LINKEDIN=anthropic:claude-haiku-5-5
 LLM_HEALTH=anthropic:claude-haiku-5-5
 ```
+
+`LLM_SELECT_A4` passe de Haiku (recommandation du banc) à Sonnet, sur décision de Louis.
 
 ### Crédits
 

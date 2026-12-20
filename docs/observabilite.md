@@ -50,7 +50,7 @@ Backend : `SENTRY_ENVIRONMENT` sinon `ENVIRONMENT`. Frontend : `VITE_SENTRY_ENVI
 | Contenu de CV | JSON `cv`, HTML preview, PDF, texte collé, photo |
 | Texte d’annonce | `annonce`, job description, `offer_text` |
 | Identifiants nominatifs | email, nom, téléphone, adresse |
-| Secrets | JWT Supabase, `GEMINI_API_KEY`, `STRIPE_*`, `SUPABASE_SERVICE_KEY`, `SENTRY_AUTH_TOKEN` |
+| Secrets | JWT Supabase, `ANTHROPIC_API_KEY`, `STRIPE_*`, `SUPABASE_SERVICE_KEY`, `SENTRY_AUTH_TOKEN` |
 | Corps HTTP sensibles | `POST /api/adapt*`, `/api/import*`, `/api/cv*`, webhooks Stripe |
 | Chemins fichiers utilisateur | uploads locaux |
 | `setUser` | **pas d’email**. `id` = UUID Supabase (opaque) + tag `plan` = `free` \| `pro` |
@@ -109,11 +109,11 @@ Aucune n’est à committer en dur. DSN vide = no-op (dev + CI).
 
 Helper : `backend/sentry_business.py` → `capture_business_event(flow, message, kind=...)`.
 
-Les 4xx FastAPI sont ignorés par `before_send` (AXE-367). Un quota Gemini (429), un JWT invalide (401) ou un webhook Stripe rejeté (400) **ne lèvent donc pas** d’issue Sentry tout seuls : le helper envoie un `capture_message` **warning** avant la conversion HTTP. DSN vide = no-op.
+Les 4xx FastAPI sont ignorés par `before_send` (AXE-367). Un plafond IA dépassé (429), un JWT invalide (401) ou un webhook Stripe rejeté (400) **ne lèvent donc pas** d’issue Sentry tout seuls : le helper envoie un `capture_message` **warning** avant la conversion HTTP. DSN vide = no-op.
 
 | `flow` | `kind` (exemples) | Quand |
 |---|---|---|
-| `adapt` | `gemini_quota` / `gemini_timeout` / `gemini_api_error` / `gemini_unparseable` / `gemini_empty` | Budget `ensure_budget`, timeout/API Gemini, JSON illisible |
+| `adapt` | `gemini_quota` / `gemini_timeout` / `gemini_api_error` / `gemini_unparseable` / `gemini_empty` | Budget `ensure_budget`, timeout/API de l'IA, JSON illisible (noms `gemini_*` historiques, gardés pour Sentry) |
 | `export` | `empty_pdf` / `pdf_timeout` / `pdf_engine_fail` / `pdf_pool_saturated` | PDF 0 octet, Chromium indisponible (repli), file d’attente saturée |
 | `import` | `pdf_unreadable` / `docx_unreadable` / `pymupdf_fail` | pdfplumber / docx / ouverture PyMuPDF |
 | `billing` | `stripe_bad_signature` / `stripe_bad_payload` / `stripe_orphan_subscription` | Webhook rejeté ou checkout sans `user_id` |
@@ -244,23 +244,25 @@ Voir [`docs/deploy.md`](deploy.md) §7 (bloc Sentry) et §8.
 
 ---
 
-## Santé Gemini (AXE-337)
+## Santé de l'IA (AXE-337, AXE-1581)
 
-Le monitoring admin (`/app/monitoring`) affiche une carte **Gemini** : `ok`, `dégradé` ou `indisponible`, avec la raison (`billing_prepay`, `quota`, `auth`, `model`, `not_configured`, `disabled`, `unknown`).
+Gemini est retiré depuis AXE-1583 : l'IA passe uniquement par Claude (`backend/llm.py`). Le module garde son nom historique `backend/gemini_health.py`.
 
-La sonde fait un `generate_content` court sur `GEMINI_MODEL` (défaut `gemini-2.5-flash-lite`), au plus une fois par `GEMINI_HEALTH_INTERVAL_SEC` (défaut 600). Elle tourne dans le ticker ops et au chargement du snapshot admin. La clé n’est jamais recopiée dans le statut, le détail, ni les logs d’import.
+Le monitoring admin (`/app/monitoring`) affiche l'état de chaque modèle configuré, avec les usages qui l'emploient : `ok`, `dégradé`, `surchargé` ou `indisponible`, et la raison (`overloaded`, `billing_prepay`, `quota`, `auth`, `model`, `not_configured`, `disabled`, `unknown`). L'état vient des vrais appels ; avec `AI_HEALTH_PROBE=1`, une sonde envoie en plus un court « ping » payant à chaque modèle, au plus une fois par `AI_HEALTH_INTERVAL_SEC`. La clé n'est jamais recopiée dans le statut, le détail, ni les logs d'import.
 
-Une alerte email part **une fois** quand le statut passe de `ok` à `down` pour `billing_prepay`, `auth` ou `quota`. Le cooldown est celui des autres alertes monitoring (`MONITORING_ALERT_*`, Resend).
+Une alerte email part **une fois** au début de chaque incident confirmé (erreur de clé, crédit, quota ou modèle tout de suite ; erreur passagère après 3 échecs de suite). Le cooldown est celui des autres alertes monitoring (`MONITORING_ALERT_*`, Resend).
 
 | Variable | Rôle |
 | --- | --- |
-| `GEMINI_API_KEY` | Clé AI Studio. Absente → statut `down` / `not_configured`, sans appel réseau. |
-| `GEMINI_MODEL` | Modèle sondé. |
-| `GEMINI_HEALTH_INTERVAL_SEC` | Intervalle minimum entre deux sondes (plancher 60 s, défaut 600). |
-| `AI_FEATURES_ENABLED` | Vide ou absent = IA active. `0` = pas d’appel, statut `dégradé` / `disabled`. |
-| `MONITORING_ALERT_ENABLED` | `1` pour envoyer l’email ok → down. |
+| `ANTHROPIC_API_KEY` | Clé Console Anthropic. Absente → statut `down` / `not_configured`, sans appel réseau. |
+| `LLM_<USAGE>` | Modèle de chaque usage (`anthropic:modèle`), voir `.env.example`. |
+| `AI_HEALTH_PROBE` | `1` pour la sonde active (payante). Défaut : coupée. |
+| `AI_HEALTH_INTERVAL_SEC` | Intervalle minimum entre deux sondes (plancher 60 s, défaut 600). Repli : ancien nom `GEMINI_HEALTH_INTERVAL_SEC`. |
+| `AI_FEATURES_ENABLED` | Vide ou absent = IA active. `0` = pas d'appel, statut `dégradé` / `disabled`. |
+| `ANTHROPIC_MONTHLY_LIMIT_USD` | Limite mensuelle de la Console, affichée avec le reste du mois. |
+| `MONITORING_ALERT_ENABLED` | `1` pour envoyer les alertes email. |
 
-Après un rechargement Prepay dans AI Studio : ouvrir `/app/monitoring` et attendre la prochaine sonde (ou redémarrer l’API, la première sonde part au premier snapshot). Le statut doit revenir à **OK**. Un import CV qui échoue encore renvoie un 502 dont `detail.reason` vaut `billing_prepay`, `auth`, `quota`, `model` ou `unknown`, et `detail.message` reste « Erreur Gemini lors de l'import. »
+Un import CV qui échoue renvoie un 502 dont `detail.reason` vaut `billing_prepay`, `auth`, `quota`, `model` ou `unknown`, et `detail.message` reste « Erreur IA lors de l'import. »
 
 ## Hors scope v1
 

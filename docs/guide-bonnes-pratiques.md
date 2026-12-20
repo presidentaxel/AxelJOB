@@ -137,7 +137,7 @@ Contrat : `docs/design-system.md`. Tokens : `frontend/src/design/tokens.json` (`
 
 ## 6. IA, PDF et services metier sensibles
 
-- Toute evolution des appels Gemini doit considerer quota, timeouts, retries et fallback.
+- Toute evolution des appels IA (`backend/llm.py`) doit considerer quota, timeouts, retries et fallback.
 - Les services PDF (`cv_pdf_weasyprint`, renderer HTML/CSS) doivent rester deterministes entre environnements dev/prod.
 - Conserver une separation nette : parsing/offre, adaptation, scoring ATS, export package, lettre.
 

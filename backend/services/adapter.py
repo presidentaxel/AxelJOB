@@ -287,7 +287,7 @@ def _capture_adapt_failure(kind: str | None = None, exc: BaseException | None = 
     capture_adapt_gemini_failure(kind=kind, exc=exc)
 
 
-# Schémas de sortie (sorties structurées de Claude ; Gemini répond en JSON sans schéma imposé).
+# Schémas de sortie (sorties structurées de Claude).
 # Pas de maxItems : les sorties structurées le refusent, cv_bullets coupe à 5 points.
 def _obj(props: dict, required: list[str] | None = None) -> dict:
     return {
@@ -395,7 +395,6 @@ def _adapt_json(
     user_id: str | None,
     schema: dict,
     *,
-    temperature: float = 0.2,
     retry: bool = True,
 ) -> dict:
     """Objet JSON de l'IA (usage « adapt »). Budget vérifié et usage compté par llm.
@@ -403,7 +402,7 @@ def _adapt_json(
     Un second essai si la réponse n'est pas du JSON. Échec signalé à Sentry puis relevé
     (LLMError, ou ValueError si le JSON n'est pas un objet) ; quota : GeminiQuotaExceeded.
     """
-    kwargs = {"schema": schema, "system": system, "user_id": user_id, "temperature": temperature}
+    kwargs = {"schema": schema, "system": system, "user_id": user_id}
     try:
         try:
             data = llm.generate_json("adapt", user, **kwargs)
@@ -895,7 +894,7 @@ experiences: {json.dumps(experiences_input, ensure_ascii=False, indent=2)}
 
 Retourne un JSON avec uniquement les clés à modifier (resume, experiences, titre_professionnel, mots_cles_cache). Même structure que le CV pour experiences (id + bullet_points)."""
 
-    tweaks = _adapt_json(REFINE_SYSTEM, user_prompt, user_id, REFINE_SCHEMA, temperature=0.3)
+    tweaks = _adapt_json(REFINE_SYSTEM, user_prompt, user_id, REFINE_SCHEMA)
     _sanitize_tweaks_text(tweaks)
     return tweaks
 
@@ -1004,7 +1003,6 @@ experiences: {json.dumps(exps, ensure_ascii=False)}
             schema=PLAN_SCHEMA,
             system=PLAN_SYSTEM,
             user_id=user_id,
-            temperature=0.42,
         )
         parsed = restore(parsed, names)
         if not isinstance(parsed, dict):
@@ -1067,7 +1065,6 @@ def extract_offre_poste_entreprise(description: str, user_id: str | None = None)
             schema=OFFRE_INFOS_SCHEMA,
             system=OFFRE_INFOS_SYSTEM,
             user_id=user_id,
-            temperature=0,
         )
     except GeminiQuotaExceeded:
         raise

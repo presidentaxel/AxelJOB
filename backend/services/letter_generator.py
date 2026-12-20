@@ -122,9 +122,7 @@ def generer_corps_lettre(
 ) -> str:
     """Corps de la lettre via le client IA commun (réglage LLM_LETTER). Lève LLMError ou GeminiQuotaExceeded."""
     user = f"<cv>\n{_cv_resume_for_prompt(cv)}\n</cv>\n\n<fiche_poste>\nPoste visé : {poste}\nEntreprise : {entreprise}\n\n{(fiche_poste or '')[:3500].strip()}\n</fiche_poste>"
-    text = llm.generate_text(
-        "letter", user, system=LETTER_SYSTEM_PROMPT, user_id=user_id, temperature=0.4
-    )
+    text = llm.generate_text("letter", user, system=LETTER_SYSTEM_PROMPT, user_id=user_id)
     return _normalize_lettre_corps_brut(text)
 
 

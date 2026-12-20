@@ -1,12 +1,8 @@
-"""Client IA commun (AXE-1576) : un seul point d'entrée pour Gemini et Claude.
+"""Client IA commun (AXE-1576) : un seul point d'entrée vers Claude (Gemini retiré, AXE-1583).
 
 Chaque usage lit son réglage ``LLM_<USAGE>=fournisseur:modèle`` (par exemple
-``LLM_LINKEDIN=anthropic:claude-haiku-5-5``). Sans variable, l'usage reste sur
-son modèle Gemini actuel : rien ne change en production tant que les LLM_* ne
-sont pas posées.
-
-Le code propre à Gemini est regroupé dans ``_call_gemini`` et
-``_GEMINI_DEFAULTS`` (à retirer avec AXE-1583).
+``LLM_LINKEDIN=anthropic:claude-haiku-5-5``) ; seul le fournisseur ``anthropic``
+est accepté. Sans variable, l'usage prend son modèle par défaut (``_DEFAULTS``).
 """
 
 from __future__ import annotations
@@ -20,29 +16,29 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from backend import config
 from backend.gemini_usage import ensure_budget
 
-PROVIDERS = ("gemini", "anthropic")
+PROVIDERS = ("anthropic",)
 
-# Modèle Gemini actuel de chaque usage (comportement de production inchangé par défaut).
-_GEMINI_DEFAULTS = {
-    "linkedin": config.GEMINI_MODEL_LINKEDIN,
-    "adapt": config.GEMINI_MODEL_DEFAULT,
-    "select_a4": config.GEMINI_MODEL_DEFAULT,
-    "letter": config.GEMINI_MODEL_DEFAULT,
-    "import": config.GEMINI_MODEL_IMPORT,
-    "import_fallback": config.GEMINI_MODEL_IMPORT_FALLBACK,
-    "vision": (config.GEMINI_MODELS_VISION or [config.GEMINI_MODEL_DEFAULT])[0],
-    # Secours de la vision et des photos jointes (remplace le reste de la liste, AXE-1579).
-    "vision_fallback": (config.GEMINI_MODELS_VISION[1:] or [config.GEMINI_MODEL_DEFAULT])[0],
-    "context_docs": (config.GEMINI_MODELS_VISION or [config.GEMINI_MODEL_DEFAULT])[0],
-    "health": config.GEMINI_MODEL_DEFAULT,
+# Modèle par défaut de chaque usage (banc d'essai, docs/bench-llm.md).
+_HAIKU = "claude-haiku-5-5"
+_SONNET = "claude-sonnet-5-5"
+_DEFAULTS = {
+    "linkedin": _HAIKU,
+    "adapt": _SONNET,
+    "select_a4": _SONNET,
+    "letter": _SONNET,
+    "import": _HAIKU,
+    "import_fallback": _SONNET,
+    "vision": _HAIKU,
+    # Secours de la vision et des photos jointes (AXE-1579).
+    "vision_fallback": _SONNET,
+    "context_docs": _HAIKU,
+    "health": _HAIKU,
 }
-USAGES = tuple(_GEMINI_DEFAULTS)
+USAGES = tuple(_DEFAULTS)
 
-# USD par million de tokens (entrée, sortie). Gemini : tarif déjà appliqué au plafond.
-_GEMINI_PRICE = (0.10, 0.40)
+# USD par million de tokens (entrée, sortie).
 _ANTHROPIC_PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
@@ -74,12 +70,12 @@ class LLMError(Exception):
 
 
 def model_for(usage: str) -> tuple[str, str]:
-    """(fournisseur, modèle) de l'usage, depuis ``LLM_<USAGE>`` ou le modèle Gemini actuel."""
-    if usage not in _GEMINI_DEFAULTS:
+    """(fournisseur, modèle) de l'usage, depuis ``LLM_<USAGE>`` ou le modèle par défaut."""
+    if usage not in _DEFAULTS:
         raise ValueError(f"Usage IA inconnu : {usage}")
     raw = (os.environ.get(f"LLM_{usage.upper()}") or "").strip()
     if not raw:
-        return "gemini", _GEMINI_DEFAULTS[usage]
+        return "anthropic", _DEFAULTS[usage]
     provider, sep, model = raw.partition(":")
     provider, model = provider.strip().lower(), model.strip()
     if not sep or provider not in PROVIDERS or not model:
@@ -87,14 +83,11 @@ def model_for(usage: str) -> tuple[str, str]:
     return provider, model
 
 
-def cost_usd(provider: str, model: str, input_tokens: int, output_tokens: int) -> float:
+def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
     """Coût d'un appel au tarif du modèle. Modèle Claude inconnu : tarif Opus (prudent)."""
-    if provider == "anthropic":
-        price = _ANTHROPIC_PRICES.get(model, _ANTHROPIC_PRICES["claude-opus-5-5"])
-        if model == "claude-haiku-5-5" and input_tokens > _HAIKU_LONG_PROMPT[0]:
-            price = _HAIKU_LONG_PROMPT[1]
-    else:
-        price = _GEMINI_PRICE
+    price = _ANTHROPIC_PRICES.get(model, _ANTHROPIC_PRICES["claude-opus-5-5"])
+    if model == _HAIKU and input_tokens > _HAIKU_LONG_PROMPT[0]:
+        price = _HAIKU_LONG_PROMPT[1]
     return (input_tokens * price[0] + output_tokens * price[1]) / 1_000_000
 
 
@@ -106,17 +99,13 @@ def generate_text(
     attachments: Sequence[Attachment] = (),
     user_id: str | None = None,
     max_tokens: int = 8192,
-    temperature: float | None = None,
 ) -> str:
-    """Texte généré pour l'usage. ``temperature`` ne sert qu'à Gemini (jamais envoyée à Claude),
-    ``max_tokens`` qu'à Claude (Gemini garde sa limite actuelle).
+    """Texte généré pour l'usage.
 
     Vérifie le plafond IA du compte avant l'appel (GeminiQuotaExceeded) et
     enregistre tokens et coût après. Lève LLMError en cas d'échec.
     """
-    return _generate(
-        usage, prompt, system, attachments, user_id, max_tokens, temperature, None, False
-    )
+    return _generate(usage, prompt, system, attachments, user_id, max_tokens, None)
 
 
 def generate_json(
@@ -128,13 +117,10 @@ def generate_json(
     attachments: Sequence[Attachment] = (),
     user_id: str | None = None,
     max_tokens: int = 16000,
-    temperature: float | None = None,
 ) -> Any:
-    """JSON généré pour l'usage. Avec ``schema``, Claude le respecte (sorties structurées) ;
-    Gemini répond en JSON sans schéma imposé. Lève LLMError si la réponse n'est pas du JSON."""
-    text = _generate(
-        usage, prompt, system, attachments, user_id, max_tokens, temperature, schema, True
-    )
+    """JSON généré pour l'usage. Avec ``schema``, Claude le respecte (sorties structurées).
+    Lève LLMError si la réponse n'est pas du JSON."""
+    text = _generate(usage, prompt, system, attachments, user_id, max_tokens, schema)
     match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
     try:
         return json.loads(match.group(1) if match else text)
@@ -150,22 +136,18 @@ def _generate(
     attachments: Sequence[Attachment],
     user_id: str | None,
     max_tokens: int,
-    temperature: float | None,
     schema: dict | None,
-    as_json: bool,
 ) -> str:
     provider, model = model_for(usage)
-    call = _call_anthropic if provider == "anthropic" else _call_gemini
-    key_name = "ANTHROPIC_API_KEY" if provider == "anthropic" else "GEMINI_API_KEY"
-    if not (os.environ.get(key_name) or "").strip():
-        raise LLMError("gemini_api_error", f"{key_name} absente", provider, model)
+    if not (os.environ.get("ANTHROPIC_API_KEY") or "").strip():
+        raise LLMError("gemini_api_error", "ANTHROPIC_API_KEY absente", provider, model)
     ensure_budget(user_id)
     from backend.gemini_health import record_ai_call
 
     start = time.perf_counter()
     try:
-        text, input_tokens, output_tokens, unusable = call(
-            model, prompt, system, attachments, max_tokens, temperature, schema, as_json
+        text, input_tokens, output_tokens, unusable = _call_anthropic(
+            model, prompt, system, attachments, max_tokens, schema
         )
     except Exception as exc:
         record_ai_call(provider, model, error=exc)
@@ -181,7 +163,7 @@ def _generate(
             output_tokens,
             provider=provider,
             model=model,
-            cost_usd=cost_usd(provider, model, input_tokens, output_tokens),
+            cost_usd=cost_usd(model, input_tokens, output_tokens),
         )
     if unusable or not (text or "").strip():
         raise LLMError("gemini_empty", unusable or "Réponse IA vide", provider, model)
@@ -189,7 +171,7 @@ def _generate(
 
 
 def _classify(exc: BaseException) -> str:
-    """Même catégorie Sentry quel que soit le fournisseur (statut HTTP des deux SDK)."""
+    """Catégorie Sentry de l'échec (statut HTTP du SDK). Noms gemini_* : historiques."""
     status = getattr(exc, "status_code", None) or getattr(exc, "code", None)
     blob = f"{type(exc).__name__} {exc}".lower()
     if status in (529, 503) or "overloaded" in blob:
@@ -233,9 +215,7 @@ def _call_anthropic(
     system: str | None,
     attachments: Sequence[Attachment],
     max_tokens: int,
-    _temperature: float | None,
     schema: dict | None,
-    _as_json: bool,
 ) -> tuple[str | None, int, int, str | None]:
     # Jamais temperature / top_p / top_k : refusés par l'API (version 2026-10-21).
     content = [_anthropic_block(a) for a in attachments] + [{"type": "text", "text": prompt}]
@@ -272,35 +252,3 @@ def _call_anthropic(
         )
     text = "".join(b.text for b in response.content if b.type == "text")
     return text, input_tokens, output_tokens, None
-
-
-# --- Gemini (à retirer avec AXE-1583) ---
-
-
-def _call_gemini(
-    model: str,
-    prompt: str,
-    system: str | None,
-    attachments: Sequence[Attachment],
-    max_tokens: int,
-    temperature: float | None,
-    _schema: dict | None,
-    as_json: bool,
-) -> tuple[str | None, int, int, str | None]:
-    from google.genai import types
-
-    from backend.gemini_usage import usage_from_response
-
-    # Pas de max_output_tokens : Gemini garde sa limite actuelle (ses tokens de réflexion y comptent).
-    cfg = types.GenerateContentConfig(
-        temperature=temperature,
-        system_instruction=system,
-        response_mime_type="application/json" if as_json else None,
-    )
-    parts = [types.Part.from_bytes(data=a.data, mime_type=a.media_type) for a in attachments]
-    client = config.gemini_client(os.environ["GEMINI_API_KEY"])
-    response = client.models.generate_content(
-        model=model, contents=[*parts, prompt] if parts else prompt, config=cfg
-    )
-    input_tokens, output_tokens = usage_from_response(response)
-    return response.text, input_tokens, output_tokens, None

@@ -28,7 +28,7 @@
 **cv-bot** est une plateforme SaaS qui aide un utilisateur à :
 
 1. saisir son CV de base (profil, expériences, formations, compétences) ;
-2. l'adapter automatiquement à une offre d'emploi via une IA (Gemini) ;
+2. l'adapter automatiquement à une offre d'emploi via une IA (Claude) ;
 3. exporter le résultat en PDF mis en page selon un template (Minimal, Modern, Classic, etc.).
 
 Stack haut niveau :
@@ -38,7 +38,7 @@ Stack haut niveau :
 | Frontend | React 19 + Vite 7 (SPA) |
 | Backend | FastAPI (Python 3.x) |
 | Base & auth | Supabase (Postgres + Auth) |
-| IA | Gemini (via `backend/services/adapter.py`, `offre_infer.py`) |
+| IA | Claude (via `backend/llm.py`, appelé par `backend/services/adapter.py`) |
 | PDF | WeasyPrint (HTML/CSS → PDF) |
 | Templates | HTML + CSS statiques dans `templates/<id>/` |
 | Paiement | Stripe |

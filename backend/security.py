@@ -57,7 +57,7 @@ def check_user_input_for_injection(
     text: str | None = None,
 ) -> None:
     """
-    Vérifie les champs utilisateur avant envoi à Gemini.
+    Vérifie les champs utilisateur avant envoi à l'IA.
     Lève ValueError si un champ semble contenir une tentative d'injection (message générique).
     """
     if description and looks_like_prompt_injection(description):

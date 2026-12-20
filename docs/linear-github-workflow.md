@@ -76,7 +76,7 @@ Interdit : emoji Unicode brut (`🚀`). Shortcodes `:rocket:` : possibles mais p
 | 6 | `Shield` | Auth / permissions / RGPD / sanitize |
 | 7 | `Home` | Dashboard / accueil produit |
 | 8 | `Computer` | Tech / perf / build / infra |
-| 9 | `Network` | Intégrations / IA (Gemini) / API externes |
+| 9 | `Network` | Intégrations / IA (Claude) / API externes |
 | 10 | `Project` | Chantier transverse AxeL Job |
 | 11 | `Bug` | Support / vague de correctifs |
 

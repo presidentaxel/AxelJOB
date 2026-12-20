@@ -9,7 +9,7 @@ export const API_REQUEST_TIMEOUT_MS = 12000;
  */
 export const CV_IMPORT_REQUEST_TIMEOUT_MS = 180000;
 
-/** Plan d'adaptation : un appel Gemini, souvent plus long que 12 s. */
+/** Plan d'adaptation : un appel IA, souvent plus long que 12 s. */
 export const ADAPT_PLAN_TIMEOUT_MS = 180000;
 
 /** Adaptation en flux : plusieurs étapes modèle à la suite. */

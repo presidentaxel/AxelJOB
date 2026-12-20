@@ -30,7 +30,7 @@ test('le catalogue couvre les statuts et masque le technique', () => {
   assert.equal(userFacingHttpMessage(429, 'Quota temporairement atteint.'), 'Trop de tentatives. Réessaie dans un instant.');
   assert.match(userFacingHttpMessage(500, 'GEMINI_API_KEY manquante.'), /problème est survenu/);
   assert.doesNotMatch(userFacingHttpMessage(500, 'GEMINI_API_KEY manquante.'), /GEMINI|API_KEY/);
-  assert.match(userFacingHttpMessage(502, 'Réponse Gemini vide'), /n'a pas répondu/);
+  assert.match(userFacingHttpMessage(502, 'Réponse IA vide'), /n'a pas répondu/);
   assert.match(userFacingHttpMessage(503, 'Paiement non configuré.'), /pas disponible pour le moment/);
   assert.doesNotMatch(userFacingHttpMessage(503, 'Support non configuré (SUPPORT_EMAIL).'), /SUPPORT_EMAIL/);
   assert.equal(userFacingHttpMessage(504, '<html>bad gateway</html>'), TIMEOUT_MESSAGE);

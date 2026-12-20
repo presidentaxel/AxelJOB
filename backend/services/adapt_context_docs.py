@@ -2,7 +2,7 @@
 
 Le texte extrait alimente le plan et l'adaptation. Un PDF sans texte
 sélectionnable est refusé ; une photo (capture d'offre, etc.) est lue par
-l'IA, Gemini ou Claude (AXE-1303, AXE-1579).
+l'IA (AXE-1303, AXE-1579).
 """
 
 from __future__ import annotations
@@ -56,15 +56,24 @@ def _claude_image(file_bytes: bytes, mime: str):
     from backend.llm import Attachment
 
     if mime not in _CLAUDE_IMAGE_TYPES:
-        # Claude ne lit pas le HEIC et Pillow ne sait pas le convertir sans module en plus.
-        raise AdaptContextDocError("Les photos HEIC ne sont pas lues : envoie-la en JPEG ou PNG.")
-    try:
-        img = Image.open(BytesIO(file_bytes))
-        size = img.size
-    except Exception as exc:
-        raise AdaptContextDocError("Impossible de lire cette image.") from exc
-    if len(file_bytes) <= _CLAUDE_MAX_IMAGE_BYTES and max(size) <= _CLAUDE_MAX_SIDE:
-        return Attachment(file_bytes, mime)
+        # Claude ne lit pas le HEIC / HEIF (iPhone) : conversion en JPEG par pillow-heif.
+        try:
+            from pillow_heif import register_heif_opener
+
+            register_heif_opener()
+            img = Image.open(BytesIO(file_bytes))
+            img.load()
+        except Exception as exc:
+            raise AdaptContextDocError(
+                "Les photos HEIC ne sont pas lues : envoie-la en JPEG ou PNG."
+            ) from exc
+    else:
+        try:
+            img = Image.open(BytesIO(file_bytes))
+        except Exception as exc:
+            raise AdaptContextDocError("Impossible de lire cette image.") from exc
+        if len(file_bytes) <= _CLAUDE_MAX_IMAGE_BYTES and max(img.size) <= _CLAUDE_MAX_SIDE:
+            return Attachment(file_bytes, mime)
     img = img.convert("RGB")
     img.thumbnail((4096, 4096))
     buf = BytesIO()
@@ -76,17 +85,11 @@ def _image_text(file_bytes: bytes, mime: str, user_id: str | None) -> str:
     """Texte d'une image lu par l'IA : modèle principal puis secours, compté dans le budget."""
     from backend import llm
 
+    image = _claude_image(file_bytes, mime)
     last_error: Exception | None = None
     for usage in ("context_docs", "vision_fallback"):
-        provider, _model = llm.model_for(usage)
-        if provider == "anthropic":
-            image = _claude_image(file_bytes, mime)
-        else:
-            image = llm.Attachment(file_bytes, mime)
         try:
-            text = llm.generate_text(
-                usage, IMAGE_TEXT_PROMPT, attachments=[image], user_id=user_id, temperature=0
-            )
+            text = llm.generate_text(usage, IMAGE_TEXT_PROMPT, attachments=[image], user_id=user_id)
             break
         except llm.LLMError as exc:
             last_error = exc

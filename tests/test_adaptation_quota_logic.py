@@ -122,6 +122,6 @@ class TestExtractOffreInfosFallback(unittest.TestCase):
     def test_without_api_key_uses_heuristic(self):
         from backend.services.adapter import extract_offre_poste_entreprise
 
-        with patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
+        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": ""}):
             out = extract_offre_poste_entreprise("Entreprise : Acme\nPoste de développeur")
         self.assertEqual(out, {"poste": "", "entreprise": "Acme"})

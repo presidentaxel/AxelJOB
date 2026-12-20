@@ -88,7 +88,7 @@ def test_user_prompt_includes_attached_documents():
 
 
 def test_photo_is_read_by_vision(monkeypatch):
-    """Photo jointe (AXE-1303) : reconnue à sa signature, texte lu par Gemini vision."""
+    """Photo jointe (AXE-1303) : reconnue à sa signature, texte lu par la vision de l'IA."""
     import backend.services.adapt_context_docs as docs
 
     seen = {}

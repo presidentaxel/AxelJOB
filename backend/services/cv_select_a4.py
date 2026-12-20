@@ -188,7 +188,6 @@ def select_cv_content_for_a4(
         schema=select_a4_schema(cv),
         system=SELECT_A4_SYSTEM,
         user_id=user_id,
-        temperature=0.2,
     )
     if not isinstance(sel, dict) or not isinstance(sel.get("experience_ids"), list):
         provider, model = llm.model_for("select_a4")

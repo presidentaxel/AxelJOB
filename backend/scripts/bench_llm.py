@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Banc d'essai Gemini / Claude sur l'adaptation et l'import de CV (AXE-1577).
+"""Banc d'essai des modèles Claude sur l'adaptation et l'import de CV (AXE-1577).
 
 Chaque cas passe par le client commun ``backend/llm.py`` (même prompt, même usage
 qu'en production), une fois par modèle candidat, et reçoit des mesures
@@ -43,15 +43,15 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from backend import config, db, llm
+from backend import db, llm
 from backend.config import MAX_BULLETS_PER_EXPERIENCE, cv_bullets, filled_bullets
 from backend.services.adapter import SYSTEM_PROMPT, _build_user_prompt
 
 CAS = REPO / "tests" / "fixtures" / "bench_llm" / "cas.json"
 CLES_DEFAUT = Path.home() / ".config" / "axeljob-bench.env"
-CLES = ("ANTHROPIC_API_KEY", "GEMINI_API_KEY")
-# « gemini » = modèle Gemini actuel de l'usage (aucune variable LLM_* posée).
-CANDIDATS_DEFAUT = ("gemini", "anthropic:claude-haiku-5-5", "anthropic:claude-sonnet-5-5")
+CLES = ("ANTHROPIC_API_KEY",)
+# Le premier candidat sert de référence au verdict « Prêt ? ».
+CANDIDATS_DEFAUT = ("anthropic:claude-haiku-5-5", "anthropic:claude-sonnet-5-5")
 # Le texte adapté peut grossir de 15 % au plus par rapport à la source (qui tient sur une A4).
 MARGE_A4 = 1.15
 
@@ -273,13 +273,12 @@ def prompt_import() -> str:
 
 
 class FauxClient:
-    """Faux Gemini et faux Claude (mode à blanc) : renvoie ``reponse``, tokens ~ 4 caractères."""
+    """Faux Claude (mode à blanc) : renvoie ``reponse``, tokens ~ 4 caractères."""
 
     def __init__(self) -> None:
         self.reponse = "{}"
         self.messages = SimpleNamespace(create=self._claude)
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._claude))
-        self.models = SimpleNamespace(generate_content=self._gemini)
 
     def _claude(self, **params):
         usage = SimpleNamespace(
@@ -291,20 +290,10 @@ class FauxClient:
         content = [SimpleNamespace(type="text", text=self.reponse)]
         return SimpleNamespace(content=content, usage=usage, stop_reason="end_turn")
 
-    def _gemini(self, **kwargs):
-        usage = SimpleNamespace(
-            prompt_token_count=len(str(kwargs["contents"])) // 4,
-            candidates_token_count=len(self.reponse) // 4,
-        )
-        return SimpleNamespace(text=self.reponse, usage_metadata=usage)
-
 
 def _regler(usages: tuple[str, ...], candidat: str) -> None:
     for usage in usages:
-        if candidat == "gemini":
-            os.environ.pop(f"LLM_{usage.upper()}", None)
-        else:
-            os.environ[f"LLM_{usage.upper()}"] = candidat
+        os.environ[f"LLM_{usage.upper()}"] = candidat
 
 
 def _appel(journal: list, usage: str, candidat: str, faire) -> tuple[object, dict]:
@@ -421,12 +410,12 @@ def stats(rows: list[dict]) -> dict:
 
 
 def pret(s: dict, base: dict) -> list[str]:
-    """Raisons pour lesquelles le candidat n'est pas prêt face à Gemini (vide = prêt)."""
+    """Raisons pour lesquelles le candidat n'est pas prêt face à la référence (vide = prêt)."""
     raisons = []
     if s["json"] < 1 or s["erreurs"]:
         raisons.append("JSON invalide ou erreur")
     if s["inventions"] > base["inventions"]:
-        raisons.append("plus d'inventions que Gemini")
+        raisons.append("plus d'inventions que la référence")
     if (s["champs"] or 0) < (base["champs"] or 0) - 0.02:
         raisons.append("moins de champs conservés")
     if s["a4"] is not None and s["a4"] < (base["a4"] or 0):
@@ -460,9 +449,10 @@ def resumer(resultats: list[dict], a_blanc: bool) -> str:
             " Erreurs | Prêt ? |",
             "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
-        base = par_candidat.get("gemini")
+        ref = next(iter(par_candidat))
+        base = par_candidat[ref]
         for candidat, s in par_candidat.items():
-            if candidat == "gemini" or base is None:
+            if candidat == ref:
                 avis = "référence"
             else:
                 avis = "; ".join(pret(s, base)) or "oui"
@@ -496,7 +486,7 @@ def resumer(resultats: list[dict], a_blanc: bool) -> str:
 
 
 def charger_cles(chemin: Path) -> dict[str, str]:
-    """Clés du fichier ``KEY=valeur`` (seulement ANTHROPIC_API_KEY et GEMINI_API_KEY)."""
+    """Clés du fichier ``KEY=valeur`` (seulement ANTHROPIC_API_KEY)."""
     cles = {}
     for ligne in chemin.read_text(encoding="utf-8").splitlines():
         nom, sep, valeur = ligne.partition("=")
@@ -536,7 +526,6 @@ def main(argv: list[str] | None = None) -> int:
             faux = FauxClient()
             os.environ.update({k: "a-blanc" for k in CLES})
             stack.enter_context(mock.patch.object(llm, "_anthropic_client", lambda: faux))
-            stack.enter_context(mock.patch.object(config, "gemini_client", lambda _key: faux))
         else:
             if not args.cles.is_file():
                 print(f"Fichier de clés introuvable : {args.cles}", file=sys.stderr)

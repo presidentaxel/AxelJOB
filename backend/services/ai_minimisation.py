@@ -3,7 +3,7 @@
 Avant l'appel, les coordonnées (e-mail, téléphone, liens) sont remplacées par
 des marqueurs ``[EMAIL_1]``, ``[TEL_1]``, ``[LIEN_1]``. Après l'appel,
 ``restore`` remet les vraies valeurs partout dans la réponse : le résultat est
-identique, mais l'IA (Gemini ou Claude) ne voit jamais ces données.
+identique, mais l'IA ne voit jamais ces données.
 """
 
 from __future__ import annotations

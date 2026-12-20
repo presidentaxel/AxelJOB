@@ -1,4 +1,4 @@
-"""Santé de l'IA, quel que soit le fournisseur (AXE-337, AXE-1581).
+"""Santé de l'IA (AXE-337, AXE-1581). Nom de fichier historique : Gemini est retiré (AXE-1583).
 
 Par défaut, aucun appel payant : l'état vient des vrais appels passés par
 ``backend.llm`` (succès, erreurs, latence), regroupés par fournisseur et modèle.
@@ -21,8 +21,6 @@ from collections import deque
 from collections.abc import Callable
 from typing import Any
 
-from backend.config import gemini_client
-
 logger = logging.getLogger(__name__)
 
 _KEY_RE = re.compile(r"AIza[0-9A-Za-z\-_]{8,}|sk-ant-[0-9A-Za-z\-_]{8,}")
@@ -30,8 +28,8 @@ _KEY_RE = re.compile(r"AIza[0-9A-Za-z\-_]{8,}|sk-ant-[0-9A-Za-z\-_]{8,}")
 _HARD_REASONS = frozenset({"billing_prepay", "auth", "quota", "model"})
 # Erreurs passagères (réseau, surcharge) : panne après N échecs de suite.
 FAILURES_BEFORE_DOWN = 3
-_LABELS = {"anthropic": "Claude", "gemini": "Gemini"}
-_KEY_NAMES = {"anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
+_LABELS = {"anthropic": "Claude"}
+_KEY_NAMES = {"anthropic": "ANTHROPIC_API_KEY"}
 
 _lock = threading.Lock()
 _targets: dict[tuple[str, str], dict[str, Any]] = {}
@@ -40,14 +38,14 @@ _last_probe_at: float | None = None
 
 
 def scrub_gemini_text(text: str) -> str:
-    """Retire une clé Google ou Anthropic éventuelle et borne la longueur."""
+    """Retire une clé API éventuelle (Anthropic, ou Google d'avant AXE-1583) et borne la longueur."""
     cleaned = _KEY_RE.sub("[redacted]", text or "")
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned[:180]
 
 
 def classify_gemini_error(exc: BaseException) -> str:
-    """overloaded | billing_prepay | quota | auth | model | unknown (tous fournisseurs)."""
+    """overloaded | billing_prepay | quota | auth | model | unknown."""
     text = scrub_gemini_text(str(exc)).lower()
     status = _status_code(exc)
     if status in (529, 503) or "overloaded" in text:
@@ -268,6 +266,7 @@ def _ai_features_enabled() -> bool:
 
 
 def _interval_sec() -> float:
+    # Repli sur l'ancien nom GEMINI_HEALTH_INTERVAL_SEC s'il est encore posé sur le serveur.
     raw = os.environ.get("AI_HEALTH_INTERVAL_SEC") or os.environ.get(
         "GEMINI_HEALTH_INTERVAL_SEC", "600"
     )
@@ -285,19 +284,10 @@ def _status_code(exc: BaseException) -> int | None:
     return None
 
 
-def _default_ping(provider: str, model: str) -> None:
+def _default_ping(_provider: str, model: str) -> None:
     """Appel le plus court possible au modèle (quelques tokens)."""
-    if provider == "anthropic":
-        from backend import llm
+    from backend import llm
 
-        llm._anthropic_client().messages.create(
-            model=model, max_tokens=16, messages=[{"role": "user", "content": "ping"}]
-        )
-        return
-    from google.genai import types
-
-    gemini_client(os.environ["GEMINI_API_KEY"]).models.generate_content(
-        model=model,
-        contents="ping",
-        config=types.GenerateContentConfig(max_output_tokens=8, temperature=0),
+    llm._anthropic_client().messages.create(
+        model=model, max_tokens=16, messages=[{"role": "user", "content": "ping"}]
     )

@@ -1,4 +1,4 @@
-"""AXE-1580 : lettre de motivation et changements LinkedIn, mêmes sorties et erreurs sur Gemini et Claude.
+"""AXE-1580 : lettre de motivation et changements LinkedIn, mêmes sorties et erreurs avec ou sans réglage LLM_*.
 
 Faux clients seulement, aucun appel réseau.
 """
@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend import config, llm, main
+from backend import llm, main
 from backend.gemini_usage import GeminiQuotaExceeded
 from backend.services import letter_generator
 
 CLAUDE = "anthropic:claude-sonnet-5-5"
-PROVIDERS = [None, CLAUDE]  # None : réglage absent, donc Gemini comme aujourd'hui
+PROVIDERS = [None, CLAUDE]  # None : réglage absent, modèle par défaut
 
 CV = {
     "prenom": "Camille",
@@ -46,20 +46,6 @@ class FakeAnthropic:
         return SimpleNamespace(content=[block], usage=usage, stop_reason=self.stop_reason)
 
 
-class FakeGemini:
-    def __init__(self, text: str, exc=None) -> None:
-        self.calls: list[dict] = []
-        self.text, self.exc = text, exc
-        self.models = SimpleNamespace(generate_content=self._generate)
-
-    def _generate(self, **kwargs):
-        self.calls.append(kwargs)
-        if self.exc:
-            raise self.exc
-        usage = SimpleNamespace(prompt_token_count=100, candidates_token_count=50)
-        return SimpleNamespace(text=self.text, usage_metadata=usage)
-
-
 @pytest.fixture
 def env(monkeypatch):
     """Clés factices, budget OK, usage capturé ; ``env.use(setting, text=..., ...)`` pose les faux clients."""
@@ -71,27 +57,22 @@ def env(monkeypatch):
         "backend.db.record_gemini_usage",
         lambda uid, op, inp, out, **kw: rows.append({"op": op, **kw}),
     )
-    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic")
     for usage in llm.USAGES:
         monkeypatch.delenv(f"LLM_{usage.upper()}", raising=False)
 
     def use(usage: str, setting: str | None, text: str = "", stop_reason="end_turn", exc=None):
         claude = FakeAnthropic(text, stop_reason, exc)
-        gemini = FakeGemini("" if stop_reason != "end_turn" else text, exc)
         monkeypatch.setattr(llm, "_anthropic_client", lambda: claude)
-        monkeypatch.setattr(config, "gemini_client", lambda _key: gemini)
         if setting:
             monkeypatch.setenv(f"LLM_{usage.upper()}", setting)
-        return (claude.calls, gemini.calls) if setting else (gemini.calls, claude.calls)
+        return claude.calls, []
 
     return SimpleNamespace(rows=rows, use=use)
 
 
 def _prompt_and_system(call: dict) -> tuple[str, str | None]:
-    if "messages" in call:  # Claude
-        return call["messages"][0]["content"][-1]["text"], call.get("system")
-    return call["contents"], call["config"].system_instruction
+    return call["messages"][0]["content"][-1]["text"], call.get("system")
 
 
 # --- Lettre de motivation ---
@@ -110,7 +91,7 @@ def test_letter_same_prompt_and_clean_output(env, setting) -> None:
     for secret in ("Camille", "Fictive", "camille@example.test", "0600000000"):
         assert secret not in prompt
     assert env.rows == [env.rows[0]] and env.rows[0]["op"] == "letter"
-    assert env.rows[0]["provider"] == ("anthropic" if setting else "gemini")
+    assert env.rows[0]["provider"] == "anthropic"
 
 
 def test_letter_prompt_forbids_header_and_invented_contacts() -> None:
