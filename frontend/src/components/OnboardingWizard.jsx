@@ -245,7 +245,7 @@ export default function OnboardingWizard({
                   </svg>
                 </div>
                 <span className="onb-method-title">Saisie manuelle</span>
-                <span className="onb-method-desc">Remplis ton profil étape par étape</span>
+                <span className="onb-method-desc">Tu rempliras ton profil toi-même sur la page Profil</span>
               </button>
             </div>
             <CvSensitiveDataNotice />
