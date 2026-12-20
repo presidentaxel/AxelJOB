@@ -223,7 +223,7 @@ test.describe('Conversation à 390 px', () => {
     });
     await adapt(page);
     await page.getByRole('button', { name: 'Relancer' }).click();
-    await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.')).toHaveCount(3);
+    await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.')).toHaveCount(1);
     expect(bodies.map((b) => b.regenerate)).toEqual([undefined, true]);
 
     const input = page.getByRole('textbox').last();
@@ -264,6 +264,6 @@ test.describe('Plan à 390 px', () => {
     await expect(page.locator('.cv-chat-msg--plan [aria-busy="true"], .cv-chat-plan-progress')).toHaveCount(1);
     expect(await page.locator('.cv-adapt-steps').count()).toBe(0);
     expect(await page.locator('.cv-chat-todo-list').count()).toBe(1);
-    await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.')).toHaveCount(2);
+    await expect(page.getByText('AxelIA est une IA et peut faire des erreurs.')).toHaveCount(1);
   });
 });

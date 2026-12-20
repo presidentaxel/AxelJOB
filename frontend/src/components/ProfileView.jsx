@@ -1243,7 +1243,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
             )}
           </div>
           <Button type="button" variant="tertiary" size="sm" className="profile-photo-edit-btn" onClick={() => setPhotoModalOpen(true)}>
-            Modifier
+            {(cv.photo_url || '').trim() ? 'Changer la photo' : 'Ajouter une photo'}
           </Button>
         </div>
         {photoModalOpen && (

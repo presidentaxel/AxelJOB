@@ -4457,6 +4457,7 @@ export default function App() {
                       const isResult = m.kind === 'result' && m.cv;
                       const isCurrent = isResult && m.cv === lastAdaptedCv;
                       const isLastResult = isResult && !chatMessages.slice(i + 1).some((n) => n.kind === 'result');
+                      const isLastAssistant = !chatMessages.slice(i + 1).some((n) => n.role === 'assistant');
                       return (
                         <div className="cv-chat-msg-footer">
                           {isResult && isCurrent && mobileViewportTooNarrow && (
@@ -4489,7 +4490,7 @@ export default function App() {
                               )}
                             </div>
                           )}
-                          <p className="cv-chat-ai-note">AxelIA est une IA et peut faire des erreurs.</p>
+                          {isLastAssistant ? <p className="cv-chat-ai-note">AxelIA est une IA et peut faire des erreurs.</p> : null}
                         </div>
                       );
                     })()}

@@ -900,9 +900,7 @@ export default function CvEditablePreview({
                         <span data-cv-field={`experiences.${origIndex}.date_fin`} className={isChanged(`experiences.${origIndex}.date_fin`) ? 'cv-changed' : ''} suppressContentEditableWarning contentEditable="true">{exp.date_fin || ''}</span>
                         {exp.lieu ? (
                           <> · <span data-cv-field={`experiences.${origIndex}.lieu`} className={isChanged(`experiences.${origIndex}.lieu`) ? 'cv-changed' : ''} suppressContentEditableWarning contentEditable="true">{exp.lieu || ''}</span></>
-                        ) : (
-                          <span data-cv-field={`experiences.${origIndex}.lieu`} className={`cv-editable-empty ${isChanged(`experiences.${origIndex}.lieu`) ? 'cv-changed' : ''}`} suppressContentEditableWarning contentEditable="true"> </span>
-                        )}
+                        ) : null}
                       </span>
                     </div>
                     <p className="exp-poste">
