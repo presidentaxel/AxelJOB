@@ -57,6 +57,7 @@ import './styles/chat-attach.css';
 import { lazyWithChunkReload } from './lib/lazyChunkReload';
 import { APP_DEFAULT_ROUTE, APP_ROUTES, accountRedirectFor, appTitleFor, getViewFromPathname, isKnownAppPathname, isMobileReadyAppPathname } from './lib/appRoutes';
 import { shouldShowCguGate } from './lib/cguGate.js';
+import { exportPromptNeeds, isAtsChoiceDone, STORAGE_EXPORT_ATS_CHOICE_DONE } from './lib/exportPrompt.js';
 import { useIsMobileViewport } from './lib/useIsMobileViewport.js';
 import AccountTabs from './components/AccountTabs.jsx';
 import {
@@ -105,16 +106,6 @@ const SupportHighlight = lazyWithChunkReload(() => import('./components/SupportH
 const MonitoringDashboard = lazyWithChunkReload(() => import('./components/MonitoringDashboard'));
 const CustomerJourneys = lazyWithChunkReload(() => import('./components/CustomerJourneys'));
 
-function shouldShowExportAtsBlockModal() {
-  try {
-    const until = parseInt(localStorage.getItem(STORAGE_EXPORT_ATS_BLOCK_SNOOZE) || '0', 10);
-    if (!Number.isFinite(until) || until <= 0) return true;
-    return Date.now() >= until;
-  } catch {
-    return true;
-  }
-}
-
 function shouldShowPreExportTemplateOptions() {
   try {
     return localStorage.getItem(STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE) !== '1';
@@ -122,9 +113,6 @@ function shouldShowPreExportTemplateOptions() {
     return false;
   }
 }
-
-/** Seuil de confiance sur le nom d'entreprise déduit de la fiche : en dessous, modale avant export PDF. */
-const EXPORT_ENTREPRISE_CONFIDENCE_OK = 0.62;
 
 /** URL logo entreprise (Clearbit, open source). Fallback: pas d’image. */
 
@@ -1015,23 +1003,13 @@ export default function App() {
   const sourceOffreDebounceRef = useRef(null);
   const [kanbanDraggedId, setKanbanDraggedId] = useState(null);
   const [kanbanDragOverColumn, setKanbanDragOverColumn] = useState(null);
-  const [atsDisclaimerVisible, setAtsDisclaimerVisible] = useState(false);
-  const [pendingPdfAction, setPendingPdfAction] = useState(null);
-  const [exportAtsBlockModalOpen, setExportAtsBlockModalOpen] = useState(false);
-  const [exportAtsBlockPendingAction, setExportAtsBlockPendingAction] = useState(null);
-  const [exportAtsBlockModalShowMotsCles, setExportAtsBlockModalShowMotsCles] = useState(false);
-  const [exportAtsBlockReminderMode, setExportAtsBlockReminderMode] = useState('every');
-  const pendingExportTemplateOptionsRef = useRef(null);
+  /** Fenêtre unique avant export (AXE-1726) : { format, poste, entreprise, showMotsCles, askEntreprise, askAts, showDisclaimer }. */
+  const [exportPrompt, setExportPrompt] = useState(null);
   const preExportPendingActionRef = useRef(null);
   /** Indices export (poste / entreprise / confiance) alignés sur lastAdaptationId. */
   const exportHintsRef = useRef(null);
   const entrepriseFieldTouchedRef = useRef(false);
-  const pdfEntrepriseModalMergedPosteRef = useRef('');
-  const pdfEntrepriseModalPendingOptsRef = useRef(null);
-  const pdfEntrepriseModalFormatRef = useRef('pdf');
   const [baseCvPdfLoading, setBaseCvPdfLoading] = useState(false);
-  const [pdfEntrepriseModalOpen, setPdfEntrepriseModalOpen] = useState(false);
-  const [pdfEntrepriseModalValue, setPdfEntrepriseModalValue] = useState('');
   const [exportPrepTemplateOptionsNonce, setExportPrepTemplateOptionsNonce] = useState(0);
   const [chatMessages, setChatMessages] = useState([]);
   const [adaptTodoPlan, setAdaptTodoPlan] = useState(null);
@@ -3356,40 +3334,56 @@ export default function App() {
     }
   };
 
-  const doDownloadPdf = async (templateOptsOverride, format = 'pdf') => {
+  /** Dernière étape avant export : au plus une fenêtre (entreprise, choix mots-clés ATS, avertissement IA). */
+  const startExport = (format) => {
     if (!lastAdaptedCv) return;
     const h = exportHintsRef.current;
     const hintsOk = !!(h && lastAdaptationId && h.adaptation_id === lastAdaptationId);
-    const mergedPoste = (posteNom || '').trim() || (hintsOk ? (h.poste || '').trim() : '');
-    const mergedEnt = (entrepriseNom || '').trim() || (hintsOk ? (h.entreprise || '').trim() : '');
-    const conf = hintsOk && typeof h.entreprise_confidence === 'number' ? h.entreprise_confidence : 0;
-    const needEntrepriseModal = !entrepriseFieldTouchedRef.current
-      && (mergedEnt === '' || conf < EXPORT_ENTREPRISE_CONFIDENCE_OK);
-    if (needEntrepriseModal) {
-      pdfEntrepriseModalPendingOptsRef.current = templateOptsOverride;
-      pdfEntrepriseModalMergedPosteRef.current = mergedPoste;
-      pdfEntrepriseModalFormatRef.current = format;
-      setPdfEntrepriseModalValue(mergedEnt);
-      setPdfEntrepriseModalOpen(true);
+    const poste = (posteNom || '').trim() || (hintsOk ? (h.poste || '').trim() : '');
+    const entreprise = (entrepriseNom || '').trim() || (hintsOk ? (h.entreprise || '').trim() : '');
+    let exportCount = 0;
+    try {
+      exportCount = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
+    } catch (_) { /* ignore */ }
+    const needs = exportPromptNeeds({
+      format,
+      entreprise,
+      entrepriseConfidence: hintsOk && typeof h.entreprise_confidence === 'number' ? h.entreprise_confidence : 0,
+      entrepriseTouched: entrepriseFieldTouchedRef.current,
+      atsChoiceDone: isAtsChoiceDone(localStorage),
+      exportCount,
+    });
+    if (!needs.open) {
+      if (format === 'dossier') void runExportDossier();
+      else void executePdfDownload(undefined, poste, entreprise, format);
       return;
     }
-    await executePdfDownload(templateOptsOverride, mergedPoste, mergedEnt, format);
+    setExportPrompt({ ...needs, format, poste, entreprise, showMotsCles: templateOptions?.show_mots_cles_ats === true });
   };
 
-  const closePdfEntrepriseModal = () => {
-    setPdfEntrepriseModalOpen(false);
-    pdfEntrepriseModalPendingOptsRef.current = null;
-  };
-
-  const confirmPdfEntrepriseModal = async () => {
-    const v = pdfEntrepriseModalValue.trim();
-    setEntrepriseNom(v);
-    entrepriseFieldTouchedRef.current = true;
-    setPdfEntrepriseModalOpen(false);
-    const opts = pdfEntrepriseModalPendingOptsRef.current;
-    pdfEntrepriseModalPendingOptsRef.current = null;
-    const posteEff = pdfEntrepriseModalMergedPosteRef.current;
-    await executePdfDownload(opts, posteEff, v, pdfEntrepriseModalFormatRef.current);
+  const confirmExportPrompt = async () => {
+    const p = exportPrompt;
+    if (!p) return;
+    setExportPrompt(null);
+    let opts = templateOptions;
+    if (p.askAts) {
+      opts = { ...templateOptions, show_mots_cles_ats: p.showMotsCles };
+      setTemplateOptions(opts);
+      try {
+        localStorage.setItem(STORAGE_EXPORT_ATS_CHOICE_DONE, '1');
+        localStorage.removeItem(STORAGE_EXPORT_ATS_BLOCK_SNOOZE);
+      } catch (_) { /* ignore */ }
+    }
+    if (p.format === 'dossier') {
+      await runExportDossier(opts);
+      return;
+    }
+    const ent = p.entreprise.trim();
+    if (p.askEntreprise) {
+      setEntrepriseNom(ent);
+      entrepriseFieldTouchedRef.current = true;
+    }
+    await executePdfDownload(opts, p.poste, ent, p.format);
   };
 
   const runExportDossier = async (templateOptsOverride) => {
@@ -3483,62 +3477,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_PRE_EXPORT_TEMPLATE_OPTIONS_DONE, '1');
     } catch (_) { /* ignore */ }
-    const opts = templateOptions;
-    if (pending === 'pdf' || pending === 'docx') {
-      if (shouldShowExportAtsBlockModal()) {
-        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats === true);
-        setExportAtsBlockReminderMode('every');
-        setExportAtsBlockPendingAction(pending);
-        setExportAtsBlockModalOpen(true);
-      } else {
-        const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
-        if (count < 3) {
-          setPendingPdfAction(pending);
-          setAtsDisclaimerVisible(true);
-        } else {
-          doDownloadPdf(undefined, pending);
-        }
-      }
-    } else if (pending === 'dossier') {
-      if (shouldShowExportAtsBlockModal()) {
-        setExportAtsBlockModalShowMotsCles(opts?.show_mots_cles_ats === true);
-        setExportAtsBlockReminderMode('every');
-        setExportAtsBlockPendingAction('dossier');
-        setExportAtsBlockModalOpen(true);
-      } else {
-        void runExportDossier();
-      }
-    }
-  };
-
-  const closeExportAtsBlockModal = () => {
-    setExportAtsBlockModalOpen(false);
-    setExportAtsBlockPendingAction(null);
-  };
-
-  const confirmExportAtsBlockModal = () => {
-    const nextOpts = { ...templateOptions, show_mots_cles_ats: exportAtsBlockModalShowMotsCles };
-    setTemplateOptions(nextOpts);
-    if (exportAtsBlockReminderMode === 'snooze7') {
-      localStorage.setItem(STORAGE_EXPORT_ATS_BLOCK_SNOOZE, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
-    } else {
-      localStorage.removeItem(STORAGE_EXPORT_ATS_BLOCK_SNOOZE);
-    }
-    setExportAtsBlockModalOpen(false);
-    const action = exportAtsBlockPendingAction;
-    setExportAtsBlockPendingAction(null);
-    if (action === 'pdf' || action === 'docx') {
-      const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
-      if (count < 3) {
-        pendingExportTemplateOptionsRef.current = nextOpts;
-        setPendingPdfAction(action);
-        setAtsDisclaimerVisible(true);
-      } else {
-        doDownloadPdf(nextOpts, action);
-      }
-    } else if (action === 'dossier') {
-      runExportDossier(nextOpts);
-    }
+    startExport(pending);
   };
 
   /** Parcours d'export du CV adapté, commun au PDF et au Word (format : 'pdf' | 'docx'). */
@@ -3550,20 +3489,7 @@ export default function App() {
       setExportPrepTemplateOptionsNonce((n) => n + 1);
       return;
     }
-    if (shouldShowExportAtsBlockModal()) {
-      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats === true);
-      setExportAtsBlockReminderMode('every');
-      setExportAtsBlockPendingAction(format);
-      setExportAtsBlockModalOpen(true);
-      return;
-    }
-    const count = parseInt(localStorage.getItem('pdf_export_count') || '0', 10);
-    if (count < 3) {
-      setPendingPdfAction(format);
-      setAtsDisclaimerVisible(true);
-    } else {
-      doDownloadPdf(undefined, format);
-    }
+    startExport(format);
   };
 
   // Quand on switch sur "original", afficher le HTML de base dans l'iframe
@@ -3625,14 +3551,7 @@ export default function App() {
       setExportPrepTemplateOptionsNonce((n) => n + 1);
       return;
     }
-    if (shouldShowExportAtsBlockModal()) {
-      setExportAtsBlockModalShowMotsCles(templateOptions?.show_mots_cles_ats === true);
-      setExportAtsBlockReminderMode('every');
-      setExportAtsBlockPendingAction('dossier');
-      setExportAtsBlockModalOpen(true);
-      return;
-    }
-    await runExportDossier();
+    startExport('dossier');
   };
 
   const handleStatutChange = async (id, statut, extra = {}) => {
@@ -5905,136 +5824,61 @@ export default function App() {
           />
         )}
 
-        {exportAtsBlockModalOpen && (
-          <div className="application-detail-overlay linkedin-sync-overlay" onClick={closeExportAtsBlockModal} role="dialog" aria-modal="true" aria-labelledby="export-ats-block-title">
+        {exportPrompt && (
+          <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => setExportPrompt(null)} role="dialog" aria-modal="true" aria-labelledby="export-prompt-title">
             <div className="linkedin-sync-modal export-ats-block-modal" onClick={(e) => e.stopPropagation()}>
-              <h3 id="export-ats-block-title">Avant l&apos;export</h3>
-              {exportAtsBlockModalShowMotsCles ? (
+              <h3 id="export-prompt-title">Avant l&apos;export</h3>
+              {exportPrompt.askEntreprise && (
+                <label className="setup-field" style={{ marginTop: '1rem', display: 'block' }}>
+                  <span>Entreprise (facultatif)</span>
+                  <Input
+                    type="text"
+                    value={exportPrompt.entreprise}
+                    onChange={(e) => setExportPrompt((p) => ({ ...p, entreprise: e.target.value }))}
+                    placeholder="ex. Société recruteuse"
+                    autoFocus
+                  />
+                  <span className="export-ats-block-muted" style={{ display: 'block', marginTop: '0.35rem' }}>
+                    Pour retrouver cette candidature dans ton suivi. Vérifie ou complète le nom détecté dans l&apos;annonce.
+                  </span>
+                </label>
+              )}
+              {exportPrompt.askAts && (
                 <>
-                  <p className="export-ats-block-lead">
-                    Le <strong>bloc mots-clés ATS</strong> est <strong>activé</strong> pour cet export : une section en bas du CV reprend des termes utiles aux logiciels de tri.
-                    Le texte est volontairement très discret (couleur proche du fond) : un recruteur qui ouvre le PDF voit surtout le titre de section, pas une liste de mots en évidence.
-                  </p>
+                  <div className="export-ats-block-toggle-row">
+                    <div className="tpl-toggle-row-text">
+                      <span className="tpl-toggle-row-title">Inclure le bloc mots-clés ATS dans l&apos;export</span>
+                      <span className="tpl-toggle-row-hint">Ton choix est gardé pour les prochains exports, modifiable dans « Personnaliser le CV ».</span>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={exportPrompt.showMotsCles}
+                      aria-label="Inclure le bloc mots-clés ATS dans l'export"
+                      className={`tpl-toggle${exportPrompt.showMotsCles ? ' tpl-toggle--on' : ''}`}
+                      onClick={() => setExportPrompt((p) => ({ ...p, showMotsCles: !p.showMotsCles }))}
+                    >
+                      <span className="tpl-toggle-knob" />
+                    </button>
+                  </div>
                   <p className="export-ats-block-muted">
-                    Ça peut aider le parsing automatique lorsque les mots correspondent bien à ton profil et à l&apos;annonce. En revanche, certains recruteurs n&apos;aiment pas l&apos;idée d&apos;un bloc « caché » - le risque est faible si les termes restent honnêtes, mais c&apos;est toi qui valides ce compromis avant d&apos;envoyer le CV.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="export-ats-block-lead">
-                    Tu exportes <strong>sans</strong> le bloc dédié « mots-clés ATS » : c&apos;est un choix tout à fait pertinent.
-                  </p>
-                  <p className="export-ats-block-muted">
-                    Beaucoup de candidats s&apos;en passent : intégrer les mots-clés dans le résumé et les expériences suffit souvent pour les ATS modernes. Le bloc séparé n&apos;est pas obligatoire - c&apos;est une option d&apos;optimisation, pas une condition pour un bon CV.
+                    {exportPrompt.showMotsCles
+                      ? 'Une section très discrète en bas du CV reprend des termes utiles aux logiciels de tri. Ça peut aider si les mots restent honnêtes, mais certains recruteurs n’aiment pas ce bloc « caché ».'
+                      : 'Sans ce bloc, les mots-clés placés dans ton résumé et tes expériences suffisent souvent pour les ATS modernes.'}
                   </p>
                 </>
               )}
-              <div className="export-ats-block-toggle-row">
-                <div className="tpl-toggle-row-text">
-                  <span className="tpl-toggle-row-title">Inclure le bloc mots-clés ATS dans l&apos;export</span>
-                  <span className="tpl-toggle-row-hint">Tu peux changer ici sans aller dans les réglages du modèle</span>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={exportAtsBlockModalShowMotsCles}
-                  className={`tpl-toggle${exportAtsBlockModalShowMotsCles ? ' tpl-toggle--on' : ''}`}
-                  onClick={() => setExportAtsBlockModalShowMotsCles((v) => !v)}
-                >
-                  <span className="tpl-toggle-knob" />
-                </button>
-              </div>
-              <fieldset className="export-ats-block-fieldset">
-                <legend className="export-ats-block-legend">Cette fenêtre</legend>
-                <label className="export-ats-block-radio">
-                  <input
-                    type="radio"
-                    name="export-ats-reminder"
-                    checked={exportAtsBlockReminderMode === 'every'}
-                    onChange={() => setExportAtsBlockReminderMode('every')}
-                  />
-                  <span>Me la montrer à chaque export (recommandé pour bien garder le contrôle)</span>
-                </label>
-                <label className="export-ats-block-radio">
-                  <input
-                    type="radio"
-                    name="export-ats-reminder"
-                    checked={exportAtsBlockReminderMode === 'snooze7'}
-                    onChange={() => setExportAtsBlockReminderMode('snooze7')}
-                  />
-                  <span>Ne plus l&apos;afficher pendant 7 jours après validation</span>
-                </label>
-              </fieldset>
+              {exportPrompt.showDisclaimer && (
+                <p className="export-ats-block-muted">
+                  Ce CV a été adapté par une intelligence artificielle : nous ne garantissons pas qu&apos;il passera tous les filtres automatiques des recruteurs.
+                  Relis et vérifie l&apos;exactitude des informations avant tout envoi. AxeL Job ne saurait être tenu responsable d&apos;éventuelles inexactitudes ou du résultat de tes candidatures.
+                </p>
+              )}
               <div className="linkedin-sync-actions export-ats-block-actions">
-                <Button type="button" variant="primary" onClick={confirmExportAtsBlockModal}>
-                  Valider et continuer
+                <Button type="button" variant="primary" onClick={() => void confirmExportPrompt()}>
+                  {{ pdf: 'Télécharger le PDF', docx: 'Télécharger le Word', dossier: 'Exporter le dossier' }[exportPrompt.format]}
                 </Button>
-                <Button type="button" variant="secondary" onClick={closeExportAtsBlockModal}>
-                  Annuler
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {pdfEntrepriseModalOpen && (
-          <div className="application-detail-overlay linkedin-sync-overlay" onClick={closePdfEntrepriseModal} role="dialog" aria-modal="true" aria-labelledby="pdf-entreprise-modal-title">
-            <div className="linkedin-sync-modal export-ats-block-modal" onClick={(e) => e.stopPropagation()}>
-              <h3 id="pdf-entreprise-modal-title">Nom de l&apos;entreprise</h3>
-              <p className="export-ats-block-muted" style={{ marginTop: '0.5rem' }}>
-                Pour retrouver cette candidature dans ton suivi, un nom d&apos;entreprise clair aide beaucoup.
-                Nous ne sommes pas sûrs de l&apos;avoir bien détecté depuis l&apos;annonce : vérifie ou complète ci-dessous (tu peux aussi laisser vide).
-              </p>
-              <label className="setup-field" style={{ marginTop: '1rem', display: 'block' }}>
-                <span>Entreprise</span>
-                <Input
-                  type="text"
-                  value={pdfEntrepriseModalValue}
-                  onChange={(e) => setPdfEntrepriseModalValue(e.target.value)}
-                  placeholder="ex. Société recruteuse"
-                  autoFocus
-                />
-              </label>
-              <div className="linkedin-sync-actions export-ats-block-actions" style={{ marginTop: '1.25rem' }}>
-                <Button type="button" variant="primary" onClick={() => void confirmPdfEntrepriseModal()}>
-                  Télécharger le PDF
-                </Button>
-                <Button type="button" variant="secondary" onClick={closePdfEntrepriseModal}>
-                  Annuler
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {atsDisclaimerVisible && (
-          <div className="application-detail-overlay linkedin-sync-overlay" onClick={() => { setAtsDisclaimerVisible(false); setPendingPdfAction(null); pendingExportTemplateOptionsRef.current = null; }} role="dialog" aria-modal="true">
-            <div className="linkedin-sync-modal ats-disclaimer-modal" onClick={(e) => e.stopPropagation()}>
-              <h3>Information importante</h3>
-              <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--text)' }}>
-                Ce CV a été généré et adapté par une intelligence artificielle.
-                Bien que l'outil optimise le contenu pour les filtres ATS (Applicant Tracking Systems),
-                <strong> nous ne garantissons pas </strong> que le CV passera tous les filtres automatiques
-                de tous les recruteurs.
-              </p>
-              <p style={{ fontSize: '0.85rem', lineHeight: 1.5, color: 'var(--muted)' }}>
-                Il est de votre responsabilité de relire et vérifier l'exactitude des informations
-                avant tout envoi. AxeL Job ne saurait être tenu responsable d'éventuelles inexactitudes
-                ou du résultat de vos candidatures.
-              </p>
-              <div className="linkedin-sync-actions" style={{ marginTop: '1rem' }}>
-                <Button type="button" variant="primary" onClick={() => {
-                  setAtsDisclaimerVisible(false);
-                  if (pendingPdfAction === 'pdf' || pendingPdfAction === 'docx') {
-                    const o = pendingExportTemplateOptionsRef.current;
-                    pendingExportTemplateOptionsRef.current = null;
-                    doDownloadPdf(o ?? undefined, pendingPdfAction);
-                  }
-                  setPendingPdfAction(null);
-                }}>
-                  J'ai compris, télécharger
-                </Button>
-                <Button type="button" variant="secondary" onClick={() => { setAtsDisclaimerVisible(false); setPendingPdfAction(null); pendingExportTemplateOptionsRef.current = null; }}>
+                <Button type="button" variant="secondary" onClick={() => setExportPrompt(null)}>
                   Annuler
                 </Button>
               </div>
