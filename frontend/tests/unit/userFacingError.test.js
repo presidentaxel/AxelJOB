@@ -23,6 +23,7 @@ test('le catalogue couvre les statuts et masque le technique', () => {
   assert.equal(userFacingHttpMessage(401, 'Authentification requise.'), 'Ta session a expiré. Reconnecte-toi.');
   assert.equal(userFacingHttpMessage(402, ''), 'Tu as atteint la limite de ton offre.');
   assert.equal(userFacingHttpMessage(403, ''), 'Tu n\'as pas accès à cette page.');
+  assert.equal(userFacingHttpMessage(403, 'La lettre de motivation IA est réservée au plan Pro.'), 'La lettre de motivation IA est réservée au plan Pro.');
   assert.equal(userFacingHttpMessage(404, 'column foo does not exist'), 'On ne trouve pas cet élément.');
   assert.equal(userFacingHttpMessage(404, 'Modèle introuvable.'), 'Modèle introuvable.');
   assert.equal(userFacingHttpMessage(413, 'too big'), 'Le fichier est trop lourd.');

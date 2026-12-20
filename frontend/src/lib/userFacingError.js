@@ -53,7 +53,7 @@ export function userFacingHttpMessage(status, raw) {
     return CATALOG[code] || CATALOG[500];
   }
   if (code === 403) {
-    if (text && !looksTechnical(text) && /accès|access/i.test(text) && text.length < 180) return text;
+    if (text && !looksTechnical(text) && /accès|access|réservée? au plan/i.test(text) && text.length < 180) return text;
     return CATALOG[403];
   }
   if (BUSINESS_STATUS.has(code) && text && !looksTechnical(text) && text.length < 240) {

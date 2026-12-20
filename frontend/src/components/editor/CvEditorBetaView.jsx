@@ -1755,7 +1755,7 @@ function CvEditorBeta({
     } catch (err) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
       console.error(`[cv-editor-beta] export ${format}`, err);
-      setPdfExportError(formatCanvasExportError(err, getDownloadPermissionHint(), format));
+      setPdfExportError(formatCanvasExportError(err, getDownloadPermissionHint(err), format));
     } finally {
       setPdfExporting(false);
     }
