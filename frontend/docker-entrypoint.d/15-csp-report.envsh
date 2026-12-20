@@ -1,0 +1,10 @@
+#!/bin/sh
+# Rapports CSP (AXE-1722) : sourcé par l'entrypoint nginx avant 20-envsubst-on-templates.sh.
+# CSP_REPORT_URI vide = CSP inchangée, pas de directive de rapport ni d'en-tête Reporting-Endpoints.
+if [ -n "${CSP_REPORT_URI:-}" ]; then
+    export CSP_REPORT_DIRECTIVES="; report-uri ${CSP_REPORT_URI}; report-to csp-endpoint"
+    export CSP_REPORTING_ENDPOINTS="csp-endpoint=\"${CSP_REPORT_URI}\""
+else
+    export CSP_REPORT_DIRECTIVES=""
+    export CSP_REPORTING_ENDPOINTS=""
+fi
