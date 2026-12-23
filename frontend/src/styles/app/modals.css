@@ -20,6 +20,8 @@
   border: 1px solid var(--color-hairline);
   max-width: 900px;
   width: 100%;
+  /* Hauteur fixe : l'en-tête et les onglets ne bougent plus d'un onglet à l'autre, le contenu défile (AXE-1725). */
+  height: calc(100vh - 2rem);
   max-height: calc(100vh - 2rem);
   display: flex;
   flex-direction: column;
