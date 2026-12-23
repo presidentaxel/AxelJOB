@@ -554,6 +554,22 @@
   border-color: var(--ds-color-text-muted);
 }
 
+/* Carte cliquable et focusable : ouvre le détail (AXE-1727). */
+.view-candidatures .kanban-board .kanban-card:focus-visible {
+  outline: 2px solid var(--ds-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Logo en tête, titre dessous sur toute la largeur : les 3 icônes du survol ne le masquent plus (AXE-1727). */
+.view-candidatures .kanban-board .kanban-card .app-card-top {
+  flex-direction: column;
+  padding-right: 0;
+}
+
+.view-candidatures .kanban-board .kanban-card .app-card-text {
+  width: 100%;
+}
+
 .view-candidatures .kanban-board .kanban-card:active,
 .view-candidatures .kanban-board .kanban-card.dragging {
   cursor: grabbing;

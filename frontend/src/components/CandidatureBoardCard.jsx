@@ -7,6 +7,7 @@ import { STATUT_LABELS } from '../constants';
 import { formatApplicationDateLabel, formatApplicationRelativeLabel } from '../lib/applicationDates';
 import { getApplicationCardAccent, getSansSuiteBadge, isApplicationToFollowUp } from '../lib/applicationStats.js';
 import { getLastInterviewStage } from '../lib/interviews.js';
+import { isCardBackgroundClick } from '../lib/cardClick.js';
 
 /** Libellés courts de la pastille de statut (liste téléphone), pour laisser la place au poste. */
 const STATUT_PILL_LABELS = { candidature_envoyee: 'Envoyée' };
@@ -61,6 +62,14 @@ export default function CandidatureBoardCard({
       draggable={!isList && !app.archived}
       onDragStart={!isList ? onDragStart : undefined}
       onDragEnd={!isList ? onDragEnd : undefined}
+      // Clic sur la carte = « Voir » (AXE-1727). Le navigateur n'émet pas de click après un glisser natif.
+      onClick={(e) => { if (onView && isCardBackgroundClick(e)) onView(); }}
+      role={!isList && onView ? 'group' : undefined}
+      tabIndex={!isList && onView ? 0 : undefined}
+      aria-label={!isList && onView ? `Voir la candidature ${titre}${entreprise ? ` chez ${entreprise}` : ''}` : undefined}
+      onKeyDown={!isList && onView ? (e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onView(); }
+      } : undefined}
     >
       <div className="app-card-actions-icons">
         <Button
