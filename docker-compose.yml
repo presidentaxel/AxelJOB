@@ -66,6 +66,9 @@ services:
         VITE_SENTRY_TRACES_SAMPLE_RATE: ${VITE_SENTRY_TRACES_SAMPLE_RATE:-}
         # Upload source maps (AXE-368). Vide = skip plugin, build OK.
         SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
+    environment:
+      # Rapports CSP vers Sentry (AXE-1722), lu au démarrage de nginx. Vide = pas de rapport.
+      CSP_REPORT_URI: ${CSP_REPORT_URI:-}
     restart: unless-stopped
     # Journaux d'accès nginx (IP) : l'image nginx les envoie sur stdout, donc dans le journal de l'hôte.
     logging: *journald-6-mois

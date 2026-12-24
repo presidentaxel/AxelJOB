@@ -38,6 +38,13 @@ FROM nginx:alpine
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY snippets/ /etc/nginx/snippets/
+# security-headers.conf est généré au démarrage depuis son template (rapports CSP, AXE-1722).
+# Filtre ^CSP_ : envsubst ne touche à aucune autre variable ($uri etc. restent intacts).
+ENV NGINX_ENVSUBST_TEMPLATE_DIR=/etc/nginx/snippet-templates \
+    NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/snippets \
+    NGINX_ENVSUBST_FILTER=^CSP_
+COPY snippet-templates/ /etc/nginx/snippet-templates/
+COPY --chmod=755 docker-entrypoint.d/15-csp-report.envsh /docker-entrypoint.d/
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
