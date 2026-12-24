@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {
   closePreopenedDownloadWindow,
   ensureBlobForDownload,
+  getDownloadPermissionHint,
   isLikelyApplePlatform,
   isPreopenedWindowStillBlank,
   isSafariBrowser,
@@ -373,4 +374,14 @@ test('saveBlobWithPreferredMethod: AbortError ferme l’onglet pré-ouvert', asy
   });
 
   assert.equal(closed, true);
+});
+
+test('getDownloadPermissionHint: conseil pop-ups seulement si le serveur n\'a pas répondu (AXE-1724)', () => {
+  stashGlobals();
+  setNavigator({ ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15', platform: 'MacIntel' });
+  assert.match(getDownloadPermissionHint(new Error('Le fichier reçu est vide.')), /autorise les pop-ups/);
+  assert.equal(getDownloadPermissionHint(Object.assign(new Error('x'), { status: 403 })), '');
+  setNavigator({ ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120', platform: 'Win32' });
+  assert.equal(getDownloadPermissionHint(new Error('x')), '');
+  restoreGlobals();
 });

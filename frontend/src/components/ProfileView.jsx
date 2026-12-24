@@ -617,7 +617,7 @@ export default function ProfileView({ isActive = true, onSaveSuccess, session, r
       trackEvent('base_cv_pdf_downloaded', { template_id: templateId, source: 'profile' });
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      setError(`Téléchargement PDF : ${e.message || e}${getDownloadPermissionHint()}`);
+      setError(`Téléchargement PDF : ${e.message || e}${getDownloadPermissionHint(e)}`);
     } finally {
       setBaseCvPdfLoading(false);
     }

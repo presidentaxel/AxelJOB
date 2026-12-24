@@ -58,6 +58,9 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
       .catch(() => setDetailCvHtml('<p>Erreur chargement aperçu CV.</p>'));
   }, [applicationDetail, detailTab]);
 
+  // Une erreur de téléchargement ne concerne que l'onglet où elle est apparue.
+  useEffect(() => setError(''), [detailTab, applicationDetailId]);
+
   const handleGenerateLetter = async () => {
     if (!applicationDetailId) return;
     setDetailLetterLoading(true);
@@ -89,7 +92,7 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
       const baseMessage = e.message || 'Téléchargement impossible.';
-      setError(`${baseMessage}${getDownloadPermissionHint()}`);
+      setError(`${baseMessage}${getDownloadPermissionHint(e)}`);
     } finally {
       setDetailDownloading(null);
     }
@@ -115,7 +118,7 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
       await saveBlobWithPreferredMethod(blob, filename || 'cv.docx', { preopenedWindow });
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      setError(`${e.message || 'Téléchargement Word impossible.'}${getDownloadPermissionHint()}`);
+      setError(`${e.message || 'Téléchargement Word impossible.'}${getDownloadPermissionHint(e)}`);
     } finally {
       setDetailDownloading(null);
     }
@@ -212,6 +215,11 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
     return { width: `min(100%, ${ch}ch)` };
   })();
 
+  // Mêmes règles que les onglets (« Aucune lettre pour cette candidature », « Aucune fiche enregistrée »).
+  const hasCv = Boolean(applicationDetail.full_cv || applicationDetail.pdf_cv_url);
+  const hasLetter = Boolean(applicationDetail.pdf_lettre_url || (detailLetterHtml && applicationDetail.full_cv));
+  const hasFiche = Boolean(applicationDetail.pdf_fiche_url || (applicationDetail.description_full || '').trim());
+
   const joinedPdfCount = (['lettre', 'cv', 'fiche']).filter((t) => {
     const u = applicationDetail[`pdf_${t}_url`];
     return typeof u === 'string' && u.trim().length > 0;
@@ -288,16 +296,16 @@ export default function ApplicationDetailModal({ applicationDetailId, applicatio
           </button>
         </div>
         <div className="application-detail-downloads">
-          <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('cv')} disabled={!applicationDetail.full_cv || detailDownloading}>
+          <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('cv')} disabled={!hasCv || detailDownloading} title={hasCv ? undefined : 'Aucun CV pour cette candidature'}>
             {detailDownloading === 'cv' ? '…' : 'Télécharger CV PDF'}
           </button>
-          <button type="button" className="btn btn-download" onClick={handleCvDocx} disabled={!applicationDetail.full_cv || detailDownloading} title="Mise en page approchée : le PDF reste le rendu fidèle">
+          <button type="button" className="btn btn-download" onClick={handleCvDocx} disabled={!applicationDetail.full_cv || detailDownloading} title={applicationDetail.full_cv ? 'Mise en page approchée : le PDF reste le rendu fidèle' : 'Aucun CV modifiable pour cette candidature'}>
             {detailDownloading === 'cv-docx' ? '…' : 'Télécharger CV Word (.docx)'}
           </button>
-          <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('lettre')} disabled={!applicationDetail.full_cv || detailDownloading}>
+          <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('lettre')} disabled={!hasLetter || detailDownloading} title={hasLetter ? undefined : 'Aucune lettre pour cette candidature'}>
             {detailDownloading === 'lettre' ? '…' : 'Télécharger lettre PDF'}
           </button>
-          <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('fiche')} disabled={detailDownloading}>
+          <button type="button" className="btn btn-download" onClick={() => handleDetailDownload('fiche')} disabled={!hasFiche || detailDownloading} title={hasFiche ? undefined : 'Aucune fiche de poste pour cette candidature'}>
             {detailDownloading === 'fiche' ? '…' : 'Télécharger fiche PDF'}
           </button>
         </div>

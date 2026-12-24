@@ -82,9 +82,10 @@ export function prepareAppleDownloadWindow() {
   }
 }
 
-export function getDownloadPermissionHint() {
-  if (!isLikelyApplePlatform()) return '';
-  return ' Sur Apple/Safari, autorisez les pop-ups et téléchargements automatiques pour ce site.';
+/** Conseil pop-ups seulement si l'échec vient du navigateur : une réponse HTTP (err.status) n'a rien à voir. */
+export function getDownloadPermissionHint(err) {
+  if (err?.status || !isLikelyApplePlatform()) return '';
+  return ' Sur Apple/Safari, autorise les pop-ups et téléchargements automatiques pour ce site.';
 }
 
 export function isPreopenedWindowStillBlank(preopenedWindow) {

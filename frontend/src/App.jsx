@@ -3317,7 +3317,7 @@ export default function App() {
       }
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      showError(`Téléchargement ${isDocx ? 'Word' : 'PDF'} : ${e.message || e}${getDownloadPermissionHint()}`);
+      showError(`Téléchargement ${isDocx ? 'Word' : 'PDF'} : ${e.message || e}${getDownloadPermissionHint(e)}`);
     } finally {
       if (isDocx) setDocxExporting(false);
     }
@@ -3350,7 +3350,7 @@ export default function App() {
       trackEvent('base_cv_pdf_downloaded', { template_id: templateId, source: 'cv_tab' });
     } catch (e) {
       if (preopenedWindow && !preopenedWindow.closed) preopenedWindow.close();
-      showError(`Téléchargement PDF : ${e.message || e}${getDownloadPermissionHint()}`);
+      showError(`Téléchargement PDF : ${e.message || e}${getDownloadPermissionHint(e)}`);
     } finally {
       setBaseCvPdfLoading(false);
     }
