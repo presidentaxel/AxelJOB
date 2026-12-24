@@ -86,6 +86,7 @@ import {
 import BetaCvLivePreview from './components/editor/BetaCvLivePreview.jsx';
 import DocxExportNoticeModal from './components/editor/DocxExportNoticeModal.jsx';
 import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from './lib/canvasExportFormats.js';
+import { hasExperienceOrFormation } from './lib/profileMinimal.js';
 
 const ProfileView = lazyWithChunkReload(() => import('./components/editor/ProfileViewSwitcher'));
 const SettingsView = lazyWithChunkReload(() => import('./components/SettingsView'));
@@ -371,7 +372,7 @@ const TOUR_STEPS_ALL = [
   {
     selector: '.tpl-btn-open-modal',
     title: 'Choisis ton modèle',
-    content: 'Ouvre « Modèle » pour choisir le modèle de CV (classique, moderne, etc.). Ici, avec ton CV.',
+    content: 'Ouvre « Modèle » pour choisir la mise en page de ton CV (classique, moderne…). L’aperçu se met à jour tout de suite.',
     position: 'bottom',
     // Sur téléphone, l'aperçu est en plein écran : le tour l'ouvre avec le CV de la personne.
     preview: true,
@@ -1081,6 +1082,8 @@ export default function App() {
   /** Erreur réseau/API sur GET /api/cv?profile=1 - ne pas confondre avec « profil vide ». */
   const [profileCvLoadError, setProfileCvLoadError] = useState(null);
   const [profileRefreshKey, setProfileRefreshKey] = useState(0);
+  // Au moins une expérience ou une formation : conditionne le bandeau Profil et la visite guidée.
+  const [profileFilled, setProfileFilled] = useState(false);
   /** Évite de repasser onboardingChecked à false (écran « Chargement… ») sur un simple refresh profil / même user. */
   const profileGateIdentityRef = useRef('');
   /** Retour de « Partir de LinkedIn » : un CV encore vide ne doit pas renvoyer à Bienvenue. */
@@ -1492,6 +1495,7 @@ export default function App() {
         if (controller.signal.aborted) return;
         const empty = !data || (typeof data === 'object' && Object.keys(data).length === 0);
         setNeedsOnboarding(empty && !linkedinStartRef.current);
+        setProfileFilled(hasExperienceOrFormation(data));
         if (data?.template_id !== undefined && (data.template_id || '').trim()) setTemplateId((data.template_id || '').trim() || 'minimal');
         if (data?.template_options !== undefined && typeof data.template_options === 'object') setTemplateOptions(data.template_options || {});
         if (data && typeof data === 'object' && 'layout' in data) {
@@ -3869,6 +3873,7 @@ export default function App() {
     apiGet('/api/cv')
       .then((cv) => {
         if (cv) {
+          setProfileFilled(hasExperienceOrFormation(cv));
           setLastBaseCv(cv);
           setFreshPreviewPhotoUrl(cv.photo_url ?? null);
         }
@@ -5598,7 +5603,7 @@ export default function App() {
 
         <div id="viewProfil" className={`view-panel app-page view-profil ${view === 'profil' ? 'active' : ''}`} style={{ display: view === 'profil' ? 'flex' : 'none' }}>
           <PageHeader title="Profil" subtitle="Ton CV de base : chaque adaptation part de ces informations.">
-            {usage && usage.adaptations_used === 0 && (
+            {usage && usage.adaptations_used === 0 && profileFilled && (
               <div className="zero-adapt-banner zero-adapt-banner--compact" role="status">
                 <span>Pour adapter ton CV à une offre, va sur </span>
                 <button type="button" className="zero-adapt-banner-link" onClick={() => navigate('/app/cv')}>Adapter mon CV</button>
@@ -5882,7 +5887,7 @@ export default function App() {
 
         {session && onboardingChecked && !needsOnboarding && isCvView && (
           <>
-            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE1 : TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeScreenOpen || manageSubscriptionModalOpen} />
+            <GuidedTour key={`tour-p1-${guidedTourUid}-${tourRestartKey}-${phase1DismissForAdaptKey}`} steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE1 : TOUR_STEPS_PHASE1} tourKey={tourKeyPhase1} enableAutoOpen={profileFilled || tourRestartKey > 0} autoOpenDelayMs={0} onStepChange={handleTourStepChange} paused={upgradeScreenOpen || manageSubscriptionModalOpen} />
             <GuidedTour
               key={`tour-p2-${guidedTourUid}-${tourRestartKey}`}
               steps={mobileViewportTooNarrow ? TOUR_STEPS_MOBILE_PHASE2 : TOUR_STEPS_PHASE2}

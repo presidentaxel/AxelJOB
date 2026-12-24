@@ -55,6 +55,7 @@ import '../styles/ProfileView.css';
 import '../styles/TemplatePicker.css';
 import '../styles/DesignModeBridgeModal.css';
 import CvSensitiveDataNotice from './CvSensitiveDataNotice.jsx';
+import { hasExperience, hasFormation } from '../lib/profileMinimal.js';
 
 /** Retourne un Blob JPEG recadré à partir de l’image et de la zone en pixels (pour react-easy-crop). */
 function getCroppedImg(imageSrc, pixelCrop) {
@@ -99,8 +100,8 @@ function ProfileCompletion({ cv }) {
     { label: 'Prénom & nom', ok: !!(cv.prenom?.trim() && cv.nom?.trim()) },
     { label: 'Titre professionnel', ok: !!cv.titre_professionnel?.trim() },
     { label: 'Email', ok: !!cv.email?.trim() },
-    { label: 'Au moins 1 expérience', ok: (cv.experiences || []).some(e => e.poste?.trim()) },
-    { label: 'Au moins 1 formation', ok: (cv.formations || []).some(f => f.diplome?.trim()) },
+    { label: 'Au moins 1 expérience', ok: hasExperience(cv) },
+    { label: 'Au moins 1 formation', ok: hasFormation(cv) },
     { label: 'Compétences', ok: (cv.competences?.techniques || []).some(c => typeof c === 'string' && c.trim()) },
   ];
   const done = checks.filter(c => c.ok).length;
