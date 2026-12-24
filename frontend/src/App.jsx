@@ -86,6 +86,7 @@ import {
 import BetaCvLivePreview from './components/editor/BetaCvLivePreview.jsx';
 import DocxExportNoticeModal from './components/editor/DocxExportNoticeModal.jsx';
 import { dismissDocxFidelityNotice, isDocxFidelityNoticeDismissed } from './lib/canvasExportFormats.js';
+import { profileTooEmptyToAdapt } from './lib/profileAdaptReady.js';
 
 const ProfileView = lazyWithChunkReload(() => import('./components/editor/ProfileViewSwitcher'));
 const SettingsView = lazyWithChunkReload(() => import('./components/SettingsView'));
@@ -1177,6 +1178,8 @@ export default function App() {
   const [tourDemoPreviewHtml, setTourDemoPreviewHtml] = useState('');
   const prevTourHighlightRef = useRef(false);
   const cvChatComposerRef = useRef(null);
+  const profileImportRef = useRef(null);
+  const [emptyProfileBlocked, setEmptyProfileBlocked] = useState(false);
   const contextFilesRef = useRef([]);
   const contextUploadSeqRef = useRef(0);
   /** Après la 1re adaptation réussie (chat), ouvre le tutoriel phase 2 - pas au début (évite conflit avec le modal « en cours »). */
@@ -2944,6 +2947,12 @@ export default function App() {
   const handleChatSend = async (rawText) => {
     const text = String(rawText || '').trim();
     if (!text || adapting || adaptPlanLoading || contextDocStatus === 'uploading') return;
+    // AXE-1723 : sans expérience ni formation, l'IA n'a rien à adapter. L'offre reste dans le champ.
+    if (!lastAdaptedCv && !adaptTodoPlan && profileTooEmptyToAdapt(lastBaseCv)) {
+      cvChatComposerRef.current?.setValue(text);
+      setEmptyProfileBlocked(true);
+      return;
+    }
     const attachedNames = (contextDocMeta.length ? contextDocMeta : contextFiles)
       .map((doc) => doc.filename || doc.name)
       .filter(Boolean);
@@ -4541,6 +4550,34 @@ export default function App() {
                 <div ref={chatMessagesEndRef} aria-hidden="true" style={{ height: 0 }} />
               </div>
               {error && <div className="error cv-chat-error">{error}</div>}
+              {emptyProfileBlocked && !lastAdaptedCv && profileTooEmptyToAdapt(lastBaseCv) && (
+                <div className="cv-chat-empty-profile" role="alert">
+                  <p>Ton profil est vide : ajoute au moins une expérience ou une formation pour que l’IA adapte ton CV. Ton offre reste dans le champ.</p>
+                  <div className="cv-chat-empty-profile-actions">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        profileImportRef.current?.openImport();
+                        navigate('/app/profil');
+                      }}
+                      {...analyticsAttrs('cv-chat-cta-empty-profile-import', 'chat', 'primary', 'cta')}
+                    >
+                      Importer mon CV
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => navigate('/app/profil')}
+                      {...analyticsAttrs('cv-chat-cta-empty-profile-edit', 'chat', 'secondary', 'cta')}
+                    >
+                      Compléter mon profil
+                    </Button>
+                  </div>
+                </div>
+              )}
               <div className="cv-chat-input-bar">
                 {(contextDocMeta.length > 0 || contextFiles.length > 0 || contextDocError || contextDocStatus === 'ready') && (
                   <div className="cv-chat-docs">
@@ -5607,7 +5644,7 @@ export default function App() {
             )}
           </PageHeader>
           <div className="page-content" data-analytics-section="profil_editor">
-            <ProfileView isActive={view === 'profil'} onSaveSuccess={handleProfileSaveSuccess} session={session} refreshKey={profileRefreshKey} usage={usage} onUpgradeClick={handleUpgradeClick} onUsageRefresh={loadUsage} onBillingPortalClick={() => setManageSubscriptionModalOpen(true)} templatesList={templatesList} templateId={templateId} templateOptions={templateOptions} onTemplateIdChange={handleUserPickTemplate} onTemplateOptionsChange={setTemplateOptions} onPhotoSessionExpired={handlePhotoSessionExpired} />
+            <ProfileView ref={profileImportRef} isActive={view === 'profil'} onSaveSuccess={handleProfileSaveSuccess} session={session} refreshKey={profileRefreshKey} usage={usage} onUpgradeClick={handleUpgradeClick} onUsageRefresh={loadUsage} onBillingPortalClick={() => setManageSubscriptionModalOpen(true)} templatesList={templatesList} templateId={templateId} templateOptions={templateOptions} onTemplateIdChange={handleUserPickTemplate} onTemplateOptionsChange={setTemplateOptions} onPhotoSessionExpired={handlePhotoSessionExpired} />
           </div>
         </div>
 

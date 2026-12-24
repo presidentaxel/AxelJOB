@@ -1027,6 +1027,26 @@ button.ats-score-trigger {
   margin: 0 1rem 0.75rem;
 }
 
+/* AXE-1723 : profil vide, adaptation bloquée */
+.cv-chat-empty-profile {
+  margin: 0 1rem 0.75rem;
+  padding: 0.875rem 1rem;
+  background: var(--ds-color-feedback-warning-subtle);
+  border: 1px solid color-mix(in srgb, var(--ds-color-feedback-warning) 30%, var(--ds-color-bg-default));
+  border-radius: var(--radius-sm);
+  font-size: var(--ds-font-size-label-md);
+}
+
+.cv-chat-empty-profile p {
+  margin: 0 0 0.625rem;
+}
+
+.cv-chat-empty-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Panneau Modifier le CV */
 .cv-edit-overlay {
   align-items: flex-start;
